@@ -70,3 +70,5 @@ nativo nuevo, `app.config.js` o los permisos.
 | `Unable to launch … profile has not been explicitly trusted` | *Personal Team* sin confiar | Ajustes → General → VPN y gestión de dispositivos → Confiar |
 | La app abre en negro y Metro no registra nada | sin permiso de red local | Ajustes → Privacidad y seguridad → Red local |
 | `{"error":"Not Found", … GET /api no existe}` en Safari | `/api` es solo la base | probar `http://<IP>:3000/api/health` |
+| `Failed to start live activity … Target does not include NSSupportsLiveActivities` | `ios/` ya existía y `expo run:ios` no lo regenera, así que el plugin nuevo (`expo-widgets`) no se aplicó | tras añadir un plugin nativo a `app.config.js`: `npx expo prebuild --platform ios --clean` y volver a elegir el equipo si hace falta |
+| `expo config` no ve `appleTeamId` aunque `mobile/.env` existe | falta la línea `APPLE_TEAM_ID=` (o está mal escrita) | comprobarlo con `grep -c "^APPLE_TEAM_ID=" mobile/.env` (debe dar 1), sin mostrar el valor |

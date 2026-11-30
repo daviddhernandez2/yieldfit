@@ -52,6 +52,26 @@ export default function Login() {
     comprobarServidor(configApi.url).then(setServidor);
   }, []);
 
+  // Solo en desarrollo, para revisar la app en el simulador sin teclear: si Metro se arranca con
+  // EXPO_PUBLIC_ENTRAR_COMO="correo contraseña" (en la línea de comandos, nunca en .env), rellena el
+  // formulario con esa cuenta. Pensado para la del seed (dev@yieldfit.test), que ya es pública en
+  // server/scripts/seed.js. En producción la variable no existe y esto no hace nada.
+  useEffect(() => {
+    const cuenta = process.env.EXPO_PUBLIC_ENTRAR_COMO;
+    if (configApi.variante !== 'desarrollo' || !cuenta) return;
+    const [correo, clave] = cuenta.split(' ');
+    setEmail(correo ?? '');
+    setPassword(clave ?? '');
+  }, []);
+
+  // …y entra en cuanto los dos campos están rellenos (una sola vez).
+  const [autoIntentado, setAutoIntentado] = useState(false);
+  useEffect(() => {
+    if (autoIntentado || !process.env.EXPO_PUBLIC_ENTRAR_COMO || configApi.variante !== 'desarrollo' || !email || !password) return;
+    setAutoIntentado(true);
+    entrar();
+  }, [email, password, autoIntentado]);
+
   return (
     <SafeAreaView style={estilos.pantalla}>
       <KeyboardAvoidingView style={estilos.contenido} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>

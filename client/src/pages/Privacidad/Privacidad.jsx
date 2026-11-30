@@ -11,7 +11,7 @@ import styles from '@/pages/Privacidad/Privacidad.module.css';
 // ESTA PÁGINA TIENE QUE DECIR LA VERDAD. Si cambia qué datos guarda la app, quién los ve o
 // qué servicio los procesa, se actualiza aquí y la fecha de abajo (lista de comprobación en
 // docs/privacidad.md).
-const ACTUALIZADA = '26 de noviembre de 2026';
+const ACTUALIZADA = '30 de noviembre de 2026';
 
 export default function Privacidad() {
   const navigate = useNavigate();
@@ -141,8 +141,9 @@ export default function Privacidad() {
             </li>
             <li>
               <strong>Copias de seguridad</strong> de la base de datos, en el ordenador del
-              desarrollador, con el disco cifrado. Se hace una al mes y se guardan solo las 3
-              más recientes.
+              desarrollador, con el disco cifrado, y una copia de ellas en un dispositivo de
+              almacenamiento privado suyo. Se hace una al mes y en los dos sitios se guardan solo
+              las 3 más recientes.
             </li>
           </ul>
         </section>

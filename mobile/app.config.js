@@ -37,7 +37,10 @@ module.exports = {
     // elegir el equipo a mano en Xcode cada vez que se regenera la carpeta ios/.
     appleTeamId: process.env.APPLE_TEAM_ID,
     supportsTablet: false,
-    infoPlist: { ...permisoRedLocal },
+    // Español como idioma de la app: sin esto, lo que pinta el sistema dentro de ella (el selector de
+    // fechas, los botones de los avisos, el permiso de notificaciones) sale en inglés aunque el
+    // móvil esté en español.
+    infoPlist: { ...permisoRedLocal, CFBundleDevelopmentRegion: 'es', CFBundleLocalizations: ['es'] },
   },
   android: {
     package: DESARROLLO ? 'app.yieldfit.mobile.dev' : 'app.yieldfit.mobile',

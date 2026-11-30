@@ -71,8 +71,23 @@ export const crearClienteApi = ({ fetch, almacen, urlBase }) => {
       return { ok: true, user: r.datos.user };
     },
 
+    // Crear cuenta (bloque 12): como en la web, el servidor ya abre la sesión al registrarse.
+    // { ok, user } o { ok: false, mensaje } con el primer error de validación del servidor.
+    registrarse: async (datos) => {
+      const r = await post('/auth/register', datos);
+      if (r.status !== 201) {
+        return { ok: false, mensaje: r.datos?.details?.[0] ?? r.datos?.message ?? 'No se pudo crear la cuenta.' };
+      }
+      await guardarSesion(r.datos);
+      return { ok: true, user: r.datos.user };
+    },
+
     // Al abrir la app: si hay token de renovación guardado, entra sin pedir la contraseña.
     restaurarSesion: renovar,
+
+    // Tras borrar la cuenta (bloque 12): el servidor ya no tiene la sesión, así que solo se olvida
+    // aquí (cerrarSesion intentaría revocar un token que ya no existe).
+    olvidarSesion,
 
     // Cierra la sesión de este móvil en el servidor (revoca el token) y la olvida aquí. Si el
     // servidor no responde, se olvida igual: el token caducará solo.

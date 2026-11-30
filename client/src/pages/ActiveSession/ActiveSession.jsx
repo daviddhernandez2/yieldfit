@@ -1,4 +1,4 @@
-import { useCallback, useState, useEffect, useReducer } from "react";
+import { useCallback, useState, useEffect, useReducer, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { readActiveSession, writeActiveSession, clearActiveSession } from "@/utils/activeSession.js";
 import { ejerciciosBorradosConSeries, serieAnterior, avisoEjerciciosBorrados, contar, calcularResumen, construirEnvio, sesionReducer } from "@compartido/sesionActiva.js";
@@ -112,6 +112,10 @@ export default function ActiveSession() {
   const [confirmDescartar, setConfirmDescartar] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  // Candado contra el doble envío: el estado `submitting` tarda un repintado en llegar, y dos
+  // toques seguidos en "Terminar y guardar" pasaban los dos y guardaban la sesión dos veces
+  // (2026-11-30, con Render despertando). La ref cambia en el acto.
+  const enviando = useRef(false);
   // Ejercicios con series hechas que ya no existen: se calculan al pulsar
   // "Terminar sesión" y no se envían al guardar.
   const [borrados, setBorrados] = useState([]);
@@ -296,6 +300,8 @@ export default function ActiveSession() {
   };
 
   const handleConfirmTerminar = async () => {
+    if (enviando.current) return;
+    enviando.current = true;
     setSubmitting(true);
     try {
       // Lo que se envía, igual que en la app móvil (compartido/sesionActiva.js).
@@ -313,6 +319,7 @@ export default function ActiveSession() {
       setErrorMessage(message);
       setConfirmTerminar(false);
     } finally {
+      enviando.current = false;
       setSubmitting(false);
     }
   };
@@ -559,6 +566,7 @@ export default function ActiveSession() {
           (borrados.length > 0 ? ` ${avisoEjerciciosBorrados(borrados)}` : "")
         }
         confirmLabel={submitting ? "Guardando..." : "Terminar y guardar"}
+        ocupado={submitting}
         cancelLabel="Cancelar"
         confirmVariant="primary"
         onConfirm={handleConfirmTerminar}

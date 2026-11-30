@@ -70,6 +70,9 @@ npx expo run:ios --device "iPhone 16 Pro (Yield Fit)"
 # Arrancar Metro con una cuenta de desarrollo que entra sola (solo variante de desarrollo;
 # en la línea de comandos, nunca en .env). La del seed es pública (server/scripts/seed.js).
 EXPO_PUBLIC_ENTRAR_COMO="dev@yieldfit.test desarrollo123" npx expo start --dev-client
+# Para abrir una pantalla concreta sin tocar nada, añade EXPO_PUBLIC_CAPTURA=<pantalla> al
+# arrancar Metro: rutinas, sesion (empieza la primera rutina si no hay sesión), pictograma,
+# registro o cuenta. Solo en la variante de desarrollo.
 # Abrir la app y sacar una captura
 xcrun simctl launch "iPhone 16 Pro (Yield Fit)" app.yieldfit.mobile.dev
 xcrun simctl io "iPhone 16 Pro (Yield Fit)" screenshot captura.png

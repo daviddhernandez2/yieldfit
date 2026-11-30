@@ -34,3 +34,11 @@ export const validarUrlApi = (url, variante) => {
   if (u.protocol !== 'https:') return { ok: false, motivo: 'En producción la API tiene que ir por https.' };
   return { ok: true, url: url.replace(/\/$/, '') };
 };
+
+// La API de producción (bloque 12, TestFlight): fija en el código y no en mobile/.env. Es pública
+// (la misma que usa la web), y así una compilación de producción no puede salir apuntando a la API
+// de casa por un .env olvidado.
+export const URL_API_PRODUCCION = 'https://api.yieldfit.app/api';
+
+// La URL que usa cada variante: la de producción, fija; la de desarrollo, la de mobile/.env.
+export const urlDeLaVariante = (variante, urlDelEnv) => (variante === 'produccion' ? URL_API_PRODUCCION : urlDelEnv);

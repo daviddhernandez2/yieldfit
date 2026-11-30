@@ -20,13 +20,19 @@ const permisoRedLocal = DESARROLLO
       NSLocalNetworkUsageDescription:
         'Solo en la versión de desarrollo: para conectar con el servidor de pruebas de tu red.',
     }
-  : {};
+  : {
+      // Producción: solo https. La plantilla de Expo deja NSAllowsLocalNetworking activado por su
+      // cuenta (para Metro); aquí se apaga explícitamente (comprobado en el Info.plist generado).
+      NSAppTransportSecurity: { NSAllowsArbitraryLoads: false, NSAllowsLocalNetworking: false },
+    };
 
 module.exports = {
   name: DESARROLLO ? 'Yield Fit (dev)' : 'Yield Fit',
   slug: 'yieldfit',
   scheme: 'yieldfit',
-  version: '0.1.0',
+  // Versión que ve el usuario (1.0.0 para TestFlight) y número de compilación: cada subida a App
+  // Store Connect necesita uno mayor que la anterior, aunque la versión no cambie.
+  version: '1.0.0',
   orientation: 'portrait',
   // La app es solo oscura, como la web (tema Premium).
   userInterfaceStyle: 'dark',
@@ -36,11 +42,19 @@ module.exports = {
     // porque el repo es público; Expo carga ese .env antes de leer este archivo. Sin él, hay que
     // elegir el equipo a mano en Xcode cada vez que se regenera la carpeta ios/.
     appleTeamId: process.env.APPLE_TEAM_ID,
+    buildNumber: '1',
     supportsTablet: false,
     // Español como idioma de la app: sin esto, lo que pinta el sistema dentro de ella (el selector de
     // fechas, los botones de los avisos, el permiso de notificaciones) sale en inglés aunque el
     // móvil esté en español.
-    infoPlist: { ...permisoRedLocal, CFBundleDevelopmentRegion: 'es', CFBundleLocalizations: ['es'] },
+    infoPlist: {
+      ...permisoRedLocal,
+      CFBundleDevelopmentRegion: 'es',
+      CFBundleLocalizations: ['es'],
+      // Cifrado: la app solo usa el de https del sistema, que está exento. Declararlo aquí evita
+      // que App Store Connect pregunte por la normativa de exportación en cada subida.
+      ITSAppUsesNonExemptEncryption: false,
+    },
   },
   android: {
     package: DESARROLLO ? 'app.yieldfit.mobile.dev' : 'app.yieldfit.mobile',

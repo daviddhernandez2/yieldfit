@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useActiveSession } from '@/hooks/useActiveSession.js';
 import { hayMiniSession } from '@/utils/barrasInferiores.js';
 import styles from '@/components/MiniSession/MiniSession.module.css';
-import { formatCronometro } from '@/utils/formato.js';
+import { formatCronometro } from '@compartido/formato.js';
 
 // Formatea segundos como MM:SS o HH:MM:SS según duración.
 // El mismo formato que el cronómetro de la sesión activa (utils/formato.js, bloque 11d).

@@ -1,4 +1,4 @@
-// Pruebas de los récords en el cliente. Ejecutar desde client/: node src/utils/records.test.js
+// Pruebas de compartido/records.js. Desde la raíz: node compartido/records.test.js
 import assert from 'node:assert/strict';
 import { listarNombres, recordsDeSesion } from './records.js';
 

@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { esRpeValido } from '../utils/esfuerzo.js';
+import { esRpeValido } from '../../compartido/esfuerzo.js';
 import { ORIGENES_IMPORTACION } from '../data/importacion.js';
 
 // Subschema más anidado: cada serie individual del ejercicio.

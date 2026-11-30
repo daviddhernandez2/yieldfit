@@ -23,7 +23,7 @@
 
 import { conectar, desconectar, ocultarCredenciales } from './lib/conexion.js';
 import { comprobarBackupReciente } from './lib/backupReciente.js';
-import { mejor1RMDeEjercicio } from '../utils/unaRM.js';
+import { mejor1RMDeEjercicio } from '../../compartido/unaRM.js';
 
 const SERVICIO_LLAVERO = 'yieldfit-reparacion';
 const TAMANO_LOTE = 500; // operaciones por bulkWrite

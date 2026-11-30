@@ -2,12 +2,8 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getWorkout } from '@/api/workouts.js';
 import { listExercises } from '@/api/exercises.js';
-import {
-  readActiveSession,
-  writeActiveSession,
-  clearActiveSession,
-  buildActiveSessionFromWorkout,
-} from '@/utils/activeSession.js';
+import { readActiveSession, writeActiveSession, clearActiveSession } from '@/utils/activeSession.js';
+import { buildActiveSessionFromWorkout } from '@compartido/sesionActiva.js';
 import { cargarOpciones, tipoDisponible } from '@/hooks/useOpcionesEjercicio.js';
 
 // Hook para arrancar una sesión de entrenamiento desde una rutina.

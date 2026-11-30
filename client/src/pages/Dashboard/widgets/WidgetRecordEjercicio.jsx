@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import { getRecordEjercicio } from '@/api/estadisticas.js';
 import MarcoWidget from '@/pages/Dashboard/widgets/MarcoWidget.jsx';
 import Cargando from '@/pages/Dashboard/widgets/Cargando.jsx';
-import { formatKg } from '@/utils/formato.js';
+import { formatKg } from '@compartido/formato.js';
 import styles from '@/pages/Dashboard/widgets/Widget.module.css';
 
 // Fecha corta con espacio que no se parte ("12 nov" no se separa en dos líneas).

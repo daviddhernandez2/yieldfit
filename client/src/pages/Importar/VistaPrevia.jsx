@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Button from '@/components/Button/Button.jsx';
-import { formatHora } from '@/utils/formato.js';
+import { formatHora } from '@compartido/formato.js';
 import { omitidos, paresQueSeJuntan, saltadasPorOmitir, sesionesAImportar, sinEmparejar } from '@/utils/importar.js';
 import styles from '@/pages/Importar/Importar.module.css';
 

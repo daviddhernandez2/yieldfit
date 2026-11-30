@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 import Session from '../models/Session.js';
 import Exercise from '../models/Exercise.js';
 import Workout from '../models/Workout.js';
-import { mejor1RMDeEjercicio } from '../utils/unaRM.js';
+import { mejor1RMDeEjercicio } from '../../compartido/unaRM.js';
 import { evaluarEjercicioEnSesion, recalcularRecords } from '../utils/records.js';
 import { zonaValida } from '../utils/zona.js';
 

@@ -1,5 +1,5 @@
-// Funciones puras para reordenar listas al arrastrar (bloque 9b). Sin React: se prueban con
-// node src/utils/orden.test.js (desde /client).
+// Funciones puras para reordenar listas al arrastrar (bloque 9b; en compartido/ desde el 12, para
+// la app móvil). Sin React: se prueban con node compartido/orden.test.js.
 
 // Copia de la lista con el elemento de la posición `desde` movido a `hasta`. Los demás se
 // desplazan para hacerle sitio: mover [A,B,C,D] de 0 a 2 da [B,C,A,D].

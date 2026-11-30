@@ -1,4 +1,4 @@
-// Pruebas de formato. Ejecutar desde client/: node src/utils/formato.test.js
+// Pruebas de compartido/formato.js. Desde la raíz: node compartido/formato.test.js
 import assert from 'node:assert/strict';
 import { formatConSigno, formatCronometro, formatDuracion, formatFechaRelativa, formatHace, formatKg, formatPorcentaje } from './formato.js';
 

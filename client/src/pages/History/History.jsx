@@ -3,11 +3,11 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { listSessions } from '@/api/sessions.js';
 import Button from '@/components/Button/Button.jsx';
 import Calendario from '@/components/Calendario/Calendario.jsx';
-import { formatDuracion } from '@/utils/formato.js';
+import { formatDuracion } from '@compartido/formato.js';
 import Esqueleto, { ZonaCarga } from '@/components/Esqueleto/Esqueleto.jsx';
 import MarcaPR from '@/components/MarcaPR/MarcaPR.jsx';
 import AvisoRecords from '@/components/AvisoRecords/AvisoRecords.jsx';
-import { listarNombres, recordsDeSesion } from '@/utils/records.js';
+import { listarNombres, recordsDeSesion } from '@compartido/records.js';
 import styles from '@/pages/History/History.module.css';
 
 // Formatea fecha + hora en el estilo del historial.

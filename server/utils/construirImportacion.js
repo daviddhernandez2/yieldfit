@@ -4,7 +4,7 @@
 // transacción. Pruebas en construirImportacion.test.js.
 
 import { derivarTracking } from '../models/Exercise.js';
-import { mejor1RMDeEjercicio } from './unaRM.js';
+import { mejor1RMDeEjercicio } from '../../compartido/unaRM.js';
 import { juntarNotas } from './importarStrong.js';
 import { normalizarNombre, trackingDe } from './emparejarStrong.js';
 

@@ -11,7 +11,7 @@ import { useAvisoSalir } from "@/hooks/useAvisoSalir.js";
 import { hayCambios } from "@/utils/cambios.js";
 import ExercisePicker from "@/components/ExercisePicker/ExercisePicker.jsx";
 import useOpcionesEjercicio from "@/hooks/useOpcionesEjercicio.js";
-import { contar } from "@/utils/activeSession.js";
+import { contar } from "@compartido/sesionActiva.js";
 import formulario from "@/styles/paginaFormulario.module.css";
 import styles from "@/pages/GroupForm/GroupForm.module.css";
 

@@ -1,6 +1,6 @@
 import BotonIcono from '@/components/BotonIcono/BotonIcono.jsx';
 import MarcaPR from '@/components/MarcaPR/MarcaPR.jsx';
-import { formatKg } from '@/utils/formato.js';
+import { formatKg } from '@compartido/formato.js';
 import styles from '@/components/AvisoRecords/AvisoRecords.module.css';
 
 // Aviso de récords al terminar un entreno (bloque 4b, DECISIONS 0051). Sale arriba del

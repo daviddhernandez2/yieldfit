@@ -9,9 +9,9 @@ import Miniatura from '@/components/Miniatura/Miniatura.jsx';
 import { elegirPictograma } from '@compartido/trazosPictograma.js';
 // formatDuracion es la de utils/formato.js: aquí había una copia sin el arreglo del 7b, y las
 // sesiones de Strong sin duración salían como "NaNh NaN min".
-import { formatKg, formatDuracion } from '@/utils/formato.js';
+import { formatKg, formatDuracion } from '@compartido/formato.js';
 import { useAuth } from '@/hooks/useAuth.js';
-import { seMuestra, valorEsfuerzo } from '@/utils/esfuerzo.js';
+import { seMuestra, valorEsfuerzo } from '@compartido/esfuerzo.js';
 import styles from '@/pages/SessionDetail/SessionDetail.module.css';
 
 // Formatea fecha + hora: "sábado, 16 de mayo de 2026 · 18:34".

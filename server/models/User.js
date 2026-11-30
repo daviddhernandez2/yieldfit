@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcrypt';
-import { ESFUERZO_POR_DEFECTO, VALORES_ESFUERZO } from '../utils/esfuerzo.js';
+import { ESFUERZO_POR_DEFECTO, VALORES_ESFUERZO } from '../../compartido/esfuerzo.js';
 
 const userSchema = new mongoose.Schema(
   {

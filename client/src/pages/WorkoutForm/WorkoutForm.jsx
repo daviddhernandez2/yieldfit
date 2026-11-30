@@ -16,7 +16,7 @@ import ExercisePicker from '@/components/ExercisePicker/ExercisePicker.jsx';
 import NombreEjercicio from '@/components/NombreEjercicio/NombreEjercicio.jsx';
 import SelectorPasos from '@/components/SelectorPasos/SelectorPasos.jsx';
 import ListaOrdenable, { Asa } from '@/components/ListaOrdenable/ListaOrdenable.jsx';
-import { moverElemento } from '@/utils/orden.js';
+import { moverElemento } from '@compartido/orden.js';
 import { minutosYSegundos, duracionHablada } from '@/utils/tiempo.js';
 import ConfirmDialog from '@/components/ConfirmDialog/ConfirmDialog.jsx';
 import { useAvisoSalir } from '@/hooks/useAvisoSalir.js';

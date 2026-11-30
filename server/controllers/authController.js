@@ -16,7 +16,7 @@ import { DURACION_RECUPERACION_MS, emitirRecuperacion, gastarRecuperacion } from
 import { enviarEmail } from '../utils/email.js';
 import { emailContrasenaCambiada, emailRecuperacion } from '../utils/emailsCuenta.js';
 import PasswordReset from '../models/PasswordReset.js';
-import { VALORES_ESFUERZO } from '../utils/esfuerzo.js';
+import { VALORES_ESFUERZO } from '../../compartido/esfuerzo.js';
 import { entregarRenovacion, leerRenovacion, retirarRenovacion } from '../utils/transporteRenovacion.js';
 
 // ---------------------------------------------------------------------------

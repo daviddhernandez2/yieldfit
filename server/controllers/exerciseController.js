@@ -4,7 +4,7 @@ import Workout from '../models/Workout.js';
 import Chart from '../models/Chart.js';
 import Dashboard from '../models/Dashboard.js';
 import EmparejamientoImport from '../models/EmparejamientoImport.js';
-import { OPCIONES_ESFUERZO, RPE } from '../utils/esfuerzo.js';
+import { OPCIONES_ESFUERZO, RPE } from '../../compartido/esfuerzo.js';
 
 // GET /api/exercises
 // Lista los ejercicios del usuario autenticado.

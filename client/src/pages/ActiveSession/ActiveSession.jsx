@@ -1,17 +1,9 @@
 import { useCallback, useState, useEffect, useReducer } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import {
-  readActiveSession,
-  writeActiveSession,
-  clearActiveSession,
-  ejerciciosBorradosConSeries,
-  serieAnterior,
-  avisoEjerciciosBorrados,
-  contar,
-} from "@/utils/activeSession.js";
+import { readActiveSession, writeActiveSession, clearActiveSession } from "@/utils/activeSession.js";
+import { ejerciciosBorradosConSeries, serieAnterior, avisoEjerciciosBorrados, contar, calcularResumen, construirEnvio, sesionReducer } from "@compartido/sesionActiva.js";
 import { createSession, getPreviousSets, getPreviousNote } from "@/api/sessions.js";
-import { recordsDeSesion } from "@/utils/records.js";
-import { sesionReducer } from "@/utils/activeSessionReducer.js";
+import { recordsDeSesion } from "@compartido/records.js";
 import { listExercises } from "@/api/exercises.js";
 import Button from "@/components/Button/Button.jsx";
 import DeleteButton from "@/components/DeleteButton/DeleteButton.jsx";
@@ -20,14 +12,14 @@ import Proximamente from "@/components/Proximamente/Proximamente.jsx";
 import NombreEjercicio from "@/components/NombreEjercicio/NombreEjercicio.jsx";
 import PictogramaEjercicio from "@/components/PictogramaEjercicio/PictogramaEjercicio.jsx";
 import ListaOrdenable, { Asa } from "@/components/ListaOrdenable/ListaOrdenable.jsx";
-import { indiceTrasMover } from "@/utils/orden.js";
+import { indiceTrasMover } from "@compartido/orden.js";
 import useOpcionesEjercicio from "@/hooks/useOpcionesEjercicio.js";
 import styles from "@/pages/ActiveSession/ActiveSession.module.css";
-import { formatCronometro, formatFechaRelativa } from "@/utils/formato.js";
+import { formatCronometro, formatFechaRelativa } from "@compartido/formato.js";
 import AreaTexto from "@/components/AreaTexto/AreaTexto.jsx";
 import EsfuerzoSerie from "@/pages/ActiveSession/EsfuerzoSerie.jsx";
 import { useAuth } from "@/hooks/useAuth.js";
-import { seMuestra } from "@/utils/esfuerzo.js";
+import { seMuestra } from "@compartido/esfuerzo.js";
 
 // Formatea segundos como MM:SS. Sigue creciendo pasada la hora (65:30).
 // Cronómetro y descanso: "07:05", y desde la hora "1:30:05" (utils/formato.js, bloque 11d).
@@ -306,31 +298,8 @@ export default function ActiveSession() {
   const handleConfirmTerminar = async () => {
     setSubmitting(true);
     try {
-      const payload = {
-        nombre: session.nombre,
-        workoutId: session.workoutId,
-        fecha: new Date(session.startTime).toISOString(),
-        duracionSegundos: elapsedSeconds,
-        // Vacía o solo espacios: no se envía (el servidor tampoco la guardaría).
-        notas: session.notas?.trim() || undefined,
-        ejercicios: session.ejercicios
-          .filter((ej) => ej.sets.some((s) => s.completada))
-          .filter((ej) => !idsBorrados.has(ej.exerciseId))
-          .map((ej) => ({
-            exerciseId: ej.exerciseId,
-            sets: ej.sets
-              .map((s, idx) => ({
-                numeroSerie: idx + 1,
-                peso: Number(s.peso) || 0,
-                reps: Number(s.reps) || 0,
-                // Solo si se eligió (bloque 5c): vacío no se envía y el servidor no guarda nada.
-                ...(s.rpe != null && { rpe: s.rpe }),
-                completada: s.completada,
-              }))
-              .filter((s) => s.completada)
-              .map(({ completada, ...resto }) => resto),
-          })),
-      };
+      // Lo que se envía, igual que en la app móvil (compartido/sesionActiva.js).
+      const payload = construirEnvio(session, { idsBorrados, ahora: Date.now() });
 
       const { data } = await createSession(payload);
       clearActiveSession();
@@ -766,17 +735,4 @@ function SetRow({
       )}
     </>
   );
-}
-
-function calcularResumen(session) {
-  let ejerciciosCompletados = 0;
-  let setsCompletados = 0;
-  for (const ej of session.ejercicios) {
-    const completadosEjercicio = ej.sets.filter((s) => s.completada).length;
-    if (completadosEjercicio > 0) {
-      ejerciciosCompletados += 1;
-      setsCompletados += completadosEjercicio;
-    }
-  }
-  return { ejerciciosCompletados, setsCompletados };
 }

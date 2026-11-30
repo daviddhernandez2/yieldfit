@@ -1,5 +1,6 @@
 // Formato de cifras en español (coma decimal), compartido por las tarjetas de progreso y las
-// métricas del Dashboard (bloque 9c). Funciones puras: prueba en formato.test.js.
+// métricas del Dashboard (bloque 9c); en compartido/ desde el 12, también para la app móvil.
+// Funciones puras: prueba en formato.test.js.
 
 // Número con un decimal y signo + si es positivo: 3.14 → "+3,1"; -2 → "-2"; 0 → "0".
 export const formatConSigno = (n) => {

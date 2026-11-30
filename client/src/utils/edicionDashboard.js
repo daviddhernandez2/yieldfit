@@ -6,7 +6,8 @@
 // maxWidgets) las vuelve a comprobar el servidor al guardar: aquí solo se evita ofrecer lo que
 // él rechazaría.
 
-import { moverElemento } from './orden.js';
+// Ruta relativa y no @compartido: así la prueba de este archivo también funciona con node.
+import { moverElemento } from '../../../compartido/orden.js';
 
 // Los widgets nuevos aún no tienen _id (lo pone el servidor al guardar). Mientras se edita
 // llevan uno provisional con este prefijo, para que React y el arrastre los distingan; se quita

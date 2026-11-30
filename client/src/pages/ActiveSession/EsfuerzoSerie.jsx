@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { formatEsfuerzo, valorEsfuerzo, valoresEsfuerzo } from '@/utils/esfuerzo.js';
+import { formatEsfuerzo, valorEsfuerzo, valoresEsfuerzo } from '@compartido/esfuerzo.js';
 import styles from '@/pages/ActiveSession/ActiveSession.module.css';
 
 // Esfuerzo de una serie en la sesión activa (bloque 5c, tarjeta Esfuerzo del design system).

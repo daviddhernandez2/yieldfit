@@ -1,6 +1,6 @@
 import { useId, useMemo } from 'react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
-import { formatPorcentaje } from '@/utils/formato.js';
+import { formatPorcentaje } from '@compartido/formato.js';
 import styles from '@/components/GraficaProgreso/GraficaProgreso.module.css';
 
 // Línea del progreso de un grupo (índice base 100, bloque 4): la del grupo de progreso, sacada

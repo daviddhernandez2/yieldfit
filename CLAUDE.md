@@ -121,16 +121,21 @@ npm run lint     # oxlint
 ## Estructura
 
 ```
-compartido/     # código común a web, API y app móvil (bloque 10): pictogramas.js (datos) y
-                # trazosPictograma.js; ESM propio (package.json) y alias @compartido en Vite.
+compartido/     # código común a web, API y app móvil, con sus pruebas (bloques 10 y 12): pictogramas,
+                # iconos, tokens, sesionActiva.js (empezar, reducer, resumen, envío), formato,
+                # esfuerzo, unaRM (Epley), records, opciones, registro y actividad (racha). ESM propio
+                # y alias @compartido en Vite y Metro. Si la web y la app hacen lo mismo, va aquí.
                 # Render solo despliega si cambia server/** o compartido/** (docs/operaciones.md)
+mobile/         # app iOS con Expo (bloque 12; docs/bloques/12-app-movil.md): app/ (pantallas, Expo
+                # Router), src/api (modo móvil de la auth), src/sesion (sesión en curso y guardado
+                # con reintento), src/descanso (Live Activity y aviso), src/widget (Racha)
 client/src/
   api/          # una capa por recurso (auth, exercises, workouts, sessions) sobre client.js (axios)
   components/   # componentes reutilizables: Carpeta/Componente.jsx + Componente.module.css
   pages/        # una carpeta por vista; todas cargadas con lazy() en App.jsx
   context/      # AuthContext
   hooks/        # useAuth, useActiveSession, useStartSession, useInView, useVistaAmpliada (10)
-  utils/        # activeSession.js (localStorage), wakingUp.js (arranque en frío), borradoEjercicio.js, records.js, importar.js (7b)
+  utils/        # activeSession.js (localStorage; lo demás de la sesión, en compartido/), wakingUp.js, borradoEjercicio.js, importar.js (7b)
   styles/       # variables.css — tokens de diseño
 server/
   models/       # User, Exercise, Workout, Session, Chart, Dashboard, EmparejamientoImport (7b)
@@ -139,7 +144,7 @@ server/
   middlewares/  # requireAuth, notFoundHandler, errorHandler
   data/         # exercisePresets.js (ejercicios clonados al registrarse), catalogoWidgets.js (9d),
                 # importacion.js y equivalenciasStrong.js (7b)
-  utils/        # jwt.js, presets.js (clonado de presets), unaRM.js (Epley), progreso.js (+ .test.js);
+  utils/        # jwt.js, presets.js (clonado de presets), progreso.js (+ .test.js); el 1RM, en compartido/unaRM.js;
                 # importación de Strong (7b): importarStrong, emparejarStrong, vistaPreviaStrong,
                 # construirImportacion, operacionPesada y zona (fechaLocalAUtc)
   scripts/      # seed.js (datos de desarrollo), backup.sh, restore-test.sh, diagnostico-borrados.js y reparar-borrados.js;
@@ -163,7 +168,7 @@ Import alias en cliente: `@` → `client/src`.
   Índice `{ userId: 1, fecha: -1 }`. El progreso lo calcula `GET /api/progress` (0026) y el
   historial se pagina por cursor (0027). Récords personales (0051): `esPR` y `prAnterior` en el
   ejercicio de la sesión que batió la marca; se marcan al guardar y se recalculan al borrar.
-  Esfuerzo (0056): solo `rpe` por serie (1–10, pasos de 0,5; rango en `server/utils/esfuerzo.js`);
+  Esfuerzo (0056): solo `rpe` por serie (1–10, pasos de 0,5; rango en `compartido/esfuerzo.js`);
   el RIR (10 − RPE) solo se muestra. No cambia el 1RM ni los récords.
   Importadas (0057): `importacion { origen, clave, lote }`, con índice único parcial (sin
   duplicados) y otro parcial por lote, que se consulta con `{ $eq: lote, $type: 'objectId' }`.

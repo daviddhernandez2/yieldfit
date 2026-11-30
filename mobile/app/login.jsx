@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
 import Campo from '@/componentes/Campo.jsx';
 import BotonPrimario from '@/componentes/BotonPrimario.jsx';
 import { configApi } from '@/api/config.js';
+import { api } from '@/api/sesion.js';
 import { tokens, fuente, fuenteMono } from '@/tema/index.js';
 
-// Inicio de sesión (bloque 12a, paso 1). De momento solo la pantalla: entrar llega en el paso 2,
-// con la auth nativa en el servidor. Abajo, en la variante de desarrollo, una línea dice si la app
-// llega a la API de tu red de casa: es la prueba de que el permiso de red local de iOS funciona.
+// Inicio de sesión (bloque 12a). Entra con el modo móvil de la auth (src/api/clienteApi.js): el
+// token de renovación queda en el almacenamiento seguro del móvil. Abajo, en la variante de
+// desarrollo, una línea dice si la app llega a la API de tu red de casa: es la prueba de que el
+// permiso de red local de iOS funciona.
 
 // Pregunta a /api/health (sin auth ni base de datos) si el servidor responde, con 8 s de límite.
 const comprobarServidor = async (url) => {
@@ -28,6 +31,22 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [servidor, setServidor] = useState('comprobando…');
+  const [error, setError] = useState('');
+  const [entrando, setEntrando] = useState(false);
+
+  const entrar = async () => {
+    setError('');
+    setEntrando(true);
+    try {
+      const r = await api.iniciarSesion(email.trim(), password);
+      if (r.ok) router.replace('/inicio');
+      else setError(r.mensaje);
+    } catch {
+      setError('No se puede conectar con el servidor.');
+    } finally {
+      setEntrando(false);
+    }
+  };
 
   useEffect(() => {
     comprobarServidor(configApi.url).then(setServidor);
@@ -56,7 +75,8 @@ export default function Login() {
             autoComplete="current-password"
             textContentType="password"
           />
-          <BotonPrimario texto="Entrar" desactivado />
+          {error ? <Text style={estilos.error} accessibilityRole="alert">{error}</Text> : null}
+          <BotonPrimario texto={entrando ? 'Entrando…' : 'Entrar'} onPress={entrar} desactivado={entrando || !email || !password} />
         </View>
         {configApi.variante === 'desarrollo' && (
           <Text style={estilos.servidor}>
@@ -74,5 +94,6 @@ const estilos = StyleSheet.create({
   titulo: { ...fuente(tokens.peso.bold), fontSize: tokens.letra['2xl'], letterSpacing: -0.4, color: tokens.color.text },
   subtitulo: { ...fuente(), fontSize: tokens.letra.base, color: tokens.color.textMuted },
   formulario: { gap: tokens.espacio.md, marginTop: tokens.espacio.lg },
+  error: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.error },
   servidor: { ...fuenteMono, fontSize: tokens.letra.xs, color: tokens.color.textMuted, marginTop: tokens.espacio.xl },
 });

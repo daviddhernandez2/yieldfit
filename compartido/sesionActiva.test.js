@@ -1,8 +1,8 @@
-// Pruebas de sesionReducer (activeSessionReducer.js). Sin dependencias: desde /client,
-//   node src/utils/activeSessionReducer.test.js
+// Pruebas de compartido/sesionActiva.js. Sin dependencias: desde la raíz,
+//   node compartido/sesionActiva.test.js
 // Repetirlas siempre que se cambie el reducer.
 
-import { sesionReducer, seriesAlReemplazar } from './activeSessionReducer.js';
+import { sesionReducer, seriesAlReemplazar, construirEnvio, calcularResumen, buildActiveSessionFromWorkout, prepararSesion, accionReemplazar, accionAñadir } from './sesionActiva.js';
 
 let fallos = 0;
 const ok = (desc, real, esperado) => {
@@ -167,6 +167,54 @@ ok('mover: misma forma que en localStorage', claves(JSON.parse(JSON.stringify(s)
 let error = '';
 try { sesionReducer(base, { type: 'inventada' }); } catch (e) { error = e.message; }
 ok('acción desconocida: error explícito', error, 'Acción desconocida en sesionReducer: inventada');
+
+// --- Bloque 12: construir, resumen y envío (compartidos con la app móvil) ---
+{
+  let n = 0;
+  const rutina = { _id: 'w1', nombre: 'Empuje', ejercicios: [{ exerciseId: 'e1', numSeries: 2, descansoSegundos: 90 }, { exerciseId: { _id: 'e2', nombre: 'Cinta' }, numSeries: 3, descansoSegundos: 0 }] };
+  const sesion = buildActiveSessionFromWorkout(rutina, new Map([['e1', 'Press banca']]), new Set(['e2']), new Map([['e1', { grupoMuscular: 'pecho', tipo: 'barra', presetId: 'press-banca' }]]), () => `id${++n}`);
+  ok('construir: ids del que los crea (la app no tiene crypto.randomUUID)', sesion.ejercicios[0].sets.map((x) => x.id), ['id1', 'id2']);
+  ok('construir: nombre del mapa o del populate, y bloqueado sin series', [sesion.ejercicios[0].exerciseNombre, sesion.ejercicios[1].exerciseNombre, sesion.ejercicios[1].sets.length], ['Press banca', 'Cinta', 0]);
+  ok('construir: pictograma y grupo', [sesion.ejercicios[0].presetId, sesion.ejercicios[0].grupoMuscular], ['press-banca', 'pecho']);
+
+  const hecha = {
+    ...sesion,
+    startTime: Date.UTC(2026, 11, 1, 18, 0),
+    notas: '  ',
+    ejercicios: [
+      { ...sesion.ejercicios[0], sets: [{ id: 'a', peso: '82,5', reps: '5', rpe: 8, completada: true }, { id: 'b', peso: '80', reps: '5', completada: false }] },
+      { exerciseId: 'e3', exerciseNombre: 'Borrado', sets: [{ id: 'c', peso: '10', reps: '10', completada: true }] },
+    ],
+  };
+  ok('resumen: ejercicios y series hechas', calcularResumen(hecha), { ejerciciosCompletados: 2, setsCompletados: 2 });
+  const envio = construirEnvio(hecha, { idsBorrados: new Set(['e3']), ahora: Date.UTC(2026, 11, 1, 19, 2) });
+  ok('envío: solo series hechas, sin los borrados, peso con coma del teclado del móvil', envio.ejercicios, [{ exerciseId: 'e1', sets: [{ numeroSerie: 1, peso: 82.5, reps: 5, rpe: 8 }] }]);
+  ok('envío: duración, fecha y notas vacías fuera', [envio.duracionSegundos, envio.fecha, envio.notas], [3720, '2026-12-01T18:00:00.000Z', undefined]);
+}
+
+// --- Empezar una rutina (prepararSesion, web y app) ---
+{
+  const opciones = { tipos: [{ value: 'Barra' }, { value: 'Cardio', disponible: false }] };
+  const catalogo = [{ _id: 'e1', nombre: 'Press', tipo: 'Barra' }, { _id: 'e2', nombre: 'Cinta', tipo: 'Cardio' }];
+  const rutina = (ids) => ({ _id: 'w', nombre: 'R', ejercicios: ids.map((id) => ({ exerciseId: id, numSeries: 1, descansoSegundos: 60 })) });
+  const crearId = () => 'x';
+  ok('ejercicio borrado: se descarta sin aviso', prepararSesion({ workout: rutina(['e1', 'borrado']), catalogo, opciones, crearId }).sesion.ejercicios.map((e) => e.exerciseId), ['e1']);
+  ok('sin ninguno disponible: error', prepararSesion({ workout: rutina(['borrado']), catalogo, opciones, crearId }).error, 'Esta rutina no tiene ejercicios disponibles. Edítala para añadir alguno.');
+  ok('solo cardio: error', prepararSesion({ workout: rutina(['e2']), catalogo, opciones, crearId }).error, 'Esta rutina solo tiene ejercicios de cardio, que estarán disponibles próximamente.');
+  ok('cardio junto a otros: entra bloqueado', prepararSesion({ workout: rutina(['e1', 'e2']), catalogo, opciones, crearId }).sesion.ejercicios.map((e) => e.bloqueado), [false, true]);
+}
+
+// --- Reemplazar y añadir desde el catálogo (web y app) ---
+{
+  let n = 0;
+  const crearId = () => `n${++n}`;
+  const sesion = { ejercicios: [{ exerciseId: 'e1', exerciseNombre: 'A', descansoSegundos: 120, sets: [{ id: 'a' }, { id: 'b' }] }] };
+  const nuevo = { _id: 'e9', nombre: 'Remo', grupoMuscular: 'espalda', tipo: 'Barra', presetId: 'remo-barra' };
+  const reemplazada = sesionReducer(sesion, accionReemplazar(sesion, 0, nuevo, crearId));
+  ok('reemplazar: mismas series y descanso, con su pictograma', [reemplazada.ejercicios[0].sets.map((s) => s.id), reemplazada.ejercicios[0].descansoSegundos, reemplazada.ejercicios[0].presetId], [['n1', 'n2'], 120, 'remo-barra']);
+  const añadida = sesionReducer(sesion, accionAñadir([nuevo], crearId));
+  ok('añadir: al final, 3 series y 90 s por defecto', [añadida.ejercicios.length, añadida.ejercicios[1].sets.length, añadida.ejercicios[1].descansoSegundos], [2, 3, 90]);
+}
 
 console.log(fallos === 0 ? '\nTODO CORRECTO' : `\n${fallos} FALLOS`);
 if (fallos > 0) process.exitCode = 1;

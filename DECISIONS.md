@@ -2192,3 +2192,35 @@ manual por ahora porque el proyecto es pequeño (una copia al mes). Procedimient
 con copias que el portátil ya rotó, que habría que borrar). Revisarlo (copia automática) si crece
 el número de usuarios. La nota de privacidad dice que hay una copia en un dispositivo privado de
 David con las mismas 3 últimas.
+
+## 0062 — App móvil: viable con Expo en iOS; Android en un bloque aparte
+
+Fecha: 2026-11-30 · Estado: vigente · Bloque: 12a · Desarrolla: 0058
+
+**Contexto:** la 0058 eligió React Native con Expo para la app móvil. El 12a tenía que demostrar,
+antes del 12, que las piezas difíciles funcionan en un móvil de verdad: sesión segura, pictogramas
+compartidos, descanso con el móvil bloqueado y widget.
+
+**Decisión:** la app es viable en iOS y el bloque 12 se hace **primero en iOS**. Piezas que quedan:
+- `mobile/` en este repo, con *development build* (no Expo Go) y Metro leyendo `compartido/`.
+- Auth en **modo móvil**: cabecera `X-Cliente: movil` sin `Origin` y en cualquier método salvo
+  GET/HEAD; el token de renovación va en el cuerpo y se guarda en el Keychain
+  (`expo-secure-store`). Rotación, detección de reutilización y límites, iguales que en la web;
+  `/refresh` limitado a 60 por minuto por IP.
+- Tokens del design system generados desde `compartido/tokens.json`, nunca a mano.
+- Descanso: la app no cuenta el tiempo; le da al sistema la hora de fin (Live Activity con
+  `expo-widgets` y aviso con `expo-notifications`). El permiso se pide al empezar el primer
+  descanso, con una frase que explica para qué.
+- Widget Racha con `expo-widgets` y *App Group*, con los textos de la web desde `compartido/`.
+- **Android pasa al bloque 12b** (decisión de David): no hay Android físico y el iPhone va
+  primero. Queda hecho el permiso de alarmas exactas (`SCHEDULE_EXACT_ALARM`, no
+  `USE_EXACT_ALARM`); faltan el módulo de Kotlin de la cuenta atrás, el widget y las pruebas.
+
+**Alternativas descartadas:** Expo Go (no admite Live Activities ni widgets); repo aparte para la
+app (duplicaría `compartido/`); `USE_EXACT_ALARM` (Google Play lo reserva a apps de alarma o
+calendario); hacer Android a la vez (sin móvil para probarlo, retrasaría iOS).
+
+**Consecuencias:** Google Play pide 12 probadores durante 14 días antes de publicar, que empiezan
+con la primera versión del 12b: Android saldrá después que iOS. Detalle e informe en
+`docs/bloques/12a-app-movil.md`.
+

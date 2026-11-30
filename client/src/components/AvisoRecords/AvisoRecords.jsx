@@ -1,6 +1,6 @@
 import BotonIcono from '@/components/BotonIcono/BotonIcono.jsx';
 import MarcaPR from '@/components/MarcaPR/MarcaPR.jsx';
-import { formatKg } from '@/utils/formato.js';
+import { formatKg } from '@compartido/formato.js';
 import styles from '@/components/AvisoRecords/AvisoRecords.module.css';
 
 // Aviso de récords al terminar un entreno (bloque 4b, DECISIONS 0051). Sale arriba del
@@ -8,7 +8,7 @@ import styles from '@/components/AvisoRecords/AvisoRecords.module.css';
 // se queda hasta que se cierra o se sale de la página. Solo presenta.
 //
 // Props:
-//   - records: [{ exerciseId, nombre, anterior, nuevo }] (utils/records.js), al menos uno.
+//   - records: [{ exerciseId, nombre, anterior, nuevo }] (compartido/records.js), al menos uno.
 //   - onCerrar(): quitar el aviso.
 export default function AvisoRecords({ records, onCerrar }) {
   const titulo =

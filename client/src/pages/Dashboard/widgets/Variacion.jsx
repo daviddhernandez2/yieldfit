@@ -1,4 +1,4 @@
-import { formatConSigno } from '@/utils/formato.js';
+import { formatConSigno } from '@compartido/formato.js';
 import styles from '@/pages/Dashboard/widgets/Widget.module.css';
 
 // Un % con flecha y signo, como en bolsa (design system: ↗ sube, ↘ baja; nunca solo el color).

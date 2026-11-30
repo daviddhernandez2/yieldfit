@@ -233,6 +233,6 @@ No se arregla sin pedirlo, pero se tiene en cuenta y se avisa si un bloque la to
   prioridad ahora** (decisión de David, 2026-11-30).
 - **Copias de funciones de formato en las páginas:** `formatFecha` en History, SessionDetail y
   Profile; `formatFecha` en UsuariosAdmin y `formatFechaHora` en ReportesAdmin; `fechaCorta` en
-  WidgetRecordEjercicio y `fecha` en WidgetFrecuencia y WidgetRacha. Llevarlas a `utils/formato.js`.
+  WidgetRecordEjercicio y `fecha` en WidgetFrecuencia y WidgetRacha. Llevarlas a `compartido/formato.js`.
 - `Dither.jsx`: `useFrame` incompleto (solo actualiza el tiempo; las props no reaccionan tras
   montar y `prevColor` no se usa). Solo en la web (la portada); sin bloque asignado.

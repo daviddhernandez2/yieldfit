@@ -1,24 +1,44 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, AppState, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { pictogramaDeRutina } from '@compartido/trazosPictograma.js';
+import { formatCronometro, formatKg } from '@compartido/formato.js';
 import Miniatura from '@/componentes/Miniatura.jsx';
 import Icono from '@/componentes/Icono.jsx';
+import BotonIcono from '@/componentes/BotonIcono.jsx';
+import BotonSecundario from '@/componentes/BotonSecundario.jsx';
 import { api } from '@/api/sesion.js';
-import { tokens, fuente } from '@/tema/index.js';
+import { guardado } from '@/sesion/index.js';
+import { empezarRutina } from '@/sesion/empezar.js';
+import { descanso } from '@/descanso/index.js';
+import Reloj from '@/sesion/Reloj.jsx';
+import { actualizarWidget } from '@/widget/index.js';
+import { tokens, fuente, fuenteMono } from '@/tema/index.js';
 
-// Lista de rutinas (bloque 12a, paso 3): la de la web (pages/Workouts) con la Miniatura de cada
-// rutina. Prueba que la app lee la API con la sesión del paso 2 y dibuja los pictogramas con los
-// mismos datos de compartido/. Tocar una rutina (empezar a entrenar) llega en el 12; en el 12a, abre
-// la pantalla de prueba del descanso con el móvil bloqueado (paso 4).
-//
-// Tarjeta como en la web y la tarjeta Miniatura: radius-lg con relleno space-md, así la Miniatura
-// de 48 (radius-sm) es concéntrica con ella. Sin icono, la Miniatura vacía (icono "entrenar").
+// Entrenamiento (bloque 12): la lista de rutinas con su Miniatura. Tocar una la empieza.
+//   - Si ya hay una sesión en curso, arriba sale para continuarla (como la MiniSession de la web),
+//     y empezar otra pregunta antes de descartarla.
+//   - Si quedó una sesión sin guardar por falta de cobertura, un aviso dice que se guardará sola y
+//     se reintenta al abrir, al volver a la app y cada 30 s mientras esta pantalla esté abierta.
+//   - Al volver de guardar, el aviso de récords (los marca el servidor).
+// La racha del widget se pone al día al abrir y al volver a primer plano.
+
+const REINTENTO_MS = 30_000;
 
 export default function Rutinas() {
+  const params = useLocalSearchParams();
   const [rutinas, setRutinas] = useState(null);
   const [error, setError] = useState('');
+  const [enCurso, setEnCurso] = useState(null); // { sesion, pendiente? } o null
+  const [empezando, setEmpezando] = useState(null);
+  const [aviso, setAviso] = useState(() => avisoDeParams(params));
+  // Al volver de guardar una sesión, esta pantalla ya existía: el aviso llega en los parámetros
+  // (con la hora, para que dos guardados seguidos cuenten como cambios distintos).
+  useEffect(() => {
+    if (params.guardada || params.pendiente) setAviso(avisoDeParams(params));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.guardada, params.pendiente]);
 
   const cargar = useCallback(async () => {
     setError('');
@@ -32,30 +52,111 @@ export default function Rutinas() {
     }
   }, []);
 
+  // Sesión en curso o pendiente, y reintento de la pendiente.
+  const revisarSesion = useCallback(async () => {
+    const g = await guardado.leer();
+    if (g?.pendiente) {
+      const r = await guardado.reintentar();
+      if (r.estado === 'guardada') {
+        actualizarWidget(api);
+        setAviso({ tipo: 'guardada', records: [] });
+      } else if (r.estado === 'error') {
+        setAviso({ tipo: 'error', texto: r.mensaje });
+      }
+    }
+    setEnCurso(await guardado.leer());
+  }, []);
+
   useEffect(() => {
     cargar();
   }, [cargar]);
 
-  const salir = async () => {
-    await api.cerrarSesion().catch(() => {});
-    router.replace('/login');
+  useFocusEffect(
+    useCallback(() => {
+      revisarSesion();
+    }, [revisarSesion])
+  );
+
+  useEffect(() => {
+    actualizarWidget(api);
+    const sub = AppState.addEventListener('change', (estado) => {
+      if (estado !== 'active') return;
+      actualizarWidget(api);
+      revisarSesion();
+    });
+    return () => sub.remove();
+  }, [revisarSesion]);
+
+  // Mientras haya una pendiente, se reintenta cada 30 s.
+  useEffect(() => {
+    if (!enCurso?.pendiente) return undefined;
+    const t = setInterval(revisarSesion, REINTENTO_MS);
+    return () => clearInterval(t);
+  }, [enCurso?.pendiente, revisarSesion]);
+
+  const empezar = async (rutina) => {
+    setEmpezando(rutina._id);
+    const r = await empezarRutina(rutina._id);
+    setEmpezando(null);
+    if (r.error) return Alert.alert('No se pudo empezar', r.error);
+    router.push('/sesion');
   };
+
+  const tocarRutina = (rutina) => {
+    if (enCurso?.pendiente) {
+      return Alert.alert('Hay una sesión sin guardar', 'Espera a que se guarde la anterior (se guardará sola cuando haya cobertura).');
+    }
+    if (!enCurso?.sesion) return empezar(rutina);
+    Alert.alert('Ya tienes una sesión en curso', `«${enCurso.sesion.nombre}» sigue abierta. ¿Qué quieres hacer?`, [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Continuar la actual', onPress: () => router.push('/sesion') },
+      {
+        text: `Descartarla y empezar «${rutina.nombre}»`,
+        style: 'destructive',
+        onPress: async () => {
+          await guardado.olvidar();
+          await descanso.terminar();
+          empezar(rutina);
+        },
+      },
+    ]);
+  };
+
+  const cabecera = (
+    <View style={estilos.encabezado}>
+      {aviso ? <Aviso aviso={aviso} onCerrar={() => setAviso(null)} /> : null}
+      {enCurso?.pendiente ? (
+        <View style={estilos.pendiente} accessibilityRole="alert">
+          <Text style={estilos.pendienteTitulo}>Sesión sin guardar: {enCurso.sesion.nombre}</Text>
+          <Text style={estilos.pendienteTexto}>No había cobertura. Está a salvo en el móvil y se guardará sola en cuanto haya conexión.</Text>
+          <View style={estilos.fila}>
+            <BotonSecundario texto="Reintentar ahora" onPress={revisarSesion} />
+          </View>
+        </View>
+      ) : enCurso?.sesion ? (
+        <Pressable onPress={() => router.push('/sesion')} accessibilityRole="button" accessibilityLabel={`Sesión en curso: ${enCurso.sesion.nombre}. Continuar`} style={({ pressed }) => [estilos.enCurso, pressed && estilos.pulsada]}>
+          <View style={estilos.flex}>
+            <Text style={estilos.enCursoEtiqueta}>Sesión en curso</Text>
+            <Text style={estilos.nombre} numberOfLines={1}>{enCurso.sesion.nombre}</Text>
+          </View>
+          <Reloj>{(ahora) => <Text style={estilos.crono}>{formatCronometro((ahora - enCurso.sesion.startTime) / 1000)}</Text>}</Reloj>
+          <Icono nombre="adelante" tam={20} color={tokens.color.accent} />
+        </Pressable>
+      ) : null}
+    </View>
+  );
 
   return (
     <SafeAreaView style={estilos.pantalla} edges={['top', 'left', 'right']}>
       <View style={estilos.cabecera}>
         <Text style={estilos.titulo} accessibilityRole="header">Entrenamiento</Text>
-        <Pressable onPress={salir} accessibilityRole="button" style={estilos.salir} hitSlop={8}>
-          <Text style={estilos.salirTexto}>Cerrar sesión</Text>
-        </Pressable>
+        <BotonIcono icono="perfil" etiqueta="Cuenta" onPress={() => router.push('/cuenta')} />
       </View>
 
       {error ? (
-        <View style={estilos.aviso}>
+        <View style={estilos.errorCaja}>
           <Text style={estilos.error} accessibilityRole="alert">{error}</Text>
-          <Pressable onPress={cargar} accessibilityRole="button" style={estilos.salir}>
-            <Text style={estilos.salirTexto}>Reintentar</Text>
-          </Pressable>
+          <BotonSecundario texto="Reintentar" onPress={cargar} />
         </View>
       ) : rutinas === null ? (
         <ActivityIndicator style={estilos.cargando} color={tokens.color.accent} accessibilityLabel="Cargando tus rutinas" />
@@ -64,17 +165,22 @@ export default function Rutinas() {
           data={rutinas}
           keyExtractor={(r) => r._id}
           contentContainerStyle={estilos.lista}
+          ListHeaderComponent={cabecera}
           ListEmptyComponent={<Text style={estilos.vacio}>Aún no tienes rutinas. Créalas en la web.</Text>}
           renderItem={({ item }) => (
             <Pressable
               style={({ pressed }) => [estilos.tarjeta, pressed && estilos.pulsada]}
-              onPress={() => router.push({ pathname: '/descanso', params: { rutina: item.nombre } })}
+              onPress={() => tocarRutina(item)}
+              disabled={empezando !== null}
               accessibilityRole="button"
-              accessibilityLabel={`${item.nombre}: probar el descanso`}
+              accessibilityLabel={`Empezar ${item.nombre}`}
             >
               <Miniatura id={pictogramaDeRutina(item.icono)} tam={48} />
-              <Text style={estilos.nombre} numberOfLines={1}>{item.nombre}</Text>
-              <Icono nombre="adelante" tam={20} />
+              <View style={estilos.flex}>
+                <Text style={estilos.nombre} numberOfLines={1}>{item.nombre}</Text>
+                <Text style={estilos.detalle}>{item.ejercicios.length} {item.ejercicios.length === 1 ? 'ejercicio' : 'ejercicios'}</Text>
+              </View>
+              {empezando === item._id ? <ActivityIndicator color={tokens.color.accent} /> : <Icono nombre="adelante" tam={20} />}
             </Pressable>
           )}
         />
@@ -83,12 +189,52 @@ export default function Rutinas() {
   );
 }
 
+// El aviso que llega de la sesión al guardarla (params de la navegación).
+const avisoDeParams = (params) => {
+  if (params.pendiente) return { tipo: 'pendiente' };
+  if (params.guardada) {
+    let records = [];
+    try {
+      records = JSON.parse(params.records ?? '[]');
+    } catch {
+      records = [];
+    }
+    return { tipo: 'guardada', records };
+  }
+  return null;
+};
+
+function Aviso({ aviso, onCerrar }) {
+  if (aviso.tipo === 'pendiente') return null; // lo cuenta el recuadro de la sesión sin guardar
+  let titulo;
+  let texto = null;
+  if (aviso.tipo === 'guardada') {
+    const n = aviso.records.length;
+    titulo = n === 0 ? 'Sesión guardada' : n === 1 ? '¡Nuevo récord!' : `¡${n} récords nuevos!`;
+    texto = aviso.records.map((r) => `${r.nombre}: ${r.anterior != null ? `${formatKg(r.anterior)} → ` : ''}${formatKg(r.nuevo)} kg (1RM estimado)`).join('\n') || null;
+  } else {
+    titulo = 'No se pudo guardar la sesión';
+    texto = `${aviso.texto} La sesión sigue en curso: ábrela para revisarla.`;
+  }
+  const esError = aviso.tipo === 'error';
+  return (
+    <View style={[estilos.aviso, esError && estilos.avisoError]} accessibilityRole="alert">
+      <View style={estilos.flex}>
+        <Text style={[estilos.avisoTitulo, esError && estilos.avisoTituloError]}>{titulo}</Text>
+        {texto ? <Text style={estilos.avisoTexto}>{texto}</Text> : null}
+      </View>
+      <BotonIcono icono="cerrar" etiqueta="Cerrar el aviso" onPress={onCerrar} sinFondo tam={18} />
+    </View>
+  );
+}
+
 const estilos = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: tokens.color.bg },
+  flex: { flex: 1, minWidth: 0 },
+  fila: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.espacio.sm },
   cabecera: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: tokens.espacio.md, paddingVertical: tokens.espacio.md },
   titulo: { ...fuente(tokens.peso.bold), fontSize: tokens.letra['2xl'], letterSpacing: -0.4, color: tokens.color.text },
-  salir: { minHeight: 48, justifyContent: 'center', paddingHorizontal: tokens.espacio.md, borderRadius: tokens.radio.pill, borderWidth: 1, borderColor: tokens.color.border },
-  salirTexto: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
+  encabezado: { gap: tokens.espacio.sm, marginBottom: tokens.espacio.xs },
   lista: { paddingHorizontal: tokens.espacio.md, paddingBottom: tokens.espacio.xl, gap: tokens.espacio.sm },
   tarjeta: {
     flexDirection: 'row',
@@ -103,8 +249,30 @@ const estilos = StyleSheet.create({
     backgroundColor: tokens.color.surface1,
   },
   pulsada: { backgroundColor: tokens.color.surface2 },
-  nombre: { ...fuente(tokens.peso.medium), flex: 1, fontSize: tokens.letra.base, color: tokens.color.text },
-  aviso: { padding: tokens.espacio.md, gap: tokens.espacio.md, alignItems: 'flex-start' },
+  nombre: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.base, color: tokens.color.text },
+  detalle: { ...fuente(), fontSize: tokens.letra.xs, color: tokens.color.textMuted, marginTop: 2 },
+  enCurso: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: tokens.espacio.md,
+    minHeight: 64,
+    padding: tokens.espacio.md,
+    borderRadius: tokens.radio.lg,
+    borderWidth: 1,
+    borderColor: tokens.color.accentMedium,
+    backgroundColor: tokens.color.accentSoft,
+  },
+  enCursoEtiqueta: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.xs, color: tokens.color.accent },
+  crono: { ...fuenteMono, fontSize: tokens.letra.base, color: tokens.color.accent, fontVariant: ['tabular-nums'] },
+  pendiente: { gap: tokens.espacio.sm, padding: tokens.espacio.md, borderRadius: tokens.radio.md, borderWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.surface1 },
+  pendienteTitulo: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.base, color: tokens.color.text },
+  pendienteTexto: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
+  aviso: { flexDirection: 'row', alignItems: 'flex-start', gap: tokens.espacio.sm, padding: tokens.espacio.md, paddingRight: tokens.espacio.xs, borderRadius: tokens.radio.md, borderWidth: 1, borderColor: tokens.color.accentMedium, backgroundColor: tokens.color.accentSoft },
+  avisoError: { borderColor: tokens.color.dangerBorder, backgroundColor: tokens.color.dangerFill },
+  avisoTitulo: { ...fuente(tokens.peso.bold), fontSize: tokens.letra.base, color: tokens.color.accent },
+  avisoTituloError: { color: tokens.color.error },
+  avisoTexto: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.text, marginTop: 2 },
+  errorCaja: { padding: tokens.espacio.md, gap: tokens.espacio.md, alignItems: 'flex-start' },
   error: { ...fuente(), fontSize: tokens.letra.base, color: tokens.color.error },
   cargando: { marginTop: tokens.espacio.xl },
   vacio: { ...fuente(), fontSize: tokens.letra.base, color: tokens.color.textMuted, padding: tokens.espacio.md },

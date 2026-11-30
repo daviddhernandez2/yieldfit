@@ -1,8 +1,8 @@
 import Button from '@/components/Button/Button.jsx';
 import MarcoWidget from '@/pages/Dashboard/widgets/MarcoWidget.jsx';
 import Cargando from '@/pages/Dashboard/widgets/Cargando.jsx';
-import { contar } from '@/utils/activeSession.js';
-import { formatHace } from '@/utils/formato.js';
+import { contar } from '@compartido/sesionActiva.js';
+import { formatHace } from '@compartido/formato.js';
 import styles from '@/pages/Dashboard/widgets/Widget.module.css';
 
 // Ejercicios que se listan en G (filas de 36 px); si hay más, "+N ejercicios".

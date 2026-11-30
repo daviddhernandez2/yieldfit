@@ -1,6 +1,6 @@
-// Cálculo del 1RM estimado (una repetición máxima). Es la ÚNICA copia de la fórmula:
-// la usan sessionController.create (al guardar una sesión), el seed y el script de
-// migración. Antes vivía en el cliente (utils/performance.js) y se recalculaba sobre
+// Cálculo del 1RM estimado (una repetición máxima). Es la ÚNICA copia de la fórmula (en
+// compartido/ desde el bloque 12, para que la app móvil no la copie): la usan
+// sessionController.create (al guardar una sesión), el seed, el script de migración y la app. Antes vivía en el cliente (utils/performance.js) y se recalculaba sobre
 // todo el historial cada vez que se abría el Dashboard (DECISIONS.md, 0026).
 
 // Fórmula de Epley: 1RM ≈ peso × (1 + reps / 30). Es la estándar en apps de fuerza.

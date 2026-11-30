@@ -21,7 +21,7 @@ import Workout from '../models/Workout.js';
 import Session from '../models/Session.js';
 import Chart from '../models/Chart.js';
 import { clonarPresetsAUsuario } from '../utils/presets.js';
-import { mejor1RMDeEjercicio } from '../utils/unaRM.js';
+import { mejor1RMDeEjercicio } from '../../compartido/unaRM.js';
 import { recalcularRecords } from '../utils/records.js';
 import { MODELOS_DEL_USUARIO } from '../utils/borrarCuenta.js';
 

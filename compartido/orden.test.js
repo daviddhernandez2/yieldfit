@@ -1,4 +1,4 @@
-// Pruebas de utils/orden.js. Desde /client: node src/utils/orden.test.js
+// Pruebas de compartido/orden.js. Desde la raíz: node compartido/orden.test.js
 import { moverElemento, indiceTrasMover } from './orden.js';
 
 let fallos = 0;

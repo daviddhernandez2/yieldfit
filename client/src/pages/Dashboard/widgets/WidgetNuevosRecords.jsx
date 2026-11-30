@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import MarcoWidget from '@/pages/Dashboard/widgets/MarcoWidget.jsx';
 import Cargando from '@/pages/Dashboard/widgets/Cargando.jsx';
-import { formatKg } from '@/utils/formato.js';
+import { formatKg } from '@compartido/formato.js';
 import styles from '@/pages/Dashboard/widgets/Widget.module.css';
 
 // Récords que caben en cada tamaño: 2 filas de 40 px en M y 6 de 44 px en G.

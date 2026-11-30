@@ -49,7 +49,8 @@ Una página por bloque, que se añade al cerrarlo. El orden y qué es cada bloqu
 | 11b — Beta cerrada | [bloques/11b-beta-cerrada.md](bloques/11b-beta-cerrada.md) |
 | 11c — Registro en iOS | [bloques/11c-registro-ios.md](bloques/11c-registro-ios.md) |
 | 11d — Feedback de la beta | [bloques/11d-feedback-beta.md](bloques/11d-feedback-beta.md) |
-| 12a — App móvil: prueba de viabilidad (pendiente) | [bloques/12a-app-movil.md](bloques/12a-app-movil.md) |
+| 12a — App móvil: prueba de viabilidad | [bloques/12a-app-movil.md](bloques/12a-app-movil.md) |
+| 12 — App móvil (iOS): cómo está montada | [bloques/12-app-movil.md](bloques/12-app-movil.md) |
 
 ## Cómo mantener esta documentación
 

@@ -14,7 +14,7 @@
 // lector propio fallaría justo en esos casos.
 
 import { parse } from 'csv-parse/sync';
-import { esRpeValido } from './esfuerzo.js';
+import { esRpeValido } from '../../compartido/esfuerzo.js';
 import { fechaLocalAUtc } from './zona.js';
 
 export { ORIGEN_STRONG } from '../data/importacion.js';

@@ -59,6 +59,29 @@ npx expo start --dev-client --host lan
 Hay que reinstalar (`npx expo run:ios --device`) si cambia algo nativo: un paquete con código
 nativo nuevo, `app.config.js` o los permisos.
 
+## En el simulador (para revisar pantallas)
+
+Este Xcode no trae la app Simulator con ventana: el simulador arranca sin pantalla y no se puede
+tocar. Sirve para compilar y para capturas.
+
+```bash
+# Desde mobile/. Una vez: compilar e instalar en el simulador (sin firma).
+npx expo run:ios --device "iPhone 16 Pro (Yield Fit)"
+# Arrancar Metro con una cuenta de desarrollo que entra sola (solo variante de desarrollo;
+# en la línea de comandos, nunca en .env). La del seed es pública (server/scripts/seed.js).
+EXPO_PUBLIC_ENTRAR_COMO="dev@yieldfit.test desarrollo123" npx expo start --dev-client
+# Para abrir una pantalla concreta sin tocar nada, añade EXPO_PUBLIC_CAPTURA=<pantalla> al
+# arrancar Metro: rutinas, sesion (empieza la primera rutina si no hay sesión), pictograma,
+# registro o cuenta. Solo en la variante de desarrollo.
+# Abrir la app y sacar una captura
+xcrun simctl launch "iPhone 16 Pro (Yield Fit)" app.yieldfit.mobile.dev
+xcrun simctl io "iPhone 16 Pro (Yield Fit)" screenshot captura.png
+```
+
+Lo que el widget recibe se puede leer en el *App Group* del simulador:
+`xcrun simctl get_app_container <simulador> app.yieldfit.mobile.dev groups` y, dentro,
+`Library/Preferences/group.app.yieldfit.mobile.dev.plist` (con `plutil -p`).
+
 ## Problemas que ya han salido
 
 | Síntoma | Causa | Solución |
@@ -71,4 +94,6 @@ nativo nuevo, `app.config.js` o los permisos.
 | La app abre en negro y Metro no registra nada | sin permiso de red local | Ajustes → Privacidad y seguridad → Red local |
 | `{"error":"Not Found", … GET /api no existe}` en Safari | `/api` es solo la base | probar `http://<IP>:3000/api/health` |
 | `Failed to start live activity … Target does not include NSSupportsLiveActivities` | `ios/` ya existía y `expo run:ios` no lo regenera, así que el plugin nuevo (`expo-widgets`) no se aplicó | tras añadir un plugin nativo a `app.config.js`: `npx expo prebuild --platform ios --clean` y volver a elegir el equipo si hace falta |
+| El widget no cambia y Metro dice `Widget: no se pudo actualizar Exception in HostFunction` | alguna prop vale `null`: las preferencias compartidas de iOS no lo admiten | quitar los `null` antes de enviarlas (`sinNulos` en `src/widget/datosWidget.js`) |
+| `xcrun simctl openurl` deja un "¿Abrir en Yield Fit (dev)?" que no se puede tocar | iOS pide confirmar los enlaces abiertos desde fuera | no usar `openurl`; `xcrun simctl launch` (o reiniciar el simulador para quitarlo) |
 | `expo config` no ve `appleTeamId` aunque `mobile/.env` existe | falta la línea `APPLE_TEAM_ID=` (o está mal escrita) | comprobarlo con `grep -c "^APPLE_TEAM_ID=" mobile/.env` (debe dar 1), sin mostrar el valor |

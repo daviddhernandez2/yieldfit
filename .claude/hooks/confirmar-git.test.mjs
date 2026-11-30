@@ -4,7 +4,7 @@
 
 import { execFileSync } from 'node:child_process';
 const HOOK = new URL('./confirmar-git.mjs', import.meta.url).pathname;
-const { verbosPeligrosos } = await import(HOOK);
+const { verbosPeligrosos, permitidoSinConfirmar } = await import(HOOK);
 
 // [descripción, comando, ¿debe preguntar?]
 const casos = [
@@ -44,6 +44,49 @@ for (const [desc, cmd, debe] of casos) {
   console.log(`${ok ? 'OK  ' : 'FALLO'} ${pregunta ? 'pregunta' : 'pasa    '} ${desc}${verbos.length ? ` [${verbos.join(', ')}]` : ''}`);
 }
 
+// Rama app-movil: solo git add con rutas y git commit -m sueltos pasan sin preguntar.
+const enRama = [
+  ['add con rutas en app-movil', 'git add mobile/app/a.jsx compartido/b.js', 'app-movil', true],
+  ['commit -m en app-movil', 'git commit -m "feat(mobile): añade el widget"', 'app-movil', true],
+  ['commit con cuerpo en app-movil', 'git commit -m "feat(mobile): x" -m "Cuerpo del porqué."', 'app-movil', true],
+  ['add en main', 'git add mobile/app/a.jsx', 'main', false],
+  ['commit en main', 'git commit -m "x"', 'main', false],
+  ['rama desconocida', 'git add a.js', null, false],
+  ['push en app-movil', 'git push', 'app-movil', false],
+  ['push -u en app-movil', 'git push -u origin app-movil', 'app-movil', false],
+  ['merge en app-movil', 'git merge main', 'app-movil', false],
+  ['switch en app-movil', 'git switch main', 'app-movil', false],
+  ['add . en app-movil', 'git add .', 'app-movil', false],
+  ['add -A en app-movil', 'git add -A', 'app-movil', false],
+  ['add con comodín', 'git add mobile/*', 'app-movil', false],
+  ['commit --amend', 'git commit --amend -m "x"', 'app-movil', false],
+  ['commit -a', 'git commit -a -m "x"', 'app-movil', false],
+  ['add encadenado con push', 'git add a.js && git push', 'app-movil', false],
+  ['add encadenado con ;', 'git add a.js; rm -rf x', 'app-movil', false],
+  ['commit con $( ) en el mensaje', 'git commit -m "$(git push)"', 'app-movil', false],
+  ['commit con mensaje que nombra git push', 'git commit -m "x" -m "luego git push"', 'app-movil', false],
+  ['cd y add', 'cd mobile && git add a.js', 'app-movil', false],
+  ['git -C ruta add', 'git -C /otro add a.js', 'app-movil', false],
+  ['add de .claude/settings.json', 'git add .claude/settings.json', 'app-movil', false],
+  ['add de .claude/hooks/…', 'git add .claude/hooks/confirmar-git.mjs', 'app-movil', false],
+  ['add de ./.claude/hooks/…', 'git add ./.claude/hooks/confirmar-git.mjs', 'app-movil', false],
+  ['add de CLAUDE.md', 'git add CLAUDE.md', 'app-movil', false],
+  ['add de mobile/… junto a CLAUDE.md', 'git add mobile/app/a.jsx CLAUDE.md', 'app-movil', false],
+  ['add de la carpeta .claude', 'git add .claude', 'app-movil', false],
+  ['add de ./', 'git add ./', 'app-movil', false],
+  ['add con ..', 'git add ../otro/a.js', 'app-movil', false],
+  ['add con ruta absoluta', 'git add /Users/x/yieldfit/CLAUDE.md', 'app-movil', false],
+  ['add de mobile/… sí pasa', 'git add mobile/src/widget/Racha.jsx', 'app-movil', true],
+  ['add de ./mobile/… sí pasa', 'git add ./mobile/app.config.js', 'app-movil', true],
+  ['add en heredoc', "python3 - <<'EOF'\ngit add a.js\nEOF", 'app-movil', false],
+];
+for (const [desc, cmd, rama, debe] of enRama) {
+  const pasa = permitidoSinConfirmar(cmd, rama);
+  const ok = pasa === debe;
+  if (!ok) fallos++;
+  console.log(`${ok ? 'OK  ' : 'FALLO'} ${pasa ? 'pasa    ' : 'pregunta'} ${desc}`);
+}
+
 // De punta a punta: como lo llama Claude Code.
 const hook = (entrada) => execFileSync('node', [HOOK], { input: entrada, encoding: 'utf8' });
 const salidaAsk = hook(JSON.stringify({ tool_name: 'Bash', tool_input: { command: 'git push' } }));
@@ -58,4 +101,4 @@ const decRota = JSON.parse(salidaRota).hookSpecificOutput.permissionDecision;
 console.log(`${decRota === 'ask' ? 'OK  ' : 'FALLO'} entrada rota → ${decRota}`);
 if (decRota !== 'ask') fallos++;
 
-console.log(`\n${fallos === 0 ? 'TODO CORRECTO' : `${fallos} FALLOS`} (${casos.length + 3} pruebas)`);
+console.log(`\n${fallos === 0 ? 'TODO CORRECTO' : `${fallos} FALLOS`} (${casos.length + enRama.length + 3} pruebas)`);

@@ -2,14 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import LlamaRacha from '@/components/LlamaRacha/LlamaRacha.jsx';
 import MarcoWidget from '@/pages/Dashboard/widgets/MarcoWidget.jsx';
 import Cargando from '@/pages/Dashboard/widgets/Cargando.jsx';
-import { semanasQueCaben, textosRacha } from '@/utils/actividad.js';
+import { semanasQueCaben, textosRacha } from '@compartido/actividad.js';
 import styles from '@/pages/Dashboard/widgets/Widget.module.css';
 
 const FECHA_CORTA = { day: 'numeric', month: 'short' };
 
 // Racha (bloque 9d): semanas seguidas con al menos una sesión, con una llama que se enciende
 // mientras dura y se apaga si se rompe (LlamaRacha). Tres estados, que decide el servidor: activa,
-// en riesgo (esta semana aún no has entrenado) y rota. Textos en utils/actividad.js (textosRacha).
+// en riesgo (esta semana aún no has entrenado) y rota. Textos en compartido/actividad.js (textosRacha).
 // Anatomía (tarjeta Widget):
 //   - P: cabecera, la llama con la cifra (32 px) y el pie, hasta dos líneas, con "semanas" (junto
 //     a la cifra no cabía a 375 px).

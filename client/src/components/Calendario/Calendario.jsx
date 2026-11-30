@@ -5,8 +5,8 @@ import Chip from "@/components/Chip/Chip.jsx";
 import Button from "@/components/Button/Button.jsx";
 import MarcaPR from "@/components/MarcaPR/MarcaPR.jsx";
 import PanelDia from "@/components/Calendario/PanelDia.jsx";
-import { formatDuracion, formatHora } from "@/utils/formato.js";
-import { contar } from "@/utils/activeSession.js";
+import { formatDuracion, formatHora } from "@compartido/formato.js";
+import { contar } from "@compartido/sesionActiva.js";
 import {
   claveDia,
   inicioDeMeses,

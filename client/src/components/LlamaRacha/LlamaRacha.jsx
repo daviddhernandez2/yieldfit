@@ -3,7 +3,7 @@ import styles from '@/components/LlamaRacha/LlamaRacha.module.css';
 
 // Llama de la racha (bloque 9d; opción A del design system, tarjeta "Racha"). Se enciende
 // mientras llevas semanas seguidas entrenando y se apaga si la racha se rompe, como en Duolingo
-// o Snapchat. Tres estados, que decide el servidor (utils/actividad.js):
+// o Snapchat. Tres estados, que decide el servidor (server/utils/actividad.js):
 //   - "activa": encendida (relleno verde con halo). Al aparecer se enciende una vez (600 ms);
 //     con "reducir movimiento", aparece ya encendida.
 //   - "enRiesgo": a medio encender (contorno verde, mitad de abajo rellena).

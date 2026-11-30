@@ -38,7 +38,10 @@ export default function Raiz() {
   return (
     <>
       <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: tokens.color.bg } }} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: tokens.color.bg } }}>
+        {/* La vista ampliada del pictograma, encima de la sesión con su fondo oscurecido. */}
+        <Stack.Screen name="pictograma" options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
+      </Stack>
     </>
   );
 }

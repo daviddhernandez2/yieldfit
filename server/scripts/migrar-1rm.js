@@ -7,7 +7,7 @@
 //   npm run migrar:1rm -- --desarrollo [--aplicar]  → base de desarrollo (MONGO_URI del .env)
 //
 // Qué hace: para cada ejercicio de sesión que no tiene `mejor1RM`, lo calcula a partir de
-// sus series con la misma función que usa sessionController.create (utils/unaRM.js) y lo
+// sus series con la misma función que usa sessionController.create (compartido/unaRM.js) y lo
 // guarda. Los de tiempo/distancia reciben null.
 //
 // Se puede repetir sin efecto: solo toca los ejercicios que NO tienen el campo, así que una
@@ -23,7 +23,7 @@
 
 import { conectar, desconectar, ocultarCredenciales } from './lib/conexion.js';
 import { comprobarBackupReciente } from './lib/backupReciente.js';
-import { mejor1RMDeEjercicio } from '../utils/unaRM.js';
+import { mejor1RMDeEjercicio } from '../../compartido/unaRM.js';
 
 const SERVICIO_LLAVERO = 'yieldfit-reparacion';
 const TAMANO_LOTE = 500; // operaciones por bulkWrite

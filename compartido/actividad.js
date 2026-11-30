@@ -1,4 +1,5 @@
-// Cálculos de presentación de la actividad del Dashboard (bloque 9d). Los datos (sesiones por
+// Cálculos de presentación de la actividad del Dashboard (bloque 9d; en compartido/ desde el 12a:
+// también los usa el widget de la app móvil). Los datos (sesiones por
 // semana, racha, meses) los calcula el servidor (GET /api/estadisticas/actividad); aquí solo lo
 // que necesita pintar cada widget. Puras: pruebas en actividad.test.js.
 

@@ -9,25 +9,12 @@ import ConfirmDialog from '@/components/ConfirmDialog/ConfirmDialog.jsx';
 import { useAvisoSalir } from '@/hooks/useAvisoSalir.js';
 import { hayCambios } from '@/utils/cambios.js';
 import styles from '@/pages/Register/Register.module.css';
+import { construirRegistro, FORMULARIO_REGISTRO_VACIO, OPCIONES_GENERO, obligatoriosRellenos, validarRegistro } from '@compartido/registro.js';
 
-// Opciones del campo género. Los valores coinciden con el enum del modelo User
-// del backend. Si en el modelo se ampliaran, hay que sincronizar este array.
-const GENERO_OPTIONS = [
-  { value: 'masculino', label: 'Masculino' },
-  { value: 'femenino', label: 'Femenino' },
-  { value: 'otro', label: 'Otro' },
-];
-
-const FORMULARIO_VACIO = {
-  email: '',
-  password: '',
-  passwordConfirm: '',
-  nombreCompleto: '',
-  fechaNacimiento: '',
-  peso: '',
-  altura: '',
-  genero: '',
-};
+// Opciones de género, formulario vacío, validación y lo que se envía: compartido/registro.js,
+// igual que en la app móvil (bloque 12).
+const GENERO_OPTIONS = OPCIONES_GENERO;
+const FORMULARIO_VACIO = FORMULARIO_REGISTRO_VACIO;
 
 // Pantalla de registro. Formulario único con todos los campos del modelo User.
 // Tras un registro exitoso el backend devuelve un token, así que el usuario
@@ -48,20 +35,11 @@ export default function Register() {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
-  // Validación mínima en cliente: solo cosas que el backend no detectaría bien
-  // (como confirmar que las dos contraseñas coinciden). El resto lo valida Mongoose.
-  const validar = () => {
-    if (formData.password !== formData.passwordConfirm) {
-      return 'Las contraseñas no coinciden.';
-    }
-    return null;
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage('');
 
-    const validationError = validar();
+    const validationError = validarRegistro(formData);
     if (validationError) {
       setErrorMessage(validationError);
       return;
@@ -69,17 +47,7 @@ export default function Register() {
 
     setSubmitting(true);
     try {
-      // Construimos el payload eliminando campos opcionales vacíos para que
-      // el backend reciba 'undefined' en lugar de '' (Mongoose los trata distinto).
-      const payload = {
-        email: formData.email,
-        password: formData.password,
-        nombreCompleto: formData.nombreCompleto,
-        fechaNacimiento: formData.fechaNacimiento,
-      };
-      if (formData.peso) payload.peso = Number(formData.peso);
-      if (formData.altura) payload.altura = Number(formData.altura);
-      if (formData.genero) payload.genero = formData.genero;
+      const payload = construirRegistro(formData);
 
       await register(payload);
       aviso.permitirSalida(); // cuenta creada: salir no pierde nada
@@ -95,14 +63,8 @@ export default function Register() {
     }
   };
 
-  // El submit se habilita solo cuando los campos obligatorios están rellenos.
-  // Esto da feedback visual al usuario y evita peticiones que sabemos que fallarán.
-  const camposObligatoriosOk =
-    formData.email &&
-    formData.password &&
-    formData.passwordConfirm &&
-    formData.nombreCompleto &&
-    formData.fechaNacimiento;
+  // El submit se habilita solo con los obligatorios rellenos (compartido/registro.js).
+  const camposObligatoriosOk = obligatoriosRellenos(formData);
 
   return (
     <div className={styles.container}>

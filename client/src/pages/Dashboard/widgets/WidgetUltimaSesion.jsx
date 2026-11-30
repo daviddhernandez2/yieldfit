@@ -2,9 +2,9 @@ import { useNavigate } from 'react-router-dom';
 import MarcaPR from '@/components/MarcaPR/MarcaPR.jsx';
 import MarcoWidget from '@/pages/Dashboard/widgets/MarcoWidget.jsx';
 import Cargando from '@/pages/Dashboard/widgets/Cargando.jsx';
-import { contar } from '@/utils/activeSession.js';
-import { formatDuracion, formatFechaRelativa } from '@/utils/formato.js';
-import { recordsDeSesion } from '@/utils/records.js';
+import { contar } from '@compartido/sesionActiva.js';
+import { formatDuracion, formatFechaRelativa } from '@compartido/formato.js';
+import { recordsDeSesion } from '@compartido/records.js';
 import styles from '@/pages/Dashboard/widgets/Widget.module.css';
 
 // Ejercicios que caben en el tamaño G (filas de 36 px).

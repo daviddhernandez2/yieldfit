@@ -45,6 +45,27 @@ const usuario = { _id: 'u1', nombreCompleto: 'Prueba' };
   ok('login fallido: el mensaje del servidor', await api.iniciarSesion('a@b.c', 'mal'), { ok: false, mensaje: 'Credenciales incorrectas' });
 }
 
+// --- Crear cuenta (bloque 12) ---
+{
+  const almacen = almacenFalso();
+  const s = servidorFalso({ '/auth/register': [[201, { token: 'A1', refreshToken: 'R1', user: usuario }]] });
+  const api = crearClienteApi({ fetch: s.fetch, almacen, urlBase: 'http://api' });
+  ok('registro: entra y guarda el token de renovación', [await api.registrarse({ email: 'a@b.c' }), almacen.datos.get(CLAVE)], [{ ok: true, user: usuario }, 'R1']);
+  ok('registro: en modo móvil', s.peticiones[0].headers['X-Cliente'], 'movil');
+}
+{
+  const s = servidorFalso({ '/auth/register': [[400, { message: 'Datos no válidos', details: ['La contraseña debe tener al menos 8 caracteres'] }]] });
+  const api = crearClienteApi({ fetch: s.fetch, almacen: almacenFalso(), urlBase: 'http://api' });
+  ok('registro con datos no válidos: el primer detalle del servidor', await api.registrarse({}), { ok: false, mensaje: 'La contraseña debe tener al menos 8 caracteres' });
+}
+{
+  const almacen = almacenFalso();
+  almacen.datos.set(CLAVE, 'R1');
+  const api = crearClienteApi({ fetch: async () => { throw new Error('no debe llamar al servidor'); }, almacen, urlBase: 'http://api' });
+  await api.olvidarSesion();
+  ok('olvidar la sesión (tras borrar la cuenta): sin pedir nada al servidor', almacen.datos.has(CLAVE), false);
+}
+
 // --- Restaurar al abrir la app ---
 {
   const almacen = almacenFalso();

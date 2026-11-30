@@ -16,16 +16,17 @@ import ExercisePicker from '@/components/ExercisePicker/ExercisePicker.jsx';
 import NombreEjercicio from '@/components/NombreEjercicio/NombreEjercicio.jsx';
 import SelectorPasos from '@/components/SelectorPasos/SelectorPasos.jsx';
 import ListaOrdenable, { Asa } from '@/components/ListaOrdenable/ListaOrdenable.jsx';
-import { moverElemento } from '@/utils/orden.js';
+import { moverElemento } from '@compartido/orden.js';
 import { minutosYSegundos, duracionHablada } from '@/utils/tiempo.js';
 import ConfirmDialog from '@/components/ConfirmDialog/ConfirmDialog.jsx';
 import { useAvisoSalir } from '@/hooks/useAvisoSalir.js';
 import { hayCambios } from '@/utils/cambios.js';
-import useOpcionesEjercicio, { tipoDisponible } from '@/hooks/useOpcionesEjercicio.js';
+import useOpcionesEjercicio from '@/hooks/useOpcionesEjercicio.js';
+import { tipoDisponible } from '@compartido/opciones.js';
 import Proximamente from '@/components/Proximamente/Proximamente.jsx';
 import formulario from '@/styles/paginaFormulario.module.css';
 import styles from '@/pages/WorkoutForm/WorkoutForm.module.css';
-import { SERIES_POR_DEFECTO, DESCANSO_POR_DEFECTO } from '@/utils/porDefecto.js';
+import { SERIES_POR_DEFECTO, DESCANSO_POR_DEFECTO } from '@compartido/porDefecto.js';
 
 const IconClose = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

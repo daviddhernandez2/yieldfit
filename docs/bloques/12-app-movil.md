@@ -1,0 +1,171 @@
+# Bloque 12 — La app móvil (iOS)
+
+[← Índice](../README.md)
+
+Estado: **en curso** (rama `app-movil`, sin fusionar). Primero iOS; Android en el
+[12b](../roadmap.md). Decisión de partida en [0062](../../DECISIONS.md); la prueba de viabilidad, en
+el [12a](12a-app-movil.md).
+
+Esta página cuenta **cómo está montada la app**, para poder explicarla. Cómo instalarla en el
+iPhone, en [docs/movil.md](../movil.md).
+
+## La idea en una frase
+
+La app es **otro cliente de la misma API** que la web: no tiene base de datos propia ni lógica de
+negocio propia. Lo que la web y la app hacen igual (calcular, validar, preparar lo que se envía)
+está escrito **una sola vez** en `compartido/`, con sus pruebas; cada una solo pinta y guarda a su
+manera.
+
+```mermaid
+flowchart LR
+  subgraph compartido["compartido/ (una sola vez, con pruebas)"]
+    SA[sesionActiva.js<br/>empezar, reducer, resumen, envío]
+    F[formato.js · esfuerzo.js · unaRM.js<br/>records.js · opciones.js · registro.js]
+    P[pictogramas.js · iconos.js · tokens.json]
+  end
+  Web[client/ — la web] --> compartido
+  App[mobile/ — la app] --> compartido
+  Servidor[server/ — la API] --> F
+  Web -- HTTPS --> API[(API)]
+  App -- HTTPS, modo móvil --> API
+```
+
+## Qué hay en cada carpeta de `mobile/`
+
+| Carpeta | Qué es |
+|---|---|
+| `app/` | Las **pantallas**. Con Expo Router, cada archivo es una pantalla y su nombre es su dirección (`app/sesion.jsx` → `/sesion`). `_layout.jsx` envuelve a todas (fuentes, pila de pantallas). |
+| `src/api/` | Hablar con la API: el cliente con el **modo móvil** de la auth (token de renovación en el Keychain) y la URL según la variante. |
+| `src/sesion/` | La **sesión en curso** en el móvil: guardarla en un archivo, empezar una rutina, guardarla con reintento sin cobertura y las piezas de su pantalla. |
+| `src/descanso/` | El **descanso** con el móvil bloqueado: Live Activity y aviso al terminar. |
+| `src/widget/` | El **widget** Racha de la pantalla de inicio. |
+| `src/datos/` | Lo que varias pantallas comparten en memoria: el usuario y las opciones de ejercicio. |
+| `src/componentes/` | Piezas de interfaz reutilizables (botones, campo, icono, Miniatura). |
+| `src/tema/` | Colores, espacios y fuentes, **generados** desde `compartido/tokens.json` (nunca a mano). |
+
+## Las pantallas
+
+```mermaid
+flowchart TD
+  E[Entrada<br/>app/index.jsx] -->|sin sesión| L[Inicio de sesión]
+  L --> R[Registro]
+  E -->|sesión abierta| T[Entrenamiento<br/>lista de rutinas]
+  E -->|entreno a medias| S[Sesión activa]
+  L --> T
+  R --> T
+  T -->|tocar una rutina| S
+  T --> C[Cuenta]
+  S -->|tocar un pictograma| V[Vista ampliada]
+  S -->|terminar| T
+  C -->|cerrar sesión / eliminar cuenta| L
+```
+
+- **Entrada:** si hay sesión guardada entra sin pedir la contraseña; si había un entreno a medias,
+  vuelve a él (cerrar la app no lo interrumpe).
+- **Entrenamiento:** las rutinas con su pictograma. Arriba, la sesión en curso para continuarla, o
+  el aviso de una sesión que quedó sin guardar. Al volver de guardar, el aviso de récords.
+- **Sesión activa:** como en la web: series con peso y reps (en gris, lo de la vez anterior),
+  marcar hecha (rellena con la vez anterior), esfuerzo si está activado en Perfil, añadir y quitar
+  series, notas, terminar o descartar. El descanso abajo, con −15 s, +15 s y Saltar.
+- **Vista ampliada:** el pictograma en grande con el nombre, el grupo y el tipo.
+- **Registro** y **Cuenta** (cerrar sesión, privacidad y eliminar la cuenta con la contraseña).
+
+Lo demás (historial, gráficas, editar rutinas y ejercicios, perfil) sigue en la web de momento.
+
+## Cómo funciona una sesión de entrenamiento
+
+1. **Empezar** (`src/sesion/empezar.js`): se piden la rutina, tus ejercicios y las opciones;
+   `prepararSesion` (compartido) decide qué entra y qué se bloquea (el cardio), igual que en la web.
+2. **Mientras dura**: cada cambio pasa por el **reducer compartido** (`compartido/sesionActiva.js`),
+   el mismo que usa la web, y se escribe en un **archivo del móvil** (`src/sesion/index.js`). Por
+   eso puedes cerrar la app y volver.
+3. **Descanso**: al marcar una serie, la app le dice al sistema **a qué hora termina** el descanso.
+   El sistema pinta la cuenta atrás en la pantalla bloqueada (Live Activity) y hace sonar el aviso
+   a esa hora, **aunque la app esté cerrada**. La app no cuenta el tiempo.
+4. **Terminar**: se prepara el envío (`construirEnvio`, compartido) y se manda a la API.
+   - Con cobertura: se guarda, se actualiza el widget y vuelves a la lista con tus récords.
+   - **Sin cobertura** (o si el servidor falla): la sesión queda **pendiente** en el móvil, ya
+     preparada, y se reintenta sola al volver a la app y cada 30 s. Antes de reenviarla se mira si
+     ya llegó (por si se perdió solo la respuesta): así **nunca se guarda dos veces**.
+   - Si el servidor dice que algo no vale (por ejemplo, un ejercicio que borraste en la web), no se
+     reintenta: la sesión vuelve a estar en curso con el mensaje, sin perder nada.
+
+```mermaid
+sequenceDiagram
+  participant A as App
+  participant M as Archivo del móvil
+  participant API
+  A->>M: cada cambio de la sesión
+  A->>API: Terminar (POST /api/sessions)
+  alt hay cobertura
+    API-->>A: guardada (+ récords)
+    A->>M: borrar
+  else sin cobertura o error del servidor
+    A->>M: pendiente (lo que se iba a enviar)
+    loop al volver a la app y cada 30 s
+      A->>API: ¿ya está? (últimas sesiones, misma hora de inicio)
+      alt ya estaba
+        A->>M: borrar
+      else no estaba
+        A->>API: reenviar
+      end
+    end
+  end
+```
+
+## El widget y el descanso
+
+- **Widget Racha** (`src/widget/`): las semanas seguidas entrenando, con los mismos textos que el
+  Dashboard de la web. El widget no calcula nada: la app le deja escrito lo que tiene que pintar
+  (en un *App Group*, una carpeta que comparten la app y el widget) y, además, lo que tocará el
+  lunes a las 00:00, para que la racha cambie sola aunque no abras la app.
+- **Descanso** (`src/descanso/`): explicado en el [12a](12a-app-movil.md). El permiso de
+  notificaciones se pide en el primer descanso, con una frase que explica para qué.
+
+## Seguridad y privacidad
+
+- El **token de renovación** va en el Keychain del iPhone (solo con el móvil desbloqueado y sin
+  copiarse a iCloud). El de acceso, solo en memoria.
+- La sesión en curso va en un archivo de la app (no es secreta: series y pesos).
+- **Eliminar la cuenta** desde la app (lo exige Apple a las apps que dejan crear cuentas): pide la
+  contraseña, borra todo en el servidor y limpia el móvil (token, sesión, descanso y widget).
+
+## Ayudas solo de desarrollo
+
+En la variante de desarrollo, dos variables que se pasan **al arrancar Metro** (nunca en `.env`) y
+que en producción no existen: `EXPO_PUBLIC_ENTRAR_COMO` (entra con la cuenta del seed) y
+`EXPO_PUBLIC_CAPTURA` (abre una pantalla concreta). Sirven para revisar la app en el simulador,
+que en este Mac no se puede tocar ([docs/movil.md](../movil.md)).
+
+## Decisiones técnicas de este bloque (para el cierre y DECISIONS)
+
+- **Sin duplicados al reintentar, sin tocar el servidor:** antes de reenviar una sesión pendiente,
+  la app busca entre tus últimas 20 sesiones una con la misma hora de inicio (en milisegundos) y la
+  misma rutina. Alternativa descartada: una clave de idempotencia en el modelo Session, que
+  necesitaba un índice nuevo en producción.
+- **La sesión en curso en un archivo** (`expo-file-system` 58.0.13, la versión con más de dos
+  semanas; ya venía con Expo) y no en el Keychain, que es para secretos pequeños.
+- **Lo común, a `compartido/`** (con sus pruebas): sesión activa, 1RM, formatos, esfuerzo, récords,
+  opciones, registro, catálogo, valores por defecto y racha. La web usa los mismos archivos: el
+  merge cambia `server/**` y `compartido/**`, así que Render vuelve a desplegar.
+- **Reemplazar y añadir ejercicios:** la pantalla de elegir no toca la sesión; deja las acciones
+  del reducer y la sesión las aplica al volver (un solo sitio cambia y guarda la sesión).
+- **Nota de privacidad** (decisión de David, 2026-11-30): cuenta que la app guarda la sesión en
+  el Keychain y el entreno en curso, los avisos y los datos del widget en el propio iPhone, y que la
+  cuenta también se borra desde Cuenta en la app.
+- **La app en español** (`CFBundleDevelopmentRegion`): sin eso, el selector de fechas y los
+  botones del sistema salían en inglés.
+
+## Lo que falta
+
+- **Para TestFlight:** la cuenta de Apple Developer (en trámite), la compilación de producción
+  contra `api.yieldfit.app`, el icono y la pantalla de arranque, las etiquetas de privacidad de App
+  Store y una cuenta de prueba para la revisión de Apple.
+- **En la app todavía no:** reordenar ejercicios arrastrando y crear ejercicios nuevos (siguen en
+  la web).
+- **Design system:** añadir el icono "hecho" (el check de la sesión) al grupo Icons; diseñar el
+  widget Racha y la Live Activity (hoy, diseño mínimo con símbolos del sistema: la llama es
+  `flame` de iOS, no la LlamaRacha de la web).
+- **Aviso de desarrollo sin leer:** al abrir la vista ampliada o la pantalla de elegir sale un
+  aviso amarillo de desarrollo ("Open debugger to view warnings") que en el simulador no se pudo
+  leer; mirarlo en el iPhone.

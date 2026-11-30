@@ -2,7 +2,9 @@
 
 [← Índice](../README.md)
 
-Estado: **en curso**. Planteamiento aprobado por David el 2026-11-30, con sus ajustes (abajo).
+Estado: **cerrado** (2026-11-30) en iOS; lo de Android, al [12b](../roadmap.md). Planteamiento aprobado
+por David el 2026-11-30, con sus ajustes (abajo). Informe de cierre al final; decisión en
+[0062](../../DECISIONS.md).
 
 ## Objetivo
 
@@ -173,3 +175,38 @@ prueba en móviles reales.
   GB). Te diré versión, tamaño y cómo desinstalarlo antes de hacerlo.
 - **Contra qué API se prueba:** la de desarrollo, desde el móvil por la red de casa (hay que
   arrancar el servidor escuchando en la IP local), o la de producción con tu cuenta.
+
+## Informe de cierre (2026-11-30)
+
+**Resultado: sí, la app es viable con Expo en iOS.** Todo lo difícil funciona en el iPhone de David
+(iOS 27.2.1, *Personal Team*) contra la API de desarrollo:
+
+| Criterio | Cómo quedó |
+|---|---|
+| 1. Iniciar sesión y mantenerla | Modo móvil de la auth (`X-Cliente: movil`, sin `Origin`), token de renovación en el Keychain. Probado: entrar, reabrir la app con la sesión y salir. |
+| 2. Rutinas con su Miniatura | Los mismos datos de `compartido/` que la web (pictogramas e iconos). |
+| 3. Descanso con el móvil bloqueado | Live Activity (pantalla bloqueada y Dynamic Island) y aviso que suena a su hora; ±15 s lo reprograma y "Saltar" lo cancela. |
+| 4. Widget mínimo | Widget **Racha** (pequeño y mediano) con los textos del Dashboard de la web (`compartido/actividad.js`). La app lo escribe en el *App Group* y deja programado el cambio del lunes. Comprobado en el simulador que el *App Group* recibe los datos; el aspecto, en el iPhone de David. |
+| 5. Design system de una sola fuente | `compartido/tokens.json` → `variables.css` (vigilado por prueba) y `mobile/src/tema/tokens.js` (generado). |
+| 6. Instalada en el móvil | Development build en el iPhone. Android, al 12b. |
+
+**Lo que costó (y queda en [docs/movil.md](../movil.md)):** firmar con el *Personal Team*, el modo
+de desarrollador, el permiso de red local, y que `expo run:ios` no regenera `ios/` al añadir un
+plugin nativo (`npx expo prebuild --platform ios --clean`). El App Group también funciona con el
+*Personal Team*.
+
+**Lo que aprendimos para el 12:**
+- Los widgets y la Live Activity no pueden importar nada de la app: textos y colores van en las
+  props, ya preparados por funciones puras con pruebas. Las props se guardan en las preferencias
+  compartidas de iOS, que **no admiten `null`** (se quitan antes de enviarlas).
+- El widget no se entera de nada si la app no se lo dice: se le deja una línea de tiempo (ahora y
+  el lunes a las 00:00) para que la racha cambie sola.
+- Revisión en el simulador: el Xcode instalado no trae la app Simulator con ventana, así que no se
+  puede tocar la pantalla. Las capturas se hacen con `xcrun simctl io … screenshot` y una cuenta de
+  desarrollo que entra sola (`EXPO_PUBLIC_ENTRAR_COMO` al arrancar Metro, nunca en `.env`).
+
+**Decisiones del 12 (ya tomadas por David, 2026-11-30):** iOS primero; pasar a `compartido/` el
+1RM, los formatos y el esfuerzo; sesión activa completa reutilizando el descanso; que sobreviva a
+cerrar la app y se guarde con reintento sin cobertura; widget con datos reales; registro y borrado
+de cuenta en la app; pictogramas y vista ampliada; la revisión de diseño del bloque 10.
+

@@ -7,9 +7,8 @@ import ExercisePicker from "@/components/ExercisePicker/ExercisePicker.jsx";
 import ConfirmDialog from "@/components/ConfirmDialog/ConfirmDialog.jsx";
 import Button from "@/components/Button/Button.jsx";
 import useOpcionesEjercicio from "@/hooks/useOpcionesEjercicio.js";
-import { readActiveSession, writeActiveSession, contar } from "@/utils/activeSession.js";
-import { sesionReducer, seriesAlReemplazar } from "@/utils/activeSessionReducer.js";
-import { SERIES_POR_DEFECTO, DESCANSO_POR_DEFECTO } from "@/utils/porDefecto.js";
+import { readActiveSession, writeActiveSession } from "@/utils/activeSession.js";
+import { contar, sesionReducer, accionReemplazar, accionAñadir } from "@compartido/sesionActiva.js";
 import formulario from "@/styles/paginaFormulario.module.css";
 import styles from "@/pages/ReplaceExercise/ReplaceExercise.module.css";
 
@@ -94,16 +93,8 @@ export default function ReplaceExercise() {
 
   const reemplazar = async (nuevo) => {
     setGuardando(true);
-    const nueva = sesionReducer(sesion, {
-      type: "reemplazarEjercicio",
-      exerciseIndex,
-      exerciseId: nuevo._id,
-      exerciseNombre: nuevo.nombre,
-      grupoMuscular: nuevo.grupoMuscular,
-      tipo: nuevo.tipo,
-      presetId: nuevo.presetId,
-      ids: Array.from({ length: seriesAlReemplazar(ejercicio) }, () => crypto.randomUUID()),
-    });
+    // La acción la arma compartido/sesionActiva.js, igual que en la app.
+    const nueva = sesionReducer(sesion, accionReemplazar(sesion, exerciseIndex, nuevo, () => crypto.randomUUID()));
     // Se guarda ya: si la petición de abajo tarda o falla, el reemplazo está hecho.
     writeActiveSession(nueva);
     await conAnteriores(nueva, [nuevo._id]);
@@ -114,18 +105,7 @@ export default function ReplaceExercise() {
   // nueva). Se abre la sesión en el primero añadido.
   const añadir = async (nuevos) => {
     setGuardando(true);
-    const nueva = sesionReducer(sesion, {
-      type: "añadirEjercicios",
-      ejercicios: nuevos.map((ex) => ({
-        exerciseId: ex._id,
-        exerciseNombre: ex.nombre,
-        grupoMuscular: ex.grupoMuscular,
-        tipo: ex.tipo,
-        presetId: ex.presetId,
-        descansoSegundos: DESCANSO_POR_DEFECTO,
-        ids: Array.from({ length: SERIES_POR_DEFECTO }, () => crypto.randomUUID()),
-      })),
-    });
+    const nueva = sesionReducer(sesion, accionAñadir(nuevos, () => crypto.randomUUID()));
     writeActiveSession(nueva);
     await conAnteriores(nueva, nuevos.map((ex) => ex._id));
     navigate("/sessions/active", { replace: true, state: { abrir: sesion.ejercicios.length } });

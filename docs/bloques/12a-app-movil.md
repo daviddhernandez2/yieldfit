@@ -126,6 +126,18 @@ desarrollo de la red de casa: inicio de sesión, restaurar la sesión al reabrir
 sesión y lista de rutinas con su Miniatura, todo correcto. Cómo se instala y los tropiezos de la
 primera vez, en [docs/movil.md](../movil.md).
 
+### Paso 4 en iOS y Android aplazado (2026-11-30)
+
+Probado en el iPhone: la Live Activity del descanso se ve en la pantalla bloqueada y en la Dynamic
+Island, el aviso suena a su hora con el móvil bloqueado, ±15 s lo reprograma y "Saltar" lo cancela.
+La parte de iOS del paso 4 queda cerrada.
+
+**Android pasa a un bloque propio, el [12b](../roadmap.md)** (decisión de David): no hay Android
+físico y el iPhone va primero. Se queda hecho y con pruebas el permiso de alarmas exactas
+(`SCHEDULE_EXACT_ALARM`, no `USE_EXACT_ALARM`, que Google Play reserva a apps de alarma o calendario):
+se comprueba antes de programar; si falta, el primer descanso lo explica y lleva a Ajustes, y si no
+se concede el aviso se programa igual, no exacto, avisando del retraso. Falta probarlo en Android.
+
 ### Cómo se haría (pasos del 12a, cada uno revisable)
 
 1. `mobile/` con Expo, Metro leyendo `compartido/`, tokens y Geist; pantalla de inicio de sesión.
@@ -148,7 +160,7 @@ seguidos durante 14 días** antes de poder publicar en producción.
 | Primera versión del 12 (estimado: mediados de diciembre de 2026) | Se sube a la prueba cerrada y empiezan los 14 días. |
 | 14 días después (estimado: finales de diciembre de 2026) | Se pide acceso a producción; Google lo revisa (días). |
 
-Las fechas del 12 son estimaciones: se ajustan al empezar ese bloque. Sin Android físico, las
+Con Android en el 12b (2026-11-30), los 14 días empiezan con la primera versión del 12b, no del 12. Las fechas del 12 son estimaciones: se ajustan al empezar ese bloque. Sin Android físico, las
 notificaciones y el widget de Android se prueban en el emulador; los probadores serán la primera
 prueba en móviles reales.
 

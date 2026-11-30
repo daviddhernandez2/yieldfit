@@ -156,11 +156,23 @@ que en este Mac no se puede tocar ([docs/movil.md](../movil.md)).
 - **La app en español** (`CFBundleDevelopmentRegion`): sin eso, el selector de fechas y los
   botones del sistema salían en inglés.
 
+## Preparar TestFlight (2026-11-30)
+
+Decisiones de David: compilar con **Xcode en el Mac** (no EAS) y una página pública de **ayuda en
+`/soporte`** como URL de soporte (sin email). Hecho:
+
+- **Variante de producción** (`APP_VARIANT=produccion`): "Yield Fit", `app.yieldfit.mobile`,
+  versión 1.0.0 (compilación 1), API **fija en el código** (`https://api.yieldfit.app/api`), solo
+  https (se apaga el `NSAllowsLocalNetworking` que la plantilla de Expo pone por su cuenta) y el
+  cifrado declarado como exento (`ITSAppUsesNonExemptEncryption`).
+- **Ayuda** en https://yieldfit.app/soporte (enlazada desde Cuenta en la app).
+- **Procedimiento, ficha, privacidad de App Store y cuenta de revisión:** [docs/app-store.md](../app-store.md).
+
 ## Lo que falta
 
-- **Para TestFlight:** la cuenta de Apple Developer (en trámite), la compilación de producción
-  contra `api.yieldfit.app`, el icono y la pantalla de arranque, las etiquetas de privacidad de App
-  Store y una cuenta de prueba para la revisión de Apple.
+- **Para TestFlight:** la cuenta de Apple Developer (en trámite), el icono y la pantalla de
+  arranque (propuestas para que David elija), crear la ficha en App Store Connect y la cuenta de
+  revisión.
 - **En la app todavía no:** reordenar ejercicios arrastrando y crear ejercicios nuevos (siguen en
   la web).
 - **Design system:** añadir el icono "hecho" (el check de la sesión) al grupo Icons; diseñar el

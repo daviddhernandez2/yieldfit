@@ -12,6 +12,11 @@
 //      del gimnasio), reintentar crearía la sesión dos veces. Antes de reintentar se busca en las
 //      últimas sesiones una con la misma hora de inicio y la misma rutina: si está, ya se guardó.
 //      La hora de inicio va en milisegundos, así que dos entrenos distintos no coinciden.
+//   4. Un envío cada vez: terminar y reintentar pasan por un solo turno. El reintento se dispara
+//      desde varios sitios (entrar en la pantalla, volver a la app, cada 30 s, el botón) y, al
+//      quitar el modo avión, dos llegaban a la vez: los dos veían que no estaba y los dos la
+//      enviaban (sesión duplicada, 2026-11-30). Ahora, si hay uno en marcha, el otro espera a ese
+//      y recibe su resultado.
 //
 // Qué es un fallo "de red" y qué no:
 //   - sin respuesta (fetch lanza), 5xx o 429: pasajero → pendiente y reintento;
@@ -27,6 +32,18 @@ export const SESIONES_A_MIRAR = 20;
 
 const esPasajero = (status) => status >= 500 || status === 429;
 
+// Envuelve una función asíncrona para que no corra dos veces a la vez: mientras una llamada está
+// en marcha, las demás reciben la misma promesa (el mismo resultado) en vez de empezar otra.
+const unaALaVez = () => {
+  let enMarcha = null;
+  return (tarea) => {
+    enMarcha ??= tarea().finally(() => {
+      enMarcha = null;
+    });
+    return enMarcha;
+  };
+};
+
 export const crearGuardado = ({ api, almacen }) => {
   const leer = async () => {
     const texto = await almacen.leer();
@@ -40,6 +57,8 @@ export const crearGuardado = ({ api, almacen }) => {
     }
   };
   const escribir = (estado) => almacen.guardar(JSON.stringify(estado));
+  // Un solo turno para terminar y reintentar (punto 4 de arriba).
+  const turno = unaALaVez();
 
   // POST /api/sessions. Devuelve { estado: 'guardada', sesionGuardada } | { estado: 'pendiente' } |
   // { estado: 'error', mensaje }.
@@ -83,29 +102,31 @@ export const crearGuardado = ({ api, almacen }) => {
 
     // Terminar y guardar. Si queda pendiente, el envío se guarda tal cual para reintentarlo (la
     // duración no sigue creciendo mientras espera la cobertura).
-    terminar: async (sesion, envio) => {
-      const resultado = await enviar(envio);
-      if (resultado.estado === 'guardada') await almacen.borrar();
-      else if (resultado.estado === 'pendiente') await escribir({ sesion, pendiente: envio });
-      return resultado;
-    },
+    terminar: (sesion, envio) =>
+      turno(async () => {
+        const resultado = await enviar(envio);
+        if (resultado.estado === 'guardada') await almacen.borrar();
+        else if (resultado.estado === 'pendiente') await escribir({ sesion, pendiente: envio });
+        return resultado;
+      }),
 
     // Reintento: al volver a la app, al abrirla y cada cierto tiempo mientras esté abierta.
-    reintentar: async () => {
-      const guardado = await leer();
-      if (!guardado?.pendiente) return { estado: 'nada' };
-      const encontrada = await yaGuardada(guardado.pendiente);
-      if (encontrada === null) return { estado: 'pendiente' };
-      if (encontrada) {
-        await almacen.borrar();
-        return { estado: 'guardada', sesionGuardada: encontrada };
-      }
-      const resultado = await enviar(guardado.pendiente);
-      if (resultado.estado === 'guardada') await almacen.borrar();
-      // Un 4xx en el reintento: la sesión vuelve a estar "en curso" (sin pendiente) para que el
-      // usuario vea el mensaje y decida; no se pierde nada.
-      if (resultado.estado === 'error') await escribir({ sesion: guardado.sesion });
-      return resultado;
-    },
+    reintentar: () =>
+      turno(async () => {
+        const guardado = await leer();
+        if (!guardado?.pendiente) return { estado: 'nada' };
+        const encontrada = await yaGuardada(guardado.pendiente);
+        if (encontrada === null) return { estado: 'pendiente' };
+        if (encontrada) {
+          await almacen.borrar();
+          return { estado: 'guardada', sesionGuardada: encontrada };
+        }
+        const resultado = await enviar(guardado.pendiente);
+        if (resultado.estado === 'guardada') await almacen.borrar();
+        // Un 4xx en el reintento: la sesión vuelve a estar "en curso" (sin pendiente) para que el
+        // usuario vea el mensaje y decida; no se pierde nada.
+        if (resultado.estado === 'error') await escribir({ sesion: guardado.sesion });
+        return resultado;
+      }),
   };
 };

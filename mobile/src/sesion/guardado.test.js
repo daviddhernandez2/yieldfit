@@ -83,6 +83,23 @@ const ENVIO = { nombre: 'Empuje', workoutId: 'w1', fecha: new Date(SESION.startT
   ok('al reintentar la encuentra en el servidor y NO la crea otra vez', [r2.estado, m.servidor.length, m.posts], ['guardada', 1, 1]);
 }
 
+// --- Dos reintentos a la vez (lo que pasó en el iPhone, 2026-11-30): una sola sesión ---
+// Al quitar el modo avión, volver a la app y otro disparador (entrar en la pantalla, el de cada
+// 30 s, el botón) reintentaban a la vez: los dos veían que no estaba y los dos la enviaban.
+{
+  const m = mundo({ red: false });
+  await m.guardado.terminar(SESION, ENVIO);
+  m.red = true;
+  const [a, b, c] = await Promise.all([m.guardado.reintentar(), m.guardado.reintentar(), m.guardado.reintentar()]);
+  ok('tres reintentos a la vez: se guarda UNA vez', [m.servidor.length, m.posts], [1, 1]);
+  ok('…y los tres dicen lo mismo', [a.estado, b.estado, c.estado], ['guardada', 'guardada', 'guardada']);
+}
+{
+  const m = mundo();
+  const [a, b] = await Promise.all([m.guardado.terminar(SESION, ENVIO), m.guardado.terminar(SESION, ENVIO)]);
+  ok('terminar dos veces seguidas (doble toque): una sola sesión', [m.servidor.length, a.estado, b.estado], [1, 'guardada', 'guardada']);
+}
+
 // --- Servidor caído o límite: pasajero ---
 {
   const m = mundo({ respuestaPost: 503 });

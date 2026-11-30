@@ -119,6 +119,13 @@ Fuera del 12a: la sesión activa completa, las gráficas y las tiendas, que son 
    enseña "despertando", como la web). Propuesta: pasar al plan de pago más barato de Render
    antes de dar la app a los amigos (en el 12), no ahora.
 
+### Probado en el iPhone (2026-11-30)
+
+Pasos 1 a 3 instalados en el iPhone de David (iOS 27.2.1, *Personal Team*) contra la API de
+desarrollo de la red de casa: inicio de sesión, restaurar la sesión al reabrir la app, cerrar
+sesión y lista de rutinas con su Miniatura, todo correcto. Cómo se instala y los tropiezos de la
+primera vez, en [docs/movil.md](../movil.md).
+
 ### Cómo se haría (pasos del 12a, cada uno revisable)
 
 1. `mobile/` con Expo, Metro leyendo `compartido/`, tokens y Geist; pantalla de inicio de sesión.

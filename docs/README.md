@@ -14,6 +14,7 @@ renderiza los diagramas mermaid de forma nativa (ver [0016](../DECISIONS.md)).
 | [Autenticación](auth.md) | Registro, login, tokens de acceso y de renovación, límite de intentos e IP real |
 | [Operaciones](operaciones.md) | Backups de producción, prueba de restauración y reparaciones puntuales |
 | [Tokens de diseño](tokens.md) | De dónde salen los tokens (design system → `tokens.json` → web y app) y cómo se cambia uno |
+| [App móvil](movil.md) | Instalar la versión de desarrollo en el iPhone y los problemas que ya han salido |
 | [Privacidad](privacidad.md) | Dónde está la nota de privacidad de la app y cuándo hay que actualizarla |
 | [Roadmap](roadmap.md) | Orden de trabajo, qué es cada bloque y deuda técnica (el estado, en el tablero) |
 | [Decisiones](../DECISIONS.md) | Registro de decisiones técnicas y de producto (fuente única, no se duplica aquí) |

@@ -32,6 +32,10 @@ module.exports = {
   userInterfaceStyle: 'dark',
   ios: {
     bundleIdentifier: DESARROLLO ? 'app.yieldfit.mobile.dev' : 'app.yieldfit.mobile',
+    // Equipo de Apple que firma la app (docs/movil.md). Va en mobile/.env (APPLE_TEAM_ID) y no aquí,
+    // porque el repo es público; Expo carga ese .env antes de leer este archivo. Sin él, hay que
+    // elegir el equipo a mano en Xcode cada vez que se regenera la carpeta ios/.
+    appleTeamId: process.env.APPLE_TEAM_ID,
     supportsTablet: false,
     infoPlist: { ...permisoRedLocal },
   },

@@ -22,4 +22,7 @@ export const ICONOS = {
   abajo: [["polyline",{"points":"6 9 12 15 18 9"}]],
   cerrar: [["line",{"x1":18,"y1":6,"x2":6,"y2":18}],["line",{"x1":6,"y1":6,"x2":18,"y2":18}]],
   editar: [["path",{"d":"M12 20h9"}],["path",{"d":"M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"}]],
+  // Serie hecha (bloque 12, app): el check que ya pintaba la sesión activa de la web, para no
+  // tener un trazo suelto en la app. Pendiente de añadir al design system (grupo Icons).
+  hecho: [["polyline",{"points":"20 6 9 17 4 12"}]],
 };

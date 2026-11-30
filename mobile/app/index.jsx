@@ -2,18 +2,32 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { Redirect } from 'expo-router';
 import { api } from '@/api/sesion.js';
+import { ponerUsuario } from '@/datos/usuario.js';
+import { guardado } from '@/sesion/index.js';
+import { configApi } from '@/api/config.js';
+import { empezarRutina } from '@/sesion/empezar.js';
 import { tokens } from '@/tema/index.js';
 
 // Entrada de la app (bloque 12a). Si hay un token de renovación guardado, intenta entrar sin
-// pedir la contraseña (restaurarSesion); si no hay o ha caducado, al inicio de sesión.
+// pedir la contraseña (restaurarSesion); si no hay o ha caducado, al inicio de sesión. Con una
+// sesión de entrenamiento a medias (bloque 12), se vuelve a ella: cerrar la app no la interrumpe.
 export default function Entrada() {
   const [destino, setDestino] = useState(null);
 
   useEffect(() => {
-    api
-      .restaurarSesion()
-      .then((user) => setDestino(user ? '/rutinas' : '/login'))
-      .catch(() => setDestino('/login'));
+    (async () => {
+      try {
+        const user = await api.restaurarSesion();
+        ponerUsuario(user);
+        if (!user) return setDestino('/login');
+        const captura = await pantallaDeCaptura();
+        if (captura) return setDestino(captura);
+        const g = await guardado.leer();
+        setDestino(g?.sesion && !g.pendiente ? '/sesion' : '/rutinas');
+      } catch {
+        setDestino('/login');
+      }
+    })();
   }, []);
 
   if (!destino) {
@@ -25,3 +39,19 @@ export default function Entrada() {
   }
   return <Redirect href={destino} />;
 }
+
+// Solo en desarrollo, para revisar pantallas en el simulador, que no se puede tocar (docs/movil.md):
+// si Metro se arranca con EXPO_PUBLIC_CAPTURA=<pantalla>, la app abre esa pantalla directamente.
+// "sesion" y "elegir" empiezan la primera rutina si no hay ninguna en curso. En producción no existe la
+// variable y esto no hace nada.
+const pantallaDeCaptura = async () => {
+  const pantalla = process.env.EXPO_PUBLIC_CAPTURA;
+  if (configApi.variante !== 'desarrollo' || !pantalla) return null;
+  if (['sesion', 'elegir'].includes(pantalla) && !(await guardado.leer())?.sesion) {
+    const r = await api.pedir('/workouts');
+    const [primera] = r.ok ? (await r.json()).workouts : [];
+    if (primera) await empezarRutina(primera._id);
+  }
+  if (pantalla === 'pictograma') return '/pictograma?id=banca-barra&nombre=Press%20banca&grupo=Pecho&tipo=Pesas%20libres';
+  return `/${pantalla}`;
+};

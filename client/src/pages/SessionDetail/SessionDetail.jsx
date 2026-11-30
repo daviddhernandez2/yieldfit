@@ -7,7 +7,7 @@ import ConfirmDialog from '@/components/ConfirmDialog/ConfirmDialog.jsx';
 import MarcaPR from '@/components/MarcaPR/MarcaPR.jsx';
 import Miniatura from '@/components/Miniatura/Miniatura.jsx';
 import { elegirPictograma } from '@compartido/trazosPictograma.js';
-// formatDuracion es la de utils/formato.js: aquí había una copia sin el arreglo del 7b, y las
+// formatDuracion es la de compartido/formato.js: aquí había una copia sin el arreglo del 7b, y las
 // sesiones de Strong sin duración salían como "NaNh NaN min".
 import { formatKg, formatDuracion } from '@compartido/formato.js';
 import { useAuth } from '@/hooks/useAuth.js';

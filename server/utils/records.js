@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 
 // Récords personales (PR) del bloque 4b.
 //
-// Un ejercicio de una sesión es récord cuando su mejor 1RM estimado (`mejor1RM`, utils/unaRM.js)
+// Un ejercicio de una sesión es récord cuando su mejor 1RM estimado (`mejor1RM`, compartido/unaRM.js)
 // supera ESTRICTAMENTE el mejor de todas las sesiones anteriores de ese ejercicio. La primera
 // vez no cuenta (no hay nada que superar: solo fija la marca de partida), igualar tampoco, y
 // el cardio no tiene 1RM (mejor1RM null), así que nunca es récord.

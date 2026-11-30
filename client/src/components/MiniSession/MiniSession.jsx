@@ -6,7 +6,7 @@ import styles from '@/components/MiniSession/MiniSession.module.css';
 import { formatCronometro } from '@compartido/formato.js';
 
 // Formatea segundos como MM:SS o HH:MM:SS según duración.
-// El mismo formato que el cronómetro de la sesión activa (utils/formato.js, bloque 11d).
+// El mismo formato que el cronómetro de la sesión activa (compartido/formato.js, bloque 11d).
 const formatTiempo = formatCronometro;
 
 const IconChevronUp = () => (

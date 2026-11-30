@@ -8,7 +8,7 @@ import styles from '@/components/AvisoRecords/AvisoRecords.module.css';
 // se queda hasta que se cierra o se sale de la página. Solo presenta.
 //
 // Props:
-//   - records: [{ exerciseId, nombre, anterior, nuevo }] (utils/records.js), al menos uno.
+//   - records: [{ exerciseId, nombre, anterior, nuevo }] (compartido/records.js), al menos uno.
 //   - onCerrar(): quitar el aviso.
 export default function AvisoRecords({ records, onCerrar }) {
   const titulo =

@@ -22,7 +22,7 @@ import { useAuth } from "@/hooks/useAuth.js";
 import { seMuestra } from "@compartido/esfuerzo.js";
 
 // Formatea segundos como MM:SS. Sigue creciendo pasada la hora (65:30).
-// Cronómetro y descanso: "07:05", y desde la hora "1:30:05" (utils/formato.js, bloque 11d).
+// Cronómetro y descanso: "07:05", y desde la hora "1:30:05" (compartido/formato.js, bloque 11d).
 const formatTiempo = formatCronometro;
 
 // Límite de las notas: el mismo que el modelo Session del servidor (bloque 11d).
@@ -79,7 +79,7 @@ const IconTrash = () => (
 // Pantalla principal de la sesión activa.
 // Estructura:
 //  - session: la sesión tal como se guarda en localStorage. Se cambia solo con
-//    dispatch (useReducer); los cambios posibles están en utils/activeSessionReducer.js.
+//    dispatch (useReducer); los cambios posibles están en compartido/sesionActiva.js.
 //  - restTimer: descanso actual (no persiste); recuerda el par ejercicio+serie
 //    y el timestamp exacto en que se marcó completada. Se calcula por
 //    diferencia de tiempos para ser preciso aunque el navegador se pause.
@@ -89,7 +89,7 @@ export default function ActiveSession() {
   const location = useLocation();
 
   // La sesión se cambia con acciones (dispatch) y no con setSession: todos los cambios
-  // posibles están en utils/activeSessionReducer.js, probados sin React (0031).
+  // posibles están en compartido/sesionActiva.js, probados sin React (0031).
   const [session, dispatch] = useReducer(sesionReducer, null);
   // Solo para los textos de grupo y tipo bajo cada nombre ("Máquinas" con tilde). Si no
   // llegan (sin cobertura), NombreEjercicio muestra el valor guardado.

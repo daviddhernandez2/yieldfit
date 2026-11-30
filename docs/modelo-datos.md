@@ -170,7 +170,7 @@ Entrenamiento realizado.
   los nombres actuales y el cliente nunca lo usó; se eliminó en el bloque 1. Una sesión solo se
   crea o se borra.
 - **`mejor1RM`** en cada ejercicio ([0026](../DECISIONS.md)): el mejor 1RM estimado (Epley) de sus
-  series, calculado una vez al guardar con `utils/unaRM.js`; null en tiempo/distancia. Las
+  series, calculado una vez al guardar con `compartido/unaRM.js`; null en tiempo/distancia. Las
   sesiones anteriores al bloque 4 lo recibieron con `npm run migrar:1rm`.
 - **Índice `{ userId: 1, fecha: -1 }`:** lo usan las dos consultas que crecen con el historial:
   la lista paginada (`GET /api/sessions`, de la más reciente a la más antigua) y el progreso de

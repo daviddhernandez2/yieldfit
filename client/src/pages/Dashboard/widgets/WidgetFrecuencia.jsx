@@ -1,6 +1,6 @@
 import MarcoWidget from '@/pages/Dashboard/widgets/MarcoWidget.jsx';
 import Cargando from '@/pages/Dashboard/widgets/Cargando.jsx';
-import { alturasBarras, mediaPorSemana } from '@/utils/actividad.js';
+import { alturasBarras, mediaPorSemana } from '@compartido/actividad.js';
 import styles from '@/pages/Dashboard/widgets/Widget.module.css';
 
 const FECHA_CORTA = { day: 'numeric', month: 'short' };

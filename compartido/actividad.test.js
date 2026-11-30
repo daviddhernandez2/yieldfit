@@ -1,4 +1,4 @@
-// Pruebas de utils/actividad.js. Desde client/: node src/utils/actividad.test.js
+// Pruebas de compartido/actividad.js. Desde la raíz: node compartido/actividad.test.js
 import assert from 'node:assert/strict';
 import { alturasBarras, mediaPorSemana, semanasQueCaben, textoRacha, textosRacha } from './actividad.js';
 

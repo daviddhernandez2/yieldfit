@@ -62,7 +62,7 @@ activo, cada sesión una operación, y el progreso se lee como rendimiento de ca
     falló y cómo se arregló, qué tiene que decidir David. Sin tablas ni repetir lo acordado.
 14. **Todas las pruebas antes de proponer commits:** las del servidor (`server/utils` y
     `server/models`, `*.test.js`), las de `compartido/` y las del cliente (`client/src`), no solo las del paso, más
-    `npm run lint` del cliente; el resultado se muestra.
+    `npm run lint` del cliente; el resultado se muestra. También las de `mobile/src` desde el 12a.
 15. **Navegador al cerrar cada bloque:** 375, 390, 1024 y 1280 px y WebKit, una vez, salvo que un
     paso toque algo táctil o de iOS. Las cuentas inventadas de las pruebas se crean dentro y se
     borran **siempre en un `finally`**; si hay que limpiar restos, solo por email exacto, nunca por
@@ -236,6 +236,9 @@ interfaz (línea 1,5, `currentColor`) siempre desde `components/Icono`, también
 concepto, un icono. Pictogramas siempre en una `Miniatura` (32, 40, 48 o ampliada; `radius-sm`); sin
 figura, la Miniatura vacía con el icono "Entrenar".
 Colores, espaciados, sombras y movimiento siempre desde `styles/variables.css`, nunca valores sueltos.
+**Tokens** ([docs/tokens.md](docs/tokens.md)): el original es el design system; su exportación vive en
+`compartido/tokens.json`, de la que salen `variables.css` (copiado, vigilado por
+`compartido/tokens.test.js`) y `mobile/src/tema/tokens.js` (generado con `npm run tokens`, nunca a mano).
 **Responsive obligatorio:** todo cambio de interfaz se comprueba a 375 y 390 px de ancho (y en
 escritorio), sin desbordes ni scroll horizontal. Los fallos se arreglan en el componente común,
 no página a página: dos o más botones juntos van siempre en `GrupoBotones` (se apilan a ancho

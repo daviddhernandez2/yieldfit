@@ -52,7 +52,27 @@ module.exports = {
   // Los plugins van aquí y no en un app.json: `npx expo install` crea uno al añadir un paquete con
   // plugin; si aparece, se pasa su lista aquí y se borra (este archivo es la única configuración).
   // expo-widgets: crea la extensión de iOS que pinta la Live Activity del descanso (bloque 12a). Sin
-  // lista de widgets: una Live Activity no se declara aquí. expo-notifications: el aviso al terminar.
-  plugins: ['expo-router', 'expo-status-bar', 'expo-font', ['expo-widgets', {}], 'expo-notifications'],
+  // declarar la Live Activity (no hace falta); sí el widget. expo-notifications: el aviso al terminar.
+  // Widget Racha (paso 5): pequeño y mediano; el nombre coincide con createWidget en
+  // src/widget/WidgetRacha.jsx.
+  plugins: [
+    'expo-router',
+    'expo-status-bar',
+    'expo-font',
+    [
+      'expo-widgets',
+      {
+        widgets: [
+          {
+            name: 'Racha',
+            displayName: 'Racha',
+            description: 'Semanas seguidas entrenando.',
+            supportedFamilies: ['systemSmall', 'systemMedium'],
+          },
+        ],
+      },
+    ],
+    'expo-notifications',
+  ],
   extra: { variante: DESARROLLO ? 'desarrollo' : 'produccion' },
 };

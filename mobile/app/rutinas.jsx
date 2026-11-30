@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { pictogramaDeRutina } from '@compartido/trazosPictograma.js';
 import Miniatura from '@/componentes/Miniatura.jsx';
 import Icono from '@/componentes/Icono.jsx';
 import { api } from '@/api/sesion.js';
+import { actualizarWidget, vaciarWidget } from '@/widget/index.js';
 import { tokens, fuente } from '@/tema/index.js';
 
 // Lista de rutinas (bloque 12a, paso 3): la de la web (pages/Workouts) con la Miniatura de cada
@@ -36,8 +37,16 @@ export default function Rutinas() {
     cargar();
   }, [cargar]);
 
+  // El widget de la racha se pone al día al abrir la app y cada vez que vuelve a primer plano.
+  useEffect(() => {
+    actualizarWidget(api);
+    const sub = AppState.addEventListener('change', (estado) => estado === 'active' && actualizarWidget(api));
+    return () => sub.remove();
+  }, []);
+
   const salir = async () => {
     await api.cerrarSesion().catch(() => {});
+    vaciarWidget();
     router.replace('/login');
   };
 

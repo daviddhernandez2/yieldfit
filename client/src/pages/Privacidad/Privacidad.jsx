@@ -42,7 +42,7 @@ export default function Privacidad() {
         <ul className={styles.resumen}>
           <li>Solo se guarda lo necesario para que la app funcione.</li>
           <li>Sin publicidad, sin analítica y sin vender ni compartir tus datos.</li>
-          <li>Puedes borrar tu cuenta y todos tus datos desde Perfil cuando quieras.</li>
+          <li>Puedes borrar tu cuenta y todos tus datos desde Perfil (o Cuenta, en la app) cuando quieras.</li>
         </ul>
 
         <section>
@@ -145,6 +145,11 @@ export default function Privacidad() {
               almacenamiento privado suyo. Se hace una al mes y en los dos sitios se guardan solo
               las 3 más recientes.
             </li>
+            <li>
+              <strong>App del iPhone</strong>: la sesión se guarda en el Keychain del móvil, y el
+              entreno en curso, los avisos del descanso y los datos del widget se quedan en el
+              propio iPhone. No pasan por ningún otro servicio.
+            </li>
           </ul>
         </section>
 
@@ -156,7 +161,7 @@ export default function Privacidad() {
               dispositivos.
             </li>
             <li>
-              <strong>Borrar tu cuenta</strong> en Perfil: se borran al momento tu cuenta y todos
+              <strong>Borrar tu cuenta</strong> en Perfil (o en Cuenta, en la app del iPhone): se borran al momento tu cuenta y todos
               tus datos (entrenamientos, grupos y reportes). En las copias de seguridad pueden
               seguir como mucho unos 3 meses, hasta que esas copias se sustituyen por otras
               nuevas.

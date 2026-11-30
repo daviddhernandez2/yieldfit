@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } fro
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import Campo from '@/componentes/Campo.jsx';
-import BotonPrimario from '@/componentes/BotonPrimario.jsx';
+import Boton from '@/componentes/Boton.jsx';
 import { configApi } from '@/api/config.js';
 import { api } from '@/api/sesion.js';
 import { ponerUsuario } from '@/datos/usuario.js';
@@ -100,7 +100,7 @@ export default function Login() {
             textContentType="password"
           />
           {error ? <Text style={estilos.error} accessibilityRole="alert">{error}</Text> : null}
-          <BotonPrimario texto={entrando ? 'Entrando…' : 'Entrar'} onPress={entrar} desactivado={entrando || !email || !password} />
+          <Boton texto={entrando ? 'Entrando…' : 'Entrar'} onPress={entrar} desactivado={entrando || !email || !password} anchoCompleto />
           <Pressable onPress={() => router.push('/registro')} accessibilityRole="link" style={estilos.enlace} hitSlop={8}>
             <Text style={estilos.enlaceTexto}>
               ¿No tienes cuenta? <Text style={estilos.enlaceFuerte}>Crear cuenta</Text>

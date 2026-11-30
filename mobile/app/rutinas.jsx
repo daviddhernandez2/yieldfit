@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, AppState, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { pictogramaDeRutina } from '@compartido/trazosPictograma.js';
@@ -7,7 +7,8 @@ import { formatCronometro, formatKg } from '@compartido/formato.js';
 import Miniatura from '@/componentes/Miniatura.jsx';
 import Icono from '@/componentes/Icono.jsx';
 import BotonIcono from '@/componentes/BotonIcono.jsx';
-import BotonSecundario from '@/componentes/BotonSecundario.jsx';
+import Boton from '@/componentes/Boton.jsx';
+import { preguntar } from '@/componentes/Dialogo.jsx';
 import { api } from '@/api/sesion.js';
 import { guardado } from '@/sesion/index.js';
 import { empezarRutina } from '@/sesion/empezar.js';
@@ -98,28 +99,34 @@ export default function Rutinas() {
     setEmpezando(rutina._id);
     const r = await empezarRutina(rutina._id);
     setEmpezando(null);
-    if (r.error) return Alert.alert('No se pudo empezar', r.error);
+    if (r.error) return preguntar({ titulo: 'No se pudo empezar', mensaje: r.error, botones: [{ texto: 'Entendido', variante: 'outline', valor: true }] });
     router.push('/sesion');
   };
 
-  const tocarRutina = (rutina) => {
+  const tocarRutina = async (rutina) => {
     if (enCurso?.pendiente) {
-      return Alert.alert('Hay una sesión sin guardar', 'Espera a que se guarde la anterior (se guardará sola cuando haya cobertura).');
+      return preguntar({
+        titulo: 'Hay una sesión sin guardar',
+        mensaje: 'Espera a que se guarde la anterior: se guardará sola cuando haya cobertura.',
+        botones: [{ texto: 'Entendido', variante: 'outline', valor: true }],
+      });
     }
     if (!enCurso?.sesion) return empezar(rutina);
-    Alert.alert('Ya tienes una sesión en curso', `«${enCurso.sesion.nombre}» sigue abierta. ¿Qué quieres hacer?`, [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Continuar la actual', onPress: () => router.push('/sesion') },
-      {
-        text: `Descartarla y empezar «${rutina.nombre}»`,
-        style: 'destructive',
-        onPress: async () => {
-          await guardado.olvidar();
-          await descanso.terminar();
-          empezar(rutina);
-        },
-      },
-    ]);
+    // Como el conflicto de la web (useStartSession): continuar la actual o descartarla.
+    const eleccion = await preguntar({
+      titulo: 'Tienes un entreno sin terminar',
+      mensaje: `«${enCurso.sesion.nombre}» sigue abierta. Si empiezas «${rutina.nombre}», se perderá lo que hayas registrado en ella.`,
+      botones: [
+        { texto: 'Descartar y empezar', variante: 'danger', valor: 'descartar' },
+        { texto: 'Continuar la actual', variante: 'primary', valor: 'continuar' },
+      ],
+    });
+    if (eleccion === 'continuar') router.push('/sesion');
+    if (eleccion === 'descartar') {
+      await guardado.olvidar();
+      await descanso.terminar();
+      empezar(rutina);
+    }
   };
 
   const cabecera = (
@@ -130,7 +137,7 @@ export default function Rutinas() {
           <Text style={estilos.pendienteTitulo}>Sesión sin guardar: {enCurso.sesion.nombre}</Text>
           <Text style={estilos.pendienteTexto}>No había cobertura. Está a salvo en el móvil y se guardará sola en cuanto haya conexión.</Text>
           <View style={estilos.fila}>
-            <BotonSecundario texto="Reintentar ahora" onPress={revisarSesion} />
+            <Boton variante="outline" tam="sm" texto="Reintentar ahora" onPress={revisarSesion} />
           </View>
         </View>
       ) : enCurso?.sesion ? (
@@ -156,7 +163,7 @@ export default function Rutinas() {
       {error ? (
         <View style={estilos.errorCaja}>
           <Text style={estilos.error} accessibilityRole="alert">{error}</Text>
-          <BotonSecundario texto="Reintentar" onPress={cargar} />
+          <Boton variante="outline" texto="Reintentar" onPress={cargar} />
         </View>
       ) : rutinas === null ? (
         <ActivityIndicator style={estilos.cargando} color={tokens.color.accent} accessibilityLabel="Cargando tus rutinas" />
@@ -223,7 +230,7 @@ function Aviso({ aviso, onCerrar }) {
         <Text style={[estilos.avisoTitulo, esError && estilos.avisoTituloError]}>{titulo}</Text>
         {texto ? <Text style={estilos.avisoTexto}>{texto}</Text> : null}
       </View>
-      <BotonIcono icono="cerrar" etiqueta="Cerrar el aviso" onPress={onCerrar} sinFondo tam={18} />
+      <BotonIcono icono="cerrar" etiqueta="Cerrar el aviso" onPress={onCerrar} variante="sinFondo" />
     </View>
   );
 }

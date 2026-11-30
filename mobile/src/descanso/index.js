@@ -1,9 +1,10 @@
-import { Alert, Platform } from 'react-native';
+import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import * as SecureStore from 'expo-secure-store';
 import ActividadDescanso from './ActividadDescanso.jsx';
 import { crearDescanso } from './controlador.js';
 import { tokens } from '@/tema/index.js';
+import { preguntar } from '@/componentes/Dialogo.jsx';
 
 // El descanso montado con las piezas de verdad (bloque 12a, paso 4). La lógica está en
 // controlador.js (con sus pruebas); aquí solo se traducen las llamadas a expo-notifications,
@@ -24,33 +25,31 @@ const crearCanal = () =>
 
 // La frase que explica para qué es el permiso, ANTES del aviso del sistema (regla de David). Devuelve
 // true si quiere seguir.
-const explicarPermiso = () =>
-  new Promise((resolver) =>
-    Alert.alert(
-      'Aviso al terminar el descanso',
+// Con el diálogo del design system (src/componentes/Dialogo.jsx); cerrarlo tocando fuera cuenta como
+// "Ahora no".
+const explicarPermiso = async () =>
+  (await preguntar({
+    titulo: 'Aviso al terminar el descanso',
+    mensaje:
       'Yield Fit te avisa con un sonido cuando acaba el descanso, aunque tengas el móvil bloqueado. Para eso necesita permiso para enviarte notificaciones. Solo las usa para esto.',
-      [
-        { text: 'Ahora no', style: 'cancel', onPress: () => resolver(false) },
-        { text: 'Continuar', onPress: () => resolver(true) },
-      ],
-      { cancelable: false }
-    )
-  );
+    botones: [
+      { texto: 'Ahora no', variante: 'outline', valor: false },
+      { texto: 'Continuar', variante: 'primary', valor: true },
+    ],
+  })) === true;
 
 // Android 14+: las alarmas exactas vienen desactivadas. Esta frase va antes de llevar a su pantalla de
 // Ajustes, solo la primera vez que empieza un descanso (lo decide controlador.js).
-const explicarAlarma = () =>
-  new Promise((resolver) =>
-    Alert.alert(
-      'Aviso a la hora exacta',
-      'Para que el aviso suene justo al acabar el descanso con el móvil en reposo, Android necesita que permitas "Alarmas y recordatorios" a Yield Fit. Te llevamos a esa pantalla de Ajustes. Si no lo permites, el aviso puede llegar con algo de retraso.',
-      [
-        { text: 'Ahora no', style: 'cancel', onPress: () => resolver(false) },
-        { text: 'Ir a Ajustes', onPress: () => resolver(true) },
-      ],
-      { cancelable: false }
-    )
-  );
+const explicarAlarma = async () =>
+  (await preguntar({
+    titulo: 'Aviso a la hora exacta',
+    mensaje:
+      'Para que el aviso suene justo al acabar el descanso con el móvil en reposo, Android necesita que permitas «Alarmas y recordatorios» a Yield Fit. Te llevamos a esa pantalla de Ajustes. Si no lo permites, el aviso puede llegar con algo de retraso.',
+    botones: [
+      { texto: 'Ahora no', variante: 'outline', valor: false },
+      { texto: 'Ir a Ajustes', variante: 'primary', valor: true },
+    ],
+  })) === true;
 
 // expo-notifications ya trae las dos cosas: comprobar (canScheduleExactAlarms) y abrir la pantalla
 // de Ajustes del permiso (responde al volver). Y al programar, si no está concedido, usa sola una

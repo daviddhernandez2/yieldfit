@@ -36,7 +36,7 @@ export default function Pictograma() {
       <View style={[estilos.tarjeta, { width: lado + 2 * tokens.espacio.md }]} accessibilityViewIsModal>
         <Miniatura id={id || null} tam="ampliada" etiqueta={nombre} fondo={tokens.color.surface1} />
         <View style={estilos.cerrar}>
-          <BotonIcono icono="cerrar" etiqueta="Cerrar" onPress={() => router.back()} sinFondo />
+          <BotonIcono icono="cerrar" etiqueta="Cerrar" onPress={() => router.back()} variante="sinFondo" />
         </View>
         <Text ref={titulo} style={estilos.nombre} accessibilityRole="header">{nombre}</Text>
         {grupo || tipo ? (

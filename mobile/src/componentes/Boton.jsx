@@ -1,0 +1,119 @@
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { paradasDegradado } from '@/tema/degradado.js';
+import { tokens, fuente } from '@/tema/index.js';
+
+// Botón (bloque 12): la tarjeta Button del design system en React Native, como
+// client/src/components/Button en la web. Variantes y tamaños, los del sistema:
+//   - primary: cristal oscuro (color-action-glass) con borde de luz verde en degradado
+//     (color-action-border) y texto color-on-action. Al pulsar, el cristal se llena de verde
+//     (color-action-glass-hover) y el texto pasa a color-on-action-hover. Una por pantalla.
+//   - outline: cristal sutil (color-outline-glass), borde de 1,5 px color-outline-border y texto
+//     verde. Acciones secundarias y "Cancelar".
+//   - danger: rojo tonal (color-danger-fill, borde color-danger-border, texto color-on-danger),
+//     nunca sólido. Para confirmar borrados.
+//   - ghost: sin fondo ni borde; al pulsar, color-hover. Acciones terciarias.
+// Tamaños: sm 36 (dentro de tarjetas y filas), md 48 (formularios, por defecto), lg 52 (el CTA de
+// una pantalla). Al pulsar escala a 0,98. Desactivado, opacidad 0,5. El texto nunca se parte.
+//
+// React Native no pinta degradados en un borde: el del primario se dibuja con react-native-svg
+// (ya en la app por los pictogramas), un rectángulo con el trazo en degradado detrás del texto.
+const ALTO = { sm: 36, md: 48, lg: 52 };
+
+// El rectángulo se dibuja con el tamaño medido del botón (ancho y alto): el trazo de 1 px va medio
+// píxel hacia dentro para que no se corte en el borde.
+const Degradado = ({ id, css, ancho, alto, relleno = false }) => {
+  const paradas = paradasDegradado(css) ?? [];
+  if (!ancho || !alto) return null;
+  return (
+    <Svg width={ancho} height={alto} style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Defs>
+        <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          {paradas.map((p) => (
+            <Stop key={p.offset} offset={p.offset} stopColor={p.color} />
+          ))}
+        </LinearGradient>
+      </Defs>
+      {relleno ? (
+        <Rect x={0} y={0} width={ancho} height={alto} rx={alto / 2} fill={`url(#${id})`} />
+      ) : (
+        <Rect x={0.5} y={0.5} width={ancho - 1} height={alto - 1} rx={(alto - 1) / 2} fill="none" stroke={`url(#${id})`} strokeWidth={1} />
+      )}
+    </Svg>
+  );
+};
+
+// `estilo`: solo para colocarlo (p. ej. flexGrow en una fila de botones), nunca para cambiar su aspecto.
+export default function Boton({ texto, onPress, variante = 'primary', tam = 'md', desactivado = false, anchoCompleto = false, etiqueta, estilo }) {
+  const [pulsado, setPulsado] = useState(false);
+  const [medida, setMedida] = useState({ ancho: 0, alto: 0 });
+  const primario = variante === 'primary';
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={desactivado}
+      onPressIn={() => setPulsado(true)}
+      onPressOut={() => setPulsado(false)}
+      onLayout={primario ? (e) => setMedida({ ancho: e.nativeEvent.layout.width, alto: e.nativeEvent.layout.height }) : undefined}
+      accessibilityRole="button"
+      accessibilityLabel={etiqueta}
+      accessibilityState={{ disabled: desactivado }}
+      hitSlop={tam === 'sm' ? 6 : 0}
+      style={[
+        estilos.boton,
+        { minHeight: ALTO[tam] },
+        tam === 'sm' && estilos.sm,
+        anchoCompleto && estilos.anchoCompleto,
+        estilos[variante],
+        pulsado && estilos.pulsado,
+        pulsado && variante === 'ghost' && estilos.ghostPulsado,
+        desactivado && estilos.desactivado,
+        estilo,
+      ]}
+    >
+      {primario ? (
+        <View style={StyleSheet.absoluteFill} pointerEvents="none">
+          {pulsado ? <Degradado id="relleno-primario" css={tokens.color.actionGlassHover} {...medida} relleno /> : null}
+          <Degradado id="borde-primario" css={pulsado ? tokens.color.actionBorderHover : tokens.color.actionBorder} {...medida} />
+        </View>
+      ) : null}
+      <Text
+        style={[
+          estilos.texto,
+          tam === 'sm' && estilos.textoSm,
+          estilos[`texto_${variante}`],
+          primario && pulsado && { color: tokens.color.onActionHover },
+        ]}
+        numberOfLines={1}
+      >
+        {texto}
+      </Text>
+    </Pressable>
+  );
+}
+
+const estilos = StyleSheet.create({
+  boton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: tokens.espacio.lg,
+    borderRadius: tokens.radio.pill,
+    overflow: 'hidden',
+  },
+  anchoCompleto: { alignSelf: 'stretch' },
+  sm: { paddingHorizontal: tokens.espacio.md },
+  primary: { backgroundColor: tokens.color.actionGlass },
+  outline: { backgroundColor: tokens.color.outlineGlass, borderWidth: 1.5, borderColor: tokens.color.outlineBorder },
+  danger: { backgroundColor: tokens.color.dangerFill, borderWidth: 1, borderColor: tokens.color.dangerBorder },
+  ghost: { backgroundColor: 'transparent', paddingHorizontal: tokens.espacio.md },
+  ghostPulsado: { backgroundColor: tokens.color.hover },
+  pulsado: { transform: [{ scale: 0.98 }] },
+  desactivado: { opacity: 0.5 },
+  texto: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.base },
+  textoSm: { fontSize: tokens.letra.sm },
+  texto_primary: { color: tokens.color.onAction },
+  texto_outline: { color: tokens.color.accent },
+  texto_danger: { color: tokens.color.onDanger },
+  texto_ghost: { color: tokens.color.textMuted },
+});

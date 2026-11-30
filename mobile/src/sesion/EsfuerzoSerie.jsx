@@ -61,9 +61,12 @@ export default function EsfuerzoSerie({ rpe, rpeAnterior, modo, rango, numeroSer
 }
 
 const estilos = StyleSheet.create({
-  caja: { paddingLeft: 28, paddingBottom: tokens.espacio.xs, gap: tokens.espacio.sm },
+  // La pastilla, bajo el peso (sangría del número de serie); los valores, a todo el ancho de la
+  // tarjeta: a 375 caben 5 por fila de 52 (5 × 52 + 4 × 8 = 292 de 311).
+  caja: { paddingBottom: tokens.espacio.xs, gap: tokens.espacio.sm },
   pastilla: {
     alignSelf: 'flex-start',
+    marginLeft: 28,
     minHeight: 28,
     justifyContent: 'center',
     paddingHorizontal: tokens.espacio.sm,
@@ -77,11 +80,12 @@ const estilos = StyleSheet.create({
   textoValor: { color: tokens.color.accent },
   textoAnterior: { fontStyle: 'italic' },
   valores: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.espacio.sm },
-  // 5 por fila con huecos de 8 en el ancho de la tarjeta: unos 48 de ancho, la zona táctil mínima.
+  // Tarjeta Esfuerzo: cuatro filas de 5, cada valor de al menos 52 × 44.
   valor: {
-    width: '17%',
-    minWidth: 48,
-    height: 40,
+    width: 52,
+    flexGrow: 1,
+    maxWidth: 64,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: tokens.radio.sm,

@@ -4,7 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import Campo from '@/componentes/Campo.jsx';
 import BotonIcono from '@/componentes/BotonIcono.jsx';
-import BotonSecundario from '@/componentes/BotonSecundario.jsx';
+import Boton from '@/componentes/Boton.jsx';
+import BotonEliminar from '@/componentes/BotonEliminar.jsx';
 import { api } from '@/api/sesion.js';
 import { ponerUsuario, useUsuario } from '@/datos/usuario.js';
 import { guardado } from '@/sesion/index.js';
@@ -83,15 +84,16 @@ export default function Cuenta() {
             <Text style={estilos.ayuda}>Tus datos, la contraseña y las preferencias se cambian en la web, en Perfil.</Text>
           </View>
 
-          <View style={estilos.fila}>
-            <BotonSecundario texto="Cerrar sesión" onPress={salir} />
-            <BotonSecundario texto="Ayuda" onPress={() => Linking.openURL(URL_SOPORTE)} />
-            <BotonSecundario texto="Privacidad" onPress={() => Linking.openURL(URL_PRIVACIDAD)} />
+          <Boton variante="outline" texto="Cerrar sesión" onPress={salir} anchoCompleto />
+          {/* Enlaces a la web: acciones terciarias (ghost). */}
+          <View style={estilos.enlaces}>
+            <Boton variante="ghost" tam="sm" texto="Ayuda" onPress={() => Linking.openURL(URL_SOPORTE)} />
+            <Boton variante="ghost" tam="sm" texto="Privacidad" onPress={() => Linking.openURL(URL_PRIVACIDAD)} />
           </View>
 
           {!abierto ? (
             <View style={estilos.eliminarCerrado}>
-              <BotonSecundario texto="Eliminar mi cuenta" peligro onPress={() => setAbierto(true)} />
+              <BotonEliminar texto="Eliminar mi cuenta" onPress={() => setAbierto(true)} />
             </View>
           ) : (
             <View style={estilos.panel}>
@@ -103,8 +105,10 @@ export default function Cuenta() {
               <Campo etiqueta="Escribe tu contraseña para confirmar" value={password} onChangeText={setPassword} secureTextEntry autoComplete="current-password" textContentType="password" autoFocus />
               {error ? <Text style={estilos.error} accessibilityRole="alert">{error}</Text> : null}
               <View style={estilos.fila}>
-                <BotonSecundario
+                <Boton
+                  variante="outline"
                   texto="Cancelar"
+                  estilo={estilos.crece}
                   onPress={() => {
                     setAbierto(false);
                     setPassword('');
@@ -112,7 +116,7 @@ export default function Cuenta() {
                   }}
                   desactivado={borrando}
                 />
-                <BotonSecundario texto={borrando ? 'Eliminando…' : 'Eliminar definitivamente'} peligro onPress={eliminar} desactivado={borrando} />
+                <Boton variante="danger" texto={borrando ? 'Eliminando…' : 'Eliminar definitivamente'} onPress={eliminar} desactivado={borrando} estilo={estilos.crece} />
               </View>
             </View>
           )}
@@ -131,8 +135,10 @@ const estilos = StyleSheet.create({
   nombre: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.lg, color: tokens.color.text },
   email: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
   ayuda: { ...fuente(), fontSize: tokens.letra.xs, color: tokens.color.textMuted, marginTop: tokens.espacio.sm },
-  // Varios botones juntos: se apilan si no caben (como GrupoBotones en la web).
-  fila: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.espacio.sm },
+  // Varios botones juntos: se apilan si no caben, con la acción principal arriba (GrupoBotones).
+  fila: { flexDirection: 'row', flexWrap: 'wrap-reverse', gap: tokens.espacio.sm },
+  crece: { flexGrow: 1 },
+  enlaces: { flexDirection: 'row', justifyContent: 'center', gap: tokens.espacio.sm },
   eliminarCerrado: { alignItems: 'flex-end', marginTop: tokens.espacio.xl },
   panel: { gap: tokens.espacio.md, padding: tokens.espacio.md, marginTop: tokens.espacio.xl, borderRadius: tokens.radio.lg, borderWidth: 1, borderColor: tokens.color.dangerBorder, backgroundColor: tokens.color.surface1 },
   panelTitulo: { ...fuente(tokens.peso.bold), fontSize: tokens.letra.lg, color: tokens.color.error },

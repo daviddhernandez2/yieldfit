@@ -17,6 +17,7 @@ import { enviarEmail } from '../utils/email.js';
 import { emailContrasenaCambiada, emailRecuperacion } from '../utils/emailsCuenta.js';
 import PasswordReset from '../models/PasswordReset.js';
 import { VALORES_ESFUERZO } from '../utils/esfuerzo.js';
+import { entregarRenovacion, leerRenovacion, retirarRenovacion } from '../utils/transporteRenovacion.js';
 
 // ---------------------------------------------------------------------------
 // Cookie del token de renovación (bloque 11, DECISIONS.md 0037)
@@ -47,14 +48,19 @@ const ponerCookieRenovacion = (res, token) =>
   res.cookie(COOKIE_RENOVACION, token, { ...opcionesCookie(), maxAge: DURACION_RENOVACION_MS });
 
 const quitarCookieRenovacion = (res) => res.clearCookie(COOKIE_RENOVACION, opcionesCookie());
+const leerCookieRenovacion = (req) => leerCookie(req, COOKIE_RENOVACION);
+
+// Desde el bloque 12a, el token de renovación viaja en la cookie (web) o en el cuerpo (app móvil,
+// "modo móvil"). Quién decide es utils/transporteRenovacion.js; aquí solo se le pasan las piezas de
+// la cookie. Ver docs/auth.md.
 
 // Login y registro acaban igual: token de acceso en el cuerpo (el cliente lo guarda en
-// memoria) y token de renovación en la cookie, de una familia nueva. Los dos cuentan como
-// acceso (bloque 11b).
-const responderConSesion = async (res, status, message, user) => {
+// memoria) y token de renovación de una familia nueva: en la cookie (web) o, en modo móvil, en el
+// cuerpo como refreshToken. Los dos cuentan como acceso (bloque 11b).
+const responderConSesion = async (req, res, status, message, user) => {
   await registrarAcceso(user);
-  ponerCookieRenovacion(res, await emitirRenovacion(user._id));
-  res.status(status).json({ message, token: signToken(user._id), user });
+  const renovacion = entregarRenovacion(req, res, await emitirRenovacion(user._id), ponerCookieRenovacion);
+  res.status(status).json({ message, token: signToken(user._id), user, ...renovacion });
 };
 
 // POST /api/auth/register
@@ -102,7 +108,7 @@ export const register = async (req, res, next) => {
 
     // La sesión se abre también en el registro, para que el cliente quede dentro sin
     // necesidad de una segunda petición a /login.
-    await responderConSesion(res, 201, 'Usuario registrado correctamente', user);
+    await responderConSesion(req, res, 201, 'Usuario registrado correctamente', user);
   } catch (error) {
     // Errores de validación de Mongoose: devolvemos los mensajes de cada campo
     // que ha fallado para que el frontend pueda mostrarlos junto a su input.
@@ -158,28 +164,28 @@ export const login = async (req, res, next) => {
       });
     }
 
-    await responderConSesion(res, 200, 'Login correcto', user);
+    await responderConSesion(req, res, 200, 'Login correcto', user);
   } catch (error) {
     next(error);
   }
 };
 
 // POST /api/auth/refresh
-// Con la cookie de renovación, devuelve un token de acceso nuevo y cambia la cookie por la
+// Con el token de renovación (cookie en la web; en modo móvil, refreshToken en el cuerpo), devuelve un token de acceso nuevo y cambia la cookie por la
 // siguiente de su familia (cada token de renovación sirve una vez). El cliente lo llama al
 // abrir la app (el token de acceso no sobrevive a una recarga: vive en memoria) y cuando una
 // petición recibe 401 porque el de acceso ha caducado.
 export const refresh = async (req, res, next) => {
   try {
-    const rotado = await rotarRenovacion(leerCookie(req, COOKIE_RENOVACION));
+    const rotado = await rotarRenovacion(leerRenovacion(req, leerCookieRenovacion));
     const user = rotado && (await User.findById(rotado.userId));
     if (!user) {
-      quitarCookieRenovacion(res);
+      retirarRenovacion(req, res, quitarCookieRenovacion);
       return res.status(401).json({ error: 'Unauthorized', message: 'La sesión ha caducado. Vuelve a iniciar sesión.' });
     }
     await registrarAcceso(user);
-    ponerCookieRenovacion(res, rotado.token);
-    res.status(200).json({ token: signToken(user._id), user });
+    const renovacion = entregarRenovacion(req, res, rotado.token, ponerCookieRenovacion);
+    res.status(200).json({ token: signToken(user._id), user, ...renovacion });
   } catch (error) {
     next(error);
   }
@@ -191,8 +197,8 @@ export const refresh = async (req, res, next) => {
 // mucho; el cliente lo olvida al momento.
 export const logout = async (req, res, next) => {
   try {
-    await revocarRenovacion(leerCookie(req, COOKIE_RENOVACION));
-    quitarCookieRenovacion(res);
+    await revocarRenovacion(leerRenovacion(req, leerCookieRenovacion));
+    retirarRenovacion(req, res, quitarCookieRenovacion);
     res.status(204).send();
   } catch (error) {
     next(error);
@@ -264,7 +270,9 @@ export const deleteMe = async (req, res, next) => {
 
     // Solo números y el id, nada personal: sirve para comprobar en los logs que se borró todo.
     console.log(`Cuenta ${req.user._id} borrada:`, JSON.stringify(borrados));
-    quitarCookieRenovacion(res);
+    // En la web borra la cookie; en modo móvil no hay cookie que borrar y la app olvida su token. En
+    // los dos casos, el servidor ya ha borrado todos los tokens del usuario con la cuenta.
+    retirarRenovacion(req, res, quitarCookieRenovacion);
     res.status(204).send();
   } catch (error) {
     next(error);
@@ -278,7 +286,8 @@ export const deleteMe = async (req, res, next) => {
 //
 // Al cambiarla se cierran las sesiones de TODOS los demás dispositivos (se borran sus tokens
 // de renovación): si alguien te había robado la sesión, cambiar la contraseña lo echa. Este
-// dispositivo sigue dentro con una sesión nueva. Los tokens de acceso de los otros siguen
+// dispositivo sigue dentro con una sesión nueva: en la web, en la cookie; desde la app (modo
+// móvil, bloque 12a), con el token nuevo en el cuerpo. Los tokens de acceso de los otros siguen
 // valiendo hasta 15 minutos (limitación conocida, docs/auth.md).
 export const changePassword = async (req, res, next) => {
   try {
@@ -317,7 +326,7 @@ export const changePassword = async (req, res, next) => {
       await session.endSession();
     }
 
-    await responderConSesion(res, 200, 'Contraseña cambiada', user);
+    await responderConSesion(req, res, 200, 'Contraseña cambiada', user);
     avisarContrasenaCambiada(user);
   } catch (error) {
     if (error.name === 'ValidationError') {

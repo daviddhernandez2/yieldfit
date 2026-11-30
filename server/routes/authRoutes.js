@@ -18,6 +18,7 @@ import {
   limiteRecuperacionEmail,
   limiteRecuperacionIp,
   limiteRegistro,
+  limiteRenovar,
   limiteRestablecer,
 } from '../middlewares/limiteIntentos.js';
 
@@ -33,8 +34,12 @@ router.delete('/me', requireAuth, limiteConfirmarContrasena, deleteMe);
 router.put('/me/password', requireAuth, limiteConfirmarContrasena, changePassword);
 // Preferencias de la app (bloque 5c): por ahora, cómo ver el esfuerzo por serie.
 router.put('/me/preferencias', requireAuth, updatePreferencias);
-// Sin requireAuth: la prueba de identidad es la cookie de renovación (bloque 11).
-router.post('/refresh', refresh);
+// Sin requireAuth: la prueba de identidad es el token de renovación (bloque 11): en la cookie (web)
+// o en el cuerpo (app, modo móvil, bloque 12a). Ninguna ruta que lo toca (registro, login,
+// /refresh, /logout y cambiar la contraseña) es GET ni HEAD, los únicos métodos sin modo móvil
+// (utils/transporteRenovacion.js).
+// /refresh con su límite de intentos (60 por minuto y por IP), igual en la web y en la app.
+router.post('/refresh', limiteRenovar, refresh);
 router.post('/logout', logout);
 // Recuperar la contraseña por email (bloque 11b). Públicas: quien la ha olvidado no tiene
 // sesión. Primero el límite por IP, después el de email.

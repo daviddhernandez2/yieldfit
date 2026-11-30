@@ -156,3 +156,20 @@ export const limiteDeshacerImportacion = rateLimit({
   standardHeaders: 'draft-7',
   legacyHeaders: false,
 });
+
+// Renovar la sesión (bloque 12a): 60 por minuto y por IP, igual en la web y en la app (el límite va
+// en la ruta, no en el modo). Adivinar un token es imposible (256 bits), así que esto no protege
+// las cuentas: protege la base. Cada /refresh con un token inventado hace una consulta, y sin
+// límite se podría saturar Atlas mandándolos sin parar. 60 por minuto sobra para un uso normal
+// (la web renueva al abrir y cada 15 minutos; varias pestañas o una red compartida no llegan).
+// Cuentan también las que fallan, que son justo las que se quieren frenar.
+const UN_MINUTO = 60 * 1000;
+export const LIMITE_RENOVAR = 60;
+export const limiteRenovar = rateLimit({
+  windowMs: UN_MINUTO,
+  limit: LIMITE_RENOVAR,
+  message: 'Demasiadas renovaciones de sesión desde esta conexión.',
+  handler: responder,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+});

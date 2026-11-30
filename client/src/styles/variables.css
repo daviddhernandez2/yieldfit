@@ -120,6 +120,8 @@
    /* Tipografía. --font-mono: cifras y datos técnicos (variaciones, series × reps). */
    --font-family: 'Geist Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
    --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+   /* 12 px: texto pequeño de apoyo (metric-label, calendario, etiquetas del selector de icono). */
+   --font-size-xs: 0.75rem;
    --font-size-sm: 0.875rem;
    --font-size-base: 1rem;
    --font-size-lg: 1.125rem;

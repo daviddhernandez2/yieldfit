@@ -73,13 +73,12 @@
   pointer-events: none;
 }
 
-/* 0.75rem es el estilo "etiqueta pequeña" del design system, que aún no tiene variable en
-   variables.css (deuda apuntada en el bloque 10). Puede partirse en dos líneas ("Cuerpo entero"
-   a 375 px): es una etiqueta, no un botón. */
+/* Etiqueta pequeña (font-size-xs). Puede partirse en dos líneas ("Cuerpo entero" a 375 px): es una
+   etiqueta, no un botón. */
 .texto {
   max-width: 100%;
   padding: 0 var(--space-xs);
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
   line-height: 1.25;
   color: var(--color-text-muted);
   text-align: center;

@@ -429,7 +429,7 @@
 .rejillaAncha .diaSemana {
   justify-content: flex-start;
   padding-left: var(--space-sm);
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
   letter-spacing: 0.06em;
 }
 
@@ -500,7 +500,7 @@
   background-color: var(--color-accent-soft);
   border-radius: var(--radius-xs);
   color: var(--color-accent);
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
   line-height: 1.4;
   text-overflow: ellipsis;
@@ -511,7 +511,7 @@
   padding-left: var(--space-sm);
   color: var(--color-text-muted);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
 }
 
 /* ---------- Panel del día ---------- */
@@ -559,7 +559,7 @@
 /* metric-label */
 .panelEtiqueta {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
   letter-spacing: 0.06em;
   text-transform: uppercase;

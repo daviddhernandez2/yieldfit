@@ -52,7 +52,7 @@
   background-color: var(--surface-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
   /* El alto de la cabecera menos el borde de arriba y el de abajo: el texto queda centrado. */
   line-height: calc(var(--widget-alto-cabecera) - 2px);

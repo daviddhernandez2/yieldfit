@@ -236,7 +236,7 @@
 
 /* El User-Agent es largo: más pequeño, pero entero (es lo que se envía). */
 .navegador {
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
   line-height: 1.4;
 }
 

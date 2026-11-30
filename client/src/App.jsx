@@ -23,6 +23,7 @@ const Register = lazy(() => import('@/pages/Register/Register.jsx'));
 const Recuperar = lazy(() => import('@/pages/Recuperar/Recuperar.jsx'));
 const Restablecer = lazy(() => import('@/pages/Restablecer/Restablecer.jsx'));
 const Privacidad = lazy(() => import('@/pages/Privacidad/Privacidad.jsx'));
+const Soporte = lazy(() => import('@/pages/Soporte/Soporte.jsx'));
 const Dashboard = lazy(() => import('@/pages/Dashboard/Dashboard.jsx'));
 const Exercises = lazy(() => import('@/pages/Exercises/Exercises.jsx'));
 const ExerciseForm = lazy(() => import('@/pages/ExerciseForm/ExerciseForm.jsx'));
@@ -72,6 +73,8 @@ const router = createBrowserRouter(
       <Route path="/restablecer" element={<Restablecer />} />
       {/* Nota de privacidad (bloque 11b): pública, se lee antes de registrarse. */}
       <Route path="/privacidad" element={<Privacidad />} />
+      {/* Ayuda (bloque 12): pública; es la URL de soporte de la ficha de App Store. */}
+      <Route path="/soporte" element={<Soporte />} />
 
       {/* Rutas privadas */}
       <Route

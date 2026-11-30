@@ -10,7 +10,7 @@ import { ponerUsuario, useUsuario } from '@/datos/usuario.js';
 import { guardado } from '@/sesion/index.js';
 import { descanso } from '@/descanso/index.js';
 import { vaciarWidget } from '@/widget/index.js';
-import { URL_PRIVACIDAD } from '@/datos/enlaces.js';
+import { URL_PRIVACIDAD, URL_SOPORTE } from '@/datos/enlaces.js';
 import { tokens, fuente } from '@/tema/index.js';
 
 // Cuenta (bloque 12): quién tiene la sesión abierta, cerrar sesión y eliminar la cuenta. El resto
@@ -85,6 +85,7 @@ export default function Cuenta() {
 
           <View style={estilos.fila}>
             <BotonSecundario texto="Cerrar sesión" onPress={salir} />
+            <BotonSecundario texto="Ayuda" onPress={() => Linking.openURL(URL_SOPORTE)} />
             <BotonSecundario texto="Privacidad" onPress={() => Linking.openURL(URL_PRIVACIDAD)} />
           </View>
 

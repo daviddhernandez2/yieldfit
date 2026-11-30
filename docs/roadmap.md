@@ -20,7 +20,7 @@ para no renumerar (DECISIONS y el código citan los números):
 5. **6b — Cardio** en la sesión activa (análisis en la deuda técnica, abajo).
 6. **4c — Editar sesiones.**
 
-Sin fecha: **7 — Exportar CSV** (aplazado) y **10 — Icono de ejercicio**.
+Sin fecha: **7 — Exportar CSV** (aplazado) y **10b — Pictogramas animados** (fase 2 del 10).
 
 ## Bloques
 
@@ -114,7 +114,12 @@ Sin fecha: **7 — Exportar CSV** (aplazado) y **10 — Icono de ejercicio**.
       `primary` en `color-action`, `danger` tonal), foco suave en campos, iconos de trazo 1.5,
       componente `Metrica` (fila "Progreso" y "Sesiones" en el Dashboard), transiciones por
       propiedad, y rgba sueltos y colores de Recharts pasados a tokens.
-- **10 — Icono de ejercicio**: imagen por ejercicio con almacenamiento externo.
+- **10 — Pictogramas** (0060, [página](bloques/10-pictogramas.md)): figura de cada ejercicio e
+      icono de rutina, dibujados como SVG desde `compartido/pictogramas.js` (sin almacenamiento
+      externo); `presetId` y su migración, snapshot en las sesiones, icono de rutina validado por
+      el servidor, vista ampliada y la regla de dos familias (Miniatura e Icono).
+- **10b — Pictogramas animados** (fase 2 del 10, sin fecha): una segunda postura por figura e
+      interpolar entre las dos en la vista ampliada.
 - **11 — Auth robusta**: rate limiting en login y registro (11.1), access token corto +
       refresh token (11.2 y 11.3) e IP real detrás de los proxies de Render (11.4, 0038).
 - **11b — Beta cerrada** (0040–0046): lo necesario para pasar la app a conocidos. Decisiones de David:
@@ -148,7 +153,10 @@ Sin fecha: **7 — Exportar CSV** (aplazado) y **10 — Icono de ejercicio**.
       - **11b.7 Cambios sin guardar:** data router y aviso al salir de rutina, ejercicio, grupo y
         registro; sin borrador automático. Botones que se apilan si no caben (`GrupoBotones`).
 - **12a — Prueba de viabilidad de la app móvil** ([página](bloques/12a-app-movil.md)): React
-      Native con Expo; nueve preguntas que se plantean antes de escribir código.
+      Native con Expo; nueve preguntas que se plantean antes de escribir código. Incluye trasladar
+      el design system a React Native una sola vez, con la revisión de diseño del bloque 10 (regla
+      de iconos de interfaz y pictogramas, Miniatura, radios concéntricos y foco de la vista
+      ampliada); en la web ya está aplicada y sirve de referencia.
 - **12 — App móvil** (iOS y Android, Expo; [0058](../DECISIONS.md)): iniciar sesión, empezar una
       rutina, sesión activa con el descanso animado con el móvil bloqueado (Live Activity en iOS,
       notificación fija con cuenta atrás en Android) y un widget en cada sistema; refresh token en
@@ -191,5 +199,12 @@ No se arregla sin pedirlo, pero se tiene en cuenta y se avisa si un bloque la to
   `npm audit fix` el 2026-11-24 (bloques 9c y 1c): 0 en producción y 0 en el cliente. Queda
   `nodemon` (2 moderadas, solo desarrollo), cuyo arreglo es un cambio incompatible
   (`npm audit fix --force`).
+- **Tokens que no existen en la portada:** `--color-text-secondary` (6 usos: los párrafos salen
+  en blanco, no en gris) y `--font-weight-semibold` (2 usos) en `pages/Welcome/sections`. Visto en
+  el cierre del 10; cambiarlos altera el aspecto de la portada, así que se decide aparte. **Sin
+  prioridad ahora** (decisión de David, 2026-11-30).
+- **Copias de funciones de formato en las páginas:** `formatFecha` en History, SessionDetail y
+  Profile; `formatFecha` en UsuariosAdmin y `formatFechaHora` en ReportesAdmin; `fechaCorta` en
+  WidgetRecordEjercicio y `fecha` en WidgetFrecuencia y WidgetRacha. Llevarlas a `utils/formato.js`.
 - `Dither.jsx`: `useFrame` incompleto (solo actualiza el tiempo; las props no reaccionan tras
   montar y `prevColor` no se usa). Solo en la web (la portada); sin bloque asignado.

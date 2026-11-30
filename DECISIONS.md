@@ -2124,3 +2124,46 @@ interior.
 
 **Consecuencias:** el primario se parece al `outline`; no se ponen juntos sin necesidad. Si en
 alguna pantalla no se distinguen, se cambia el secundario (decisión aparte).
+
+## 0060 — Pictogramas de ejercicios y rutinas: SVG desde datos compartidos, en una Miniatura
+
+Fecha: 2026-11-27 · Estado: vigente · Bloque: 10
+
+**Contexto:** cada ejercicio y cada rutina necesitaban reconocerse de un vistazo. El roadmap decía
+"imagen por ejercicio con almacenamiento externo", pero las figuras aprobadas (lienzo "Imágenes de
+ejercicios") son dibujos sencillos que caben en unos pocos trazos.
+
+**Decisión:**
+
+- **Datos, no imágenes:** las 78 figuras (58 presets, 7 grupos, 13 iconos de rutina) viven en
+  `compartido/pictogramas.js`, en la raíz del repo, y se dibujan como SVG en línea con los colores
+  de los tokens. Lo usan la web, la API (para validar) y, más adelante, la app móvil. En Render,
+  Build Filters con `server/**` y `compartido/**` (docs/operaciones.md).
+- **`presetId` = id de la figura**, en los ejercicios clonados al registrarse; lo escribe solo el
+  servidor. Renombrar no cambia la figura. Sin `presetId`, la figura del grupo muscular. Migración
+  `npm run migrar:preset` por nombre y grupo exactos (2026-11-27: 582 ejercicios, 20 se quedan con
+  la figura de su grupo).
+- **Snapshot en las sesiones** (`presetIdSnapshot`, `grupoMuscularSnapshot`), también en las
+  importadas de Strong, para que el historial no cambie. Las sesiones anteriores no se migran.
+- **Icono de rutina:** campo opcional `Workout.icono`, lista cerrada validada por el servidor (las
+  claves de `ICONOS_RUTINA`); se guarda la clave, no el id de la figura.
+- **Vista ampliada** al tocar el pictograma (no la fila): View Transitions con FLIP de respaldo y
+  sin animación con movimiento reducido; el foco va al diálogo.
+- **Regla de dos familias** (revisión de diseño, paso 6): iconos de interfaz (línea 1,5,
+  `currentColor`; navegan y actúan, en `components/Icono`) y pictogramas (contenido, siempre en
+  una **Miniatura**). Miniatura de 32, 40, 48 o ampliada, radio `radius-sm` por la regla
+  concéntrica y figura al 90 %; sin figura, el icono "Entrenar" del menú en gris. Un concepto, un
+  icono: no hay otra mancuerna.
+
+**Alternativas descartadas:**
+
+- Imágenes (PNG/SVG) en almacenamiento externo: más peso, una petición por imagen y colores fijos.
+- Elegir la figura por el nombre del ejercicio: renombrar la cambiaría o la perdería.
+- Copiar la lista de iconos en el cliente: dos fuentes de verdad.
+- Migrar las sesiones antiguas: su snapshot es una foto del pasado; se acepta el estado vacío.
+- Recuadro discontinuo con una mancuerna propia para la rutina sin icono: parecía un error y
+  duplicaba el icono del menú.
+
+**Consecuencias:** un preset nuevo necesita su figura (lo comprueba `server/utils/presets.test.js`).
+Un cambio solo en `compartido/` despliega la web y la API. Fase 2, sin hacer: animar el movimiento
+con una segunda postura por figura.

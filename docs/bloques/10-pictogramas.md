@@ -2,7 +2,7 @@
 
 [← Índice](../README.md)
 
-Estado: en curso
+Estado: cerrado (2026-11-27). Decisión: [0060](../../DECISIONS.md).
 
 ## Objetivo
 
@@ -18,7 +18,8 @@ aprobado en el lienzo "Imágenes de ejercicios" y en la tarjeta Pictograma del d
 | 3 | Icono de rutina: campo validado por el servidor y selector en el formulario | `421ec90` `33388f9` |
 | 4 | Pictogramas en las pantallas y `presetId` en la sesión activa | `81eb4d6` `2519b75` `e9509d2` `d845530` |
 | 5 | Vista ampliada | `02c09b7` |
-| 6 | Revisión de diseño: regla de dos familias y Miniatura | pendiente |
+| 6 | Revisión de diseño: regla de dos familias y Miniatura | `a56a62b` `4a7c71c` |
+| 7 | Cierre: deuda (`font-size-md`, `font-size-xs`, RadioGroup) y documentación | este commit y los tres anteriores |
 
 ## Migración de producción (paso 2)
 
@@ -94,6 +95,11 @@ flowchart TD
 
 ## Revisión de diseño (paso 6)
 
+> **Pasa al 12a** (decisión de David, 2026-11-30, para llegar antes a la app): la revisión se hará
+> una sola vez al trasladar el design system a React Native. En la web ya estaba hecha y subida
+> cuando se decidió, y se mantiene como referencia; el único arreglo que pedía con prioridad, la
+> rutina sin icono con el icono "Entrenar" en gris y sin borde discontinuo, está en `4a7c71c`.
+
 Tras ver las pantallas, David pidió una revisión: había dos mancuernas distintas en la misma
 pantalla (el menú y la rutina sin icono), el recuadro discontinuo parecía un error y los
 pictogramas e iconos de línea convivían sin regla. Diseño aprobado en la tarjeta **Miniatura** del
@@ -117,10 +123,17 @@ design system (versiones 54 y 55):
 
 ## Deuda vista en este bloque
 
-- `--font-size-md` se usa en cuatro secciones de la portada (`pages/Welcome/sections/`) pero no
-  existe en `variables.css`: esos textos heredan el tamaño del contenedor.
-- Copias de funciones de formato en las páginas (pendiente de decidir): `formatFecha` en History,
-  SessionDetail y Profile; `formatFecha` en UsuariosAdmin y `formatFechaHora` en ReportesAdmin;
-  `fechaCorta` en WidgetRecordEjercicio y `fecha` en WidgetFrecuencia y WidgetRacha.
-- El estilo de 12 px del design system (0,75rem) no tiene variable y aparece suelto en 9 sitios
-  y en `SelectorIcono`.
+Arreglada en el cierre, en commits propios (comparando capturas de antes y después píxel a píxel en
+la portada, el registro, el Historial, el Dashboard, el perfil, Importar y el formulario de rutina,
+a 375 y 1280 px):
+
+- `--font-size-md` no existía: la portada usa `--font-size-base`, el tamaño que ya tenían esos
+  textos (16 px). Sin cambio visual.
+- El texto de 12 px pasa al token nuevo `font-size-xs` (design system, versión 56) en los 10
+  sitios. Sin cambio visual, salvo los contadores "3/3" del simulador de la portada, que ya pedían
+  `--font-size-xs` antes de que existiera y ahora miden por fin 12 px.
+- `RadioGroup` usa `--color-accent-soft`: la opción elegida pasa del 5 % al 8 % de verde (el
+  único cambio en Importar y el perfil).
+
+Pendiente, en la deuda del [roadmap](../roadmap.md#deuda-técnica): los tokens que no existen en la
+portada (`--color-text-secondary`, `--font-weight-semibold`) y las copias de funciones de formato.

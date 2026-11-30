@@ -61,7 +61,7 @@ activo, cada sesión una operación, y el progreso se lee como rendimiento de ca
     confirmación de git, sin informe largo. **Informes de 10 líneas como mucho:** qué se hizo, qué
     falló y cómo se arregló, qué tiene que decidir David. Sin tablas ni repetir lo acordado.
 14. **Todas las pruebas antes de proponer commits:** las del servidor (`server/utils` y
-    `server/models`, `*.test.js`) y las del cliente (`client/src`), no solo las del paso, más
+    `server/models`, `*.test.js`), las de `compartido/` y las del cliente (`client/src`), no solo las del paso, más
     `npm run lint` del cliente; el resultado se muestra.
 15. **Navegador al cerrar cada bloque:** 375, 390, 1024 y 1280 px y WebKit, una vez, salvo que un
     paso toque algo táctil o de iOS. Las cuentas inventadas de las pruebas se crean dentro y se
@@ -105,6 +105,7 @@ npm run reparar:borrados       # ESCRIBE en producción con usuario temporal; si
 npm run reparar:huerfanos      # ESCRIBE en producción: borra esos datos; mismo procedimiento (1c)
 npm run migrar:1rm             # ESCRIBE en producción: rellena mejor1RM (bloque 4); mismo procedimiento
 npm run migrar:pr              # ESCRIBE en producción: marca los récords (bloque 4b); mismo procedimiento
+npm run migrar:preset          # ESCRIBE en producción: presetId de los ejercicios (bloque 10); mismo procedimiento
 npm run admin -- correo        # ESCRIBE en producción: da el rol de admin (--quitar); mismo procedimiento
 npm run restablecer -- correo  # ESCRIBE en producción: contraseña temporal (bloque 11b); mismo procedimiento
 
@@ -117,12 +118,15 @@ npm run lint     # oxlint
 ## Estructura
 
 ```
+compartido/     # código común a web, API y app móvil (bloque 10): pictogramas.js (datos) y
+                # trazosPictograma.js; ESM propio (package.json) y alias @compartido en Vite.
+                # Render solo despliega si cambia server/** o compartido/** (docs/operaciones.md)
 client/src/
   api/          # una capa por recurso (auth, exercises, workouts, sessions) sobre client.js (axios)
   components/   # componentes reutilizables: Carpeta/Componente.jsx + Componente.module.css
   pages/        # una carpeta por vista; todas cargadas con lazy() en App.jsx
   context/      # AuthContext
-  hooks/        # useAuth, useActiveSession, useStartSession, useInView
+  hooks/        # useAuth, useActiveSession, useStartSession, useInView, useVistaAmpliada (10)
   utils/        # activeSession.js (localStorage), wakingUp.js (arranque en frío), borradoEjercicio.js, records.js, importar.js (7b)
   styles/       # variables.css — tokens de diseño
 server/
@@ -149,7 +153,8 @@ Import alias en cliente: `@` → `client/src`.
 - **Exercise**: por usuario. `tipo` y `grupoMuscular` son enums; `tracking` (`1RM` |
   `tiempo_distancia`) se deriva en `pre('save')`. Borrarlo lo quita de rutinas y grupos,
   pero las sesiones lo conservan y el progreso lo ignora (0020; 409 si es el único de una rutina).
-- **Workout**: rutina (plantilla) con ejercicios embebidos (`numSeries`, `descansoSegundos`, `orden`).
+- **Workout**: rutina (plantilla) con ejercicios embebidos (`numSeries`, `descansoSegundos`, `orden`)
+  e `icono` opcional, de la lista cerrada `ICONOS_RUTINA` de `compartido/` (0060).
 - **Session**: entrenamiento realizado. Ejercicios embebidos con **snapshots** (`nombreSnapshot`,
   `trackingSnapshot`) para que el historial sea inmutable, y `mejor1RM` calculado al guardar.
   Índice `{ userId: 1, fecha: -1 }`. El progreso lo calcula `GET /api/progress` (0026) y el
@@ -159,6 +164,9 @@ Import alias en cliente: `@` → `client/src`.
   el RIR (10 − RPE) solo se muestra. No cambia el 1RM ni los récords.
   Importadas (0057): `importacion { origen, clave, lote }`, con índice único parcial (sin
   duplicados) y otro parcial por lote, que se consulta con `{ $eq: lote, $type: 'objectId' }`.
+- **Exercise.presetId** (0060): el preset del que se clonó, que es también el id de su pictograma.
+  Solo lo escribe el servidor (clonado y `npm run migrar:preset`). Las sesiones guardan
+  `presetIdSnapshot` y `grupoMuscularSnapshot`.
 - **Exercise.record1RM**: la marca actual de cada ejercicio, copia reconstruible de las sesiones
   (`npm run migrar:pr`). Solo la escribe el servidor (`utils/records.js`).
 - **Chart**: grupo de progreso del usuario (`nombre`, `exerciseIds`); en la app se llama "grupo".
@@ -223,6 +231,10 @@ pérdidas, errores y peligro (siempre tonal, nunca sólido). La portada sin sesi
 mantienen el negro puro. Botones de solo icono con `BotonIcono` (círculo para navegar, sin fondo
 dentro de tarjetas, zona táctil de 48 px). Tipografía Geist; cifras y datos técnicos en Geist Mono
 (`--font-mono`).
+**Iconos y pictogramas** (bloque 10, tarjeta Miniatura): dos familias que no se mezclan. Iconos de
+interfaz (línea 1,5, `currentColor`) siempre desde `components/Icono`, también los del menú; un
+concepto, un icono. Pictogramas siempre en una `Miniatura` (32, 40, 48 o ampliada; `radius-sm`); sin
+figura, la Miniatura vacía con el icono "Entrenar".
 Colores, espaciados, sombras y movimiento siempre desde `styles/variables.css`, nunca valores sueltos.
 **Responsive obligatorio:** todo cambio de interfaz se comprueba a 375 y 390 px de ancho (y en
 escritorio), sin desbordes ni scroll horizontal. Los fallos se arreglan en el componente común,

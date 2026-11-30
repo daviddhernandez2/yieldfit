@@ -10,8 +10,8 @@ import { tokens, fuente } from '@/tema/index.js';
 
 // Lista de rutinas (bloque 12a, paso 3): la de la web (pages/Workouts) con la Miniatura de cada
 // rutina. Prueba que la app lee la API con la sesión del paso 2 y dibuja los pictogramas con los
-// mismos datos de compartido/. Tocar una rutina (empezar a entrenar) llega en el 12; en el 12a, el
-// paso 4 usa esta lista para probar el descanso con el móvil bloqueado.
+// mismos datos de compartido/. Tocar una rutina (empezar a entrenar) llega en el 12; en el 12a, abre
+// la pantalla de prueba del descanso con el móvil bloqueado (paso 4).
 //
 // Tarjeta como en la web y la tarjeta Miniatura: radius-lg con relleno space-md, así la Miniatura
 // de 48 (radius-sm) es concéntrica con ella. Sin icono, la Miniatura vacía (icono "entrenar").
@@ -66,11 +66,16 @@ export default function Rutinas() {
           contentContainerStyle={estilos.lista}
           ListEmptyComponent={<Text style={estilos.vacio}>Aún no tienes rutinas. Créalas en la web.</Text>}
           renderItem={({ item }) => (
-            <View style={estilos.tarjeta}>
+            <Pressable
+              style={({ pressed }) => [estilos.tarjeta, pressed && estilos.pulsada]}
+              onPress={() => router.push({ pathname: '/descanso', params: { rutina: item.nombre } })}
+              accessibilityRole="button"
+              accessibilityLabel={`${item.nombre}: probar el descanso`}
+            >
               <Miniatura id={pictogramaDeRutina(item.icono)} tam={48} />
               <Text style={estilos.nombre} numberOfLines={1}>{item.nombre}</Text>
               <Icono nombre="adelante" tam={20} />
-            </View>
+            </Pressable>
           )}
         />
       )}
@@ -97,6 +102,7 @@ const estilos = StyleSheet.create({
     borderColor: tokens.color.border,
     backgroundColor: tokens.color.surface1,
   },
+  pulsada: { backgroundColor: tokens.color.surface2 },
   nombre: { ...fuente(tokens.peso.medium), flex: 1, fontSize: tokens.letra.base, color: tokens.color.text },
   aviso: { padding: tokens.espacio.md, gap: tokens.espacio.md, alignItems: 'flex-start' },
   error: { ...fuente(), fontSize: tokens.letra.base, color: tokens.color.error },

@@ -44,9 +44,15 @@ module.exports = {
     // Android también bloquea http por defecto; en desarrollo se permite (el emulador llega a tu
     // ordenador por 10.0.2.2). En producción, solo https.
     usesCleartextTraffic: DESARROLLO,
+    // Alarmas exactas para que el aviso del descanso suene a su hora en reposo (Doze). Es
+    // SCHEDULE_EXACT_ALARM, que concede el usuario en Ajustes, y no USE_EXACT_ALARM, que Google Play
+    // reserva a apps de alarma o calendario con declaración (decisión de David, 2026-11-30).
+    permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
   },
   // Los plugins van aquí y no en un app.json: `npx expo install` crea uno al añadir un paquete con
   // plugin; si aparece, se pasa su lista aquí y se borra (este archivo es la única configuración).
-  plugins: ['expo-router', 'expo-status-bar', 'expo-font'],
+  // expo-widgets: crea la extensión de iOS que pinta la Live Activity del descanso (bloque 12a). Sin
+  // lista de widgets: una Live Activity no se declara aquí. expo-notifications: el aviso al terminar.
+  plugins: ['expo-router', 'expo-status-bar', 'expo-font', ['expo-widgets', {}], 'expo-notifications'],
   extra: { variante: DESARROLLO ? 'desarrollo' : 'produccion' },
 };

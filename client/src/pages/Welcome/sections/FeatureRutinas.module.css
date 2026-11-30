@@ -47,7 +47,7 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-pill);
   color: var(--color-text);
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-base);
   opacity: 0;
   transform: translateY(30px);
   transition:
@@ -88,7 +88,7 @@
 }
 
 .parrafo {
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-base);
   line-height: 1.6;
   color: var(--color-text-secondary);
   margin: 0 auto;

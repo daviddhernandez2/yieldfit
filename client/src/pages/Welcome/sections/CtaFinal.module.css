@@ -31,7 +31,7 @@
    Button base para que sea el elemento visualmente central del CTA. */
 .linkWrapper button {
     padding: 16px 48px;
-    font-size: var(--font-size-md);
+    font-size: var(--font-size-base);
 }
 
 @media (min-width: 768px) {

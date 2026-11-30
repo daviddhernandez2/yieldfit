@@ -1,0 +1,7 @@
+node_modules/
+.expo/
+# Expo genera las carpetas nativas al compilar (Continuous Native Generation): no se suben.
+ios/
+android/
+.env
+*.log

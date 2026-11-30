@@ -168,16 +168,33 @@ Decisiones de David: compilar con **Xcode en el Mac** (no EAS) y una página pú
 - **Ayuda** en https://yieldfit.app/soporte (enlazada desde Cuenta en la app).
 - **Procedimiento, ficha, privacidad de App Store y cuenta de revisión:** [docs/app-store.md](../app-store.md).
 
+## Alineado con el design system (2026-12-01)
+
+David señaló que la app se salía de lo decidido para la web y del design system. Leídas sus
+tarjetas, se corrigió:
+
+- **Icono y arranque:** el "icono de app principal" del grupo IconoApp (logotipo 2.0, isotipo al
+  60 % sobre `#0D0D0D`), no un diseño nuevo; el arranque, el isotipo sobre `color-bg`.
+- **Botones** (`src/componentes/Boton.jsx`): las variantes de la tarjeta Button (`primary` de
+  cristal con borde de luz en degradado, `outline`, `danger` tonal, `ghost`) y sus tamaños
+  (`sm` 36, `md` 48, `lg` 52 para el CTA).
+- **BotonIcono** (círculo de 40 en surface-1 o sin fondo de 32, zona táctil de 48, icono de 20) y
+  **DeleteButton** (`BotonEliminar`) para entrar a un borrado.
+- **ConfirmDialog** (`src/componentes/Dialogo.jsx`) en vez de los avisos nativos de iOS, con los
+  textos de la web.
+- **RadioGroup** del mismo ancho, **controles de 48**, valores de **Esfuerzo** de 52 × 44 (5 por
+  fila a 375) y la barra del descanso en **cristal** (`color-bg-glass`).
+- **Widget Racha:** la LlamaRacha de la web en sus tres estados (imágenes del mismo SVG y tokens,
+  copiadas al App Group) y el anillo de la semana actual.
+
 ## Lo que falta
 
-- **Para TestFlight:** la cuenta de Apple Developer (en trámite), el icono y la pantalla de
-  arranque (propuestas para que David elija), crear la ficha en App Store Connect y la cuenta de
-  revisión.
+- **Para TestFlight:** la cuenta de Apple Developer (en trámite), crear la ficha en App Store
+  Connect y la cuenta de revisión.
 - **En la app todavía no:** reordenar ejercicios arrastrando y crear ejercicios nuevos (siguen en
   la web).
-- **Design system:** añadir el icono "hecho" (el check de la sesión) al grupo Icons; diseñar el
-  widget Racha y la Live Activity (hoy, diseño mínimo con símbolos del sistema: la llama es
-  `flame` de iOS, no la LlamaRacha de la web).
+- **Design system:** añadir el icono "hecho" (el check de la sesión) al grupo Icons, y una tarjeta
+  para la Live Activity del descanso (hoy, diseño mínimo con el símbolo del reloj de iOS).
 - **Aviso de desarrollo sin leer:** al abrir la vista ampliada o la pantalla de elegir sale un
   aviso amarillo de desarrollo ("Open debugger to view warnings") que en el simulador no se pudo
   leer; mirarlo en el iPhone.

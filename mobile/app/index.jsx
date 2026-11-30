@@ -12,7 +12,7 @@ export default function Entrada() {
   useEffect(() => {
     api
       .restaurarSesion()
-      .then((user) => setDestino(user ? '/inicio' : '/login'))
+      .then((user) => setDestino(user ? '/rutinas' : '/login'))
       .catch(() => setDestino('/login'));
   }, []);
 

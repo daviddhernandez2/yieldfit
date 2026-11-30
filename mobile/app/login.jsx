@@ -39,7 +39,7 @@ export default function Login() {
     setEntrando(true);
     try {
       const r = await api.iniciarSesion(email.trim(), password);
-      if (r.ok) router.replace('/inicio');
+      if (r.ok) router.replace('/rutinas');
       else setError(r.mensaje);
     } catch {
       setError('No se puede conectar con el servidor.');

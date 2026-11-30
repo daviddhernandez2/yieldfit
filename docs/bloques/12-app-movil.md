@@ -150,6 +150,9 @@ que en este Mac no se puede tocar ([docs/movil.md](../movil.md)).
   merge cambia `server/**` y `compartido/**`, así que Render vuelve a desplegar.
 - **Reemplazar y añadir ejercicios:** la pantalla de elegir no toca la sesión; deja las acciones
   del reducer y la sesión las aplica al volver (un solo sitio cambia y guarda la sesión).
+- **Nota de privacidad** (decisión de David, 2026-11-30): cuenta que la app guarda la sesión en
+  el Keychain y el entreno en curso, los avisos y los datos del widget en el propio iPhone, y que la
+  cuenta también se borra desde Cuenta en la app.
 - **La app en español** (`CFBundleDevelopmentRegion`): sin eso, el selector de fechas y los
   botones del sistema salían en inglés.
 
@@ -158,8 +161,6 @@ que en este Mac no se puede tocar ([docs/movil.md](../movil.md)).
 - **Para TestFlight:** la cuenta de Apple Developer (en trámite), la compilación de producción
   contra `api.yieldfit.app`, el icono y la pantalla de arranque, las etiquetas de privacidad de App
   Store y una cuenta de prueba para la revisión de Apple.
-- **Decisiones de David:** si la nota de privacidad de la web menciona la app (token en el Keychain,
-  sesión en un archivo del móvil, avisos locales y datos del widget, todo en el propio iPhone).
 - **En la app todavía no:** reordenar ejercicios arrastrando y crear ejercicios nuevos (siguen en
   la web).
 - **Design system:** añadir el icono "hecho" (el check de la sesión) al grupo Icons; diseñar el

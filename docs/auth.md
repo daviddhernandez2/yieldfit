@@ -312,6 +312,41 @@ cambia en Perfil al entrar.
 - La IP depende de cuántos proxies tiene Render delante (3 hoy); ver
   [La IP real detrás de Render](#la-ip-real-detrás-de-render).
 
+## App móvil: el "modo móvil" (bloque 12a)
+
+Una app nativa no tiene un navegador que guarde la cookie de renovación de forma fiable. Guarda el
+token de renovación en el **almacenamiento seguro del móvil** (Keychain en iOS, Keystore en
+Android, con `expo-secure-store`) y lo manda en el cuerpo. El servidor decide por dónde viaja en
+`server/utils/transporteRenovacion.js`:
+
+```mermaid
+flowchart TD
+    P["Petición a registro, login, /refresh,<br/>/logout o cambiar la contraseña"] --> M{"¿Método distinto de GET y HEAD,<br/>con X-Cliente: movil y SIN Origin?"}
+    M -- "sí (app nativa)" --> MV["Modo móvil: el token de renovación<br/>va y viene en el cuerpo (refreshToken).<br/>Ninguna cookie."]
+    M -- "no (navegador, o falta algo)" --> W["Modo web: cookie httpOnly,<br/>como siempre. El cuerpo se ignora."]
+    MV --> R["Igual en los dos: rotación, gracia de 30 s,<br/>detección de reutilización, revocación al salir<br/>y límites de intentos"]
+    W --> R
+```
+
+- **Por qué sin `Origin`:** un navegador pone `Origin` en toda petición salvo GET y HEAD, y el
+  JavaScript de una página no puede quitarla (cabecera "prohibida"). Así, ninguna web —tampoco una
+  maliciosa— puede pedir el token en el cuerpo, donde su JavaScript lo leería. Un script fuera del navegador (curl) sí puede
+  usar el modo móvil, pero solo con un token que ya tenga o con la contraseña: no gana nada que no
+  tuviera.
+- **Nunca en GET ni HEAD:** son los únicos métodos en los que un navegador puede no mandar `Origin`
+  (una navegación, una imagen). Las rutas que tocan el token son POST (registro, login, `/refresh`,
+  `/logout`) o PUT (cambiar la contraseña), así que todas funcionan desde la app: al cambiar la
+  contraseña, el token nuevo vuelve en el cuerpo. **Borrar la cuenta** (`DELETE`) también: el
+  servidor borra todos los tokens con la cuenta y la app olvida el suyo.
+- **En la app** (`mobile/src/api/clienteApi.js`): el token de acceso vive en memoria; el de
+  renovación, en el almacenamiento seguro (`WHEN_UNLOCKED_THIS_DEVICE_ONLY`: no viaja a las copias
+  de iCloud ni a otro móvil). Un 401 renueva una vez y repite; dos renovaciones a la vez gastan el
+  token una sola vez. Un 401 en `/refresh` borra el token guardado; un 429 no (es pasajero).
+- **Pruebas:** `server/utils/transporteRenovacion.test.js` (la decisión, sin base de datos),
+  `server/scripts/pruebas/authMovil.e2e.js` (cada caso contra el servidor de desarrollo, con una
+  cuenta inventada que se borra al final) y `mobile/src/api/clienteApi.test.js` (el cliente de la
+  app con un servidor falso).
+
 ## Límite de intentos
 
 Desde el bloque 11 ([0035](../DECISIONS.md)), `middlewares/limiteIntentos.js`:
@@ -324,6 +359,7 @@ Desde el bloque 11 ([0035](../DECISIONS.md)), `middlewares/limiteIntentos.js`:
 | `DELETE /api/auth/me` y `PUT /api/auth/me/password` | 5 cada 15 min por usuario, **compartido** entre las dos (bloque 11b) | solo las contraseñas incorrectas |
 | `POST /api/auth/forgot-password` | 3 por hora por email y 5 por hora por IP (bloque 11b) | todas, exista o no la cuenta |
 | `POST /api/auth/reset-password` | 10 cada 15 min por IP (bloque 11b) | todas |
+| `POST /api/auth/refresh` | 60 por minuto por IP, igual en la web y la app (bloque 12a) | todas: frena que se sature la base con tokens inventados |
 
 Al pasarse, el servidor responde **429** con "Demasiados intentos… Vuelve a intentarlo en N
 minutos", que el formulario muestra tal cual.

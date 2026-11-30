@@ -34,6 +34,10 @@ module.exports = {
   // Store Connect necesita uno mayor que la anterior, aunque la versión no cambie.
   version: '1.0.0',
   orientation: 'portrait',
+  // Icono: el "icono de app principal" del design system (grupo IconoApp, logotipo 2.0): isotipo al
+  // 60 % sobre #0D0D0D. Aquí sin la esquina redondeada (la pone iOS) y sin transparencia (App Store
+  // no la admite). Las dos variantes comparten icono; el nombre ya las distingue.
+  icon: './assets/icono.png',
   // La app es solo oscura, como la web (tema Premium).
   userInterfaceStyle: 'dark',
   ios: {
@@ -90,6 +94,9 @@ module.exports = {
       },
     ],
     'expo-notifications',
+    // Pantalla de arranque: el isotipo del logotipo 2.0 sobre el fondo de la app (color-bg), sin
+    // texto, el instante en que cargan las fuentes. 200 de ancho: el isotipo ocupa el 60 % (120).
+    ['expo-splash-screen', { image: './assets/arranque.png', backgroundColor: '#08090a', imageWidth: 200 }],
   ],
   extra: { variante: DESARROLLO ? 'desarrollo' : 'produccion' },
 };

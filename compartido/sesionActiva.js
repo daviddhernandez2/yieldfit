@@ -7,6 +7,9 @@
 // reducer con todo lo que le puede pasar, el resumen y lo que se envía al guardar. Pruebas en
 // sesionActiva.test.js (desde la raíz: node compartido/sesionActiva.test.js).
 
+import { moverElemento } from './orden.js';
+import { tipoDisponible } from './opciones.js';
+
 // Construye el objeto inicial de una sesión activa a partir de una rutina.
 //
 // Como el backend puede devolver el exerciseId de una rutina bien populado
@@ -79,6 +82,33 @@ export const buildActiveSessionFromWorkout = (
         })),
       };
     }),
+  };
+};
+
+// Todo lo que hay que decidir al EMPEZAR una rutina (antes, dentro de useStartSession en la web):
+// con la rutina, el catálogo del usuario y las opciones del servidor, devuelve { sesion } o
+// { error } con el texto para el usuario.
+//   - Una rutina puede apuntar a un ejercicio que ya no existe (rutinas de antes de que el borrado
+//     las limpiara): se descarta sin aviso, aún no se ha registrado nada.
+//   - Los de un tipo no disponible (cardio, 0030) entran bloqueados, sin series.
+export const prepararSesion = ({ workout, catalogo, opciones, crearId }) => {
+  const nombreById = new Map(catalogo.map((ex) => [ex._id, ex.nombre]));
+  const disponibles = workout.ejercicios.filter((ej) =>
+    nombreById.has(String(typeof ej.exerciseId === "object" ? ej.exerciseId._id : ej.exerciseId)),
+  );
+  if (disponibles.length === 0) {
+    return { error: "Esta rutina no tiene ejercicios disponibles. Edítala para añadir alguno." };
+  }
+  const bloqueados = new Set(
+    catalogo.filter((ex) => !tipoDisponible(opciones, ex.tipo)).map((ex) => ex._id),
+  );
+  const idDe = (ej) => String(typeof ej.exerciseId === "object" ? ej.exerciseId._id : ej.exerciseId);
+  if (disponibles.every((ej) => bloqueados.has(idDe(ej)))) {
+    return { error: "Esta rutina solo tiene ejercicios de cardio, que estarán disponibles próximamente." };
+  }
+  const detalle = new Map(catalogo.map((ex) => [ex._id, { grupoMuscular: ex.grupoMuscular, tipo: ex.tipo, presetId: ex.presetId }]));
+  return {
+    sesion: buildActiveSessionFromWorkout({ ...workout, ejercicios: disponibles }, nombreById, bloqueados, detalle, crearId),
   };
 };
 
@@ -155,7 +185,6 @@ export const rellenarConAnterior = (set, anterior) => {
 // cambio sigue funcionando después del deploy. El reducer no añade ni quita campos, salvo
 // grupoMuscular y tipo al reemplazar un ejercicio (opcionales, bloque 9b) y presetId (bloque 10).
 
-import { moverElemento } from './orden.js';
 
 // Cuántas series tendrá el ejercicio que reemplaza a este: las mismas, y al menos 1 (si
 // se hubieran quitado todas, el nuevo no tendría ninguna que hacer). La pantalla la usa

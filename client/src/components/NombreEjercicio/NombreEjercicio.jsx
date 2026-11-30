@@ -1,4 +1,4 @@
-import { etiquetaDe } from '@/hooks/useOpcionesEjercicio.js';
+import { etiquetaDe } from '@compartido/opciones.js';
 import styles from '@/components/NombreEjercicio/NombreEjercicio.module.css';
 
 // Nombre de un ejercicio con su grupo y su tipo debajo, en gris: "Pecho · Máquinas"

@@ -2,7 +2,7 @@
 //   node compartido/sesionActiva.test.js
 // Repetirlas siempre que se cambie el reducer.
 
-import { sesionReducer, seriesAlReemplazar, construirEnvio, calcularResumen, buildActiveSessionFromWorkout } from './sesionActiva.js';
+import { sesionReducer, seriesAlReemplazar, construirEnvio, calcularResumen, buildActiveSessionFromWorkout, prepararSesion } from './sesionActiva.js';
 
 let fallos = 0;
 const ok = (desc, real, esperado) => {
@@ -190,6 +190,18 @@ ok('acción desconocida: error explícito', error, 'Acción desconocida en sesio
   const envio = construirEnvio(hecha, { idsBorrados: new Set(['e3']), ahora: Date.UTC(2026, 11, 1, 19, 2) });
   ok('envío: solo series hechas, sin los borrados, peso con coma del teclado del móvil', envio.ejercicios, [{ exerciseId: 'e1', sets: [{ numeroSerie: 1, peso: 82.5, reps: 5, rpe: 8 }] }]);
   ok('envío: duración, fecha y notas vacías fuera', [envio.duracionSegundos, envio.fecha, envio.notas], [3720, '2026-12-01T18:00:00.000Z', undefined]);
+}
+
+// --- Empezar una rutina (prepararSesion, web y app) ---
+{
+  const opciones = { tipos: [{ value: 'Barra' }, { value: 'Cardio', disponible: false }] };
+  const catalogo = [{ _id: 'e1', nombre: 'Press', tipo: 'Barra' }, { _id: 'e2', nombre: 'Cinta', tipo: 'Cardio' }];
+  const rutina = (ids) => ({ _id: 'w', nombre: 'R', ejercicios: ids.map((id) => ({ exerciseId: id, numSeries: 1, descansoSegundos: 60 })) });
+  const crearId = () => 'x';
+  ok('ejercicio borrado: se descarta sin aviso', prepararSesion({ workout: rutina(['e1', 'borrado']), catalogo, opciones, crearId }).sesion.ejercicios.map((e) => e.exerciseId), ['e1']);
+  ok('sin ninguno disponible: error', prepararSesion({ workout: rutina(['borrado']), catalogo, opciones, crearId }).error, 'Esta rutina no tiene ejercicios disponibles. Edítala para añadir alguno.');
+  ok('solo cardio: error', prepararSesion({ workout: rutina(['e2']), catalogo, opciones, crearId }).error, 'Esta rutina solo tiene ejercicios de cardio, que estarán disponibles próximamente.');
+  ok('cardio junto a otros: entra bloqueado', prepararSesion({ workout: rutina(['e1', 'e2']), catalogo, opciones, crearId }).sesion.ejercicios.map((e) => e.bloqueado), [false, true]);
 }
 
 console.log(fallos === 0 ? '\nTODO CORRECTO' : `\n${fallos} FALLOS`);

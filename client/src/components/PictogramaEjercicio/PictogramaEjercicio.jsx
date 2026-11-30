@@ -3,7 +3,7 @@ import { elegirPictograma } from '@compartido/trazosPictograma.js';
 import Miniatura from '@/components/Miniatura/Miniatura.jsx';
 import BotonIcono from '@/components/BotonIcono/BotonIcono.jsx';
 import { useVistaAmpliada } from '@/hooks/useVistaAmpliada.js';
-import { etiquetaDe } from '@/hooks/useOpcionesEjercicio.js';
+import { etiquetaDe } from '@compartido/opciones.js';
 import styles from '@/components/PictogramaEjercicio/PictogramaEjercicio.module.css';
 
 // Pictograma de un ejercicio en una fila (bloque 10): la lista y el buscador de ejercicios (40) y

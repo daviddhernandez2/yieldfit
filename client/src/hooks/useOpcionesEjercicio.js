@@ -55,14 +55,4 @@ export default function useOpcionesEjercicio() {
   return { opciones, error };
 }
 
-// Texto para mostrar de un valor guardado. Si el valor no está en la lista (no
-// debería pasar), se muestra tal cual en vez de dejar el hueco vacío.
-export const etiquetaDe = (lista, value) =>
-  lista.find((opcion) => opcion.value === value)?.label ?? value;
-
-// ¿Se puede usar un tipo de ejercicio? Lo decide el servidor con `disponible: false` en
-// sus opciones (hoy, Cardio: DECISIONS.md, 0030). Desbloquearlo es quitar ese campo en el
-// servidor; el cliente no tiene ninguna lista propia de lo bloqueado.
-export const tipoDisponible = (opciones, tipo) =>
-  opciones.tipos.find((opcion) => opcion.value === tipo)?.disponible !== false;
-
+// etiquetaDe y tipoDisponible están en compartido/opciones.js (bloque 12), también para la app.

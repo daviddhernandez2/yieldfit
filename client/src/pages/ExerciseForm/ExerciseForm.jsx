@@ -15,7 +15,8 @@ import ConfirmDialog from "@/components/ConfirmDialog/ConfirmDialog.jsx";
 import { useAvisoSalir } from "@/hooks/useAvisoSalir.js";
 import { hayCambios } from "@/utils/cambios.js";
 import { tituloBorrarEjercicio, MENSAJE_BORRAR_EJERCICIO } from "@/utils/borradoEjercicio.js";
-import useOpcionesEjercicio, { tipoDisponible } from "@/hooks/useOpcionesEjercicio.js";
+import useOpcionesEjercicio from "@/hooks/useOpcionesEjercicio.js";
+import { tipoDisponible } from "@compartido/opciones.js";
 import formulario from "@/styles/paginaFormulario.module.css";
 import styles from "@/pages/ExerciseForm/ExerciseForm.module.css";
 

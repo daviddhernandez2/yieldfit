@@ -4,7 +4,7 @@ import Proximamente from '@/components/Proximamente/Proximamente.jsx';
 import CrearEjercicio from '@/components/ExercisePicker/CrearEjercicio.jsx';
 import NombreEjercicio from '@/components/NombreEjercicio/NombreEjercicio.jsx';
 import PictogramaEjercicio from '@/components/PictogramaEjercicio/PictogramaEjercicio.jsx';
-import { tipoDisponible } from '@/hooks/useOpcionesEjercicio.js';
+import { tipoDisponible } from '@compartido/opciones.js';
 import styles from '@/components/ExercisePicker/ExercisePicker.module.css';
 
 const IconCheck = () => (

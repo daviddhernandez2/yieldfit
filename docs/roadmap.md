@@ -13,7 +13,8 @@ Decisión de David (2026-11-26). Los bloques llevan número con letra, junto al 
 para no renumerar (DECISIONS y el código citan los números):
 
 1. **7b — Importar desde Strong** ([página](bloques/7b-importar-strong.md)).
-2. **1b — Backups automáticos fuera del portátil** (revisión prevista en la 0018).
+2. **1b — Backups fuera del portátil**: copia manual al NAS de David ([0061](../DECISIONS.md));
+   automatizarla si crece el número de usuarios.
 3. **12a — Prueba de viabilidad de la app móvil** con React Native y Expo
    ([página](bloques/12a-app-movil.md), [0058](../DECISIONS.md)).
 4. **12 — App móvil** (iOS y Android).
@@ -191,10 +192,8 @@ No se arregla sin pedirlo, pero se tiene en cuenta y se avisa si un bloque la to
   velo del modal de rutina) y el cristal de Sidebar y MiniSession. Proponer tokens (p. ej. la
   escala `green-*` o un `--color-accent-strong`) antes de cambiarlos: alterarían el aspecto. La
   portada (`pages/Welcome`) queda fuera a propósito: mantiene su aspecto original.
-- **Backups solo en el portátil:** la revisión prevista en la 0018 ("backups automáticos fuera
-  del portátil cuando haya usuarios reales además de David") ya aplica: la beta empezó el
-  2026-11-24 y ya hay usuarios registrados además de David. Si el portátil se pierde o se
-  estropea, no hay copia. Desde la 0039 se conservan los 3 últimos.
+- **Copia de los backups al NAS, a mano** (1b, 0061): depende de que David la haga después de
+  cada backup. Automatizarla si crece el número de usuarios.
 - **Vulnerabilidades de dependencias** (`npm audit`): servidor y cliente actualizados con
   `npm audit fix` el 2026-11-24 (bloques 9c y 1c): 0 en producción y 0 en el cliente. Queda
   `nodemon` (2 moderadas, solo desarrollo), cuyo arreglo es un cambio incompatible

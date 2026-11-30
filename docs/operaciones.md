@@ -64,6 +64,13 @@ Resultado en `~/yieldfit-backups/AAAA-MM-DD_HHMM/` (permisos `700`, solo tu usua
 | `yieldfit.archive.gz.sha256` | huella para comprobar que el archivo no ha cambiado |
 | `mongodump.log` | documentos volcados por colección |
 
+**Después, a mano: copiar al NAS** ([0061](../DECISIONS.md)). Copia la carpeta nueva
+(`~/yieldfit-backups/AAAA-MM-DD_HHMM/`, entera) a la carpeta privada de backups del NAS y **borra
+allí las copias que ya no estén en `~/yieldfit-backups`**: así el NAS tiene siempre las mismas 3
+últimas que el portátil, que es lo que promete la nota de privacidad. Comprueba la huella de la
+copia del NAS con su `.sha256` (`shasum -a 256 -c yieldfit.archive.gz.sha256` dentro de la
+carpeta).
+
 ## Probar la restauración
 
 ```bash
@@ -153,9 +160,11 @@ Antes de producción, el script se prueba en desarrollo con `-- --desarrollo` (u
 
 ## Dónde se guardan
 
-**Solo en este portátil** ([0019](../DECISIONS.md)): es una decisión consciente. Si el portátil se
-pierde o se estropea, se pierden también los backups. FileVault protege los datos si alguien se lo
-lleva, pero no los recupera.
+En **este portátil** y, copiados a mano, en una **carpeta privada del NAS** de David
+([0061](../DECISIONS.md), que sustituye a la 0019 en esto), con las mismas 3 últimas copias en los
+dos sitios. Si el portátil se pierde o se estropea, los backups siguen en el NAS. La copia es
+manual porque el proyecto es pequeño; si crece el número de usuarios, se revisa (copia
+automática).
 
 ## Mantenimiento
 
@@ -165,8 +174,8 @@ lleva, pero no los recupera.
   privacidad sobre los datos de una cuenta borrada. **Si dejas de hacer backups, los últimos
   se quedan**: la promesa depende de la rutina mensual. Prueba de la rotación, desde `server/`:
   `bash scripts/lib/rotacion.test.sh` (trabaja en una carpeta temporal, no toca tus backups).
-- Revisión prevista ([0018](../DECISIONS.md)): backups automáticos fuera del portátil cuando la app
-  tenga usuarios reales además de David.
+- Revisión prevista ([0061](../DECISIONS.md)): automatizar la copia fuera del portátil si crece el
+  número de usuarios.
 
 ## Código compartido (`compartido/`) y despliegues
 

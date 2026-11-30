@@ -590,7 +590,7 @@ restaurable antes de empezar.
 
 ## 0019 — Backups solo en el portátil y riesgos aceptados
 
-Fecha: 2026-11-21 · Estado: vigente · Bloque: 1 · Matiza a: 0018
+Fecha: 2026-11-21 · Estado: sustituida en lo de la segunda copia por 0061 (lo de la contraseña en `perl` sigue vigente) · Bloque: 1 · Matiza a: 0018
 
 **Contexto:** la 0018 dejaba como opción una segunda copia en `BACKUP_COPIA_DIR` (p. ej. un NAS),
 con aviso si no estaba definida. Al repasar `backup.sh` línea a línea apareció además una
@@ -2167,3 +2167,28 @@ ejercicios") son dibujos sencillos que caben en unos pocos trazos.
 **Consecuencias:** un preset nuevo necesita su figura (lo comprueba `server/utils/presets.test.js`).
 Un cambio solo en `compartido/` despliega la web y la API. Fase 2, sin hacer: animar el movimiento
 con una segunda postura por figura.
+
+## 0061 — Copia manual de los backups al NAS de David
+
+Fecha: 2026-11-30 · Estado: vigente · Bloque: 1b · Sustituye a: 0019 (solo la segunda copia)
+
+**Contexto:** la 0019 dejaba los backups solo en el portátil, y la 0018 preveía sacarlos fuera
+cuando hubiera usuarios reales además de David. La beta empezó el 2026-11-24: si el portátil se
+pierde o se estropea, hoy se pierden también los backups.
+
+**Decisión** (de David): **después de cada backup, David copia a mano la carpeta nueva a una
+carpeta privada de su NAS** y borra allí las copias que ya no están en el portátil. Así los dos
+sitios guardan las mismas **3 últimas** (0039), que es lo que promete la nota de privacidad. Es
+manual por ahora porque el proyecto es pequeño (una copia al mes). Procedimiento en
+`docs/operaciones.md`.
+
+**Alternativas descartadas:**
+- *Seguir solo en el portátil (0019):* el riesgo de perderlo todo con el portátil ya no se acepta
+  con usuarios reales.
+- *Copia automática (`BACKUP_COPIA_DIR` en `backup.sh`, o un servicio en la nube):* más piezas que
+  mantener y probar para una copia al mes; se deja para cuando el proyecto crezca.
+
+**Consecuencias:** la copia depende de que David la haga; si se olvida, el NAS se queda atrás (y
+con copias que el portátil ya rotó, que habría que borrar). Revisarlo (copia automática) si crece
+el número de usuarios. La nota de privacidad dice que hay una copia en un dispositivo privado de
+David con las mismas 3 últimas.

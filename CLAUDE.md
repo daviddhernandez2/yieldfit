@@ -47,6 +47,9 @@ activo, cada sesión una operación, y el progreso se lee como rendimiento de ca
    Node, etc.). Los mensajes que imprima un comando deben describir lo que hace de verdad.
    Un hook (`.claude/hooks/confirmar-git.mjs`) pide confirmación como segunda capa; no
    sustituye a esta regla.
+   **Excepción (2026-11-30, bloque 12 en iOS):** en la rama `app-movil`, `git add` con rutas
+   explícitas y `git commit -m "..."` sueltos van sin confirmar (lo comprueba el hook); `push`,
+   `merge`, todo lo de `main` y cualquier `add` de `.claude/` o `CLAUDE.md` se siguen confirmando.
 9. **Nunca** leas, muestres ni edites archivos `.env`. Usa los `.env.example`.
 10. Sé directo. Si una petición es una mala decisión técnica, dilo y explica por qué.
 11. **El repo es público.** `/docs`, `DECISIONS.md` y los README nunca contienen secretos,

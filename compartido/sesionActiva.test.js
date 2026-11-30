@@ -2,7 +2,7 @@
 //   node compartido/sesionActiva.test.js
 // Repetirlas siempre que se cambie el reducer.
 
-import { sesionReducer, seriesAlReemplazar, construirEnvio, calcularResumen, buildActiveSessionFromWorkout, prepararSesion } from './sesionActiva.js';
+import { sesionReducer, seriesAlReemplazar, construirEnvio, calcularResumen, buildActiveSessionFromWorkout, prepararSesion, accionReemplazar, accionAñadir } from './sesionActiva.js';
 
 let fallos = 0;
 const ok = (desc, real, esperado) => {
@@ -202,6 +202,18 @@ ok('acción desconocida: error explícito', error, 'Acción desconocida en sesio
   ok('sin ninguno disponible: error', prepararSesion({ workout: rutina(['borrado']), catalogo, opciones, crearId }).error, 'Esta rutina no tiene ejercicios disponibles. Edítala para añadir alguno.');
   ok('solo cardio: error', prepararSesion({ workout: rutina(['e2']), catalogo, opciones, crearId }).error, 'Esta rutina solo tiene ejercicios de cardio, que estarán disponibles próximamente.');
   ok('cardio junto a otros: entra bloqueado', prepararSesion({ workout: rutina(['e1', 'e2']), catalogo, opciones, crearId }).sesion.ejercicios.map((e) => e.bloqueado), [false, true]);
+}
+
+// --- Reemplazar y añadir desde el catálogo (web y app) ---
+{
+  let n = 0;
+  const crearId = () => `n${++n}`;
+  const sesion = { ejercicios: [{ exerciseId: 'e1', exerciseNombre: 'A', descansoSegundos: 120, sets: [{ id: 'a' }, { id: 'b' }] }] };
+  const nuevo = { _id: 'e9', nombre: 'Remo', grupoMuscular: 'espalda', tipo: 'Barra', presetId: 'remo-barra' };
+  const reemplazada = sesionReducer(sesion, accionReemplazar(sesion, 0, nuevo, crearId));
+  ok('reemplazar: mismas series y descanso, con su pictograma', [reemplazada.ejercicios[0].sets.map((s) => s.id), reemplazada.ejercicios[0].descansoSegundos, reemplazada.ejercicios[0].presetId], [['n1', 'n2'], 120, 'remo-barra']);
+  const añadida = sesionReducer(sesion, accionAñadir([nuevo], crearId));
+  ok('añadir: al final, 3 series y 90 s por defecto', [añadida.ejercicios.length, añadida.ejercicios[1].sets.length, añadida.ejercicios[1].descansoSegundos], [2, 3, 90]);
 }
 
 console.log(fallos === 0 ? '\nTODO CORRECTO' : `\n${fallos} FALLOS`);

@@ -6,6 +6,7 @@ import NombreEjercicio from '@/components/NombreEjercicio/NombreEjercicio.jsx';
 import PictogramaEjercicio from '@/components/PictogramaEjercicio/PictogramaEjercicio.jsx';
 import { tipoDisponible } from '@compartido/opciones.js';
 import styles from '@/components/ExercisePicker/ExercisePicker.module.css';
+import { filtrarCatalogo } from '@compartido/catalogo.js';
 
 const IconCheck = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -62,15 +63,11 @@ export default function ExercisePicker({
     onCreado(ejercicio);
   };
 
-  const visibles = useMemo(() => {
-    const texto = busqueda.toLowerCase();
-    return ejercicios.filter((ex) => {
-      if (excluidos.has(ex._id)) return false;
-      if (grupo && ex.grupoMuscular !== grupo) return false;
-      if (texto && !ex.nombre.toLowerCase().includes(texto)) return false;
-      return true;
-    });
-  }, [ejercicios, excluidos, grupo, busqueda]);
+  // El filtro, igual que en el buscador de la app (compartido/catalogo.js).
+  const visibles = useMemo(
+    () => filtrarCatalogo({ ejercicios, excluidos, grupo, busqueda }),
+    [ejercicios, excluidos, grupo, busqueda],
+  );
 
   // Pulsar el chip activo lo desactiva (vuelve a mostrar todos los grupos).
   const handleGrupoClick = (valor) => {

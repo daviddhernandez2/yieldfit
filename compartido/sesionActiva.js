@@ -9,6 +9,7 @@
 
 import { moverElemento } from './orden.js';
 import { tipoDisponible } from './opciones.js';
+import { DESCANSO_POR_DEFECTO, SERIES_POR_DEFECTO } from './porDefecto.js';
 
 // Construye el objeto inicial de una sesión activa a partir de una rutina.
 //
@@ -364,4 +365,36 @@ export const construirEnvio = (session, { idsBorrados = new Set(), ahora }) => (
         .filter((s) => s.completada)
         .map(({ completada: _completada, ...resto }) => resto),
     })),
+});
+
+// ---------------------------------------------------------------------------
+// Reemplazar y añadir ejercicios (bloques 6 y 11d; aquí desde el 12 para la web y la app). Arman
+// la acción del reducer con un ejercicio del catálogo; los ids los da `crearId`.
+
+// Reemplazar el ejercicio de la posición `exerciseIndex` por `nuevo` (del catálogo): mismas series
+// (al menos 1) y mismo descanso, campos vacíos.
+export const accionReemplazar = (sesion, exerciseIndex, nuevo, crearId) => ({
+  type: "reemplazarEjercicio",
+  exerciseIndex,
+  exerciseId: nuevo._id,
+  exerciseNombre: nuevo.nombre,
+  grupoMuscular: nuevo.grupoMuscular,
+  tipo: nuevo.tipo,
+  presetId: nuevo.presetId,
+  ids: Array.from({ length: seriesAlReemplazar(sesion.ejercicios[exerciseIndex]) }, crearId),
+});
+
+// Añadir `nuevos` (del catálogo) al final, con las series y el descanso por defecto (los mismos
+// que en una rutina nueva).
+export const accionAñadir = (nuevos, crearId) => ({
+  type: "añadirEjercicios",
+  ejercicios: nuevos.map((ex) => ({
+    exerciseId: ex._id,
+    exerciseNombre: ex.nombre,
+    grupoMuscular: ex.grupoMuscular,
+    tipo: ex.tipo,
+    presetId: ex.presetId,
+    descansoSegundos: DESCANSO_POR_DEFECTO,
+    ids: Array.from({ length: SERIES_POR_DEFECTO }, crearId),
+  })),
 });

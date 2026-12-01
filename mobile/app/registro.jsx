@@ -5,9 +5,8 @@ import { router } from 'expo-router';
 import { Host, DatePicker } from '@expo/ui/swift-ui';
 import { construirRegistro, FORMULARIO_REGISTRO_VACIO, OPCIONES_GENERO, obligatoriosRellenos, validarRegistro } from '@compartido/registro.js';
 import Campo from '@/componentes/Campo.jsx';
-import BotonPrimario from '@/componentes/BotonPrimario.jsx';
+import Boton from '@/componentes/Boton.jsx';
 import BotonIcono from '@/componentes/BotonIcono.jsx';
-import BotonSecundario from '@/componentes/BotonSecundario.jsx';
 import { api } from '@/api/sesion.js';
 import { ponerUsuario } from '@/datos/usuario.js';
 import { URL_PRIVACIDAD } from '@/datos/enlaces.js';
@@ -77,7 +76,7 @@ export default function Registro() {
                 />
               </Host>
             ) : (
-              <BotonSecundario texto="Elegir fecha" etiqueta="Elegir la fecha de nacimiento" onPress={() => campo('fechaNacimiento')(aTexto(new Date(HOY.getFullYear() - 25, 0, 1)))} />
+              <Boton variante="outline" texto="Elegir fecha" etiqueta="Elegir la fecha de nacimiento" onPress={() => campo('fechaNacimiento')(aTexto(new Date(HOY.getFullYear() - 25, 0, 1)))} />
             )}
           </View>
 
@@ -119,7 +118,7 @@ export default function Registro() {
             </Text>
           </Text>
 
-          <BotonPrimario texto={enviando ? 'Creando cuenta…' : 'Crear cuenta'} onPress={crear} desactivado={enviando || !obligatoriosRellenos(f)} />
+          <Boton texto={enviando ? 'Creando cuenta…' : 'Crear cuenta'} onPress={crear} desactivado={enviando || !obligatoriosRellenos(f)} anchoCompleto />
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -139,8 +138,9 @@ const estilos = StyleSheet.create({
   fila: { flexDirection: 'row', gap: tokens.espacio.md },
   mitad: { flex: 1, minWidth: 0 },
   grupo: { gap: tokens.espacio.xs },
-  opciones: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.espacio.sm },
-  opcion: { minHeight: 44, justifyContent: 'center', paddingHorizontal: tokens.espacio.md, borderRadius: tokens.radio.pill, borderWidth: 1, borderColor: tokens.color.border },
+  opciones: { flexDirection: 'row', gap: tokens.espacio.sm },
+  // RadioGroup del design system: píldoras táctiles del mismo ancho, de 48 de alto.
+  opcion: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: tokens.espacio.sm, borderRadius: tokens.radio.pill, borderWidth: 1, borderColor: tokens.color.border },
   opcionElegida: { borderColor: tokens.color.accent, backgroundColor: tokens.color.accentSoft },
   opcionTexto: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
   opcionTextoElegida: { color: tokens.color.accent },

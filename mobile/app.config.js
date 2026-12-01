@@ -20,14 +20,48 @@ const permisoRedLocal = DESARROLLO
       NSLocalNetworkUsageDescription:
         'Solo en la versión de desarrollo: para conectar con el servidor de pruebas de tu red.',
     }
-  : {};
+  : {
+      // Producción: solo https. La plantilla de Expo deja NSAllowsLocalNetworking activado por su
+      // cuenta (para Metro); aquí se apaga explícitamente (comprobado en el Info.plist generado).
+      NSAppTransportSecurity: { NSAllowsArbitraryLoads: false, NSAllowsLocalNetworking: false },
+    };
+
+// La variante también para Xcode (bloque 12, compilación 2 de TestFlight). APP_VARIANT solo existe
+// mientras corre `prebuild`; pero al compilar (Archive), Xcode vuelve a leer este archivo para meter
+// la configuración y las variables EXPO_PUBLIC_ en la app, y lo hacía sin APP_VARIANT: la compilación
+// 1 salió de producción por fuera (nombre, identificador) y de desarrollo por dentro. Este plugin
+// deja la variante escrita en ios/.xcode.env, el archivo que Xcode carga antes de empaquetar, para
+// que las dos lecturas coincidan. Segunda capa, por si aun así fallara: src/api/urlApi.js
+// (varianteDeLaApp), que decide por el identificador nativo de la app.
+const fs = require('fs');
+const path = require('path');
+const { withDangerousMod } = require('expo/config-plugins');
+
+const conVarianteEnXcode = (config) =>
+  withDangerousMod(config, [
+    'ios',
+    (c) => {
+      const ruta = path.join(c.modRequest.platformProjectRoot, '.xcode.env');
+      const linea = `export APP_VARIANT=${DESARROLLO ? 'desarrollo' : 'produccion'}`;
+      const actual = fs.existsSync(ruta) ? fs.readFileSync(ruta, 'utf8') : '';
+      const sinLaAnterior = actual.split('\n').filter((l) => !l.startsWith('export APP_VARIANT=')).join('\n');
+      fs.writeFileSync(ruta, `${sinLaAnterior.replace(/\n*$/, '')}\n\n# Variante de Yield Fit (app.config.js, conVarianteEnXcode)\n${linea}\n`);
+      return c;
+    },
+  ]);
 
 module.exports = {
   name: DESARROLLO ? 'Yield Fit (dev)' : 'Yield Fit',
   slug: 'yieldfit',
   scheme: 'yieldfit',
-  version: '0.1.0',
+  // Versión que ve el usuario (1.0.0 para TestFlight) y número de compilación: cada subida a App
+  // Store Connect necesita uno mayor que la anterior, aunque la versión no cambie.
+  version: '1.0.0',
   orientation: 'portrait',
+  // Icono: el "icono de app principal" del design system (grupo IconoApp, logotipo 2.0): isotipo al
+  // 60 % sobre #0D0D0D. Aquí sin la esquina redondeada (la pone iOS) y sin transparencia (App Store
+  // no la admite). Las dos variantes comparten icono; el nombre ya las distingue.
+  icon: './assets/icono.png',
   // La app es solo oscura, como la web (tema Premium).
   userInterfaceStyle: 'dark',
   ios: {
@@ -36,11 +70,19 @@ module.exports = {
     // porque el repo es público; Expo carga ese .env antes de leer este archivo. Sin él, hay que
     // elegir el equipo a mano en Xcode cada vez que se regenera la carpeta ios/.
     appleTeamId: process.env.APPLE_TEAM_ID,
+    buildNumber: '2',
     supportsTablet: false,
     // Español como idioma de la app: sin esto, lo que pinta el sistema dentro de ella (el selector de
     // fechas, los botones de los avisos, el permiso de notificaciones) sale en inglés aunque el
     // móvil esté en español.
-    infoPlist: { ...permisoRedLocal, CFBundleDevelopmentRegion: 'es', CFBundleLocalizations: ['es'] },
+    infoPlist: {
+      ...permisoRedLocal,
+      CFBundleDevelopmentRegion: 'es',
+      CFBundleLocalizations: ['es'],
+      // Cifrado: la app solo usa el de https del sistema, que está exento. Declararlo aquí evita
+      // que App Store Connect pregunte por la normativa de exportación en cada subida.
+      ITSAppUsesNonExemptEncryption: false,
+    },
   },
   android: {
     package: DESARROLLO ? 'app.yieldfit.mobile.dev' : 'app.yieldfit.mobile',
@@ -76,6 +118,10 @@ module.exports = {
       },
     ],
     'expo-notifications',
+    // Pantalla de arranque: el isotipo del logotipo 2.0 sobre el fondo de la app (color-bg), sin
+    // texto, el instante en que cargan las fuentes. 200 de ancho: el isotipo ocupa el 60 % (120).
+    ['expo-splash-screen', { image: './assets/arranque.png', backgroundColor: '#08090a', imageWidth: 200 }],
+    conVarianteEnXcode,
   ],
   extra: { variante: DESARROLLO ? 'desarrollo' : 'produccion' },
 };

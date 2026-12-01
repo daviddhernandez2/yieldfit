@@ -64,7 +64,7 @@ export default function FilaSerie({ numero, serie, anterior, descansoSegundos, r
       >
         <View style={[estilos.marcar, hecha && estilos.marcada]}>{hecha ? <Icono nombre="hecho" tam={18} color={tokens.color.accentText} /> : null}</View>
       </Pressable>
-      <BotonIcono icono="papelera" etiqueta={`Quitar la serie ${numero}`} onPress={onQuitar} sinFondo tam={18} color={tokens.color.textMuted} />
+      <BotonIcono icono="papelera" etiqueta={`Quitar la serie ${numero}`} onPress={onQuitar} variante="sinFondo" />
     </View>
   );
 }
@@ -74,7 +74,7 @@ const estilos = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: tokens.espacio.xs,
-    minHeight: 52,
+    minHeight: 56,
     paddingLeft: tokens.espacio.sm,
     borderRadius: tokens.radio.sm,
     borderWidth: 1,
@@ -86,7 +86,8 @@ const estilos = StyleSheet.create({
     ...fuenteMono,
     flex: 1,
     minWidth: 0,
-    height: 44,
+    // 48: todo control táctil mide al menos 48 (design system).
+    height: 48,
     paddingHorizontal: tokens.espacio.sm,
     borderRadius: tokens.radio.xs,
     borderWidth: 1,
@@ -101,7 +102,7 @@ const estilos = StyleSheet.create({
   descansoHueco: { width: 52 },
   descansoTexto: { ...fuenteMono, fontSize: tokens.letra.xs, color: tokens.color.textMuted, fontVariant: ['tabular-nums'] },
   descansoTextoActivo: { color: tokens.color.accent },
-  zonaMarcar: { width: 44, height: 48, alignItems: 'center', justifyContent: 'center' },
+  zonaMarcar: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   marcar: { width: 30, height: 30, borderRadius: tokens.radio.pill, borderWidth: 1.5, borderColor: tokens.color.borderStrong, alignItems: 'center', justifyContent: 'center' },
   marcada: { backgroundColor: tokens.color.accent, borderColor: tokens.color.accent },
 });

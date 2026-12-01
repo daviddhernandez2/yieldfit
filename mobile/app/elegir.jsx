@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { filtrarCatalogo } from '@compartido/catalogo.js';
@@ -7,7 +7,8 @@ import { etiquetaDe, tipoDisponible } from '@compartido/opciones.js';
 import { accionAñadir, accionReemplazar, contar } from '@compartido/sesionActiva.js';
 import { elegirPictograma } from '@compartido/trazosPictograma.js';
 import BotonIcono from '@/componentes/BotonIcono.jsx';
-import BotonPrimario from '@/componentes/BotonPrimario.jsx';
+import Boton from '@/componentes/Boton.jsx';
+import { preguntar } from '@/componentes/Dialogo.jsx';
 import Icono from '@/componentes/Icono.jsx';
 import Miniatura from '@/componentes/Miniatura.jsx';
 import { api } from '@/api/sesion.js';
@@ -87,16 +88,17 @@ export default function Elegir() {
     router.back();
   };
 
-  const confirmar = () => {
+  const confirmar = async () => {
     if (añadiendo || hechas === 0) return aplicar();
-    Alert.alert(
-      `¿Reemplazar «${ejercicio.exerciseNombre}»?`,
-      `Tienes ${contar(hechas, 'serie hecha', 'series hechas')} de «${ejercicio.exerciseNombre}». Si lo reemplazas por «${elegidos[0].nombre}», se perderán.`,
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        { text: 'Reemplazar', style: 'destructive', onPress: aplicar },
-      ]
-    );
+    const ok = await preguntar({
+      titulo: `¿Reemplazar «${ejercicio.exerciseNombre}»?`,
+      mensaje: `Tienes ${contar(hechas, 'serie hecha', 'series hechas')} de «${ejercicio.exerciseNombre}». Si lo reemplazas por «${elegidos[0].nombre}», se perderán.`,
+      botones: [
+        { texto: 'Cancelar', variante: 'outline', valor: false },
+        { texto: 'Reemplazar', variante: 'danger', valor: true },
+      ],
+    });
+    if (ok) aplicar();
   };
 
   const textoBoton =
@@ -185,7 +187,7 @@ export default function Elegir() {
             }}
           />
           <View style={estilos.pie}>
-            <BotonPrimario texto={textoBoton} onPress={confirmar} desactivado={elegidos.length === 0} />
+            <Boton texto={textoBoton} onPress={confirmar} desactivado={elegidos.length === 0} tam="lg" anchoCompleto />
           </View>
         </>
       ) : null}

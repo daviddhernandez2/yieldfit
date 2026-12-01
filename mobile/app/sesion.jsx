@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
-import { Alert, AppState, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { AppState, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect } from 'expo-router';
 import {
@@ -16,8 +16,9 @@ import { seMuestra } from '@compartido/esfuerzo.js';
 import { etiquetaDe } from '@compartido/opciones.js';
 import { elegirPictograma } from '@compartido/trazosPictograma.js';
 import { recordsDeSesion } from '@compartido/records.js';
-import BotonPrimario from '@/componentes/BotonPrimario.jsx';
-import BotonSecundario from '@/componentes/BotonSecundario.jsx';
+import Boton from '@/componentes/Boton.jsx';
+import BotonEliminar from '@/componentes/BotonEliminar.jsx';
+import { preguntar } from '@/componentes/Dialogo.jsx';
 import BotonIcono from '@/componentes/BotonIcono.jsx';
 import Icono from '@/componentes/Icono.jsx';
 import Miniatura from '@/componentes/Miniatura.jsx';
@@ -200,15 +201,18 @@ export default function Sesion() {
       return;
     }
     const duracion = formatCronometro((Date.now() - sesion.startTime) / 1000);
-    Alert.alert(
-      '¿Terminar la sesión?',
-      `${contar(aGuardar.ejerciciosCompletados, 'ejercicio', 'ejercicios')} · ${contar(aGuardar.setsCompletados, 'serie', 'series')} · ${duracion}. Se guardará y no podrás editarla.` +
+    // Los mismos textos que el diálogo de terminar de la web.
+    const ok = await preguntar({
+      titulo: '¿Terminar la sesión?',
+      mensaje:
+        `Resumen: ${contar(aGuardar.ejerciciosCompletados, 'ejercicio', 'ejercicios')} · ${contar(aGuardar.setsCompletados, 'serie', 'series')} · ${duracion}. Se guardará y no podrás editarla.` +
         (borrados.length > 0 ? ` ${avisoEjerciciosBorrados(borrados)}` : ''),
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        { text: 'Terminar y guardar', onPress: () => guardar(idsBorrados) },
-      ]
-    );
+      botones: [
+        { texto: 'Cancelar', variante: 'outline', valor: false },
+        { texto: 'Terminar y guardar', variante: 'primary', valor: true },
+      ],
+    });
+    if (ok) guardar(idsBorrados);
   };
 
   const guardar = async (idsBorrados) => {
@@ -229,20 +233,21 @@ export default function Sesion() {
     irARutinas({ pendiente: String(Date.now()) });
   };
 
-  const descartar = () =>
-    Alert.alert('¿Descartar esta sesión?', 'Se perderá todo lo que hayas registrado en este entrenamiento. Esta acción no se puede deshacer.', [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Descartar',
-        style: 'destructive',
-        onPress: async () => {
-          cerrando.current = true;
-          await guardado.olvidar();
-          await descanso.terminar();
-          irARutinas();
-        },
-      },
-    ]);
+  const descartar = async () => {
+    const ok = await preguntar({
+      titulo: '¿Descartar esta sesión?',
+      mensaje: 'Se perderá todo lo que hayas registrado en este entrenamiento. Esta acción no se puede deshacer.',
+      botones: [
+        { texto: 'Cancelar', variante: 'outline', valor: false },
+        { texto: 'Descartar', variante: 'danger', valor: true },
+      ],
+    });
+    if (!ok) return;
+    cerrando.current = true;
+    await guardado.olvidar();
+    await descanso.terminar();
+    irARutinas();
+  };
 
   const verPictograma = (ej) =>
     router.push({
@@ -397,9 +402,9 @@ export default function Sesion() {
           </View>
 
           {error ? <Text style={estilos.error} accessibilityRole="alert">{error}</Text> : null}
-          <BotonPrimario texto={guardando ? 'Guardando…' : 'Terminar sesión'} onPress={terminar} desactivado={guardando} />
+          <Boton texto={guardando ? 'Guardando…' : 'Terminar sesión'} onPress={terminar} desactivado={guardando} tam="lg" anchoCompleto />
           <View style={estilos.descartar}>
-            <BotonSecundario texto="Descartar sesión" onPress={descartar} peligro desactivado={guardando} />
+            <BotonEliminar texto="Descartar sesión" onPress={descartar} desactivado={guardando} />
           </View>
         </ScrollView>
 
@@ -414,9 +419,9 @@ export default function Sesion() {
                       <Text style={estilos.barraEtiqueta}>{restante > 0 ? 'Descanso' : 'Descanso terminado'}</Text>
                       <Text style={estilos.barraCuenta}>{formatCronometro(Math.ceil(restante))}</Text>
                     </View>
-                    <BotonSecundario texto="−15 s" etiqueta="Quitar 15 segundos" onPress={() => cambiarDescanso(-15)} />
-                    <BotonSecundario texto="+15 s" etiqueta="Añadir 15 segundos" onPress={() => cambiarDescanso(15)} />
-                    <BotonSecundario texto={restante > 0 ? 'Saltar' : 'Cerrar'} etiqueta={restante > 0 ? 'Saltar el descanso' : 'Cerrar'} onPress={saltarDescanso} />
+                    <Boton variante="outline" tam="sm" texto="−15 s" etiqueta="Quitar 15 segundos" onPress={() => cambiarDescanso(-15)} />
+                    <Boton variante="outline" tam="sm" texto="+15 s" etiqueta="Añadir 15 segundos" onPress={() => cambiarDescanso(15)} />
+                    <Boton variante="ghost" tam="sm" texto={restante > 0 ? 'Saltar' : 'Cerrar'} etiqueta={restante > 0 ? 'Saltar el descanso' : 'Cerrar'} onPress={saltarDescanso} />
                   </View>
                   {avisos.sinSonido ? <Text style={estilos.barraAviso}>No sonará al terminar: las notificaciones de Yield Fit están desactivadas en Ajustes.</Text> : null}
                   {avisos.conRetraso ? <Text style={estilos.barraAviso}>El aviso puede llegar con algo de retraso.</Text> : null}
@@ -475,8 +480,10 @@ const estilos = StyleSheet.create({
     textAlignVertical: 'top',
   },
   error: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.error, padding: tokens.espacio.md, borderRadius: tokens.radio.md, backgroundColor: tokens.color.dangerFill },
+  // Como en la web: la acción destructiva, discreta y a la derecha, al final.
   descartar: { alignItems: 'flex-end', marginTop: tokens.espacio.sm },
-  barra: { padding: tokens.espacio.md, paddingBottom: tokens.espacio.lg, gap: tokens.espacio.xs, borderTopWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.surface1 },
+  // Flota sobre la sesión: cristal (color-bg-glass), como las barras de la web.
+  barra: { padding: tokens.espacio.md, paddingBottom: tokens.espacio.lg, gap: tokens.espacio.xs, borderTopWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.bgGlass },
   barraFila: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.sm },
   barraEtiqueta: { ...fuente(), fontSize: tokens.letra.xs, color: tokens.color.textMuted },
   barraCuenta: { ...fuenteMono, fontSize: tokens.letra.xl, color: tokens.color.accent, fontVariant: ['tabular-nums'] },

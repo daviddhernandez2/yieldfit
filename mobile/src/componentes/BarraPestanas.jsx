@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BlurView } from 'expo-blur';
 import { NAV_ITEMS } from '@compartido/navegacion.js';
 import Icono from '@/componentes/Icono.jsx';
 import { tokens, fuente } from '@/tema/index.js';
@@ -10,8 +11,9 @@ import { tokens, fuente } from '@/tema/index.js';
 // marca en verde con una píldora verde translúcida.
 //
 // Diferencias con la web, a propósito:
-//   - Sin desenfoque detrás (backdrop-filter): en React Native necesita expo-blur, una librería
-//     nativa más. El cristal es el mismo color, como la barra del descanso.
+//   - El desenfoque de detrás (backdrop-filter: blur(20px) en la web) lo pone expo-blur (decisión de
+//     David, 12c): sin él, el contenido se leía a través de la barra. Encima, el mismo cristal
+//     (color-bg-glass).
 //   - Abajo deja libre la zona del indicador de inicio del iPhone (safe area), no 16 px fijos.
 //   - Ocupa el ancho menos 16 px por lado, con las 5 pestañas iguales. En la web, a 375 y 390 px la
 //     barra ya llega a ese ancho máximo y las pestañas quedan casi iguales (60-76 px, medido); en un
@@ -40,6 +42,8 @@ export default function BarraPestanas({ state, emitter, navigateToTab }) {
   const activa = state.routes[state.index]?.name;
   return (
     <View style={[estilos.barra, { bottom: Math.max(bottom, tokens.espacio.md) }]} accessibilityRole="tablist">
+      <BlurView intensity={40} style={StyleSheet.absoluteFill} />
+      <View style={[StyleSheet.absoluteFill, estilos.cristal]} />
       {NAV_ITEMS.map(({ pantalla, label, icono }) => {
         const ruta = state.routes.find((r) => r.name === pantalla);
         if (!ruta) return null;
@@ -77,7 +81,7 @@ const estilos = StyleSheet.create({
     flexDirection: 'row',
     gap: 2,
     padding: 6,
-    backgroundColor: tokens.color.bgGlass,
+    overflow: 'hidden', // el desenfoque, recortado a la píldora
     borderWidth: 1,
     borderColor: tokens.color.border,
     borderRadius: tokens.radio.pill,
@@ -91,6 +95,7 @@ const estilos = StyleSheet.create({
     paddingHorizontal: tokens.espacio.xs,
     borderRadius: tokens.radio.pill,
   },
+  cristal: { backgroundColor: tokens.color.bgGlass },
   activa: { backgroundColor: VERDE_ACTIVA },
   nombre: { ...fuente(tokens.peso.medium), fontSize: 11, lineHeight: 13 },
 });

@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurView } from 'expo-blur';
+import { requireOptionalNativeModule } from 'expo';
 import { NAV_ITEMS } from '@compartido/navegacion.js';
 import Icono from '@/componentes/Icono.jsx';
 import { tokens, fuente } from '@/tema/index.js';
@@ -28,6 +29,11 @@ import { tokens, fuente } from '@/tema/index.js';
 // Pendiente de añadirlo al sistema como token (docs/bloques/12c-app-como-la-web.md).
 const VERDE_ACTIVA = 'rgba(62, 248, 126, 0.12)';
 
+// ¿Lleva esta compilación el desenfoque? Una app de desarrollo instalada antes de añadir expo-blur
+// no lo trae (es código nativo) y pintarlo daría error: entonces la barra va solo con el cristal,
+// hasta que se reinstale. En las compilaciones nuevas (y en TestFlight) siempre está.
+const CON_DESENFOQUE = requireOptionalNativeModule('ExpoBlur') !== null;
+
 // Alto de la barra: relleno 6 + pestaña (10 + icono 20 + 2 + nombre ~13 + 10) + relleno 6 + bordes.
 const ALTO = 6 + 55 + 6 + 2;
 
@@ -42,7 +48,7 @@ export default function BarraPestanas({ state, emitter, navigateToTab }) {
   const activa = state.routes[state.index]?.name;
   return (
     <View style={[estilos.barra, { bottom: Math.max(bottom, tokens.espacio.md) }]} accessibilityRole="tablist">
-      <BlurView intensity={40} style={StyleSheet.absoluteFill} />
+      {CON_DESENFOQUE ? <BlurView intensity={40} style={StyleSheet.absoluteFill} /> : null}
       <View style={[StyleSheet.absoluteFill, estilos.cristal]} />
       {NAV_ITEMS.map(({ pantalla, label, icono }) => {
         const ruta = state.routes.find((r) => r.name === pantalla);

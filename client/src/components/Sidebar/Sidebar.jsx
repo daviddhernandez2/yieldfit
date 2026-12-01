@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { NAV_ITEMS } from '@/components/NavItems.jsx';
+import { NAV_ITEMS } from '@compartido/navegacion.js';
 import Icono from '@/components/Icono/Icono.jsx';
 import Logo from '@/components/Logo/Logo.jsx';
 import ReportarFallo from '@/components/ReportarFallo/ReportarFallo.jsx';

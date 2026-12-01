@@ -1,0 +1,82 @@
+# Bloque 12c — La app con todo lo que tiene la web
+
+[← Índice](../README.md)
+
+Estado: **en curso** (plan aprobado por David el 2026-12-01). Viene del [12](12-app-movil.md), que dejó la app
+en TestFlight con lo necesario para entrenar.
+
+## Qué se quiere (David, 2026-12-01)
+
+La app tiene que tener **todo lo que tiene hoy la web**, y lo más fiel posible a ella. Si la app
+necesita algo que el design system no tiene, se añade al sistema sin contradecirlo. La web seguirá
+siendo más cómoda para editar en el ordenador, pero lo que está en la web está en la app. A partir
+de ahí, las mejoras nuevas se harán para las dos.
+
+**Solo en la web** (decisión de David): las páginas de administrador (`/developer`) y la
+importación de Strong (la app enlaza a ella).
+
+## Qué hay en la web y qué falta en la app
+
+| Web | En la app hoy | En el 12c |
+|---|---|---|
+| Intro (el logotipo aparece y se va, ~2 s) | arranque con el logotipo | la misma intro |
+| Portada (`Welcome`, fondo Dither en WebGL) y fondo DarkVeil | inicio de sesión directo | portada con el logotipo, sin WebGL |
+| Iniciar sesión, registro | sí | — |
+| Recuperar la contraseña (`/recuperar`) | no | pedir el email desde la app; el enlace del email abre la web |
+| Barra de pestañas: Inicio, Historial, Entrenar, Ejercicios, Perfil | solo Entrenar y Cuenta | las 5 pestañas, como el `TabBar` de la web |
+| Dashboard: widgets P/M/G, catálogo, reordenar | no | todo |
+| Gráficas de progreso y grupos | no | con `react-native-svg` |
+| Historial (por cursor), calendario, detalle, borrar sesión, récords | no | todo |
+| Rutinas: lista, crear, editar, icono, reordenar arrastrando, acciones | lista y empezar | lo que falta |
+| Ejercicios: lista, crear, editar, borrar | elegir en la sesión | lo que falta |
+| Perfil: datos, esfuerzo, cambiar contraseña, eliminar cuenta | cerrar sesión, privacidad y eliminar cuenta (Cuenta) | lo que falta, en Perfil |
+| Reportar un fallo | no | sí |
+| Aviso "despertando el servidor" | no | sí |
+
+## Cómo se trabaja cada pantalla
+
+1. **Leer el design system** (README, la tarjeta de cada componente y sus assets) y la pantalla de
+   la web. Lo que ya existe se copia; no se diseña de nuevo.
+2. Si la app necesita algo que el sistema no tiene (por ejemplo, un gesto o una pieza de iOS), se
+   **diseña en el artefacto** y David lo aprueba antes de programarlo.
+3. Lo que hacen igual la web y la app (cálculos, validaciones, textos) va a **`compartido/`** con sus
+   pruebas, y la web pasa a usarlo. La app solo pinta.
+4. Pruebas de todo el repo, commit por paso y nueva compilación de TestFlight cuando haya algo que
+   probar en el iPhone.
+
+## Pasos (en este orden)
+
+Primero lo que se usa cada día y lo que necesitan las demás pantallas.
+
+1. **Base:** las 5 pestañas, la intro, el aviso "despertando el servidor" (su lógica, hoy en
+   `client/src/utils/wakingUp.js`, pasa a `compartido/`) y los esqueletos de carga. Cuenta pasa a
+   formar parte de Perfil.
+2. **Historial:** lista paginada, calendario, detalle de una sesión con sus récords y borrarla.
+3. **Dashboard:** los widgets en sus tamaños con la anatomía común; después, el catálogo, añadir y
+   quitar, cambiar el tamaño y reordenar.
+4. **Gráficas y grupos:** la gráfica de progreso con `react-native-svg` y crear y editar grupos.
+5. **Rutinas:** crear y editar (con el icono), reordenar ejercicios arrastrando y el menú de
+   acciones.
+6. **Ejercicios:** lista, crear, editar y borrar (con los avisos de la web cuando está en una
+   rutina).
+7. **Perfil:** datos, preferencia de esfuerzo, cambiar la contraseña, recuperar la contraseña,
+   reportar un fallo y el enlace a Importar de la web.
+8. **Portada:** el logotipo sobre `color-bg` con entrar y crear cuenta, sin fondos de WebGL.
+
+## Decisiones técnicas previstas
+
+- **Gráficas con `react-native-svg`** (decisión de David): ya está en la app; sin librería nueva.
+- **Arrastrar para reordenar** (rutinas y Dashboard): `react-native-gesture-handler` 3.5.0 y
+  `react-native-reanimated` 4.8.0. **Ya están instalados** (los trae `expo-router`); hay que
+  declararlos en `package.json` con la versión exacta, como se hizo con `expo-application`.
+  Alternativa descartada: botones de subir y bajar (en la web se arrastra).
+- **Navegación por pestañas** con las de Expo Router (`Tabs`), pintadas como el `TabBar` del design
+  system.
+
+## Decididas al aprobar el plan (David, 2026-12-01)
+
+- **Sin fondos de WebGL en la app:** ni Dither en la portada ni DarkVeil detrás. La portada es el
+  logotipo sobre `color-bg`, como la pantalla de arranque, y la app va sobre el fondo liso.
+  Descartado: `expo-gl` y three.js (varios MB, batería y sin probar en el móvil).
+- **`expo-dev-client`** en la app de desarrollo, para elegir el servidor de Metro sin recompilar.
+- **Render Starter (7 $/mes):** se decide antes de publicar en la App Store.

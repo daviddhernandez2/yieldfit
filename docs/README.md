@@ -52,6 +52,7 @@ Una página por bloque, que se añade al cerrarlo. El orden y qué es cada bloqu
 | 11d — Feedback de la beta | [bloques/11d-feedback-beta.md](bloques/11d-feedback-beta.md) |
 | 12a — App móvil: prueba de viabilidad | [bloques/12a-app-movil.md](bloques/12a-app-movil.md) |
 | 12 — App móvil (iOS): cómo está montada | [bloques/12-app-movil.md](bloques/12-app-movil.md) |
+| 12c — La app con todo lo que tiene la web | [bloques/12c-app-como-la-web.md](bloques/12c-app-como-la-web.md) |
 
 ## Cómo mantener esta documentación
 

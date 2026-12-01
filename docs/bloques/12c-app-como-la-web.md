@@ -77,12 +77,28 @@ Primero lo que se usa cada día y lo que necesitan las demás pantallas.
 - Esqueletos de carga (`Esqueleto` y `ZonaCarga`) en la lista de rutinas.
 - `expo-dev-client` 58.0.21: pantalla para elegir el Metro (docs/movil.md).
 
+**Paso 2 — Historial** (2026-12-01):
+- Lista de 20 en 20 con "Cargar más", tarjetas con duración, peso total, récords y notas; el
+  calendario de días entrenados en su forma de móvil (mes y año, `src/historial/Calendario.jsx`); el
+  detalle (`/historial/<id>`) con sus cifras, notas, series, esfuerzo y "Eliminar sesión".
+- Lo común, a `compartido/`: `calendario.js` (antes `client/src/utils`) e `historial.js` (fecha,
+  peso total y series, que la web tenía repetidos en dos páginas). El icono "nota", a `iconos.js`.
+- Al guardar una sesión, la app va al Historial con el aviso de récords, como la web; sin
+  cobertura, a Entrenar, que enseña la pendiente.
+- El detalle va en una pila dentro de la pestaña (`historial/_layout.jsx`): conserva la barra y
+  "volver" regresa a la lista.
+- Componentes del design system nuevos en la app: `MarcaPR`, `Chip` y `AvisoRecords`. Las
+  duraciones de movimiento (`tokens.movimiento`) se generan ya desde `tokens.json`.
+- Importar de Strong abre la web. "Exportar datos" no se pone: en la web es un botón desactivado
+  ("Próximamente").
+
 **Diferencias con la web y huecos del design system** (para revisar con David):
 - La barra de pestañas no lleva desenfoque detrás (haría falta `expo-blur`); el cristal es el
   mismo color. Ocupa el ancho menos 16 px por lado, con las pestañas iguales (medido: en la web, a
   375 y 390 px, ya llega a ese ancho).
 - El design system no tiene tarjeta **TabBar**, y el verde al 12 % de la pestaña activa no es un
-  token (la web lo escribe a mano). Añadir los dos al sistema.
+  token (la web lo escribe a mano). Añadir los dos al sistema, y los iconos "hecho" y "nota" al
+  grupo Icons. Tampoco tienen tarjeta el Calendario ni las páginas Historial y detalle.
 
 ## Decisiones técnicas previstas
 

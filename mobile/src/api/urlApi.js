@@ -42,3 +42,20 @@ export const URL_API_PRODUCCION = 'https://api.yieldfit.app/api';
 
 // La URL que usa cada variante: la de producción, fija; la de desarrollo, la de mobile/.env.
 export const urlDeLaVariante = (variante, urlDelEnv) => (variante === 'produccion' ? URL_API_PRODUCCION : urlDelEnv);
+
+// ¿Qué variante es la app que está corriendo? (bloque 12, compilación 2 de TestFlight)
+//
+// Lo que pasó en la compilación 1: la variante se leía solo de la configuración que Xcode mete en la
+// app al empaquetar (Constants.expoConfig), y Xcode la calculó sin APP_VARIANT: la app de producción
+// se creyó de desarrollo y buscó la API de casa. Ahora manda el IDENTIFICADOR NATIVO de la app
+// instalada (expo-application), que sale de la carpeta ios/ y no se puede equivocar: si es el de
+// producción, es producción aunque la configuración diga otra cosa. La configuración solo decide si
+// el identificador no se conoce (no debería pasar en el iPhone).
+export const ID_PRODUCCION = 'app.yieldfit.mobile';
+export const ID_DESARROLLO = 'app.yieldfit.mobile.dev';
+
+export const varianteDeLaApp = (idNativo, varianteConfig) => {
+  if (idNativo === ID_PRODUCCION) return 'produccion';
+  if (idNativo === ID_DESARROLLO) return 'desarrollo';
+  return varianteConfig === 'produccion' ? 'produccion' : 'desarrollo';
+};

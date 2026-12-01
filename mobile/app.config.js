@@ -26,6 +26,30 @@ const permisoRedLocal = DESARROLLO
       NSAppTransportSecurity: { NSAllowsArbitraryLoads: false, NSAllowsLocalNetworking: false },
     };
 
+// La variante también para Xcode (bloque 12, compilación 2 de TestFlight). APP_VARIANT solo existe
+// mientras corre `prebuild`; pero al compilar (Archive), Xcode vuelve a leer este archivo para meter
+// la configuración y las variables EXPO_PUBLIC_ en la app, y lo hacía sin APP_VARIANT: la compilación
+// 1 salió de producción por fuera (nombre, identificador) y de desarrollo por dentro. Este plugin
+// deja la variante escrita en ios/.xcode.env, el archivo que Xcode carga antes de empaquetar, para
+// que las dos lecturas coincidan. Segunda capa, por si aun así fallara: src/api/urlApi.js
+// (varianteDeLaApp), que decide por el identificador nativo de la app.
+const fs = require('fs');
+const path = require('path');
+const { withDangerousMod } = require('expo/config-plugins');
+
+const conVarianteEnXcode = (config) =>
+  withDangerousMod(config, [
+    'ios',
+    (c) => {
+      const ruta = path.join(c.modRequest.platformProjectRoot, '.xcode.env');
+      const linea = `export APP_VARIANT=${DESARROLLO ? 'desarrollo' : 'produccion'}`;
+      const actual = fs.existsSync(ruta) ? fs.readFileSync(ruta, 'utf8') : '';
+      const sinLaAnterior = actual.split('\n').filter((l) => !l.startsWith('export APP_VARIANT=')).join('\n');
+      fs.writeFileSync(ruta, `${sinLaAnterior.replace(/\n*$/, '')}\n\n# Variante de Yield Fit (app.config.js, conVarianteEnXcode)\n${linea}\n`);
+      return c;
+    },
+  ]);
+
 module.exports = {
   name: DESARROLLO ? 'Yield Fit (dev)' : 'Yield Fit',
   slug: 'yieldfit',
@@ -46,7 +70,7 @@ module.exports = {
     // porque el repo es público; Expo carga ese .env antes de leer este archivo. Sin él, hay que
     // elegir el equipo a mano en Xcode cada vez que se regenera la carpeta ios/.
     appleTeamId: process.env.APPLE_TEAM_ID,
-    buildNumber: '1',
+    buildNumber: '2',
     supportsTablet: false,
     // Español como idioma de la app: sin esto, lo que pinta el sistema dentro de ella (el selector de
     // fechas, los botones de los avisos, el permiso de notificaciones) sale en inglés aunque el
@@ -97,6 +121,7 @@ module.exports = {
     // Pantalla de arranque: el isotipo del logotipo 2.0 sobre el fondo de la app (color-bg), sin
     // texto, el instante en que cargan las fuentes. 200 de ancho: el isotipo ocupa el 60 % (120).
     ['expo-splash-screen', { image: './assets/arranque.png', backgroundColor: '#08090a', imageWidth: 200 }],
+    conVarianteEnXcode,
   ],
   extra: { variante: DESARROLLO ? 'desarrollo' : 'produccion' },
 };

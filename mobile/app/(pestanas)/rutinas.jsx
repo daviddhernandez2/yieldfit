@@ -11,11 +11,9 @@ import Boton from '@/componentes/Boton.jsx';
 import Cabecera from '@/componentes/Cabecera.jsx';
 import Esqueleto, { ZonaCarga } from '@/componentes/Esqueleto.jsx';
 import { useHuecoBarra } from '@/componentes/BarraPestanas.jsx';
-import { preguntar } from '@/componentes/Dialogo.jsx';
 import { api } from '@/api/sesion.js';
 import { guardado } from '@/sesion/index.js';
-import { empezarRutina } from '@/sesion/empezar.js';
-import { descanso } from '@/descanso/index.js';
+import { empezarConPregunta } from '@/sesion/empezarConPregunta.js';
 import Reloj from '@/sesion/Reloj.jsx';
 import { actualizarWidget } from '@/widget/index.js';
 import { tokens, fuente, fuenteMono } from '@/tema/index.js';
@@ -101,38 +99,10 @@ export default function Rutinas() {
     return () => clearInterval(t);
   }, [enCurso?.pendiente, revisarSesion]);
 
-  const empezar = async (rutina) => {
-    setEmpezando(rutina._id);
-    const r = await empezarRutina(rutina._id);
-    setEmpezando(null);
-    if (r.error) return preguntar({ titulo: 'No se pudo empezar', mensaje: r.error, botones: [{ texto: 'Entendido', variante: 'outline', valor: true }] });
-    router.push('/sesion');
-  };
-
+  // Empezar: el mismo flujo que el widget "Empezar rutina" del Inicio (src/sesion/empezarConPregunta.js).
   const tocarRutina = async (rutina) => {
-    if (enCurso?.pendiente) {
-      return preguntar({
-        titulo: 'Hay una sesión sin guardar',
-        mensaje: 'Espera a que se guarde la anterior: se guardará sola cuando haya cobertura.',
-        botones: [{ texto: 'Entendido', variante: 'outline', valor: true }],
-      });
-    }
-    if (!enCurso?.sesion) return empezar(rutina);
-    // Como el conflicto de la web (useStartSession): continuar la actual o descartarla.
-    const eleccion = await preguntar({
-      titulo: 'Tienes un entreno sin terminar',
-      mensaje: `«${enCurso.sesion.nombre}» sigue abierta. Si empiezas «${rutina.nombre}», se perderá lo que hayas registrado en ella.`,
-      botones: [
-        { texto: 'Descartar y empezar', variante: 'danger', valor: 'descartar' },
-        { texto: 'Continuar la actual', variante: 'primary', valor: 'continuar' },
-      ],
-    });
-    if (eleccion === 'continuar') router.push('/sesion');
-    if (eleccion === 'descartar') {
-      await guardado.olvidar();
-      await descanso.terminar();
-      empezar(rutina);
-    }
+    await empezarConPregunta(rutina, { marcarEmpezando: setEmpezando });
+    revisarSesion();
   };
 
   const cabecera = (

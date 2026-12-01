@@ -8,6 +8,8 @@ import Miniatura from '@/componentes/Miniatura.jsx';
 import Icono from '@/componentes/Icono.jsx';
 import BotonIcono from '@/componentes/BotonIcono.jsx';
 import Boton from '@/componentes/Boton.jsx';
+import Cabecera from '@/componentes/Cabecera.jsx';
+import { useHuecoBarra } from '@/componentes/BarraPestanas.jsx';
 import { preguntar } from '@/componentes/Dialogo.jsx';
 import { api } from '@/api/sesion.js';
 import { guardado } from '@/sesion/index.js';
@@ -17,7 +19,8 @@ import Reloj from '@/sesion/Reloj.jsx';
 import { actualizarWidget } from '@/widget/index.js';
 import { tokens, fuente, fuenteMono } from '@/tema/index.js';
 
-// Entrenamiento (bloque 12): la lista de rutinas con su Miniatura. Tocar una la empieza.
+// Entrenamiento (bloque 12; pestaña Entrenar desde el 12c): la lista de rutinas con su Miniatura.
+// Tocar una la empieza.
 //   - Si ya hay una sesión en curso, arriba sale para continuarla (como la MiniSession de la web),
 //     y empezar otra pregunta antes de descartarla.
 //   - Si quedó una sesión sin guardar por falta de cobertura, un aviso dice que se guardará sola y
@@ -29,6 +32,7 @@ const REINTENTO_MS = 30_000;
 
 export default function Rutinas() {
   const params = useLocalSearchParams();
+  const hueco = useHuecoBarra();
   const [rutinas, setRutinas] = useState(null);
   const [error, setError] = useState('');
   const [enCurso, setEnCurso] = useState(null); // { sesion, pendiente? } o null
@@ -155,10 +159,7 @@ export default function Rutinas() {
 
   return (
     <SafeAreaView style={estilos.pantalla} edges={['top', 'left', 'right']}>
-      <View style={estilos.cabecera}>
-        <Text style={estilos.titulo} accessibilityRole="header">Entrenamiento</Text>
-        <BotonIcono icono="perfil" etiqueta="Cuenta" onPress={() => router.push('/cuenta')} />
-      </View>
+      <Cabecera titulo="Entrenamiento" />
 
       {error ? (
         <View style={estilos.errorCaja}>
@@ -171,7 +172,7 @@ export default function Rutinas() {
         <FlatList
           data={rutinas}
           keyExtractor={(r) => r._id}
-          contentContainerStyle={estilos.lista}
+          contentContainerStyle={[estilos.lista, { paddingBottom: hueco }]}
           ListHeaderComponent={cabecera}
           ListEmptyComponent={<Text style={estilos.vacio}>Aún no tienes rutinas. Créalas en la web.</Text>}
           renderItem={({ item }) => (
@@ -239,10 +240,8 @@ const estilos = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: tokens.color.bg },
   flex: { flex: 1, minWidth: 0 },
   fila: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.espacio.sm },
-  cabecera: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: tokens.espacio.md, paddingVertical: tokens.espacio.md },
-  titulo: { ...fuente(tokens.peso.bold), fontSize: tokens.letra['2xl'], letterSpacing: -0.4, color: tokens.color.text },
   encabezado: { gap: tokens.espacio.sm, marginBottom: tokens.espacio.xs },
-  lista: { paddingHorizontal: tokens.espacio.md, paddingBottom: tokens.espacio.xl, gap: tokens.espacio.sm },
+  lista: { paddingHorizontal: tokens.espacio.md, gap: tokens.espacio.sm },
   tarjeta: {
     flexDirection: 'row',
     alignItems: 'center',

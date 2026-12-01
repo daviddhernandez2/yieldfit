@@ -1,0 +1,94 @@
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { NAV_ITEMS } from '@compartido/navegacion.js';
+import Icono from '@/componentes/Icono.jsx';
+import { tokens, fuente } from '@/tema/index.js';
+
+// Barra de pestañas (bloque 12c): el TabBar de la web (client/src/components/TabBar) en React
+// Native, con las mismas secciones, nombres e iconos (compartido/navegacion.js). Una píldora flotante
+// abajo, en cristal (color-bg-glass) con borde; cada pestaña apila icono y nombre, y la activa se
+// marca en verde con una píldora verde translúcida.
+//
+// Diferencias con la web, a propósito:
+//   - Sin desenfoque detrás (backdrop-filter): en React Native necesita expo-blur, una librería
+//     nativa más. El cristal es el mismo color, como la barra del descanso.
+//   - Abajo deja libre la zona del indicador de inicio del iPhone (safe area), no 16 px fijos.
+//   - Ocupa el ancho menos 16 px por lado, con las 5 pestañas iguales. En la web, a 375 y 390 px la
+//     barra ya llega a ese ancho máximo y las pestañas quedan casi iguales (60-76 px, medido); en un
+//     iPhone más ancho, la de la web se quedaría algo más estrecha.
+//
+// Expo Router le pasa el estado de las pestañas (state) y cómo navegar (navigation): esto solo pinta.
+
+// La píldora verde de la pestaña activa: el mismo 12 % que la web, que lo escribe a mano en
+// TabBar.module.css porque el design system no tiene ese paso (accent-soft es 8 %, accent-medium 22 %).
+// Pendiente de añadirlo al sistema como token (docs/bloques/12c-app-como-la-web.md).
+const VERDE_ACTIVA = 'rgba(62, 248, 126, 0.12)';
+
+// Alto de la barra: relleno 6 + pestaña (10 + icono 20 + 2 + nombre ~13 + 10) + relleno 6 + bordes.
+const ALTO = 6 + 55 + 6 + 2;
+
+// Lo que tiene que dejar libre abajo una lista para que su último elemento no quede debajo de la barra.
+export const useHuecoBarra = () => {
+  const { bottom } = useSafeAreaInsets();
+  return ALTO + Math.max(bottom, tokens.espacio.md) + tokens.espacio.md;
+};
+
+export default function BarraPestanas({ state, navigation }) {
+  const { bottom } = useSafeAreaInsets();
+  const activa = state.routes[state.index]?.name;
+  return (
+    <View style={[estilos.barra, { bottom: Math.max(bottom, tokens.espacio.md) }]} accessibilityRole="tablist">
+      {NAV_ITEMS.map(({ pantalla, label, icono }) => {
+        const ruta = state.routes.find((r) => r.name === pantalla);
+        if (!ruta) return null;
+        const seleccionada = activa === pantalla;
+        const color = seleccionada ? tokens.color.accent : tokens.color.textMuted;
+        const ir = () => {
+          // Como en la web: tocar la pestaña en la que ya estás no hace nada (salvo lo que la propia
+          // pantalla quiera hacer con el evento, p. ej. volver arriba).
+          const evento = navigation.emit({ type: 'tabPress', target: ruta.key, canPreventDefault: true });
+          if (!seleccionada && !evento.defaultPrevented) navigation.navigate(ruta.name);
+        };
+        return (
+          <Pressable
+            key={pantalla}
+            onPress={ir}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: seleccionada }}
+            accessibilityLabel={label}
+            style={[estilos.pestana, seleccionada && estilos.activa]}
+          >
+            <Icono nombre={icono} tam={20} color={color} />
+            <Text style={[estilos.nombre, { color }]} numberOfLines={1}>{label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+const estilos = StyleSheet.create({
+  barra: {
+    position: 'absolute',
+    left: tokens.espacio.md,
+    right: tokens.espacio.md,
+    flexDirection: 'row',
+    gap: 2,
+    padding: 6,
+    backgroundColor: tokens.color.bgGlass,
+    borderWidth: 1,
+    borderColor: tokens.color.border,
+    borderRadius: tokens.radio.pill,
+  },
+  pestana: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+    paddingVertical: 10,
+    paddingHorizontal: tokens.espacio.xs,
+    borderRadius: tokens.radio.pill,
+  },
+  activa: { backgroundColor: VERDE_ACTIVA },
+  nombre: { ...fuente(tokens.peso.medium), fontSize: 11, lineHeight: 13 },
+});

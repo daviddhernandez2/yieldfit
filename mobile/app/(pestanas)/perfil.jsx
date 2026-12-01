@@ -3,7 +3,8 @@ import { KeyboardAvoidingView, Linking, ScrollView, StyleSheet, Text, View } fro
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import Campo from '@/componentes/Campo.jsx';
-import BotonIcono from '@/componentes/BotonIcono.jsx';
+import Cabecera from '@/componentes/Cabecera.jsx';
+import { useHuecoBarra } from '@/componentes/BarraPestanas.jsx';
 import Boton from '@/componentes/Boton.jsx';
 import BotonEliminar from '@/componentes/BotonEliminar.jsx';
 import { api } from '@/api/sesion.js';
@@ -14,8 +15,9 @@ import { vaciarWidget } from '@/widget/index.js';
 import { URL_PRIVACIDAD, URL_SOPORTE } from '@/datos/enlaces.js';
 import { tokens, fuente } from '@/tema/index.js';
 
-// Cuenta (bloque 12): quién tiene la sesión abierta, cerrar sesión y eliminar la cuenta. El resto
-// del perfil (datos, contraseña, preferencias) sigue en la web de momento.
+// Perfil (bloque 12, "Cuenta"; pestaña Perfil desde el 12c): quién tiene la sesión abierta, cerrar
+// sesión y eliminar la cuenta. El resto del perfil (datos, contraseña, preferencias) llega en el
+// paso 7 del 12c; hasta entonces, en la web.
 //
 // Eliminar la cuenta, como en la web (Profile/EliminarCuenta.jsx) y como pide Apple a las apps que
 // dejan crear cuentas: dos pasos a propósito (un botón discreto abre el panel; el panel dice qué se
@@ -37,8 +39,9 @@ const alLogin = () => {
   router.replace('/login');
 };
 
-export default function Cuenta() {
+export default function Perfil() {
   const usuario = useUsuario();
+  const hueco = useHuecoBarra();
   const [abierto, setAbierto] = useState(false);
   const [password, setPassword] = useState('');
   const [borrando, setBorrando] = useState(false);
@@ -72,12 +75,9 @@ export default function Cuenta() {
 
   return (
     <SafeAreaView style={estilos.pantalla} edges={['top', 'left', 'right']}>
-      <View style={estilos.cabecera}>
-        <BotonIcono icono="atras" etiqueta="Volver" onPress={() => router.back()} />
-        <Text style={estilos.titulo} accessibilityRole="header">Cuenta</Text>
-      </View>
+      <Cabecera titulo="Perfil" />
       <KeyboardAvoidingView style={estilos.pantalla} behavior="padding">
-        <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={[estilos.contenido, { paddingBottom: hueco }]} keyboardShouldPersistTaps="handled">
           <View style={estilos.tarjeta}>
             {usuario?.nombreCompleto ? <Text style={estilos.nombre}>{usuario.nombreCompleto}</Text> : null}
             {usuario?.email ? <Text style={estilos.email}>{usuario.email}</Text> : null}
@@ -128,8 +128,6 @@ export default function Cuenta() {
 
 const estilos = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: tokens.color.bg },
-  cabecera: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.sm, paddingHorizontal: tokens.espacio.md, paddingVertical: tokens.espacio.sm },
-  titulo: { ...fuente(tokens.peso.bold), fontSize: tokens.letra.xl, color: tokens.color.text },
   contenido: { padding: tokens.espacio.md, gap: tokens.espacio.md },
   tarjeta: { padding: tokens.espacio.md, gap: tokens.espacio.xs, borderRadius: tokens.radio.lg, borderWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.surface1 },
   nombre: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.lg, color: tokens.color.text },

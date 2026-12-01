@@ -44,3 +44,10 @@ postman/
 
 # Configuración de Obsidian de David (su espacio de trabajo local, no va al repo)
 docs/.obsidian/
+
+# Herramientas y notas propias de David en docs (Obsidian, mapas): solo en su ordenador
+docs/Decisiones.base
+docs/_herramientas/
+docs/decisiones/
+docs/mapas/
+docs/yieldfit-mapas.zip

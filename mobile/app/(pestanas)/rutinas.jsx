@@ -9,6 +9,7 @@ import Icono from '@/componentes/Icono.jsx';
 import BotonIcono from '@/componentes/BotonIcono.jsx';
 import Boton from '@/componentes/Boton.jsx';
 import Cabecera from '@/componentes/Cabecera.jsx';
+import Esqueleto, { ZonaCarga } from '@/componentes/Esqueleto.jsx';
 import { useHuecoBarra } from '@/componentes/BarraPestanas.jsx';
 import { preguntar } from '@/componentes/Dialogo.jsx';
 import { api } from '@/api/sesion.js';
@@ -167,7 +168,15 @@ export default function Rutinas() {
           <Boton variante="outline" texto="Reintentar" onPress={cargar} />
         </View>
       ) : rutinas === null ? (
-        <ActivityIndicator style={estilos.cargando} color={tokens.color.accent} accessibilityLabel="Cargando tus rutinas" />
+        // Mientras llegan las rutinas: tres tarjetas con su Miniatura y el nombre, como en la web.
+        <ZonaCarga etiqueta="Cargando tus rutinas" estilo={estilos.lista}>
+          {[45, 35, 52].map((ancho) => (
+            <View key={ancho} style={estilos.tarjeta}>
+              <Esqueleto forma="bloque" ancho={48} alto={48} />
+              <Esqueleto ancho={`${ancho}%`} alto={16} />
+            </View>
+          ))}
+        </ZonaCarga>
       ) : (
         <FlatList
           data={rutinas}
@@ -280,6 +289,5 @@ const estilos = StyleSheet.create({
   avisoTexto: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.text, marginTop: 2 },
   errorCaja: { padding: tokens.espacio.md, gap: tokens.espacio.md, alignItems: 'flex-start' },
   error: { ...fuente(), fontSize: tokens.letra.base, color: tokens.color.error },
-  cargando: { marginTop: tokens.espacio.xl },
   vacio: { ...fuente(), fontSize: tokens.letra.base, color: tokens.color.textMuted, padding: tokens.espacio.md },
 });

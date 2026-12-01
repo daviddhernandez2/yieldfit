@@ -121,7 +121,7 @@ flowchart TB
     CO["components/<br/>UI reutilizable + Layout, PrivateRoute"]
     H["hooks/<br/>useAuth · useActiveSession · useStartSession"]
     CTX["context/AuthContext"]
-    U["utils/<br/>activeSession.js (localStorage)<br/>wakingUp.js (arranque en frío)"]
+    U["utils/<br/>activeSession.js (localStorage)"]
     API["api/<br/>auth · exercises · workouts · sessions · progress · health"]
     AX["api/client.js<br/>axios + interceptores"]
 
@@ -202,7 +202,7 @@ dormido, pero sí que una petición tarda:
 sequenceDiagram
     participant UI as Pantalla
     participant AX as api/client.js
-    participant WU as utils/wakingUp.js
+    participant WU as compartido/despertar.js
     participant H as useServerWakingUp
     participant S as Servidor (dormido)
 
@@ -218,7 +218,7 @@ sequenceDiagram
     H->>UI: el aviso desaparece
 ```
 
-- **`utils/wakingUp.js`** es un tablón (pub-sub): los interceptores viven fuera de React, y el
+- **`compartido/despertar.js`** (antes `utils/wakingUp.js`, en `compartido/` desde el 12c para que lo use también la app) es un tablón (pub-sub): los interceptores viven fuera de React, y el
   hook **`useServerWakingUp`** lo lee con `useSyncExternalStore`.
 - **`ServerWakingUp`** muestra el aviso en `PrivateRoute` (validar el token al abrir la app), bajo
   el botón de Login y Register, y flotante en `Layout` (cualquier pantalla privada, p. ej. al

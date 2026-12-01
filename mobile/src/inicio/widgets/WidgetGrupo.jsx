@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
 import Svg, { Path } from 'react-native-svg';
 import { desdeDeRango } from '@compartido/rangos.js';
 import { filasNecesarias } from '@compartido/reticula.js';
@@ -7,7 +8,6 @@ import BotonIcono from '@/componentes/BotonIcono.jsx';
 import GraficaProgreso from '@/componentes/GraficaProgreso.jsx';
 import MenuOpciones from '@/componentes/MenuOpciones.jsx';
 import { api } from '@/api/sesion.js';
-import { URL_WEB } from '@/datos/enlaces.js';
 import { tokens, fuente } from '@/tema/index.js';
 import MarcoWidget from '../MarcoWidget.jsx';
 import Cargando from '../Cargando.jsx';
@@ -18,8 +18,7 @@ import { e } from '../estilos.js';
 const EJERCICIOS_VISIBLES = 3; // los que caben en un G bajo la gráfica
 
 // Un grupo de progreso (siempre G), como WidgetGrupo en la web:
-//   - Cabecera: el nombre del grupo y el lápiz para editarlo (de momento en la web; en el paso 4,
-//     en la app).
+//   - Cabecera: el nombre del grupo y el lápiz para editarlo (app/grupo.jsx).
 //   - El % en grande y, a la derecha, el rango ("Total ▾"), que se cambia sin entrar en el modo
 //     edición y se guarda en el servidor (onCambiarRango).
 //   - La gráfica (96 px), tres ejercicios en filas de 32 px y "+N ejercicios", que despliega el
@@ -68,7 +67,7 @@ export default function WidgetGrupo({ grupo, rango, rangos, onCambiarRango, onCa
 
   const rangoActual = rangos.find((r) => r.valor === rango) ?? rangos.at(-1);
   const textoRango = rangoActual.valor === 'TOTAL' ? rangoActual.etiqueta : rangoActual.titulo;
-  const editar = () => Linking.openURL(`${URL_WEB}/groups/${grupo._id}/edit`);
+  const editar = () => router.push({ pathname: '/grupo', params: { id: grupo._id } });
   const menuRango = (
     <MenuOpciones
       texto={textoRango}

@@ -238,6 +238,25 @@ export default function Inicio() {
     });
     if (ok) salir();
   };
+  // "Crear grupo nuevo" del catálogo: como en la web, salir del modo edición (preguntando si había
+  // cambios) e ir al formulario. Al guardarlo, el servidor ya añade el grupo al final del Inicio.
+  const crearGrupo = async () => {
+    setInsertarEn(null);
+    if (conCambios) {
+      const ok = await preguntar({
+        titulo: 'Cambios sin guardar',
+        mensaje: 'Tienes cambios sin guardar. ¿Salir y perderlos?',
+        botones: [
+          { texto: 'Seguir editando', variante: 'outline', valor: false },
+          { texto: 'Salir sin guardar', variante: 'danger', valor: true },
+        ],
+      });
+      if (!ok) return;
+    }
+    salir();
+    router.push('/grupo');
+  };
+
   const guardar = async () => {
     setGuardando(true);
     setErrorGuardar('');
@@ -452,6 +471,7 @@ export default function Inicio() {
           gruposPuestos={gruposYaPuestos(borrador)}
           grupos={grupos}
           onElegir={anadir}
+          onCrearGrupo={crearGrupo}
           onCerrar={() => setInsertarEn(null)}
         />
       ) : null}

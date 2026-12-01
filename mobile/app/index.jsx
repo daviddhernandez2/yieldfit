@@ -50,7 +50,8 @@ export default function Entrada() {
 // Solo en desarrollo, para revisar pantallas en el simulador, que no se puede tocar (docs/movil.md):
 // si Metro se arranca con EXPO_PUBLIC_CAPTURA=<pantalla>, la app abre esa pantalla directamente.
 // "sesion" y "elegir" empiezan la primera rutina si no hay ninguna en curso; "detalle" abre la
-// sesión más reciente del historial; "editar", el Inicio en modo edición. En producción no existe la
+// sesión más reciente del historial; "editar", el Inicio en modo edición;
+// "grupo", el primer grupo que no es "Todos". En producción no existe la
 // variable y esto no hace nada.
 const pantallaDeCaptura = async () => {
   const pantalla = process.env.EXPO_PUBLIC_CAPTURA;
@@ -61,6 +62,11 @@ const pantallaDeCaptura = async () => {
     if (primera) await empezarRutina(primera._id);
   }
   if (pantalla === 'editar') return '/inicio?editar=1';
+  if (pantalla === 'grupo') {
+    const r = await api.pedir('/charts');
+    const grupo = r.ok ? (await r.json()).charts.find((g) => !g.todos) : null;
+    return grupo ? `/grupo?id=${grupo._id}` : '/grupo';
+  }
   if (pantalla === 'detalle') {
     const r = await api.pedir('/sessions?limite=1');
     const [ultima] = r.ok ? (await r.json()).sessions : [];

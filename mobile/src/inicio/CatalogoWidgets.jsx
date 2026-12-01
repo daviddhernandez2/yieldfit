@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BotonIcono from '@/componentes/BotonIcono.jsx';
 import BuscadorEjercicios from '@/componentes/BuscadorEjercicios.jsx';
 import Icono from '@/componentes/Icono.jsx';
 import { api } from '@/api/sesion.js';
 import { useOpciones } from '@/datos/opciones.js';
-import { URL_WEB } from '@/datos/enlaces.js';
 import { tokens, fuente, fuenteMono } from '@/tema/index.js';
 
 // "Añadir widget" del modo edición del Inicio (bloque 12c), como CatalogoWidgets en la web: en el
@@ -14,16 +13,16 @@ import { tokens, fuente, fuenteMono } from '@/tema/index.js';
 //   1. El catálogo: cada widget con su descripción y sus tamaños. Los de un solo dato que ya están
 //      (Racha, Progreso total…) salen al final como "Ya está".
 //   2. Si el widget apunta a algo, elegirlo: un ejercicio de fuerza (el buscador de siempre), una
-//      rutina o un grupo (los que aún no están, y "Crear grupo nuevo", de momento en la web).
+//      rutina o un grupo (los que aún no están, y "Crear grupo nuevo").
 // Props: catalogo (del servidor), yaPuestos (Set de tipos), gruposPuestos (Set de ids), grupos (Map),
-// onElegir(def, referencia), onCerrar().
+// onElegir(def, referencia), onCrearGrupo(), onCerrar().
 const PASO = {
   exercise: 'Elige el ejercicio. Solo los de fuerza: el cardio no tiene 1RM.',
   workout: 'Elige la rutina.',
   chart: 'Elige el grupo.',
 };
 
-export default function CatalogoWidgets({ catalogo, yaPuestos, gruposPuestos, grupos, onElegir, onCerrar }) {
+export default function CatalogoWidgets({ catalogo, yaPuestos, gruposPuestos, grupos, onElegir, onCrearGrupo, onCerrar }) {
   const opciones = useOpciones();
   const [def, setDef] = useState(null);
   const [ejercicios, setEjercicios] = useState(null);
@@ -123,8 +122,8 @@ export default function CatalogoWidgets({ catalogo, yaPuestos, gruposPuestos, gr
             <Text style={estilos.nombre}>{g.nombre}</Text>
           </Pressable>
         ))}
-        {/* Crear un grupo: de momento en la web (llega a la app en el paso 4). */}
-        <Pressable onPress={() => Linking.openURL(`${URL_WEB}/groups/new`)} accessibilityRole="link" style={({ pressed }) => [estilos.item, pressed && estilos.pulsado]}>
+        {/* Crear un grupo lleva a su formulario; al guardarlo, el servidor ya lo añade al final. */}
+        <Pressable onPress={onCrearGrupo} accessibilityRole="button" style={({ pressed }) => [estilos.item, pressed && estilos.pulsado]}>
           <Text style={estilos.crear}>+ Crear grupo nuevo</Text>
         </Pressable>
       </ScrollView>

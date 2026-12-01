@@ -15,14 +15,16 @@ import { tokens, fuente } from '@/tema/index.js';
 //
 // Props: ejercicios (el catálogo), opciones (las del servidor), excluidos (Set de ids que no salen),
 // elegidos (Set de ids marcados), onTocar(ejercicio), multiple (casillas en vez de una opción),
-// vacio (texto si no hay ninguno).
-export default function BuscadorEjercicios({ ejercicios, opciones, excluidos, elegidos, onTocar, multiple = false, vacio = 'Ningún ejercicio coincide.' }) {
+// vacio (texto si no hay ninguno), encabezado y pie (lo que va antes y después de la lista, dentro
+// de su desplazamiento: p. ej. el nombre de un grupo y "Eliminar grupo").
+export default function BuscadorEjercicios({ ejercicios, opciones, excluidos, elegidos, onTocar, multiple = false, vacio = 'Ningún ejercicio coincide.', encabezado = null, pie = null }) {
   const [busqueda, setBusqueda] = useState('');
   const [grupo, setGrupo] = useState(null);
   const visibles = useMemo(() => filtrarCatalogo({ ejercicios, excluidos: excluidos ?? new Set(), grupo, busqueda }), [ejercicios, excluidos, grupo, busqueda]);
 
   return (
     <View style={estilos.caja}>
+      {encabezado}
       <View style={estilos.filtros}>
         <TextInput
           style={estilos.buscar}
@@ -59,6 +61,7 @@ export default function BuscadorEjercicios({ ejercicios, opciones, excluidos, el
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         ListEmptyComponent={<Text style={estilos.vacio}>{vacio}</Text>}
+        ListFooterComponent={pie}
         renderItem={({ item }) => {
           const elegido = elegidos?.has(item._id) ?? false;
           const disponible = tipoDisponible(opciones, item.tipo);

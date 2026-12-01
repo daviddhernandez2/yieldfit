@@ -63,6 +63,27 @@ Primero lo que se usa cada día y lo que necesitan las demás pantallas.
    reportar un fallo y el enlace a Importar de la web.
 8. **Portada:** el logotipo sobre `color-bg` con entrar y crear cuenta, sin fondos de WebGL.
 
+## Hecho
+
+**Paso 1 — Base** (2026-12-01):
+- Las 5 secciones en `compartido/navegacion.js` (la web las tenía en `NavItems.jsx`). En la app, las
+  pestañas son un grupo de Expo Router, `app/(pestanas)/`, con `BarraPestanas` (el `TabBar` de la
+  web). Las que aún no están dicen "de momento está en la web" y la abren (`EnLaWeb`). Cuenta pasa
+  a ser la pestaña Perfil.
+- La intro: datos y tiempos en `compartido/marca.js`, que usan las dos. En la app, solo sin sesión
+  guardada (`haySesionGuardada`, que mira el Keychain sin preguntar al servidor).
+- "Despertando el servidor": `compartido/despertar.js` (antes `client/src/utils/wakingUp.js`). La
+  app vigila su `fetch` y pinta `AvisoDespertando`, con el ticker de la web.
+- Esqueletos de carga (`Esqueleto` y `ZonaCarga`) en la lista de rutinas.
+- `expo-dev-client` 58.0.21: pantalla para elegir el Metro (docs/movil.md).
+
+**Diferencias con la web y huecos del design system** (para revisar con David):
+- La barra de pestañas no lleva desenfoque detrás (haría falta `expo-blur`); el cristal es el
+  mismo color. Ocupa el ancho menos 16 px por lado, con las pestañas iguales (medido: en la web, a
+  375 y 390 px, ya llega a ese ancho).
+- El design system no tiene tarjeta **TabBar**, y el verde al 12 % de la pestaña activa no es un
+  token (la web lo escribe a mano). Añadir los dos al sistema.
+
 ## Decisiones técnicas previstas
 
 - **Gráficas con `react-native-svg`** (decisión de David): ya está en la app; sin librería nueva.

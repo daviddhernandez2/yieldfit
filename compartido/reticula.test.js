@@ -1,6 +1,6 @@
 // Pruebas de la retícula del Dashboard. Desde la raíz: node compartido/reticula.test.js
 import assert from 'node:assert/strict';
-import { colocarWidgets, columnasParaAncho } from './reticula.js';
+import { colocarWidgets, columnasParaAncho, filasNecesarias } from './reticula.js';
 
 const w = (...tamanos) => tamanos.map((tamano, i) => ({ id: i, tamano }));
 const posiciones = (r) => r.colocados.map((c) => [c.fila, c.columna]);
@@ -45,3 +45,10 @@ assert.equal(columnasParaAncho(879), 2);
 assert.equal(columnasParaAncho(880), 4);
 
 console.log('reticula: todo correcto');
+
+// filasNecesarias (12c): filas de 168 px con 16 de hueco, como el Dashboard de la app.
+assert.equal(filasNecesarias(100, 168, 16), 1, 'cabe en una fila');
+assert.equal(filasNecesarias(352, 168, 16), 2, 'un G justo: dos filas (168 + 16 + 168)');
+assert.equal(filasNecesarias(353, 168, 16), 3, 'un píxel más: tres filas');
+assert.equal(filasNecesarias(0, 168, 16), 1, 'nunca menos de una');
+console.log('filasNecesarias: bien');

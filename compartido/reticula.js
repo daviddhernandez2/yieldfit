@@ -69,7 +69,9 @@ export const columnasParaAncho = (ancho) => (ancho >= ANCHO_CUATRO_COLUMNAS ? 4 
 // variables.css. Una fila más por cada (fila + hueco) que pase de la primera.
 export const filasParaAlto = (alto, reticula) => {
   const estilo = getComputedStyle(reticula);
-  const fila = parseFloat(estilo.gridAutoRows);
-  const hueco = parseFloat(estilo.rowGap) || 0;
-  return Math.max(1, Math.ceil((alto + hueco) / (fila + hueco)));
+  return filasNecesarias(alto, parseFloat(estilo.gridAutoRows), parseFloat(estilo.rowGap) || 0);
 };
+
+// La cuenta, sin el navegador (bloque 12c): la usa también la app, que sabe el alto de fila y el
+// hueco porque los pone ella. Un contenido de `alto` en filas de `fila` separadas por `hueco`.
+export const filasNecesarias = (alto, fila, hueco = 0) => Math.max(1, Math.ceil((alto + hueco) / (fila + hueco)));

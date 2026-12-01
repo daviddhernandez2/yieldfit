@@ -28,7 +28,7 @@ const Variacion = ({ actual, anterior, formato = String }) => {
 
 // Panel lateral del calendario en escritorio (bloque 8b): el día seleccionado, sus sesiones y
 // cómo va el mes comparado con el anterior. Solo presenta: los datos y cálculos llegan hechos
-// (utils/calendario.js).
+// (compartido/calendario.js).
 //
 // Props:
 //   - dia: "2026-11-24" (el seleccionado).

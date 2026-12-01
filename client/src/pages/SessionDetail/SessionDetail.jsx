@@ -12,25 +12,8 @@ import { elegirPictograma } from '@compartido/trazosPictograma.js';
 import { formatKg, formatDuracion } from '@compartido/formato.js';
 import { useAuth } from '@/hooks/useAuth.js';
 import { seMuestra, valorEsfuerzo } from '@compartido/esfuerzo.js';
+import { formatFechaSesion, pesoTotal as calcularPesoTotal, totalSeries } from '@compartido/historial.js';
 import styles from '@/pages/SessionDetail/SessionDetail.module.css';
-
-// Formatea fecha + hora: "sábado, 16 de mayo de 2026 · 18:34".
-// Se mantiene en minúsculas para coherencia con el resto de textos de fecha
-// de la app, en línea con el uso natural del español.
-const formatFecha = (fecha) => {
-  const d = new Date(fecha);
-  const fechaStr = d.toLocaleDateString('es-ES', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
-  const horaStr = d.toLocaleTimeString('es-ES', {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-  return `${fechaStr} · ${horaStr}`;
-};
 
 // Detalle de una sesión pasada. Solo lectura.
 // Los datos vienen del backend con snapshots (nombreSnapshot del ejercicio),
@@ -82,11 +65,8 @@ export default function SessionDetail() {
   if (error) return <p className={styles.feedbackError}>{error}</p>;
   if (!session) return null;
 
-  const pesoTotal = session.ejercicios.reduce((total, ej) => {
-    return total + ej.sets.reduce((sub, set) => sub + (set.peso || 0) * (set.reps || 0), 0);
-  }, 0);
-
-  const totalSets = session.ejercicios.reduce((n, ej) => n + ej.sets.length, 0);
+  const pesoTotal = calcularPesoTotal(session);
+  const totalSets = totalSeries(session);
 
   return (
     <div className={styles.page}>
@@ -100,7 +80,7 @@ export default function SessionDetail() {
         <BotonIcono icono="atras" etiqueta="Volver al historial" onClick={() => navigate('/history')} />
         <div className={styles.headerText}>
           <h1 className={styles.title}>{session.nombre}</h1>
-          <p className={styles.subtitle}>{formatFecha(session.fecha)}</p>
+          <p className={styles.subtitle}>{formatFechaSesion(session.fecha, { mesLargo: true })}</p>
         </div>
       </header>
 
@@ -171,7 +151,7 @@ export default function SessionDetail() {
       <ConfirmDialog
         open={confirmOpen}
         title="¿Eliminar esta sesión?"
-        message={`"${session.nombre}" del ${formatFecha(session.fecha)} se eliminará permanentemente.`}
+        message={`"${session.nombre}" del ${formatFechaSesion(session.fecha, { mesLargo: true })} se eliminará permanentemente.`}
         confirmLabel={deleting ? 'Eliminando...' : 'Eliminar'}
         cancelLabel="Cancelar"
         confirmVariant="danger"

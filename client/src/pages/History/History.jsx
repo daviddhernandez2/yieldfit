@@ -8,34 +8,8 @@ import Esqueleto, { ZonaCarga } from '@/components/Esqueleto/Esqueleto.jsx';
 import MarcaPR from '@/components/MarcaPR/MarcaPR.jsx';
 import AvisoRecords from '@/components/AvisoRecords/AvisoRecords.jsx';
 import { listarNombres, recordsDeSesion } from '@compartido/records.js';
+import { formatFechaSesion, pesoTotal } from '@compartido/historial.js';
 import styles from '@/pages/History/History.module.css';
-
-// Formatea fecha + hora en el estilo del historial.
-const formatFecha = (fecha) => {
-  const d = new Date(fecha);
-  const fechaStr = d.toLocaleDateString('es-ES', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
-  const horaStr = d.toLocaleTimeString('es-ES', {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-  return `${fechaStr} · ${horaStr}`;
-};
-
-// Suma total de peso × reps de todas las series de la sesión.
-const calcularPesoTotal = (sesion) => {
-  let total = 0;
-  for (const ej of sesion.ejercicios) {
-    for (const set of ej.sets) {
-      total += (set.peso || 0) * (set.reps || 0);
-    }
-  }
-  return total;
-};
 
 // Icono "upload" para el botón de importar (bloque 7b), el mismo trazo que el de exportar.
 const IconUpload = () => (
@@ -210,14 +184,14 @@ export default function History() {
                   {records.length > 0 && <MarcaPR />}
                   {sesion.notas && <IconNota />}
                 </span>
-                <span className={styles.cardDate}>{formatFecha(sesion.fecha)}</span>
+                <span className={styles.cardDate}>{formatFechaSesion(sesion.fecha)}</span>
               </div>
               <div className={styles.cardStats}>
                 <span className={styles.stat}>
                   {formatDuracion(sesion.duracionSegundos)}
                 </span>
                 <span className={styles.stat}>
-                  {calcularPesoTotal(sesion).toLocaleString('es-ES')} kg
+                  {pesoTotal(sesion).toLocaleString('es-ES')} kg
                 </span>
               </div>
               <span className={styles.chevron}>

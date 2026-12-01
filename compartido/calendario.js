@@ -1,7 +1,8 @@
 // Funciones puras del calendario de días entrenados (bloque 8, DECISIONS.md 0033).
 // Sin librerías: la rejilla de un mes son unas pocas líneas. Todo en hora LOCAL del
 // dispositivo, que es la misma zona que se envía al servidor para agrupar las sesiones.
-// Pruebas: node src/utils/calendario.test.js (desde /client).
+// Pruebas: node compartido/calendario.test.js (desde la raíz). Estaba en client/src/utils y pasó
+// aquí en el bloque 12c para que el calendario de la app use las mismas funciones.
 
 const dosCifras = (n) => String(n).padStart(2, '0');
 

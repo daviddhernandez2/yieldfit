@@ -1,4 +1,4 @@
-// Pruebas de utils/calendario.js. Desde /client: node src/utils/calendario.test.js
+// Pruebas de compartido/calendario.js. Desde la raíz: node compartido/calendario.test.js
 // Se fuerza la zona de Madrid para que los resultados no dependan del ordenador.
 process.env.TZ = 'Europe/Madrid';
 

@@ -1,0 +1,69 @@
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { tokens, fuente } from '@/tema/index.js';
+import { MEDIDAS } from './medidas.js';
+
+// Marco común de todos los widgets (bloque 12c): la anatomía de la tarjeta Widget del design
+// system, como MarcoWidget en la web. Pinta la tarjeta (surface-1, borde, radius-lg, relleno de
+// 20 px), la cabecera de 20 px (etiqueta en una pastilla a la izquierda y el dato secundario a la
+// derecha) y el contenido ALINEADO ARRIBA, 16 px por debajo. Cada widget solo pone su contenido.
+//
+// Props: etiqueta, dato (texto o un elemento, p. ej. un BotonIcono), etiquetaAccesible, onPress
+// (si se pasa, la tarjeta entera se puede tocar: Última sesión), atenuado (modo edición: el
+// contenido al 35 % y la etiqueta a la vista), onAltoContenido(alto) (el grupo, para desplegar).
+export default function MarcoWidget({ etiqueta, dato, etiquetaAccesible, onPress, atenuado = false, onAltoContenido, children }) {
+  const cuerpo = (
+    <>
+      <View style={estilos.cabecera}>
+        <View style={estilos.pastilla}>
+          <Text style={estilos.etiqueta} numberOfLines={1}>{etiqueta}</Text>
+        </View>
+        {typeof dato === 'string' ? <Text style={estilos.dato} numberOfLines={1}>{dato}</Text> : dato ?? null}
+      </View>
+      <View style={[estilos.contenido, atenuado && estilos.atenuado]} onLayout={onAltoContenido ? (ev) => onAltoContenido(ev.nativeEvent.layout.height) : undefined}>
+        {children}
+      </View>
+    </>
+  );
+  if (onPress) {
+    return (
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={etiquetaAccesible ?? etiqueta} style={({ pressed }) => [estilos.widget, pressed && estilos.pulsado]}>
+        {cuerpo}
+      </Pressable>
+    );
+  }
+  return (
+    <View style={estilos.widget} accessibilityLabel={etiquetaAccesible ?? etiqueta}>
+      {cuerpo}
+    </View>
+  );
+}
+
+const estilos = StyleSheet.create({
+  widget: {
+    flex: 1,
+    padding: MEDIDAS.relleno,
+    borderRadius: tokens.radio.lg,
+    borderWidth: 1,
+    borderColor: tokens.color.border,
+    backgroundColor: tokens.color.surface1,
+    overflow: 'hidden',
+  },
+  pulsado: { backgroundColor: tokens.color.surface2 },
+  cabecera: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tokens.espacio.sm, height: MEDIDAS.cabecera },
+  // La etiqueta en una pastilla: 12 px, peso 500, apagada, sobre surface-2 con borde.
+  pastilla: {
+    flexShrink: 1,
+    minWidth: 0,
+    height: MEDIDAS.cabecera,
+    justifyContent: 'center',
+    paddingHorizontal: tokens.espacio.sm,
+    backgroundColor: tokens.color.surface2,
+    borderWidth: 1,
+    borderColor: tokens.color.border,
+    borderRadius: tokens.radio.pill,
+  },
+  etiqueta: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.xs, color: tokens.color.textMuted },
+  dato: { ...fuente(), flexShrink: 0, fontSize: 13, fontVariant: ['tabular-nums'], color: tokens.color.textMuted },
+  contenido: { marginTop: tokens.espacio.md, minWidth: 0 },
+  atenuado: { opacity: 0.35 },
+});

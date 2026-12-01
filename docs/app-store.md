@@ -36,13 +36,22 @@ open ios/YieldFit.xcworkspace
    Team = tu cuenta de pago (no el *Personal Team*).
 4. Arriba, como destino: **Any iOS Device (arm64)**.
 5. **Product → Archive** (unos minutos). Al terminar se abre el **Organizer**.
+5b. **Antes de subir, comprobar que el Archive es de producción por dentro.** La compilación 1 salió
+   con el nombre y el identificador de producción, pero con la configuración y la API de
+   desarrollo: Xcode empaqueta el código leyendo `app.config.js` de nuevo y no tenía `APP_VARIANT`.
+   Desde la compilación 2, el prebuild la deja en `ios/.xcode.env` y la app decide por su
+   identificador nativo (`src/api/urlApi.js`). Aun así, se mira que diga `"variante":"produccion"`:
+   ```bash
+   grep -o '"variante":"[a-z]*"' "$(ls -dt ~/Library/Developer/Xcode/Archives/*/*.xcarchive | head -1)/Products/Applications/YieldFit.app/EXConstants.bundle/app.config"
+   ```
 6. **Distribute App → App Store Connect → Upload**. Xcode firma para distribución y la sube.
 7. En App Store Connect → TestFlight, la compilación aparece "Procesando" (10-30 min). Después:
    añadir probadores (internos: hasta 100 con cuenta en tu equipo; externos: hasta 10 000 por
    enlace, con una revisión rápida de Apple la primera vez).
 
 **Número de compilación:** cada subida necesita un `buildNumber` mayor en `mobile/app.config.js`
-(`ios.buildNumber`), aunque la versión (`version`, 1.0.0) no cambie.
+(`ios.buildNumber`), aunque la versión (`version`, 1.0.0) no cambie. Subidas: 1 (no sirve, con la
+API de desarrollo dentro), 2.
 
 ## Ficha de la app (borrador)
 

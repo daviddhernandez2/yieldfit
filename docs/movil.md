@@ -78,7 +78,8 @@ npx expo run:ios --device "iPhone 16 Pro (Yield Fit)"
 EXPO_PUBLIC_ENTRAR_COMO="dev@yieldfit.test desarrollo123" npx expo start --dev-client
 # Para abrir una pantalla concreta sin tocar nada, añade EXPO_PUBLIC_CAPTURA=<pantalla> al
 # arrancar Metro: rutinas, sesion (empieza la primera rutina si no hay sesión), pictograma,
-# registro, o una pestaña (inicio, historial, ejercicios, perfil). Solo en la variante de desarrollo.
+# registro, o una pestaña (inicio, historial, ejercicios, perfil); detalle (la última sesión) o
+# editar (el Inicio en modo edición). Solo en la variante de desarrollo.
 # Con expo-dev-client, la primera vez sale su menú encima y no se puede cerrar sin tocar: se
 # apaga una vez con sus preferencias (solo en el simulador).
 xcrun simctl spawn booted defaults write app.yieldfit.mobile.dev EXDevMenuIsOnboardingFinished -bool YES

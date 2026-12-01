@@ -92,6 +92,26 @@ Primero lo que se usa cada día y lo que necesitan las demás pantallas.
 - Importar de Strong abre la web. "Exportar datos" no se pone: en la web es un botón desactivado
   ("Próximamente").
 
+**Paso 3 — Inicio (Dashboard)** (2026-12-01):
+- 3a: a `compartido/`, la retícula (`reticula.js`, con `filasNecesarias` para la app), la edición
+  (`edicionDashboard.js`), los rangos (`rangos.js`), `hayCambios` (`cambios.js`) y `tiempo.js`.
+- 3b: los 8 widgets con la anatomía de la tarjeta Widget (`src/inicio/`): Progreso total, Sesiones,
+  Racha, Frecuencia, Grupo (con el rango y "+N ejercicios"), Última sesión, Nuevos récords, Récord
+  de un ejercicio y Empezar rutina. La gráfica, con `react-native-svg` y la misma curva que Recharts
+  (`compartido/grafica.js`, con pruebas); al tocarla, la fecha y el progreso de ese punto.
+- 3c: el modo edición (tarjeta "Editar dashboard"): borrador, tamaños, quitar, huecos, catálogo en
+  hoja desde abajo (con el buscador de ejercicios, ahora común con Elegir) y arrastrar con el asa.
+- **Arrastrar sin librerías:** con `PanResponder`, que trae React Native. No han hecho falta
+  `react-native-gesture-handler` ni `react-native-reanimated` (el plan los preveía).
+- **Barra de pestañas con desenfoque:** `expo-blur` 58.0.6 (decisión de David): sin él, el
+  contenido se leía a través de la barra. Hay que reinstalar la app de desarrollo.
+- Empezar una rutina, con su pregunta si hay otra en curso, en un solo sitio
+  (`src/sesion/empezarConPregunta.js`) para Entrenar y el widget.
+- Editar un grupo y "Crear grupo nuevo" abren la web hasta el paso 4.
+- **Pendiente:** al arrastrar, la lista no se desplaza sola cerca de los bordes (se suelta dentro de
+  lo que se ve). La app sigue entrando por Entrenar: pasará a Inicio cuando el reintento de la
+  sesión pendiente no dependa de esa pestaña.
+
 **Diferencias con la web y huecos del design system** (para revisar con David):
 - La barra de pestañas no lleva desenfoque detrás (haría falta `expo-blur`); el cristal es el
   mismo color. Ocupa el ancho menos 16 px por lado, con las pestañas iguales (medido: en la web, a

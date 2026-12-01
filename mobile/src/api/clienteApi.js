@@ -85,6 +85,11 @@ export const crearClienteApi = ({ fetch, almacen, urlBase }) => {
     // Al abrir la app: si hay token de renovación guardado, entra sin pedir la contraseña.
     restaurarSesion: renovar,
 
+    // ¿Hay una sesión guardada en este móvil? Solo mira el almacén, sin preguntar al servidor (puede
+    // haber caducado). Para decidir al instante si va la intro, como haySesionGuardada en la web
+    // (bloque 12c).
+    haySesionGuardada: async () => Boolean(await almacen.leer(CLAVE_RENOVACION)),
+
     // Tras borrar la cuenta (bloque 12): el servidor ya no tiene la sesión, así que solo se olvida
     // aquí (cerrarSesion intentaría revocar un token que ya no existe).
     olvidarSesion,

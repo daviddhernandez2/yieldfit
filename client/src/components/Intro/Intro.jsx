@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ICONO_MARCA as m, INTRO } from '@compartido/marca.js';
 import styles from '@/components/Intro/Intro.module.css';
 
 // Intro cinemática mínima: fondo negro con el símbolo de la marca centrado.
@@ -11,8 +12,8 @@ export default function Intro({ onFinish }) {
     useEffect(() => {
         // Duración total ~2s. A los 1.5s empieza el fade-out del intro,
         // a los 2s desmontamos para dar paso a Welcome.
-        const timerSalir = setTimeout(() => setSaliendo(true), 1500);
-        const timerFin = setTimeout(() => onFinish(), 2000);
+        const timerSalir = setTimeout(() => setSaliendo(true), INTRO.salida);
+        const timerFin = setTimeout(() => onFinish(), INTRO.fin);
         return () => {
             clearTimeout(timerSalir);
             clearTimeout(timerFin);
@@ -22,23 +23,25 @@ export default function Intro({ onFinish }) {
     return (
         <div className={`${styles.intro} ${saliendo ? styles.saliendo : ''}`} aria-hidden="true">
             <div className={styles.logoWrapper}>
+                {/* El icono de la marca: los mismos datos que la intro de la app (compartido/marca.js). */}
                 <svg
                     xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 175.52 175.52"
-                    width="80"
-                    height="80"
+                    viewBox={m.viewBox}
+                    width={INTRO.lado}
+                    height={INTRO.lado}
                     aria-label="Yield Fit"
                 >
                     <defs>
-                        <linearGradient id="introSymbolGrad" x1="79.59" y1="69.28" x2="55.66" y2="117.26" gradientUnits="userSpaceOnUse">
-                            <stop offset="0" stopColor="#41cb7e" />
-                            <stop offset=".8" stopColor="#3ef87e" />
+                        <linearGradient id="introSymbolGrad" x1={m.degradado.x1} y1={m.degradado.y1} x2={m.degradado.x2} y2={m.degradado.y2} gradientUnits="userSpaceOnUse">
+                            {m.degradado.paradas.map((p) => (
+                                <stop key={p.offset} offset={p.offset} stopColor={p.color} />
+                            ))}
                         </linearGradient>
                     </defs>
-                    <rect fill="#0d0d0d" width="175.52" height="175.52" rx="38.17" ry="38.17" />
+                    <rect fill={m.fondo.color} width={m.lado} height={m.lado} rx={m.fondo.radio} ry={m.fondo.radio} />
                     <g>
-                        <path fill="#3ef87e" d="M101.45,56.73l34.04,61.93h-29.56l-18.3-35.7-18.04,35.7h-29.56l33.91-61.93s27.51,0,27.51,0Z" />
-                        <polygon fill="url(#introSymbolGrad)" points="87.63 82.96 73.94 56.73 40.03 118.79 69.59 118.79 87.63 82.96" />
+                        <path fill={m.trazo.color} d={m.trazo.d} />
+                        <polygon fill="url(#introSymbolGrad)" points={m.pata.puntos} />
                     </g>
                 </svg>
             </div>

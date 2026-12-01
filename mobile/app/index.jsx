@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { Redirect } from 'expo-router';
 import { api } from '@/api/sesion.js';
@@ -6,17 +6,23 @@ import { ponerUsuario } from '@/datos/usuario.js';
 import { guardado } from '@/sesion/index.js';
 import { configApi } from '@/api/config.js';
 import { empezarRutina } from '@/sesion/empezar.js';
+import Intro from '@/componentes/Intro.jsx';
 import { tokens } from '@/tema/index.js';
 
 // Entrada de la app (bloque 12a). Si hay un token de renovación guardado, intenta entrar sin
 // pedir la contraseña (restaurarSesion); si no hay o ha caducado, al inicio de sesión. Con una
 // sesión de entrenamiento a medias (bloque 12), se vuelve a ella: cerrar la app no la interrumpe.
+// Sin sesión guardada, antes del inicio de sesión va la intro, como en la web (bloque 12c): se decide
+// al instante, mirando solo el almacén del móvil.
 export default function Entrada() {
   const [destino, setDestino] = useState(null);
+  const [intro, setIntro] = useState(false);
+  const alLogin = useCallback(() => setDestino('/login'), []);
 
   useEffect(() => {
     (async () => {
       try {
+        if (!(await api.haySesionGuardada())) return setIntro(true);
         const user = await api.restaurarSesion();
         ponerUsuario(user);
         if (!user) return setDestino('/login');
@@ -30,6 +36,7 @@ export default function Entrada() {
     })();
   }, []);
 
+  if (!destino && intro) return <Intro onFin={alLogin} />;
   if (!destino) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: tokens.color.bg }}>

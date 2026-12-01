@@ -137,6 +137,13 @@ const usuario = { _id: 'u1', nombreCompleto: 'Prueba' };
   await api.cerrarSesion().catch(() => {});
   ok('cerrar sesión sin red: lo olvida igual', almacen.datos.has(CLAVE), false);
 }
+{
+  const almacen = almacenFalso();
+  const api = crearClienteApi({ fetch: async () => { throw new Error('no debe llamar al servidor'); }, almacen, urlBase: 'http://api' });
+  ok('sin token guardado: no hay sesión guardada', await api.haySesionGuardada(), false);
+  almacen.datos.set(CLAVE, 'R1');
+  ok('con token guardado: hay sesión guardada, sin preguntar al servidor', await api.haySesionGuardada(), true);
+}
 
 console.log(fallos === 0 ? '\nTODO CORRECTO' : `\n${fallos} FALLOS`);
 if (fallos > 0) process.exitCode = 1;

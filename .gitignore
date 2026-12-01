@@ -41,3 +41,6 @@ postman/
 
 # Ids del tablero privado de GitHub Projects (los usa Claude Code con gh; no van al repo público)
 .claude/tablero.local.json
+
+# Configuración de Obsidian de David (su espacio de trabajo local, no va al repo)
+docs/.obsidian/

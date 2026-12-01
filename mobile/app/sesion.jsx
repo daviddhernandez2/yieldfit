@@ -49,13 +49,16 @@ import { tokens, fuente, fuenteMono } from '@/tema/index.js';
 
 const MAX_NOTAS = 500; // el mismo límite que el modelo Session del servidor
 
-// Volver a la lista de rutinas sin apilar otra encima: si se llegó desde ella, se vuelve a esa
-// (dismissTo); si la app se abrió directamente en la sesión, se sustituye.
-const irARutinas = (params) => {
-  const destino = params ? { pathname: '/rutinas', params } : '/rutinas';
+// Salir de la sesión sin apilar otra pantalla encima: si se llegó desde las pestañas, se vuelve a
+// ellas (dismissTo); si la app se abrió directamente en la sesión, se sustituye.
+//   - Guardada: al Historial con los récords, como la web (bloque 12c).
+//   - Pendiente (sin cobertura) o descartada: a Entrenar, que enseña la pendiente y la reintenta.
+const salirA = (pathname, params) => {
+  const destino = params ? { pathname, params } : pathname;
   if (router.canDismiss()) router.dismissTo(destino);
   else router.replace(destino);
 };
+const irARutinas = (params) => salirA('/rutinas', params);
 
 export default function Sesion() {
   const [sesion, dispatch] = useReducer(sesionReducer, null);
@@ -228,7 +231,7 @@ export default function Sesion() {
     setEnDescanso(null);
     if (r.estado === 'guardada') {
       actualizarWidget(api);
-      return irARutinas({ guardada: String(Date.now()), records: JSON.stringify(recordsDeSesion(r.sesionGuardada)) });
+      return salirA('/historial', { actualizado: String(Date.now()), records: JSON.stringify(recordsDeSesion(r.sesionGuardada)) });
     }
     irARutinas({ pendiente: String(Date.now()) });
   };

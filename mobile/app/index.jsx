@@ -49,7 +49,8 @@ export default function Entrada() {
 
 // Solo en desarrollo, para revisar pantallas en el simulador, que no se puede tocar (docs/movil.md):
 // si Metro se arranca con EXPO_PUBLIC_CAPTURA=<pantalla>, la app abre esa pantalla directamente.
-// "sesion" y "elegir" empiezan la primera rutina si no hay ninguna en curso. En producción no existe la
+// "sesion" y "elegir" empiezan la primera rutina si no hay ninguna en curso; "detalle" abre la
+// sesión más reciente del historial. En producción no existe la
 // variable y esto no hace nada.
 const pantallaDeCaptura = async () => {
   const pantalla = process.env.EXPO_PUBLIC_CAPTURA;
@@ -58,6 +59,11 @@ const pantallaDeCaptura = async () => {
     const r = await api.pedir('/workouts');
     const [primera] = r.ok ? (await r.json()).workouts : [];
     if (primera) await empezarRutina(primera._id);
+  }
+  if (pantalla === 'detalle') {
+    const r = await api.pedir('/sessions?limite=1');
+    const [ultima] = r.ok ? (await r.json()).sessions : [];
+    return ultima ? `/historial/${ultima._id}` : '/historial';
   }
   if (pantalla === 'pictograma') return '/pictograma?id=banca-barra&nombre=Press%20banca&grupo=Pecho&tipo=Pesas%20libres';
   return `/${pantalla}`;

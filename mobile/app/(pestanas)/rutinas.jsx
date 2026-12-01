@@ -26,7 +26,8 @@ import { tokens, fuente, fuenteMono } from '@/tema/index.js';
 //     y empezar otra pregunta antes de descartarla.
 //   - Si quedó una sesión sin guardar por falta de cobertura, un aviso dice que se guardará sola y
 //     se reintenta al abrir, al volver a la app y cada 30 s mientras esta pantalla esté abierta.
-//   - Al volver de guardar, el aviso de récords (los marca el servidor).
+//   - Al guardar una sesión se va al Historial, con los récords (12c). Aquí solo sale el aviso
+//     cuando se guarda sola una pendiente.
 // La racha del widget se pone al día al abrir y al volver a primer plano.
 
 const REINTENTO_MS = 30_000;
@@ -42,9 +43,9 @@ export default function Rutinas() {
   // Al volver de guardar una sesión, esta pantalla ya existía: el aviso llega en los parámetros
   // (con la hora, para que dos guardados seguidos cuenten como cambios distintos).
   useEffect(() => {
-    if (params.guardada || params.pendiente) setAviso(avisoDeParams(params));
+    if (params.pendiente) setAviso(avisoDeParams(params));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params.guardada, params.pendiente]);
+  }, [params.pendiente]);
 
   const cargar = useCallback(async () => {
     setError('');
@@ -206,20 +207,8 @@ export default function Rutinas() {
   );
 }
 
-// El aviso que llega de la sesión al guardarla (params de la navegación).
-const avisoDeParams = (params) => {
-  if (params.pendiente) return { tipo: 'pendiente' };
-  if (params.guardada) {
-    let records = [];
-    try {
-      records = JSON.parse(params.records ?? '[]');
-    } catch {
-      records = [];
-    }
-    return { tipo: 'guardada', records };
-  }
-  return null;
-};
+// El aviso que llega de la sesión (params de la navegación): solo "pendiente", sin cobertura.
+const avisoDeParams = (params) => (params.pendiente ? { tipo: 'pendiente' } : null);
 
 function Aviso({ aviso, onCerrar }) {
   if (aviso.tipo === 'pendiente') return null; // lo cuenta el recuadro de la sesión sin guardar

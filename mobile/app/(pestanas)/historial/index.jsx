@@ -1,0 +1,237 @@
+import { useCallback, useEffect, useState } from 'react';
+import { FlatList, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { router, useLocalSearchParams } from 'expo-router';
+import { formatDuracion } from '@compartido/formato.js';
+import { formatFechaSesion, pesoTotal } from '@compartido/historial.js';
+import { listarNombres, recordsDeSesion } from '@compartido/records.js';
+import AvisoRecords from '@/componentes/AvisoRecords.jsx';
+import Boton from '@/componentes/Boton.jsx';
+import Cabecera from '@/componentes/Cabecera.jsx';
+import Esqueleto, { ZonaCarga } from '@/componentes/Esqueleto.jsx';
+import Icono from '@/componentes/Icono.jsx';
+import MarcaPR from '@/componentes/MarcaPR.jsx';
+import { useHuecoBarra } from '@/componentes/BarraPestanas.jsx';
+import Calendario from '@/historial/Calendario.jsx';
+import { api } from '@/api/sesion.js';
+import { URL_WEB } from '@/datos/enlaces.js';
+import { tokens, fuente } from '@/tema/index.js';
+
+// Historial (bloque 12c, paso 2): la página History de la web en la app.
+//   - Arriba, el aviso de récords si se acaba de guardar una sesión que batió alguno (llega en los
+//     parámetros desde la sesión), y el calendario de días entrenados.
+//   - Las sesiones, de la más reciente a la más antigua, de 20 en 20: "Cargar más" pide las
+//     siguientes (paginación por cursor, DECISIONS 0027).
+//   - Tocar una abre su detalle (/historial/<id>), dentro de esta misma pestaña.
+//   - Importar de Strong se queda en la web (decisión de David): el botón la abre ahí.
+// Los cálculos (fecha, peso total, récords) son los de la web, en compartido/.
+
+const pedirPagina = async (cursor) => {
+  const r = await api.pedir(`/sessions${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`);
+  if (r.status === 401) {
+    router.replace('/login');
+    return null;
+  }
+  const datos = await r.json().catch(() => null);
+  if (!r.ok) throw new Error(datos?.message ?? 'Error al cargar el historial.');
+  return datos;
+};
+
+export default function Historial() {
+  const params = useLocalSearchParams();
+  const hueco = useHuecoBarra();
+  const [sesiones, setSesiones] = useState(null); // null mientras carga la primera página
+  const [cursor, setCursor] = useState(null);
+  const [error, setError] = useState('');
+  const [cargandoMas, setCargandoMas] = useState(false);
+  const [errorMas, setErrorMas] = useState('');
+  const [records, setRecords] = useState([]);
+  // El calendario se vuelve a pedir cuando cambia el historial (se guarda o se borra una sesión).
+  const [version, setVersion] = useState(0);
+
+  const cargar = useCallback(async () => {
+    setError('');
+    try {
+      const datos = await pedirPagina(null);
+      if (!datos) return;
+      setSesiones(datos.sessions);
+      setCursor(datos.siguienteCursor);
+      setVersion((v) => v + 1);
+    } catch (e) {
+      setError(e.message);
+    }
+  }, []);
+
+  useEffect(() => {
+    cargar();
+  }, [cargar]);
+
+  // Al llegar de guardar una sesión (o de borrar una en el detalle), la lista se pide de nuevo. La
+  // hora va en el parámetro para que dos guardados seguidos cuenten como cambios distintos.
+  useEffect(() => {
+    if (!params.actualizado) return;
+    try {
+      setRecords(JSON.parse(params.records ?? '[]'));
+    } catch {
+      setRecords([]);
+    }
+    cargar();
+  }, [params.actualizado, params.records, cargar]);
+
+  const cargarMas = async () => {
+    setErrorMas('');
+    setCargandoMas(true);
+    try {
+      const datos = await pedirPagina(cursor);
+      if (!datos) return;
+      // Al final: son más antiguas que las que ya se ven.
+      setSesiones((actuales) => [...actuales, ...datos.sessions]);
+      setCursor(datos.siguienteCursor);
+    } catch (e) {
+      setErrorMas(e.message || 'No se han podido cargar más sesiones.');
+    } finally {
+      setCargandoMas(false);
+    }
+  };
+
+  const cabecera = (
+    <View style={estilos.encabezado}>
+      {records.length > 0 ? <AvisoRecords records={records} onCerrar={() => setRecords([])} /> : null}
+      {sesiones?.length ? <Calendario version={version} /> : null}
+    </View>
+  );
+
+  const pie =
+    sesiones?.length ? (
+      <View style={estilos.pie}>
+        {errorMas ? <Text style={estilos.error} accessibilityRole="alert">{errorMas}</Text> : null}
+        {cursor ? <Boton variante="outline" texto={cargandoMas ? 'Cargando...' : 'Cargar más'} onPress={cargarMas} desactivado={cargandoMas} /> : null}
+      </View>
+    ) : null;
+
+  return (
+    <SafeAreaView style={estilos.pantalla} edges={['top', 'left', 'right']}>
+      <Cabecera titulo="Historial">
+        <Boton variante="outline" tam="sm" texto="Importar" etiqueta="Importar de Strong (se abre la web)" onPress={() => Linking.openURL(`${URL_WEB}/history/importar`)} />
+      </Cabecera>
+
+      {error ? (
+        <View style={estilos.errorCaja}>
+          <Text style={estilos.error} accessibilityRole="alert">{error}</Text>
+          <Boton variante="outline" texto="Reintentar" onPress={cargar} />
+        </View>
+      ) : sesiones === null ? (
+        // Mientras llegan las sesiones: cuatro tarjetas con la forma de las de verdad, como en la web.
+        <ZonaCarga etiqueta="Cargando el historial" estilo={estilos.lista}>
+          {[40, 34, 46, 38].map((ancho) => (
+            <View key={ancho} style={estilos.tarjeta}>
+              <View style={estilos.texto}>
+                <Esqueleto ancho={`${ancho}%`} alto={16} />
+                <Esqueleto ancho="60%" alto={12} />
+              </View>
+              <Esqueleto ancho={64} />
+            </View>
+          ))}
+        </ZonaCarga>
+      ) : (
+        <FlatList
+          data={sesiones}
+          keyExtractor={(s) => s._id}
+          contentContainerStyle={[estilos.lista, { paddingBottom: hueco }]}
+          ListHeaderComponent={cabecera}
+          ListFooterComponent={pie}
+          ListEmptyComponent={
+            <View style={estilos.vacio}>
+              <Text style={estilos.vacioTexto}>Aún no has terminado ninguna sesión.</Text>
+              <Text style={estilos.vacioPista}>Empieza una desde la sección de Entrenamiento.</Text>
+            </View>
+          }
+          renderItem={({ item }) => <TarjetaSesion sesion={item} />}
+        />
+      )}
+    </SafeAreaView>
+  );
+}
+
+// Una sesión: nombre (con la marca de récord y el icono de notas), fecha y hora; a la derecha la
+// duración y el peso total en píldoras verdes; y, si batió récords, en qué ejercicios.
+function TarjetaSesion({ sesion }) {
+  const records = recordsDeSesion(sesion);
+  const kg = `${pesoTotal(sesion).toLocaleString('es-ES')} kg`;
+  return (
+    <Pressable
+      onPress={() => router.push(`/historial/${sesion._id}`)}
+      accessibilityRole="button"
+      accessibilityLabel={`${sesion.nombre}, ${formatFechaSesion(sesion.fecha)}, ${formatDuracion(sesion.duracionSegundos)}, ${kg}${records.length ? ', con récord' : ''}${sesion.notas ? ', con notas' : ''}`}
+      style={({ pressed }) => [estilos.tarjeta, estilos.columna, pressed && estilos.pulsada]}
+    >
+      <View style={estilos.fila}>
+        <View style={estilos.texto}>
+          <View style={estilos.titulo}>
+            <Text style={estilos.nombre} numberOfLines={1}>{sesion.nombre}</Text>
+            {records.length > 0 ? <MarcaPR /> : null}
+            {sesion.notas ? <Icono nombre="nota" tam={14} /> : null}
+          </View>
+          <Text style={estilos.fecha}>{formatFechaSesion(sesion.fecha)}</Text>
+        </View>
+        <View style={estilos.cifras}>
+          <Text style={estilos.cifra}>{formatDuracion(sesion.duracionSegundos)}</Text>
+          <Text style={estilos.cifra}>{kg}</Text>
+        </View>
+        <Icono nombre="adelante" tam={20} />
+      </View>
+      {records.length > 0 ? (
+        <Text style={estilos.records} numberOfLines={1}>
+          {records.length === 1 ? 'Récord en ' : 'Récords en '}
+          {listarNombres(records.map((r) => r.nombre))}
+        </Text>
+      ) : null}
+    </Pressable>
+  );
+}
+
+const estilos = StyleSheet.create({
+  pantalla: { flex: 1, backgroundColor: tokens.color.bg },
+  encabezado: { gap: tokens.espacio.md },
+  lista: { paddingHorizontal: tokens.espacio.md, gap: tokens.espacio.md },
+  tarjeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: tokens.espacio.md,
+    padding: tokens.espacio.md,
+    borderRadius: tokens.radio.lg,
+    borderWidth: 1,
+    borderColor: tokens.color.border,
+    backgroundColor: tokens.color.surface1,
+  },
+  columna: { flexDirection: 'column', alignItems: 'stretch', gap: tokens.espacio.sm },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.md },
+  pulsada: { backgroundColor: tokens.color.surface2 },
+  texto: { flex: 1, minWidth: 0, gap: tokens.espacio.xs },
+  titulo: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.sm, minWidth: 0 },
+  nombre: { ...fuente(tokens.peso.medium), flexShrink: 1, fontSize: tokens.letra.base, color: tokens.color.text },
+  fecha: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
+  cifras: { flexDirection: 'row', gap: tokens.espacio.sm, flexShrink: 0 },
+  // Las píldoras de la web: verde sobre accent-soft con borde verde al 20 %. El borde más cercano del
+  // sistema es accent-medium (22 %).
+  cifra: {
+    ...fuente(),
+    fontVariant: ['tabular-nums'],
+    paddingVertical: tokens.espacio.xs,
+    paddingHorizontal: tokens.espacio.sm,
+    backgroundColor: tokens.color.accentSoft,
+    borderWidth: 1,
+    borderColor: tokens.color.accentMedium,
+    borderRadius: tokens.radio.pill,
+    overflow: 'hidden',
+    fontSize: tokens.letra.sm,
+    color: tokens.color.accent,
+  },
+  records: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.accent },
+  vacio: { alignItems: 'center', gap: tokens.espacio.sm, padding: tokens.espacio['2xl'] },
+  vacioTexto: { ...fuente(), fontSize: tokens.letra.base, color: tokens.color.text, textAlign: 'center' },
+  vacioPista: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.textMuted, textAlign: 'center' },
+  pie: { alignItems: 'center', gap: tokens.espacio.sm, marginTop: tokens.espacio.lg },
+  errorCaja: { padding: tokens.espacio.md, gap: tokens.espacio.md, alignItems: 'flex-start' },
+  error: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.error },
+});

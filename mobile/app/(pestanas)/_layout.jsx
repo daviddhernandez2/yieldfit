@@ -9,12 +9,13 @@ import { tokens } from '@/tema/index.js';
 // /rutinas, no /pestanas/rutinas). La sesión, elegir y el pictograma quedan fuera, encima, a pantalla
 // completa y sin barra.
 //
-// Se entra por Entrenar (rutinas): en la web se entra por Inicio, que llega a la app en el paso 3.
-export const unstable_settings = { initialRouteName: 'rutinas' };
+// Se entra por Entrenar (rutinas; `anchor` en Expo Router): en la web se entra por Inicio, que llega
+// a la app en el paso 3. backBehavior="initialRoute": "volver" desde otra pestaña lleva a Entrenar.
+export const unstable_settings = { anchor: 'rutinas' };
 
 export default function Pestanas() {
   return (
-    <Tabs tabBar={(props) => <BarraPestanas {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: tokens.color.bg } }}>
+    <Tabs backBehavior="initialRoute" tabBar={(props) => <BarraPestanas {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: tokens.color.bg } }}>
       {NAV_ITEMS.map(({ pantalla, label }) => (
         <Tabs.Screen key={pantalla} name={pantalla} options={{ title: label }} />
       ))}

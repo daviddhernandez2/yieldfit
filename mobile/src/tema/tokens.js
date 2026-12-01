@@ -93,5 +93,9 @@ export const tokens = {
     "regular": "400",
     "medium": "500",
     "bold": "600"
+  },
+  "movimiento": {
+    "rapido": 150,
+    "overlay": 280
   }
 };

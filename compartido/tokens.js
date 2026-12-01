@@ -65,5 +65,13 @@ export const tokensParaApp = (json) => {
     letra: grupo(json.fontSize.tokens, 'font-size', aNumero),
     // React Native quiere el peso como texto ("500"), igual que el CSS.
     peso: grupo(json.fontWeight.tokens, 'font-weight', (v) => String(v)),
+    // Duraciones de movimiento en milisegundos (bloque 12c), para Animated: rapido (pulsado,
+    // cambios de color) y overlay (diálogos, hojas y avisos al entrar). La curva ease-standard se
+    // escribe en la app con Easing.bezier, que no se puede guardar en un JSON.
+    movimiento: Object.fromEntries(
+      json.transition.tokens
+        .filter((t) => t.name.startsWith('duration-'))
+        .map((t) => [t.name === 'duration-fast' ? 'rapido' : nombreCorto(t.name, 'duration'), parseInt(t.value, 10)]),
+    ),
   };
 };

@@ -28,3 +28,7 @@ export const fuente = (peso = tokens.peso.regular) => ({ fontFamily: PORPESO[pes
 
 // Cifras y datos técnicos (Geist Mono), como --font-mono en la web.
 export const fuenteMono = { fontFamily: FUENTES.GeistMono_400Regular };
+
+// La curva ease-standard del design system (cubic-bezier(0.2, 0.8, 0.2, 1)) para Animated: todo lo
+// que entra o cambia de estado. Las duraciones, en tokens.movimiento (rapido, overlay).
+export const curvaEstandar = (Easing) => Easing.bezier(0.2, 0.8, 0.2, 1);

@@ -1,15 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { colocarWidgets } from '@compartido/reticula.js';
+import { hayCambios } from '@compartido/cambios.js';
+import { cambiarTamano, empezarBorrador, gruposYaPuestos, indiceParaHueco, insertarWidget, moverWidget, nuevoWidget, paraGuardar, quitarWidget, tiposYaPuestos } from '@compartido/edicionDashboard.js';
+import Boton from '@/componentes/Boton.jsx';
+import { preguntar } from '@/componentes/Dialogo.jsx';
 import Cabecera from '@/componentes/Cabecera.jsx';
 import Esqueleto, { ZonaCarga } from '@/componentes/Esqueleto.jsx';
 import { useHuecoBarra } from '@/componentes/BarraPestanas.jsx';
 import { api } from '@/api/sesion.js';
-import { guardado } from '@/sesion/index.js';
+import { crearId, guardado } from '@/sesion/index.js';
 import { empezarConPregunta } from '@/sesion/empezarConPregunta.js';
 import { MEDIDAS } from '@/inicio/medidas.js';
+import CatalogoWidgets from '@/inicio/CatalogoWidgets.jsx';
+import CeldaEditable from '@/inicio/CeldaEditable.jsx';
 import WidgetCifra from '@/inicio/widgets/WidgetCifra.jsx';
 import WidgetEmpezarRutina from '@/inicio/widgets/WidgetEmpezarRutina.jsx';
 import WidgetFrecuencia from '@/inicio/widgets/WidgetFrecuencia.jsx';
@@ -23,7 +30,14 @@ import { tokens, fuente } from '@/tema/index.js';
 // Inicio (bloque 12c, paso 3): el Dashboard de la web en la app. Los widgets que el usuario tiene en
 // el servidor (GET /api/dashboard), en su orden y tamaño, en la retícula de 2 columnas del móvil:
 // cada uno en la fila y columna que calcula compartido/reticula.js, como en la web. Filas de 168 px y
-// 16 de hueco (tarjeta Dashboard). El modo edición llega en el paso 3c.
+// 16 de hueco (tarjeta Dashboard).
+//
+// Modo edición (paso 3c, tarjeta "Editar dashboard"): "Editar" copia los widgets a un BORRADOR
+// (compartido/edicionDashboard.js) y todo se hace sobre él: mover con el asa, cambiar de tamaño,
+// quitar y añadir desde el catálogo (al final o en un hueco). "Hecho" lo guarda de una vez
+// (PUT /api/dashboard); "Cancelar" lo tira, preguntando si había cambios. Al arrastrar, los demás
+// widgets no se mueven: se marca el destino y se recoloca al soltar (con tamaños distintos darían
+// saltos). Si se cambia de pestaña a medias, el borrador sigue aquí al volver.
 //
 // Los datos que comparten varios widgets se piden una sola vez y solo si algún widget los usa: el
 // progreso de todo el historial, la actividad (Racha y Frecuencia), los récords recientes, la
@@ -42,6 +56,14 @@ const ESQUELETO = [
   { _id: 'e7', tamano: 'M' },
 ];
 const TIPOS_ACTIVIDAD = ['racha', 'frecuenciaSemanal'];
+
+// El lápiz del botón "Editar" (en el móvil, solo el lápiz), como en la web.
+const Lapiz = ({ color }) => (
+  <Svg width={16} height={16} viewBox="0 0 24 24">
+    <Path d="M12 20h9" fill="none" stroke={color} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
+    <Path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" fill="none" stroke={color} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
+  </Svg>
+);
 
 // GET a la API: devuelve los datos o lanza un error (y lleva al inicio de sesión si caducó).
 const pedir = async (ruta) => {
@@ -79,6 +101,7 @@ const cargarRecords = () => pedir('/sessions/records?limite=6').then((d) => d.re
 const cargarUltima = () => pedir('/sessions?limite=1').then((d) => d.sessions[0] ?? null);
 
 export default function Inicio() {
+  const params = useLocalSearchParams();
   const hueco = useHuecoBarra();
   const [ancho, setAncho] = useState(0);
   const [widgets, setWidgets] = useState(null);
@@ -89,6 +112,17 @@ export default function Inicio() {
   const [filasDesplegadas, setFilasDesplegadas] = useState({});
   const [version, setVersion] = useState(0);
   const [enCurso, setEnCurso] = useState(null); // la sesión activa, para "Continuar" en Empezar rutina
+  // Modo edición: el borrador, cómo estaba al entrar (para saber si hay cambios), dónde se inserta lo
+  // que se añada (null: catálogo cerrado) y el arrastre en curso.
+  const [editando, setEditando] = useState(false);
+  const [borrador, setBorrador] = useState([]);
+  const [inicial, setInicial] = useState(null);
+  const [insertarEn, setInsertarEn] = useState(null);
+  const [guardando, setGuardando] = useState(false);
+  const [arrastre, setArrastre] = useState(null); // { id, destino }
+  const desplazamiento = useRef(new Animated.ValueXY()).current;
+  const reticula = useRef(null);
+  const scroll = useRef(null);
   const primeraVez = useRef(true);
   const hayWidgets = useRef(false); // si ya se ve el Inicio, un fallo al recargar no lo tapa
 
@@ -118,7 +152,8 @@ export default function Inicio() {
     }, [cargar])
   );
 
-  const lista = widgets ?? [];
+  // Lo que se ve: el borrador mientras se edita (así lo que se añade ya pide sus datos).
+  const lista = (editando ? borrador : widgets) ?? [];
   const general = useDato(lista.some((w) => w.tipo === 'progresoTotal' || w.tipo === 'sesionesTotales'), version, cargarGeneral);
   const actividad = useDato(lista.some((w) => TIPOS_ACTIVIDAD.includes(w.tipo)), version, cargarActividad);
   const records = useDato(lista.some((w) => w.tipo === 'nuevosRecords'), version, cargarRecords);
@@ -155,7 +190,7 @@ export default function Inicio() {
   // Un widget de grupo cuyo grupo ya no existe no se pinta.
   const visibles = widgets?.filter((w) => w.tipo !== 'grupo' || grupos?.has(w.chartId)) ?? [];
   const conFilas = visibles.map((w) => (filasDesplegadas[w._id] ? { ...w, filas: filasDesplegadas[w._id] } : w));
-  const { colocados, filas } = colocarWidgets(widgets ? conFilas : ESQUELETO, MEDIDAS.columnas);
+  const { colocados, huecos, filas } = colocarWidgets(editando ? borrador : widgets ? conFilas : ESQUELETO, MEDIDAS.columnas);
   const anchoColumna = (ancho - MEDIDAS.hueco) / 2;
   const caja = ({ fila, columna, ancho: celdas, alto }) => ({
     position: 'absolute',
@@ -166,9 +201,121 @@ export default function Inicio() {
   });
   const altoReticula = filas > 0 ? filas * MEDIDAS.fila + (filas - 1) * MEDIDAS.hueco : 0;
 
+  // --- Modo edición ---
+  const conCambios = editando && hayCambios(inicial, borrador);
+  const definicion = (tipo) => catalogo?.catalogo.find((d) => d.tipo === tipo);
+  const nombreDe = (w) => (w.tipo === 'grupo' ? grupos?.get(w.chartId)?.nombre : null) ?? definicion(w.tipo)?.nombre ?? w.tipo;
+  const lleno = catalogo && borrador.length >= catalogo.maxWidgets;
+
+  const entrar = () => {
+    const copia = empezarBorrador(visibles);
+    setBorrador(copia);
+    setInicial(copia);
+    setErrorGuardar('');
+    setEditando(true);
+  };
+  const salir = () => {
+    setEditando(false);
+    setInsertarEn(null);
+  };
+  // Solo en desarrollo (capturas del simulador, que no se puede tocar): /inicio?editar=1 entra en
+  // el modo edición en cuanto carga.
+  const editarAlCargar = __DEV__ && params.editar === '1';
+  useEffect(() => {
+    if (editarAlCargar && widgets && catalogo && !editando) entrar();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editarAlCargar, widgets, catalogo]);
+
+  const cancelar = async () => {
+    if (!conCambios) return salir();
+    const ok = await preguntar({
+      titulo: '¿Descartar los cambios?',
+      mensaje: 'Has cambiado tu inicio. Si cancelas, los cambios se pierden.',
+      botones: [
+        { texto: 'Seguir editando', variante: 'outline', valor: false },
+        { texto: 'Descartar cambios', variante: 'danger', valor: true },
+      ],
+    });
+    if (ok) salir();
+  };
+  const guardar = async () => {
+    setGuardando(true);
+    setErrorGuardar('');
+    try {
+      const r = await api.pedir('/dashboard', { method: 'PUT', body: JSON.stringify({ widgets: paraGuardar(borrador) }) });
+      const datos = await r.json().catch(() => null);
+      if (!r.ok) throw new Error(datos?.message ?? 'No se han podido guardar los cambios. Inténtalo de nuevo.');
+      setWidgets(datos.dashboard.widgets);
+      salir();
+    } catch (e) {
+      setErrorGuardar(e.message);
+    } finally {
+      setGuardando(false);
+    }
+  };
+  // Del catálogo: el widget nuevo, en su tamaño por defecto, donde se pidió (al final o en un hueco).
+  const anadir = (def, referencia) => {
+    const nuevo = nuevoWidget(def, referencia, catalogo.camposReferencia, crearId());
+    if (def.conRango) nuevo.rango = catalogo.rangoPorDefecto;
+    setBorrador((b) => insertarWidget(b, nuevo, insertarEn));
+    setInsertarEn(null);
+  };
+
+  // Arrastrar con el asa (PanResponder de React Native: sin librerías). Al empezar se apunta dónde
+  // está la retícula en la pantalla; al mover, la copia levantada sigue al dedo y se busca el widget
+  // que hay debajo (el destino); al soltar, el borrador se reordena (moverWidget, como en la web).
+  // El gesto se crea una vez por widget: lo que cambia entre pintados (dónde está cada widget, el
+  // arrastre en curso) lo lee de estas referencias, que se ponen al día en cada pintado.
+  const vivo = useRef({});
+  vivo.current = { colocados, caja, arrastre };
+  const destinoEn = (x, y) => {
+    const c = vivo.current.colocados.find((k) => {
+      const r = vivo.current.caja(k);
+      return x >= r.left && x <= r.left + r.width && y >= r.top && y <= r.top + r.height;
+    });
+    return c?.widget._id ?? null;
+  };
+  vivo.current.destinoEn = destinoEn;
+  const asas = useRef(new Map());
+  const asaDe = (id) => {
+    if (!asas.current.has(id)) {
+      const origen = { x: 0, y: 0 };
+      asas.current.set(
+        id,
+        PanResponder.create({
+          onStartShouldSetPanResponder: () => true,
+          onMoveShouldSetPanResponder: () => true,
+          onPanResponderTerminationRequest: () => false,
+          onPanResponderGrant: (ev) => {
+            reticula.current?.measureInWindow((x, y) => {
+              origen.x = x;
+              origen.y = y;
+            });
+            desplazamiento.setValue({ x: 0, y: 0 });
+            setArrastre({ id, destino: null });
+          },
+          onPanResponderMove: (ev, g) => {
+            desplazamiento.setValue({ x: g.dx, y: g.dy });
+            const destino = vivo.current.destinoEn(ev.nativeEvent.pageX - origen.x, ev.nativeEvent.pageY - origen.y);
+            setArrastre((a) => (a && a.destino !== destino ? { ...a, destino } : a));
+          },
+          onPanResponderRelease: () => {
+            const a = vivo.current.arrastre;
+            if (a?.destino && a.destino !== a.id) setBorrador((b) => moverWidget(b, a.id, a.destino));
+            setArrastre(null);
+          },
+          onPanResponderTerminate: () => setArrastre(null),
+        })
+      );
+    }
+    return asas.current.get(id).panHandlers;
+  };
+
   const pintar = (w) => {
+    const a = editando;
     switch (w.tipo) {
       case 'grupo':
+        if (!grupos?.has(w.chartId)) return null;
         return (
           <WidgetGrupo
             key={`${w._id}-${version}`}
@@ -177,21 +324,22 @@ export default function Inicio() {
             rangos={catalogo.rangos}
             onCambiarRango={(rango) => cambiarRango(w._id, rango)}
             onCambiarFilas={(f) => cambiarFilas(w._id, f)}
+            atenuado={a}
           />
         );
       case 'progresoTotal':
       case 'sesionesTotales':
-        return <WidgetCifra tipo={w.tipo} progreso={general.datos} error={general.error} />;
+        return <WidgetCifra atenuado={a} tipo={w.tipo} progreso={general.datos} error={general.error} />;
       case 'racha':
-        return <WidgetRacha tamano={w.tamano} actividad={actividad.datos} error={actividad.error} />;
+        return <WidgetRacha atenuado={a} tamano={w.tamano} actividad={actividad.datos} error={actividad.error} />;
       case 'frecuenciaSemanal':
-        return <WidgetFrecuencia tamano={w.tamano} actividad={actividad.datos} error={actividad.error} />;
+        return <WidgetFrecuencia atenuado={a} tamano={w.tamano} actividad={actividad.datos} error={actividad.error} />;
       case 'ultimaSesion':
-        return <WidgetUltimaSesion tamano={w.tamano} sesion={ultima.datos} error={ultima.error} />;
+        return <WidgetUltimaSesion atenuado={a} tamano={w.tamano} sesion={ultima.datos} error={ultima.error} />;
       case 'nuevosRecords':
-        return <WidgetNuevosRecords tamano={w.tamano} records={records.datos} error={records.error} />;
+        return <WidgetNuevosRecords atenuado={a} tamano={w.tamano} records={records.datos} error={records.error} />;
       case 'recordEjercicio':
-        return <WidgetRecordEjercicio key={`${w._id}-${version}`} tamano={w.tamano} exerciseId={w.exerciseId} />;
+        return <WidgetRecordEjercicio atenuado={a} key={`${w._id}-${version}`} tamano={w.tamano} exerciseId={w.exerciseId} />;
       case 'empezarRutina': {
         const resumen = rutinas.datos === undefined ? undefined : (rutinas.datos[w.workoutId] ?? null);
         const minutos = enCurso?.workoutId === w.workoutId ? Math.floor((Date.now() - enCurso.startTime) / 60000) : null;
@@ -203,6 +351,7 @@ export default function Inicio() {
             enCurso={minutos}
             onEmpezar={() => empezarConPregunta({ _id: w.workoutId, nombre: resumen?.nombre ?? 'esta rutina' })}
             onContinuar={() => router.push('/sesion')}
+            atenuado={a}
           />
         );
       }
@@ -213,11 +362,20 @@ export default function Inicio() {
 
   return (
     <SafeAreaView style={estilos.pantalla} edges={['top', 'left', 'right']}>
-      <Cabecera titulo="Inicio" />
-      <ScrollView contentContainerStyle={[estilos.contenido, { paddingBottom: hueco }]}>
+      <Cabecera titulo={editando ? 'Editar inicio' : 'Inicio'}>
+        {editando ? (
+          <View style={estilos.acciones}>
+            <Boton variante="ghost" tam="sm" texto="Cancelar" onPress={cancelar} />
+            <Boton tam="sm" texto={guardando ? 'Guardando…' : 'Hecho'} onPress={guardar} desactivado={guardando} />
+          </View>
+        ) : widgets ? (
+          <Boton variante="outline" tam="sm" texto="" etiqueta="Editar inicio" onPress={entrar} delante={(color) => <Lapiz color={color} />} />
+        ) : null}
+      </Cabecera>
+      <ScrollView ref={scroll} scrollEnabled={!arrastre} contentContainerStyle={[estilos.contenido, { paddingBottom: hueco }]}>
         {error ? <Text style={estilos.error} accessibilityRole="alert">{error}</Text> : null}
         {errorGuardar ? <Text style={estilos.error} accessibilityRole="alert">{errorGuardar}</Text> : null}
-        <View style={{ height: altoReticula }} onLayout={(ev) => setAncho(ev.nativeEvent.layout.width)}>
+        <View ref={reticula} style={{ height: altoReticula }} onLayout={(ev) => setAncho(ev.nativeEvent.layout.width)}>
           {ancho > 0 && !widgets && !error ? (
             <ZonaCarga etiqueta="Cargando tu progreso">
               {colocados.map((c) => (
@@ -227,16 +385,76 @@ export default function Inicio() {
               ))}
             </ZonaCarga>
           ) : null}
-          {ancho > 0 && widgets
+          {ancho > 0 && widgets && !editando
             ? colocados.map((c) => (
                 <View key={c.widget._id} style={caja(c)}>
                   {pintar(c.widget)}
                 </View>
               ))
             : null}
+          {ancho > 0 && editando
+            ? colocados.map((c) => (
+                <View key={c.widget._id} style={caja(c)}>
+                  <CeldaEditable
+                    nombre={nombreDe(c.widget)}
+                    tamano={c.widget.tamano}
+                    tamanos={definicion(c.widget.tipo)?.tamanos ?? [c.widget.tamano]}
+                    asa={asaDe(c.widget._id)}
+                    origen={arrastre?.id === c.widget._id}
+                    destino={Boolean(arrastre?.destino) && arrastre.destino === c.widget._id && arrastre.id !== c.widget._id}
+                    onTamano={(t) => setBorrador((b) => cambiarTamano(b, c.widget._id, t))}
+                    onQuitar={() => setBorrador((b) => quitarWidget(b, c.widget._id))}
+                  >
+                    {pintar(c.widget)}
+                  </CeldaEditable>
+                </View>
+              ))
+            : null}
+          {/* Celdas que ningún widget cubre: se pueden dejar (se guardan así) o rellenar. */}
+          {ancho > 0 && editando
+            ? huecos.map((h) => (
+                <View key={`${h.fila}-${h.columna}`} style={[caja({ ...h, ancho: 1, alto: 1 }), estilos.hueco]}>
+                  <Text style={estilos.textoHueco}>Hueco libre</Text>
+                  {!lleno ? (
+                    <Pressable onPress={() => setInsertarEn(indiceParaHueco(colocados, h))} hitSlop={8} accessibilityRole="button" style={estilos.anadirHueco}>
+                      <Text style={estilos.textoAnadir}>+ Añadir</Text>
+                    </Pressable>
+                  ) : null}
+                </View>
+              ))
+            : null}
+          {/* La copia que sigue al dedo: levantada, con el borde verde y un poco girada. */}
+          {arrastre ? (() => {
+            const c = colocados.find((k) => k.widget._id === arrastre.id);
+            if (!c) return null;
+            return (
+              <Animated.View pointerEvents="none" style={[caja(c), estilos.levantado, { transform: [...desplazamiento.getTranslateTransform(), { rotate: '1deg' }] }]}>
+                {pintar(c.widget)}
+              </Animated.View>
+            );
+          })() : null}
         </View>
-        {widgets && visibles.length === 0 ? <Text style={estilos.vacio}>Tu inicio está vacío. Pulsa Editar para añadir widgets.</Text> : null}
+        {editando ? (
+          lleno ? (
+            <Text style={estilos.vacio}>Tu inicio está lleno: como mucho {catalogo.maxWidgets} widgets.</Text>
+          ) : (
+            <Pressable onPress={() => setInsertarEn(borrador.length)} accessibilityRole="button" style={({ pressed }) => [estilos.anadirWidget, pressed && estilos.pulsado]}>
+              <Text style={estilos.textoAnadirWidget}>+ Añadir widget</Text>
+            </Pressable>
+          )
+        ) : null}
+        {widgets && !editando && visibles.length === 0 ? <Text style={estilos.vacio}>Tu inicio está vacío. Pulsa Editar para añadir widgets.</Text> : null}
       </ScrollView>
+      {insertarEn !== null && catalogo ? (
+        <CatalogoWidgets
+          catalogo={catalogo.catalogo}
+          yaPuestos={tiposYaPuestos(borrador, catalogo.catalogo)}
+          gruposPuestos={gruposYaPuestos(borrador)}
+          grupos={grupos}
+          onElegir={anadir}
+          onCerrar={() => setInsertarEn(null)}
+        />
+      ) : null}
     </SafeAreaView>
   );
 }
@@ -246,4 +464,14 @@ const estilos = StyleSheet.create({
   contenido: { paddingHorizontal: tokens.espacio.md, gap: tokens.espacio.md },
   error: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.error },
   vacio: { ...fuente(), textAlign: 'center', fontSize: tokens.letra.base, color: tokens.color.textMuted },
+  acciones: { flexDirection: 'row', gap: tokens.espacio.sm },
+  hueco: { alignItems: 'center', justifyContent: 'center', gap: tokens.espacio.xs, borderWidth: 1.5, borderStyle: 'dashed', borderColor: tokens.color.borderStrong, borderRadius: tokens.radio.lg },
+  textoHueco: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
+  anadirHueco: { minHeight: 44, justifyContent: 'center', paddingHorizontal: tokens.espacio.md },
+  textoAnadir: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.sm, color: tokens.color.accent },
+  anadirWidget: { minHeight: 56, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderStyle: 'dashed', borderColor: tokens.color.borderStrong, borderRadius: tokens.radio.lg },
+  pulsado: { backgroundColor: tokens.color.hover },
+  textoAnadirWidget: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.base, color: tokens.color.accent },
+  // Levantado: sombra amplia (elevation-3 en la web) y por encima de los demás.
+  levantado: { zIndex: 10, borderRadius: tokens.radio.lg, borderWidth: 1, borderColor: tokens.color.accent, shadowColor: tokens.color.bg, shadowOpacity: 0.6, shadowRadius: 24, shadowOffset: { width: 0, height: 16 } },
 });

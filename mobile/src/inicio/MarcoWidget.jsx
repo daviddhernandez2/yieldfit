@@ -8,9 +8,10 @@ import { MEDIDAS } from './medidas.js';
 // derecha) y el contenido ALINEADO ARRIBA, 16 px por debajo. Cada widget solo pone su contenido.
 //
 // Props: etiqueta, dato (texto o un elemento, p. ej. un BotonIcono), etiquetaAccesible, onPress
-// (si se pasa, la tarjeta entera se puede tocar: Última sesión), atenuado (modo edición: el
-// contenido al 35 % y la etiqueta a la vista), onAltoContenido(alto) (el grupo, para desplegar).
-export default function MarcoWidget({ etiqueta, dato, etiquetaAccesible, onPress, atenuado = false, onAltoContenido, children }) {
+// (si se pasa, la tarjeta entera se puede tocar: Última sesión), atenuado (modo edición: borde
+// discontinuo, el contenido al 35 % y la etiqueta a la vista), levantado (se está arrastrando: borde
+// verde), onAltoContenido(alto) (el grupo, para desplegar).
+export default function MarcoWidget({ etiqueta, dato, etiquetaAccesible, onPress, atenuado = false, levantado = false, onAltoContenido, children }) {
   const cuerpo = (
     <>
       <View style={estilos.cabecera}>
@@ -26,13 +27,13 @@ export default function MarcoWidget({ etiqueta, dato, etiquetaAccesible, onPress
   );
   if (onPress) {
     return (
-      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={etiquetaAccesible ?? etiqueta} style={({ pressed }) => [estilos.widget, pressed && estilos.pulsado]}>
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={etiquetaAccesible ?? etiqueta} style={({ pressed }) => [estilos.widget, pressed && estilos.pulsado, atenuado && estilos.editando, levantado && estilos.levantado]}>
         {cuerpo}
       </Pressable>
     );
   }
   return (
-    <View style={estilos.widget} accessibilityLabel={etiquetaAccesible ?? etiqueta}>
+    <View style={[estilos.widget, atenuado && estilos.editando, levantado && estilos.levantado]} accessibilityLabel={etiquetaAccesible ?? etiqueta}>
       {cuerpo}
     </View>
   );
@@ -49,6 +50,8 @@ const estilos = StyleSheet.create({
     overflow: 'hidden',
   },
   pulsado: { backgroundColor: tokens.color.surface2 },
+  editando: { borderStyle: 'dashed', borderColor: tokens.color.borderStrong },
+  levantado: { borderStyle: 'solid', borderColor: tokens.color.accent },
   cabecera: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tokens.espacio.sm, height: MEDIDAS.cabecera },
   // La etiqueta en una pastilla: 12 px, peso 500, apagada, sobre surface-2 con borde.
   pastilla: {

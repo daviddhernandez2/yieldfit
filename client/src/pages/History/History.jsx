@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { listSessions } from '@/api/sessions.js';
 import Button from '@/components/Button/Button.jsx';
 import Calendario from '@/components/Calendario/Calendario.jsx';
+import Icono from '@/components/Icono/Icono.jsx';
 import { formatDuracion } from '@compartido/formato.js';
 import Esqueleto, { ZonaCarga } from '@/components/Esqueleto/Esqueleto.jsx';
 import MarcaPR from '@/components/MarcaPR/MarcaPR.jsx';
@@ -26,18 +27,6 @@ const IconDownload = () => (
     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
     <polyline points="7 10 12 15 17 10" />
     <line x1="12" y1="15" x2="12" y2="3" />
-  </svg>
-);
-
-// Sesión con notas (bloque 11d): una hoja con líneas, de trazo 1.5 como los iconos del tema
-// Premium. role="img" con etiqueta: el lector de pantalla dice "Con notas".
-const IconNota = () => (
-  <svg className={styles.iconoNota} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="Con notas">
-    <title>Con notas</title>
-    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
-    <polyline points="14 3 14 8 19 8" />
-    <line x1="9" y1="13" x2="15" y2="13" />
-    <line x1="9" y1="17" x2="13" y2="17" />
   </svg>
 );
 
@@ -182,7 +171,12 @@ export default function History() {
                 <span className={styles.cardTitulo}>
                   <span className={styles.cardName}>{sesion.nombre}</span>
                   {records.length > 0 && <MarcaPR />}
-                  {sesion.notas && <IconNota />}
+                  {sesion.notas && (
+                    // El icono es decorativo (Icono); el texto lo da el span: "Con notas".
+                    <span className={styles.iconoNota} role="img" aria-label="Con notas" title="Con notas">
+                      <Icono nombre="nota" tam={14} />
+                    </span>
+                  )}
                 </span>
                 <span className={styles.cardDate}>{formatFechaSesion(sesion.fecha)}</span>
               </div>

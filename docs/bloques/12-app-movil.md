@@ -2,9 +2,10 @@
 
 [← Índice](../README.md)
 
-Estado: **en curso** (rama `app-movil`, sin fusionar). Primero iOS; Android en el
-[12b](../roadmap.md). Decisión de partida en [0062](../../DECISIONS.md); la prueba de viabilidad, en
-el [12a](12a-app-movil.md).
+Estado: **cerrado** (2026-12-01): la app está en **TestFlight**, versión 1.0.0 (2), probada por David
+con su cuenta real. Primero iOS; Android en el [12b](../roadmap.md); lo que tiene la web y aún no la
+app, en el 12c. Decisiones en [0062](../../DECISIONS.md) (viabilidad, [12a](12a-app-movil.md)) y
+[0063](../../DECISIONS.md) (este bloque).
 
 Esta página cuenta **cómo está montada la app**, para poder explicarla. Cómo instalarla en el
 iPhone, en [docs/movil.md](../movil.md).
@@ -187,14 +188,34 @@ tarjetas, se corrigió:
 - **Widget Racha:** la LlamaRacha de la web en sus tres estados (imágenes del mismo SVG y tokens,
   copiadas al App Group) y el anillo de la semana actual.
 
+## TestFlight (2026-12-01)
+
+- **Compilación 1 (no sirve):** por fuera era de producción (nombre, identificador, firma), pero
+  por dentro llevaba la configuración y la API de desarrollo. `APP_VARIANT` solo existía durante el
+  `prebuild`; al hacer el Archive, Xcode vuelve a leer `app.config.js` para empaquetar el código, y
+  sin la variable eligió desarrollo. Se vio al abrirla: "API de desarrollo no responde".
+- **Compilación 2:** dos capas para que no se repita. El prebuild deja `APP_VARIANT` en
+  `ios/.xcode.env` (lo cargan las fases de Xcode que empaquetan) y la app decide la variante por su
+  **identificador nativo** (`varianteDeLaApp` en `src/api/urlApi.js`, con `expo-application`), no
+  por la configuración empaquetada. Antes de subir, se comprueba el Archive
+  ([docs/app-store.md](../app-store.md), paso 5b).
+- **Firma:** hace falta un certificado **Apple Distribution** (el de desarrollo da el error 90035).
+  Apple no deja reutilizar el identificador de una app borrada en App Store Connect: se restaura.
+- **Ayuda** abría la portada: `/soporte` estaba en la rama y no en `main`. Se arregló con el merge.
+
 ## Lo que falta
 
-- **Para TestFlight:** la cuenta de Apple Developer (en trámite), crear la ficha en App Store
-  Connect y la cuenta de revisión.
-- **En la app todavía no:** reordenar ejercicios arrastrando y crear ejercicios nuevos (siguen en
-  la web).
+- **12c, todo lo que tiene la web:** historial, gráficas y grupos, Dashboard, editar rutinas y
+  ejercicios (también reordenar arrastrando y crear ejercicios), perfil, la intro y el aviso de
+  "despertando el servidor" que la web ya tiene (Render gratuito tarda 30-60 s tras 15 min sin uso).
+  Decisiones de David (2026-12-01): gráficas con `react-native-svg`; las páginas `/developer` y la
+  importación de Strong, solo en la web (la app enlaza a ella).
+- **Render:** decidir si pasar al plan Starter antes de publicar en la App Store.
 - **Design system:** añadir el icono "hecho" (el check de la sesión) al grupo Icons, y una tarjeta
   para la Live Activity del descanso (hoy, diseño mínimo con el símbolo del reloj de iOS).
 - **Aviso de desarrollo sin leer:** al abrir la vista ampliada o la pantalla de elegir sale un
   aviso amarillo de desarrollo ("Open debugger to view warnings") que en el simulador no se pudo
-  leer; mirarlo en el iPhone.
+  leer; en el iPhone no apareció (David, 2026-12-01).
+- **App de desarrollo fuera de casa:** sin `expo-dev-client` no se puede elegir el servidor de
+  Metro; se arregla compartiendo internet desde el iPhone y recompilando
+  ([docs/movil.md](../movil.md)). Valorar `expo-dev-client` en el 12c.

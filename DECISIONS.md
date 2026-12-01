@@ -2224,3 +2224,36 @@ calendario); hacer Android a la vez (sin móvil para probarlo, retrasaría iOS).
 con la primera versión del 12b: Android saldrá después que iOS. Detalle e informe en
 `docs/bloques/12a-app-movil.md`.
 
+
+## 0063 — App iOS en TestFlight: otro cliente de la API, con lo común en `compartido/`
+
+Fecha: 2026-12-01 · Estado: vigente · Bloque: 12 · Desarrolla: 0062
+
+**Contexto:** el 12 tenía que convertir la prueba del 12a en una app que David use para entrenar:
+empezar una rutina, registrar la sesión con el móvil en el bolsillo y guardarla aunque no haya
+cobertura, con el aspecto de la web, y publicarla en TestFlight.
+
+**Decisión:**
+- **La app no tiene lógica propia:** lo que la web y la app hacen igual (sesión activa, 1RM,
+  formatos, esfuerzo, récords, opciones, registro, catálogo, racha) está una vez en `compartido/`,
+  con sus pruebas, y lo usan web, app y servidor.
+- **Sesión en curso en un archivo** del móvil (`expo-file-system`), no en el Keychain.
+- **Guardar sin duplicados y sin tocar el servidor:** sin cobertura, la sesión queda pendiente y se
+  reintenta; antes de reenviar se busca entre las últimas 20 una con la misma hora de inicio y
+  rutina. Un solo envío a la vez (`unaALaVez`); en la web, el botón de confirmar se bloquea mientras
+  envía (salió una sesión duplicada en producción con Render lento).
+- **Fiel al design system:** botones, diálogos, icono, arranque y widget, los de sus tarjetas; si la
+  app necesita algo nuevo, se añade al sistema sin contradecirlo.
+- **Publicar con Xcode** (no EAS), con la ayuda pública en `/soporte`.
+- **La variante la decide el identificador nativo de la app**, y el prebuild la deja además en
+  `ios/.xcode.env`: la compilación 1 salió de producción por fuera y de desarrollo por dentro.
+
+**Alternativas descartadas:** clave de idempotencia en `Session` (un índice nuevo en producción
+para un caso que la comprobación por hora de inicio ya cubre); EAS Build (otro servicio y otra
+cuenta para algo que Xcode hace en el Mac); `Alert` nativo de iOS (se salía del design system);
+decidir la variante solo por la configuración empaquetada (es lo que falló).
+
+**Consecuencias:** la app depende de Render como la web: con el plan gratuito, el primer uso tras
+15 minutos tarda 30-60 s y la app aún no avisa (12c). Cada subida necesita un `buildNumber` mayor y
+`ios/` regenerado en producción. Lo que la web tiene y la app no, en el 12c. Detalle en
+`docs/bloques/12-app-movil.md` y `docs/app-store.md`.

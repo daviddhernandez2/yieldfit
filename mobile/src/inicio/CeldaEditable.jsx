@@ -28,33 +28,33 @@ export default function CeldaEditable({ nombre, tamano, tamanos, asa, origen = f
       <View style={[estilos.contenido, origen && estilos.oculto]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         {children}
       </View>
-      {!origen ? (
-        <View style={estilos.barra}>
-          <View {...asa} style={estilos.boton} accessible accessibilityRole="adjustable" accessibilityLabel={`Mover ${nombre}`} hitSlop={8}>
-            <Asa />
-          </View>
-          <View style={estilos.tamanos} accessibilityLabel={`Tamaño de ${nombre}`}>
-            {tamanos.length > 1
-              ? tamanos.map((t) => (
-                  <Pressable
-                    key={t}
-                    onPress={() => onTamano(t)}
-                    hitSlop={8}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Tamaño ${t}`}
-                    accessibilityState={{ selected: t === tamano }}
-                    style={[estilos.boton, t === tamano && estilos.tamanoActual]}
-                  >
-                    <Text style={[estilos.textoTamano, t === tamano && estilos.textoTamanoActual]}>{t}</Text>
-                  </Pressable>
-                ))
-              : null}
-          </View>
-          <Pressable onPress={onQuitar} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Quitar ${nombre}`} style={[estilos.boton, estilos.quitar]}>
-            <Icono nombre="cerrar" tam={14} color={tokens.color.error} />
-          </Pressable>
+      {/* La barra sigue montada mientras se arrastra (solo se oculta): el asa es la vista que tiene
+          el dedo, y si desapareciera, el gesto se cortaría nada más empezar. */}
+      <View style={[estilos.barra, origen && estilos.oculto]}>
+        <View {...asa} style={estilos.boton} accessible accessibilityRole="adjustable" accessibilityLabel={`Mover ${nombre}`} hitSlop={8}>
+          <Asa />
         </View>
-      ) : null}
+        <View style={estilos.tamanos} accessibilityLabel={`Tamaño de ${nombre}`}>
+          {tamanos.length > 1
+            ? tamanos.map((t) => (
+                <Pressable
+                  key={t}
+                  onPress={() => onTamano(t)}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Tamaño ${t}`}
+                  accessibilityState={{ selected: t === tamano }}
+                  style={[estilos.boton, t === tamano && estilos.tamanoActual]}
+                >
+                  <Text style={[estilos.textoTamano, t === tamano && estilos.textoTamanoActual]}>{t}</Text>
+                </Pressable>
+              ))
+            : null}
+        </View>
+        <Pressable onPress={onQuitar} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Quitar ${nombre}`} style={[estilos.boton, estilos.quitar]}>
+          <Icono nombre="cerrar" tam={14} color={tokens.color.error} />
+        </Pressable>
+      </View>
     </View>
   );
 }

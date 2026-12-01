@@ -107,10 +107,18 @@ Primero lo que se usa cada día y lo que necesitan las demás pantallas.
   contenido se leía a través de la barra. Hay que reinstalar la app de desarrollo.
 - Empezar una rutina, con su pregunta si hay otra en curso, en un solo sitio
   (`src/sesion/empezarConPregunta.js`) para Entrenar y el widget.
-- Editar un grupo y "Crear grupo nuevo" abren la web hasta el paso 4.
 - **Pendiente:** al arrastrar, la lista no se desplaza sola cerca de los bordes (se suelta dentro de
   lo que se ve). La app sigue entrando por Entrenar: pasará a Inicio cuando el reintento de la
   sesión pendiente no dependa de esa pestaña.
+
+**Paso 4 — Grupos** (2026-12-01):
+- `app/grupo.jsx` (`/grupo` y `/grupo?id=…`): el GroupForm de la web, a pantalla completa. Nombre,
+  ejercicios con el buscador común, "Todos" solo con nombre, y "Eliminar grupo". Lo abren el lápiz
+  del widget y "Crear grupo nuevo" del catálogo (que, como en la web, sale del modo edición
+  preguntando si había cambios).
+- `src/formularios/avisoSalir.js`: "Cambios sin guardar" al salir de un formulario (también con el
+  gesto de deslizar), como useAvisoSalir en la web, con `usePreventRemove` de Expo Router.
+- La gráfica de progreso ya estaba en el paso 3. Crear un ejercicio desde el buscador, en el paso 6.
 
 **Diferencias con la web y huecos del design system** (para revisar con David):
 - La barra de pestañas no lleva desenfoque detrás (haría falta `expo-blur`); el cristal es el

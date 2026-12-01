@@ -17,7 +17,9 @@ import { tokens, fuente } from '@/tema/index.js';
 //     barra ya llega a ese ancho máximo y las pestañas quedan casi iguales (60-76 px, medido); en un
 //     iPhone más ancho, la de la web se quedaría algo más estrecha.
 //
-// Expo Router le pasa el estado de las pestañas (state) y cómo navegar (navigation): esto solo pinta.
+// Expo Router (58) le pasa el estado de las pestañas (state), el emisor de eventos (emitter) y cómo
+// ir a una pestaña (navigateToTab): esto solo pinta. Ojo: no recibe `navigation`, como en las
+// versiones anteriores de React Navigation (fallaba al tocar una pestaña).
 
 // La píldora verde de la pestaña activa: el mismo 12 % que la web, que lo escribe a mano en
 // TabBar.module.css porque el design system no tiene ese paso (accent-soft es 8 %, accent-medium 22 %).
@@ -33,7 +35,7 @@ export const useHuecoBarra = () => {
   return ALTO + Math.max(bottom, tokens.espacio.md) + tokens.espacio.md;
 };
 
-export default function BarraPestanas({ state, navigation }) {
+export default function BarraPestanas({ state, emitter, navigateToTab }) {
   const { bottom } = useSafeAreaInsets();
   const activa = state.routes[state.index]?.name;
   return (
@@ -46,8 +48,8 @@ export default function BarraPestanas({ state, navigation }) {
         const ir = () => {
           // Como en la web: tocar la pestaña en la que ya estás no hace nada (salvo lo que la propia
           // pantalla quiera hacer con el evento, p. ej. volver arriba).
-          const evento = navigation.emit({ type: 'tabPress', target: ruta.key, canPreventDefault: true });
-          if (!seleccionada && !evento.defaultPrevented) navigation.navigate(ruta.name);
+          const evento = emitter.emit({ type: 'tabPress', target: ruta.key, canPreventDefault: true });
+          if (!seleccionada && !evento.defaultPrevented) navigateToTab(ruta.key);
         };
         return (
           <Pressable

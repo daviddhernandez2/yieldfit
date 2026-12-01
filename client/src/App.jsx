@@ -245,16 +245,19 @@ const router = createBrowserRouter(
   )
 );
 
+const RUTAS_SIN_INTRO = ['/restablecer', '/privacidad', '/soporte'];
+
 function App() {
   // Intro cinemática:
   //   - Si este dispositivo NO tiene una sesión abierta, la intro aparece en cada refresco.
   //   - Si la tiene, no aparece: agilizamos el uso diario a quien ya conoce la marca.
-  //   - Nunca al abrir el enlace del email de recuperación (/restablecer, bloque 11b): quien
-  //     llega ahí ya conoce la app y viene a una sola cosa.
+  //   - Nunca en las páginas a las que se llega a leer una sola cosa: el enlace del email de
+  //     recuperación (/restablecer, bloque 11b) y la privacidad y la ayuda, que la app del iPhone
+  //     abre en Safari, donde no hay sesión de la web (bloque 12).
   // Se decide con un indicador sin datos (utils/indicadorSesion.js): desde el bloque 11 el
   // token vive en memoria y al abrir la app todavía no se sabe si la sesión sigue viva.
   const [mostrarIntro, setMostrarIntro] = useState(
-    () => !haySesionGuardada() && window.location.pathname !== '/restablecer'
+    () => !haySesionGuardada() && !RUTAS_SIN_INTRO.includes(window.location.pathname)
   );
 
   const finalizarIntro = () => {

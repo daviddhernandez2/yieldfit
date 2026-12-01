@@ -1,4 +1,4 @@
-// Pruebas del modo edición del Dashboard (bloque 9d). Desde client/: node src/utils/edicionDashboard.test.js
+// Pruebas del modo edición del Dashboard (bloque 9d). Desde la raíz: node compartido/edicionDashboard.test.js
 import assert from 'node:assert/strict';
 import { colocarWidgets } from './reticula.js';
 import {

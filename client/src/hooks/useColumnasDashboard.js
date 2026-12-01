@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { columnasParaAncho } from '@/utils/reticula.js';
+import { columnasParaAncho } from '@compartido/reticula.js';
 
 // Columnas de la retícula del Dashboard (bloque 9d): 4 o 2 según el ancho del PROPIO dashboard,
 // no de la pantalla (a 1024 px la barra lateral le quita espacio). Lo mide un ResizeObserver,

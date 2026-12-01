@@ -177,7 +177,7 @@ de salir si hay cambios sin guardar: "Tienes cambios sin guardar. ¿Salir y perd
 "Seguir editando" y "Salir sin guardar" (`hooks/useAvisoSalir.js`, bloque 11b).
 
 - **Solo si de verdad hay cambios:** cada formulario guarda una foto de su estado inicial
-  (vacío al crear, lo que llegó del servidor al editar) y `utils/cambios.js` (`hayCambios`, con
+  (vacío al crear, lo que llegó del servidor al editar) y `compartido/cambios.js` (`hayCambios`, con
   sus pruebas) la compara con el actual. Escribir algo y borrarlo no es un cambio.
 - **Al guardar o borrar** el formulario llama a `permitirSalida()` antes de navegar.
 

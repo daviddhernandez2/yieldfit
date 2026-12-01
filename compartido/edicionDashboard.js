@@ -1,13 +1,13 @@
 // Modo edición del Dashboard (bloque 9d, paso 3c, tarjeta "Editar dashboard" del design system).
 // Funciones puras sobre el BORRADOR: la lista de widgets que se edita y que "Hecho" guarda de una
-// vez con PUT /api/dashboard. Sin React: se prueban con node src/utils/edicionDashboard.test.js.
+// vez con PUT /api/dashboard. Sin React: se prueban con node compartido/edicionDashboard.test.js (desde la raíz).
 //
 // Las reglas que importan de verdad (tamaños permitidos, referencias del usuario, como mucho
 // maxWidgets) las vuelve a comprobar el servidor al guardar: aquí solo se evita ofrecer lo que
 // él rechazaría.
 
 // Ruta relativa y no @compartido: así la prueba de este archivo también funciona con node.
-import { moverElemento } from '../../../compartido/orden.js';
+import { moverElemento } from './orden.js';
 
 // Los widgets nuevos aún no tienen _id (lo pone el servidor al guardar). Mientras se edita
 // llevan uno provisional con este prefijo, para que React y el arrastre los distingan; se quita
@@ -48,7 +48,7 @@ export const insertarWidget = (borrador, widget, indice = borrador.length) => {
 
 // Dónde insertar un widget para que ocupe un hueco libre: delante del primer widget que la
 // retícula coloca después del hueco (de izquierda a derecha y de arriba abajo). Como la
-// colocación no vuelve atrás (utils/reticula.js), así el nuevo cae en el hueco si cabe.
+// colocación no vuelve atrás (reticula.js), así el nuevo cae en el hueco si cabe.
 // colocados: lo que devuelve colocarWidgets, en el orden del borrador.
 export const indiceParaHueco = (colocados, hueco) => {
   const despues = colocados.findIndex(

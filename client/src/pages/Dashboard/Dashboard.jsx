@@ -26,7 +26,7 @@ import WidgetRecordEjercicio from '@/pages/Dashboard/widgets/WidgetRecordEjercic
 import WidgetUltimaSesion from '@/pages/Dashboard/widgets/WidgetUltimaSesion.jsx';
 import CatalogoWidgets from '@/pages/Dashboard/CatalogoWidgets.jsx';
 import CeldaEditable from '@/pages/Dashboard/CeldaEditable.jsx';
-import { hayCambios } from '@/utils/cambios.js';
+import { hayCambios } from '@compartido/cambios.js';
 import {
   cambiarTamano,
   empezarBorrador,
@@ -38,9 +38,9 @@ import {
   paraGuardar,
   quitarWidget,
   tiposYaPuestos,
-} from '@/utils/edicionDashboard.js';
+} from '@compartido/edicionDashboard.js';
 import { limpiarPreferenciasAntiguas } from '@/utils/grupos.js';
-import { colocarWidgets } from '@/utils/reticula.js';
+import { colocarWidgets } from '@compartido/reticula.js';
 import styles from '@/pages/Dashboard/Dashboard.module.css';
 
 // Lápiz del botón "Editar" de la cabecera (trazo 1.5, como los iconos del tema Premium).
@@ -93,7 +93,7 @@ const cargarActividad = () => getActividad().then((res) => res.data.actividad);
 const cargarRecords = () => getRecordsRecientes(6).then((res) => res.data.records);
 const cargarUltima = () => listSessions({ limite: 1 }).then((res) => res.data.sessions[0] ?? null);
 
-// Posición de un widget en la retícula: fila y columna explícitas (utils/reticula.js).
+// Posición de un widget en la retícula: fila y columna explícitas (compartido/reticula.js).
 const estiloCelda = ({ fila, columna, ancho, alto }) => ({
   gridRow: `${fila} / span ${alto}`,
   gridColumn: `${columna} / span ${ancho}`,
@@ -104,7 +104,7 @@ const estiloCelda = ({ fila, columna, ancho, alto }) => ({
 // edición solo se mira; el rango de cada grupo sí se cambia aquí, y se guarda al momento.
 //
 // Modo edición (paso 3c, tarjeta "Editar dashboard" del design system): "Editar" copia los
-// widgets a un BORRADOR (utils/edicionDashboard.js) y todo se hace sobre él: mover, cambiar de
+// widgets a un BORRADOR (compartido/edicionDashboard.js) y todo se hace sobre él: mover, cambiar de
 // tamaño, quitar y añadir desde el catálogo. "Hecho" lo guarda de una vez (PUT /api/dashboard);
 // "Cancelar" lo tira, preguntando si había cambios. Salir de la página con cambios, también.
 //

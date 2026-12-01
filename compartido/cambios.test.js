@@ -1,4 +1,4 @@
-// Pruebas de hayCambios. Ejecutar desde client/: node src/utils/cambios.test.js
+// Pruebas de hayCambios. Desde la raíz: node compartido/cambios.test.js
 import assert from 'node:assert/strict';
 import { hayCambios } from './cambios.js';
 

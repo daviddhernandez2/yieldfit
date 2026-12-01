@@ -148,7 +148,7 @@
    --ancho-pagina: 1120px;
    --ancho-formulario: 700px;
    /* Dashboard (bloque 9d): alto de una fila de la retícula y hueco entre widgets. Un widget P o
-      M mide una fila; un G, dos. Las columnas (2 o 4) las decide utils/reticula.js por el ancho
+      M mide una fila; un G, dos. Las columnas (2 o 4) las decide compartido/reticula.js por el ancho
       del dashboard. Con más aire desde la revisión de David ("muy apelotonados"): filas de 168 px
       (antes 132) y hueco de 24 px en escritorio (16 en el móvil, abajo en la media query). */
    --alto-fila-dashboard: 168px;

@@ -95,7 +95,7 @@
 
 /* --- Retícula del Dashboard (bloque 9d, DECISIONS 0052) ---
    Columnas (4 o 2) por el ancho del propio dashboard (useColumnasDashboard) y filas de alto fijo.
-   Cada widget va en su fila y columna explícitas (utils/reticula.js): sin colocación automática
+   Cada widget va en su fila y columna explícitas (compartido/reticula.js): sin colocación automática
    ni `dense`, el orden visual es siempre el del DOM y el guardado. */
 .reticula {
   display: grid;

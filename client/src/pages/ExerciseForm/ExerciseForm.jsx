@@ -13,7 +13,7 @@ import Button from "@/components/Button/Button.jsx";
 import DeleteButton from "@/components/DeleteButton/DeleteButton.jsx";
 import ConfirmDialog from "@/components/ConfirmDialog/ConfirmDialog.jsx";
 import { useAvisoSalir } from "@/hooks/useAvisoSalir.js";
-import { hayCambios } from "@/utils/cambios.js";
+import { hayCambios } from "@compartido/cambios.js";
 import { tituloBorrarEjercicio, MENSAJE_BORRAR_EJERCICIO } from "@/utils/borradoEjercicio.js";
 import useOpcionesEjercicio from "@/hooks/useOpcionesEjercicio.js";
 import { tipoDisponible } from "@compartido/opciones.js";

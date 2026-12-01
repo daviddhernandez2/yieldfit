@@ -1,4 +1,4 @@
-// Pruebas de la retícula del Dashboard. Desde client/: node src/utils/reticula.test.js
+// Pruebas de la retícula del Dashboard. Desde la raíz: node compartido/reticula.test.js
 import assert from 'node:assert/strict';
 import { colocarWidgets, columnasParaAncho } from './reticula.js';
 

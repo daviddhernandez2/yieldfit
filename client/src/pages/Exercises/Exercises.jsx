@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { listExercises, deleteExercise } from '@/api/exercises.js';
 import Chip from '@/components/Chip/Chip.jsx';
 import ConfirmDialog from '@/components/ConfirmDialog/ConfirmDialog.jsx';
-import { tituloBorrarEjercicio, MENSAJE_BORRAR_EJERCICIO } from '@/utils/borradoEjercicio.js';
+import { tituloBorrarEjercicio, MENSAJE_BORRAR_EJERCICIO } from '@compartido/ejercicios.js';
 import useOpcionesEjercicio from '@/hooks/useOpcionesEjercicio.js';
 import { etiquetaDe, tipoDisponible } from '@compartido/opciones.js';
 import Proximamente from '@/components/Proximamente/Proximamente.jsx';

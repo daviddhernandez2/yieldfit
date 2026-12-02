@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { tipoPorDefecto, tiposParaElegir } from '@compartido/ejercicios.js';
 import { createExercise } from '@/api/exercises.js';
 import Select from '@/components/Select/Select.jsx';
 import Button from '@/components/Button/Button.jsx';
@@ -10,22 +11,15 @@ import styles from '@/components/ExercisePicker/ExercisePicker.module.css';
 // el grupo, si había un chip activo. Al crearlo, avisa con onCreado(ejercicio) y quien usa
 // el buscador lo añade (rutina), lo marca (grupo) o lo elige (reemplazar).
 export default function CrearEjercicio({ nombreInicial, grupoInicial, opciones, onCreado, onCancelar }) {
-  // Primer tipo disponible como valor por defecto ("Pesas libres" si está): nunca uno
-  // bloqueado como el cardio.
-  const tipoPorDefecto =
-    opciones.tipos.find((t) => t.value === 'Pesas libres' && t.disponible !== false)?.value ??
-    opciones.tipos.find((t) => t.disponible !== false)?.value;
-
   const [nombre, setNombre] = useState(nombreInicial);
   const [grupoMuscular, setGrupoMuscular] = useState(grupoInicial ?? opciones.gruposMusculares[0].value);
-  const [tipo, setTipo] = useState(tipoPorDefecto);
+  // Por defecto, "Pesas libres" (o el primer tipo disponible): nunca uno bloqueado como el cardio.
+  const [tipo, setTipo] = useState(() => tipoPorDefecto(opciones));
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState('');
 
   // Mismo tratamiento que ExerciseForm: los tipos bloqueados se ven pero no se eligen.
-  const opcionesTipo = opciones.tipos.map((t) =>
-    t.disponible === false ? { ...t, label: `${t.label} (próximamente)`, disabled: true } : t,
-  );
+  const opcionesTipo = tiposParaElegir(opciones);
 
   const crear = async () => {
     setError('');

@@ -18,7 +18,7 @@ import {
   rejillaDelMes,
   resumenDelMes,
   semanaDelAnio,
-} from "@/utils/calendario.js";
+} from "@compartido/calendario.js";
 import styles from "@/components/Calendario/Calendario.module.css";
 import BotonIcono from "@/components/BotonIcono/BotonIcono.jsx";
 

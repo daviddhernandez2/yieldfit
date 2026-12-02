@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom';
-import { elegirPictograma } from '@compartido/trazosPictograma.js';
+import { elegirPictograma, figuraAPintar } from '@compartido/trazosPictograma.js';
 import Miniatura from '@/components/Miniatura/Miniatura.jsx';
 import BotonIcono from '@/components/BotonIcono/BotonIcono.jsx';
 import { useVistaAmpliada } from '@/hooks/useVistaAmpliada.js';
@@ -27,6 +27,16 @@ export default function PictogramaEjercicio({ nombre, presetId, grupoMuscular, t
   const texto = (lista, valor) => (valor && opciones ? etiquetaDe(lista(opciones), valor) : valor);
   const grupo = texto((o) => o.gruposMusculares, grupoMuscular);
   const tipoTexto = texto((o) => o.tipos, tipo);
+
+  // Sin figura que pintar (pictogramas apagados), no hay nada que ver en grande: solo la Miniatura
+  // vacía, en el mismo hueco de 48 y sin botón.
+  if (!figuraAPintar(id)) {
+    return (
+      <span className={styles.zona} aria-hidden="true">
+        <Miniatura id={null} tam={tam} />
+      </span>
+    );
+  }
 
   return (
     <>

@@ -12,8 +12,10 @@ dentro de la app y su licencia (OFL) pide acompañarlas del aviso.
 - **Componentes:**
   - `client/src/components/Dither/` (`Dither.jsx`, `Dither.css`)
   - `client/src/components/DarkVeil/` (`DarkVeil.jsx`; su `.css` se eliminó por no usarse)
+  - `mobile/src/portada/shaderDither.js`: el shader de Dither adaptado a la app (bloque 12c, paso
+    11, 2026-12-02), a partir de la copia de la web; lo dibuja `mobile/src/portada/Dither.jsx`
 - **Copiados el:** 2026-07-07. Se modificaron después; los cambios están en la cabecera de cada
-  `.jsx`.
+  `.jsx` (y de `shaderDither.js`).
 - **Licencia:** MIT + Commons Clause License Condition v1.0. Se puede usar como parte de una
   aplicación, también comercial, pero **no se pueden vender, sublicenciar ni redistribuir los
   componentes por separado**.

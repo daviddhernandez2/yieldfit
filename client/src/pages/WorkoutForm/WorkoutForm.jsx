@@ -10,6 +10,7 @@ import {
 } from '@/api/workouts.js';
 import Input from '@/components/Input/Input.jsx';
 import SelectorIcono from '@/components/SelectorIcono/SelectorIcono.jsx';
+import { PICTOGRAMAS_ACTIVOS } from '@compartido/pictogramas.js';
 import Button from '@/components/Button/Button.jsx';
 import DeleteButton from '@/components/DeleteButton/DeleteButton.jsx';
 import ExercisePicker from '@/components/ExercisePicker/ExercisePicker.jsx';
@@ -17,10 +18,10 @@ import NombreEjercicio from '@/components/NombreEjercicio/NombreEjercicio.jsx';
 import SelectorPasos from '@/components/SelectorPasos/SelectorPasos.jsx';
 import ListaOrdenable, { Asa } from '@/components/ListaOrdenable/ListaOrdenable.jsx';
 import { moverElemento } from '@compartido/orden.js';
-import { minutosYSegundos, duracionHablada } from '@/utils/tiempo.js';
+import { minutosYSegundos, duracionHablada } from '@compartido/tiempo.js';
 import ConfirmDialog from '@/components/ConfirmDialog/ConfirmDialog.jsx';
 import { useAvisoSalir } from '@/hooks/useAvisoSalir.js';
-import { hayCambios } from '@/utils/cambios.js';
+import { hayCambios } from '@compartido/cambios.js';
 import useOpcionesEjercicio from '@/hooks/useOpcionesEjercicio.js';
 import { tipoDisponible } from '@compartido/opciones.js';
 import Proximamente from '@/components/Proximamente/Proximamente.jsx';
@@ -204,7 +205,9 @@ export default function WorkoutForm() {
           autoFocus={!isEditMode}
         />
 
-        <SelectorIcono valor={icono} onCambiar={setIcono} />
+        {/* Oculto mientras los pictogramas estén apagados: todas las opciones serían la misma pesa. El
+            icono que ya tenga la rutina se conserva al guardar. */}
+        {PICTOGRAMAS_ACTIVOS && <SelectorIcono valor={icono} onCambiar={setIcono} />}
 
         {ejercicios.length > 0 && (
           <section className={formulario.section}>

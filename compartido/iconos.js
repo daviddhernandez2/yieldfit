@@ -25,4 +25,17 @@ export const ICONOS = {
   // Serie hecha (bloque 12, app): el check que ya pintaba la sesión activa de la web, para no
   // tener un trazo suelto en la app. Pendiente de añadir al design system (grupo Icons).
   hecho: [["polyline",{"points":"20 6 9 17 4 12"}]],
+  // Sesión con notas (bloque 11d en la web, 12c en la app): una hoja con líneas. Era un SVG suelto
+  // en History.jsx; aquí para que la web y la app lo pinten igual. Pendiente de añadir al design
+  // system (grupo Icons), como "hecho".
+  // Entrada a un borrado (DeleteButton): un círculo con un signo menos. Era un SVG suelto en
+  // DeleteButton.jsx; aquí para que la web y la app pinten el mismo (12c).
+  eliminar: [["circle",{"cx":12,"cy":12,"r":10}],["line",{"x1":8,"y1":12,"x2":16,"y2":12}]],
+  // Crear algo nuevo (rutina, ejercicio): el "+" de las cabeceras (12c; grupo Icons del design system).
+  mas: [["line",{"x1":12,"y1":5,"x2":12,"y2":19}],["line",{"x1":5,"y1":12,"x2":19,"y2":12}]],
+  // Importar (de Strong): una bandeja con una flecha hacia arriba. Era un SVG suelto en History.jsx.
+  importar: [["path",{"d":"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"}],["polyline",{"points":"17 8 12 3 7 8"}],["line",{"x1":12,"y1":3,"x2":12,"y2":15}]],
+  // Reportar un fallo: un bicho. Era un SVG suelto en ReportarFallo.jsx.
+  reportar: [["rect",{"x":8,"y":6,"width":8,"height":14,"rx":4}],["path",{"d":"M9 7.5 7 5M15 7.5 17 5"}],["path",{"d":"M8 11H4M20 11h-4M8 16H4.5M19.5 16H16"}],["path",{"d":"M12 12v8"}]],
+  nota: [["path",{"d":"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"}],["polyline",{"points":"14 3 14 8 19 8"}],["line",{"x1":9,"y1":13,"x2":15,"y2":13}],["line",{"x1":9,"y1":17,"x2":13,"y2":17}]],
 };

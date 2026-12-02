@@ -1,3 +1,4 @@
+import { formatFechaNacimiento, handleDe, inicialesDe, textoGenero } from '@compartido/perfil.js';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth.js';
@@ -8,34 +9,6 @@ import EliminarCuenta from '@/pages/Profile/EliminarCuenta.jsx';
 import CambiarContrasena from '@/pages/Profile/CambiarContrasena.jsx';
 import PreferenciaEsfuerzo from '@/pages/Profile/PreferenciaEsfuerzo.jsx';
 import styles from '@/pages/Profile/Profile.module.css';
-
-const formatFecha = (fecha) => {
-  if (!fecha) return '—';
-  return new Date(fecha).toLocaleDateString('es-ES', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
-};
-
-const GENERO_LABEL = {
-  masculino: 'Masculino',
-  femenino: 'Femenino',
-  otro: 'Otro',
-};
-
-const generarHandle = (email) => {
-  if (!email) return '';
-  const parte = email.split('@')[0];
-  return `@${parte}`;
-};
-
-const generarIniciales = (nombreCompleto) => {
-  if (!nombreCompleto) return '?';
-  const palabras = nombreCompleto.trim().split(/\s+/);
-  if (palabras.length === 1) return palabras[0].slice(0, 2).toUpperCase();
-  return (palabras[0][0] + palabras[1][0]).toUpperCase();
-};
 
 // Icono ⋯ (three-dots horizontal) para el botón de editar del card.
 const IconMore = () => (
@@ -68,10 +41,10 @@ export default function Profile() {
           fuera del card de datos personales, para dar protagonismo visual. */}
       <section className={styles.identityBlock}>
         <div className={styles.avatar}>
-          {generarIniciales(user.nombreCompleto)}
+          {inicialesDe(user.nombreCompleto)}
         </div>
         <h1 className={styles.name}>{user.nombreCompleto}</h1>
-        <p className={styles.handle}>{generarHandle(user.email)}</p>
+        <p className={styles.handle}>{handleDe(user.email)}</p>
       </section>
 
       {/* Card de datos personales. Cabecera con título a la izquierda y
@@ -97,12 +70,12 @@ export default function Profile() {
           </div>
           <div className={styles.detailRow}>
             <dt className={styles.detailKey}>Fecha de nacimiento</dt>
-            <dd className={styles.detailValue}>{formatFecha(user.fechaNacimiento)}</dd>
+            <dd className={styles.detailValue}>{formatFechaNacimiento(user.fechaNacimiento)}</dd>
           </div>
           <div className={styles.detailRow}>
             <dt className={styles.detailKey}>Género</dt>
             <dd className={styles.detailValue}>
-              {user.genero ? GENERO_LABEL[user.genero] : '—'}
+              {textoGenero(user.genero)}
             </dd>
           </div>
           <div className={styles.detailRow}>

@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Host, DatePicker } from '@expo/ui/swift-ui';
 import { construirRegistro, FORMULARIO_REGISTRO_VACIO, OPCIONES_GENERO, obligatoriosRellenos, validarRegistro } from '@compartido/registro.js';
 import Campo from '@/componentes/Campo.jsx';
+import RadioGrupo from '@/componentes/RadioGrupo.jsx';
 import Boton from '@/componentes/Boton.jsx';
 import BotonIcono from '@/componentes/BotonIcono.jsx';
 import { api } from '@/api/sesion.js';
@@ -89,25 +90,7 @@ export default function Registro() {
             </View>
           </View>
 
-          <View style={estilos.grupo} accessibilityRole="radiogroup" accessibilityLabel="Género (opcional)">
-            <Text style={estilos.etiqueta}>Género <Text style={estilos.opcional}>(opcional)</Text></Text>
-            <View style={estilos.opciones}>
-              {OPCIONES_GENERO.map((o) => {
-                const elegida = f.genero === o.value;
-                return (
-                  <Pressable
-                    key={o.value}
-                    onPress={() => campo('genero')(elegida ? '' : o.value)}
-                    accessibilityRole="radio"
-                    accessibilityState={{ checked: elegida }}
-                    style={[estilos.opcion, elegida && estilos.opcionElegida]}
-                  >
-                    <Text style={[estilos.opcionTexto, elegida && estilos.opcionTextoElegida]}>{o.label}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          </View>
+          <RadioGrupo etiqueta="Género" opcional opciones={OPCIONES_GENERO} valor={f.genero} onCambiar={campo('genero')} desmarcable />
 
           {error ? <Text style={estilos.error} accessibilityRole="alert">{error}</Text> : null}
 
@@ -133,17 +116,9 @@ const estilos = StyleSheet.create({
   subtitulo: { ...fuente(), fontSize: tokens.letra.base, color: tokens.color.textMuted, marginBottom: tokens.espacio.sm },
   // Como la etiqueta de Campo, para que todas se vean iguales.
   etiqueta: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
-  opcional: { color: tokens.color.textMuted },
   fecha: { gap: tokens.espacio.xs, alignItems: 'flex-start' },
   fila: { flexDirection: 'row', gap: tokens.espacio.md },
   mitad: { flex: 1, minWidth: 0 },
-  grupo: { gap: tokens.espacio.xs },
-  opciones: { flexDirection: 'row', gap: tokens.espacio.sm },
-  // RadioGroup del design system: píldoras táctiles del mismo ancho, de 48 de alto.
-  opcion: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: tokens.espacio.sm, borderRadius: tokens.radio.pill, borderWidth: 1, borderColor: tokens.color.border },
-  opcionElegida: { borderColor: tokens.color.accent, backgroundColor: tokens.color.accentSoft },
-  opcionTexto: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
-  opcionTextoElegida: { color: tokens.color.accent },
   error: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.error },
   privacidad: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
   enlace: { color: tokens.color.accent, textDecorationLine: 'underline' },

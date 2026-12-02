@@ -78,9 +78,11 @@ export const crearDescanso = ({ notificaciones, actividad, alarmaExacta = null, 
     // Empieza un descanso de `segundos`. Devuelve { sonara, puntual, conActividad } para que la
     // pantalla avise si no sonará, si puede sonar con retraso o si no hay cuenta atrás en la pantalla
     // bloqueada.
-    empezar: async ({ segundos, rutina, siguiente }) => {
+    // serieId: el id local (estable) de la serie que lo empezó. Se guarda con el descanso para que, al
+    // salir de la sesión y volver, su pastilla siga encendida (12c, paso 10).
+    empezar: async ({ segundos, rutina, siguiente, serieId = null }) => {
       const inicio = ahora();
-      const d = { inicio, fin: inicio + segundos * 1000, rutina, siguiente, idActividad: null };
+      const d = { inicio, fin: inicio + segundos * 1000, rutina, siguiente, serieId, idActividad: null };
       const sonara = await asegurarPermiso();
       // Sin permiso de notificaciones no hay aviso, así que no tiene sentido pedir el de alarmas.
       const puntual = sonara ? await asegurarAlarmaExacta() : true;
@@ -102,7 +104,8 @@ export const crearDescanso = ({ notificaciones, actividad, alarmaExacta = null, 
         }
       }
       await guardarActual(d);
-      return { sonara, puntual, conActividad, fin: d.fin };
+      // inicio: para que la pastilla del descanso se cargue en proporción (12c, paso 10).
+      return { sonara, puntual, conActividad, inicio: d.inicio, fin: d.fin };
     },
 
     // Suma o resta segundos al descanso en curso (p. ej. +15 s). Reprograma el aviso y la Live
@@ -114,7 +117,7 @@ export const crearDescanso = ({ notificaciones, actividad, alarmaExacta = null, 
       if ((await notificaciones.estadoPermiso()) === 'concedido') await programarAviso(d);
       if (actividad && d.idActividad) await actividad.actualizar(d.idActividad, propsActividad(d), new Date(d.fin));
       await guardarActual(d);
-      return { fin: d.fin };
+      return { inicio: d.inicio, fin: d.fin };
     },
 
     // Saltar el descanso o terminar la sesión: nada debe sonar ni quedarse en la pantalla bloqueada.

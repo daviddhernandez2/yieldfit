@@ -151,6 +151,7 @@
 /* Icono de "con notas" (bloque 11d), discreto, tras el nombre y la marca de PR. No se encoge:
    si el nombre es largo, se corta el nombre. */
 .iconoNota {
+  display: inline-flex;
   flex-shrink: 0;
   color: var(--color-text-muted);
 }

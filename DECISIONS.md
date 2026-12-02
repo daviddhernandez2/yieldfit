@@ -2257,3 +2257,36 @@ decidir la variante solo por la configuración empaquetada (es lo que falló).
 15 minutos tarda 30-60 s y la app aún no avisa (12c). Cada subida necesita un `buildNumber` mayor y
 `ios/` regenerado en producción. Lo que la web tiene y la app no, en el 12c. Detalle en
 `docs/bloques/12-app-movil.md` y `docs/app-store.md`.
+
+## 0064 — La app con todo lo que tiene la web, desde `compartido/` y sin librerías de gestos
+
+Fecha: 2026-12-02 · Estado: vigente · Bloque: 12c · Desarrolla: 0063 · Matiza a: 0060
+
+**Contexto:** tras el 12, la app solo servía para entrenar; el resto estaba en la web. David quiso
+que la app tuviera todo lo de la web, lo más fiel posible, para que las mejoras nuevas se hagan
+para las dos.
+
+**Decisión:**
+- **Todo lo de la web, salvo `/developer` e importar de Strong**, que la app abre en la web.
+- **La lógica, una vez en `compartido/`**, con sus pruebas, y la web pasa a usarla: navegación,
+  aviso "despertando", calendario, historial, retícula y edición del Dashboard, rangos, gráfica,
+  pasos, marca e intro. La app solo pinta.
+- **Arrastrar con `PanResponder`** (rutinas y Dashboard) y **gráficas con `react-native-svg`**:
+  sin `react-native-gesture-handler` ni `react-native-reanimated` declarados.
+- **Cristal en lo que flota** (`expo-blur`) con su contorno de luz, y la sesión en curso en
+  **MiniSesion** sobre la barra de pestañas. El descanso guarda el id de su serie, no su posición.
+- **La portada con el fondo de la web** (cambia lo decidido al aprobar el plan, "sin WebGL"):
+  `expo-gl` y un shader propio con las dos pasadas del Dither, a 30 fps y solo con la portada a la
+  vista.
+- **Pictogramas apagados** (`PICTOGRAMAS_ACTIVOS = false`): la pesa en todas las Miniaturas, sin
+  vista ampliada ni selector de icono. Los datos de 0060 se conservan; volver es poner `true`.
+
+**Alternativas descartadas:** botones de subir y bajar en vez de arrastrar (en la web se arrastra);
+three.js y postprocessing en la app (~950 KB y tres librerías para un rectángulo); Skia (varios MB
+y Reanimated); un vídeo en bucle para la portada; los dibujos de Workout Guide para los
+pictogramas (no convencieron a David).
+
+**Consecuencias:** cada cambio de la web que toque `compartido/` llega a la app y a la inversa,
+con sus pruebas. `expo-gl` usa OpenGL ES, obsoleto en iOS: si Apple lo quita, la portada se queda en
+negro y habrá que pasar a Metal o Skia. La app aún entra por Entrenar. Detalle en
+`docs/bloques/12c-app-como-la-web.md`.

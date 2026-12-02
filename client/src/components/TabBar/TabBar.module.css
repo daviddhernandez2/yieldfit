@@ -16,8 +16,30 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
   z-index: 100;
-  /* Evita que se salga por los bordes en pantallas muy estrechas. */
-  max-width: calc(100vw - var(--space-md) * 2);
+  /* Del ancho de la pantalla menos 16 px por lado (como en la app), hasta 420 px. Los items son
+     iguales (flex: 1) para que la píldora mida lo mismo en todas las pestañas. */
+  width: min(calc(100vw - var(--space-md) * 2), 420px);
+  box-sizing: border-box;
+}
+
+/* La píldora verde de la activa, una sola que se desliza (12c). Mide lo que un item: el ancho sin
+   el relleno (2 × 6 px) ni los 4 huecos de 2 px, entre 5. --posicion es el índice de la activa. */
+.pildora {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 6px;
+  width: calc((100% - 12px - 8px) / 5);
+  border-radius: var(--radius-pill);
+  background-color: rgba(62, 248, 126, 0.12);
+  transform: translateX(calc(var(--posicion) * (100% + 2px)));
+  transition: transform var(--duration-overlay) var(--ease-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pildora {
+    transition: none;
+  }
 }
 
 /* En escritorio la barra desaparece, la navegación la asume el Sidebar. */
@@ -31,6 +53,8 @@
    todos los items ocupen el mismo espacio independientemente de la
    longitud del texto. */
 .item {
+  position: relative; /* por encima de la píldora */
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -41,7 +65,7 @@
   color: var(--color-text-muted);
   text-decoration: none;
   transition: var(--transition-base);
-  min-width: 60px;
+  min-width: 0;
 }
 
 .item svg {
@@ -55,9 +79,7 @@
   line-height: 1;
 }
 
-/* Item activo: pill verde translúcido. currentColor propaga el verde
-   tanto al texto como al icono. */
+/* Item activo: el verde en el icono y el nombre (currentColor); el fondo es la píldora, aparte. */
 .active {
   color: var(--color-accent);
-  background-color: rgba(62, 248, 126, 0.12);
 }

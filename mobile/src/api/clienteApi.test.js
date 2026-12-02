@@ -137,6 +137,32 @@ const usuario = { _id: 'u1', nombreCompleto: 'Prueba' };
   await api.cerrarSesion().catch(() => {});
   ok('cerrar sesión sin red: lo olvida igual', almacen.datos.has(CLAVE), false);
 }
+{
+  const almacen = almacenFalso();
+  const api = crearClienteApi({ fetch: async () => { throw new Error('no debe llamar al servidor'); }, almacen, urlBase: 'http://api' });
+  ok('sin token guardado: no hay sesión guardada', await api.haySesionGuardada(), false);
+  almacen.datos.set(CLAVE, 'R1');
+  ok('con token guardado: hay sesión guardada, sin preguntar al servidor', await api.haySesionGuardada(), true);
+}
+
+// --- Cambiar la contraseña (12c): guarda el token de renovación nuevo ---
+{
+  const almacen = almacenFalso();
+  almacen.datos.set(CLAVE, 'R1');
+  const s = servidorFalso({ '/auth/me/password': [[200, { token: 'A2', refreshToken: 'R2', user: usuario }]] });
+  const api = crearClienteApi({ fetch: s.fetch, almacen, urlBase: 'http://api' });
+  const r = await api.cambiarContrasena('vieja1234', 'nueva1234');
+  ok('cambiar contraseña: va en modo móvil y con las dos', [s.peticiones[0].headers['X-Cliente'], s.peticiones[0].cuerpo], ['movil', { actual: 'vieja1234', nueva: 'nueva1234' }]);
+  ok('…y guarda el token de renovación nuevo', [r.ok, almacen.datos.get(CLAVE)], [true, 'R2']);
+}
+{
+  const almacen = almacenFalso();
+  almacen.datos.set(CLAVE, 'R1');
+  const s = servidorFalso({ '/auth/me/password': [[403, { message: 'La contraseña actual no es correcta' }]] });
+  const api = crearClienteApi({ fetch: s.fetch, almacen, urlBase: 'http://api' });
+  const r = await api.cambiarContrasena('mal', 'nueva1234');
+  ok('contraseña actual mal: el mensaje del servidor y el token de siempre', [r, almacen.datos.get(CLAVE)], [{ ok: false, mensaje: 'La contraseña actual no es correcta' }, 'R1']);
+}
 
 console.log(fallos === 0 ? '\nTODO CORRECTO' : `\n${fallos} FALLOS`);
 if (fallos > 0) process.exitCode = 1;

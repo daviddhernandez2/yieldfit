@@ -1,3 +1,4 @@
+import Icono from '@/components/Icono/Icono.jsx';
 import styles from '@/components/DeleteButton/DeleteButton.module.css';
 
 // Botón de eliminación estándar de la app.
@@ -12,20 +13,7 @@ export default function DeleteButton({ children = 'Eliminar', onClick, disabled 
       onClick={onClick}
       disabled={disabled}
     >
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <circle cx="12" cy="12" r="10" />
-        <line x1="8" y1="12" x2="16" y2="12" />
-      </svg>
+      <Icono nombre="eliminar" tam={16} />
       <span>{children}</span>
     </button>
   );

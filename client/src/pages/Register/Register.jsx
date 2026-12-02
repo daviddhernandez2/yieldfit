@@ -7,7 +7,7 @@ import Input from '@/components/Input/Input.jsx';
 import RadioGroup from '@/components/RadioGroup/RadioGroup.jsx';
 import ConfirmDialog from '@/components/ConfirmDialog/ConfirmDialog.jsx';
 import { useAvisoSalir } from '@/hooks/useAvisoSalir.js';
-import { hayCambios } from '@/utils/cambios.js';
+import { hayCambios } from '@compartido/cambios.js';
 import styles from '@/pages/Register/Register.module.css';
 import { construirRegistro, FORMULARIO_REGISTRO_VACIO, OPCIONES_GENERO, obligatoriosRellenos, validarRegistro } from '@compartido/registro.js';
 

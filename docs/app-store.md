@@ -51,7 +51,7 @@ open ios/YieldFit.xcworkspace
 
 **Número de compilación:** cada subida necesita un `buildNumber` mayor en `mobile/app.config.js`
 (`ios.buildNumber`), aunque la versión (`version`, 1.0.0) no cambie. Subidas: 1 (no sirve, con la
-API de desarrollo dentro), 2.
+API de desarrollo dentro), 2 y 3 (bloque 12c: la app con todo lo que tiene la web).
 
 ## Ficha de la app (borrador)
 

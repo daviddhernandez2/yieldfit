@@ -1,0 +1,250 @@
+import { useEffect, useRef, useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { router, useLocalSearchParams } from 'expo-router';
+import { formatDuracion, formatKg } from '@compartido/formato.js';
+import { formatFechaSesion, pesoTotal, totalSeries } from '@compartido/historial.js';
+import { seMuestra, valorEsfuerzo } from '@compartido/esfuerzo.js';
+import { elegirPictograma } from '@compartido/trazosPictograma.js';
+import BotonEliminar from '@/componentes/BotonEliminar.jsx';
+import BotonIcono from '@/componentes/BotonIcono.jsx';
+import Boton from '@/componentes/Boton.jsx';
+import Esqueleto, { ZonaCarga } from '@/componentes/Esqueleto.jsx';
+import MarcaPR from '@/componentes/MarcaPR.jsx';
+import Miniatura from '@/componentes/Miniatura.jsx';
+import { preguntar } from '@/componentes/Dialogo.jsx';
+import { useHuecoBarra } from '@/componentes/BarraPestanas.jsx';
+import { api } from '@/api/sesion.js';
+import { useUsuario } from '@/datos/usuario.js';
+import { actualizarWidget } from '@/widget/index.js';
+import { tokens, fuente, fuenteMono } from '@/tema/index.js';
+import { FondoLuz, ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
+
+// Detalle de una sesión pasada (bloque 12c, paso 2): la página SessionDetail de la web. Solo lectura,
+// salvo borrarla. Los ejercicios llevan los datos de cuando se hizo (snapshots: nombre, pictograma,
+// grupo), así que si luego se renombra o se borra el ejercicio, aquí se ve lo que hiciste ese día.
+//   - Arriba: volver, nombre y fecha; debajo, duración, peso total y series.
+//   - Las notas, si las hay. Cada ejercicio con su Miniatura, la marca de récord y el 1RM que batió.
+//   - Series en tabla, con la columna de esfuerzo si alguna lo tiene y Perfil no dice "no mostrar".
+//   - Al final, "Eliminar sesión" (DeleteButton) con su ConfirmDialog. Tras borrarla, el widget se
+//     pone al día y se vuelve a la lista, que se pide de nuevo.
+export default function DetalleSesion() {
+  const { id } = useLocalSearchParams();
+  const usuario = useUsuario();
+  const modoEsfuerzo = usuario?.preferencias?.esfuerzo ?? 'no';
+  const hueco = useHuecoBarra();
+  const [sesion, setSesion] = useState(null);
+  const [error, setError] = useState('');
+  const [borrando, setBorrando] = useState(false);
+  const enviando = useRef(false); // un solo borrado aunque se toque dos veces
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const r = await api.pedir(`/sessions/${id}`);
+        if (r.status === 401) return router.replace('/login');
+        const datos = await r.json().catch(() => null);
+        if (!r.ok) throw new Error(datos?.message ?? 'No se pudo cargar la sesión.');
+        setSesion(datos.session);
+      } catch (e) {
+        setError(e.message || 'No se pudo cargar la sesión.');
+      }
+    })();
+  }, [id]);
+
+  const volver = () => (router.canGoBack() ? router.back() : router.replace('/historial'));
+
+  const eliminar = async () => {
+    const fecha = formatFechaSesion(sesion.fecha, { mesLargo: true });
+    const ok = await preguntar({
+      titulo: '¿Eliminar esta sesión?',
+      mensaje: `"${sesion.nombre}" del ${fecha} se eliminará permanentemente.`,
+      botones: [
+        { texto: 'Cancelar', variante: 'outline', valor: false },
+        { texto: 'Eliminar', variante: 'danger', valor: true },
+      ],
+    });
+    if (!ok || enviando.current) return;
+    enviando.current = true;
+    setBorrando(true);
+    try {
+      const r = await api.pedir(`/sessions/${id}`, { method: 'DELETE' });
+      if (!r.ok) {
+        const datos = await r.json().catch(() => null);
+        throw new Error(datos?.message ?? 'Error al eliminar la sesión.');
+      }
+      actualizarWidget(api);
+      router.dismissTo({ pathname: '/historial', params: { actualizado: String(Date.now()) } });
+    } catch (e) {
+      setError(e.message || 'Error al eliminar la sesión.');
+      enviando.current = false;
+      setBorrando(false);
+    }
+  };
+
+  return (
+    <SafeAreaView style={estilos.pantalla} edges={['top', 'left', 'right']}>
+      {/* El fondo de luz detrás del cristal (paso 10). */}
+      <FondoLuz />
+      {/* Volver delante y, a su lado, el nombre y la fecha (como la web). */}
+      <View style={estilos.cabecera}>
+        <BotonIcono icono="atras" etiqueta="Volver al historial" onPress={volver} />
+        <View style={estilos.cabeceraTexto}>
+          {sesion ? (
+            <>
+              <Text style={estilos.titulo} accessibilityRole="header">{sesion.nombre}</Text>
+              <Text style={estilos.subtitulo}>{formatFechaSesion(sesion.fecha, { mesLargo: true })}</Text>
+            </>
+          ) : null}
+        </View>
+      </View>
+
+      {error && !sesion ? (
+        <Text style={estilos.error} accessibilityRole="alert">{error}</Text>
+      ) : !sesion ? (
+        <ZonaCarga etiqueta="Cargando la sesión" estilo={estilos.contenido}>
+          <View style={estilos.cifras}>
+            {[0, 1, 2].map((i) => (
+              <View key={i} style={estilos.cifra}>
+                <ContornoCristal radio={tokens.radio.md} />
+                <Esqueleto ancho="60%" alto={12} />
+                <Esqueleto ancho="70%" alto={20} />
+              </View>
+            ))}
+          </View>
+          <Esqueleto forma="bloque" alto={180} />
+          <Esqueleto forma="bloque" alto={180} />
+        </ZonaCarga>
+      ) : (
+        <ScrollView contentContainerStyle={[estilos.contenido, { paddingBottom: hueco }]}>
+          <View style={estilos.cifras}>
+            <Cifra etiqueta="Duración" valor={formatDuracion(sesion.duracionSegundos)} />
+            <Cifra etiqueta="Peso total" valor={pesoTotal(sesion).toLocaleString('es-ES')} unidad="kg" />
+            <Cifra etiqueta="Series" valor={String(totalSeries(sesion))} />
+          </View>
+
+          {sesion.notas ? (
+            <View style={estilos.notas}>
+              <Text style={estilos.etiqueta} accessibilityRole="header">Notas</Text>
+              <Text style={estilos.notasTexto}>{sesion.notas}</Text>
+              <ContornoCristal radio={tokens.radio.lg} />
+            </View>
+          ) : null}
+
+          {sesion.ejercicios.map((ej) => (
+            <View key={ej._id} style={estilos.ejercicio}>
+              <View style={estilos.ejercicioCabecera}>
+                {/* La Miniatura del snapshot; las sesiones anteriores al bloque 10 salen vacías. */}
+                <Miniatura id={elegirPictograma({ presetId: ej.presetIdSnapshot, grupoMuscular: ej.grupoMuscularSnapshot })} tam={32} />
+                <Text style={estilos.ejercicioNombre}>{ej.nombreSnapshot}</Text>
+                {ej.esPR ? <MarcaPR /> : null}
+              </View>
+              {ej.esPR ? (
+                <Text style={estilos.record}>
+                  Nuevo récord · 1RM estimado{' '}
+                  <Text style={estilos.recordCifra}>
+                    {ej.prAnterior != null ? `${formatKg(ej.prAnterior)} → ` : ''}
+                    {formatKg(ej.mejor1RM)} kg
+                  </Text>
+                </Text>
+              ) : null}
+              <TablaSeries sets={ej.sets} modoEsfuerzo={modoEsfuerzo} />
+              <ContornoCristal radio={tokens.radio.lg} />
+            </View>
+          ))}
+
+          {error ? <Text style={estilos.error} accessibilityRole="alert">{error}</Text> : null}
+
+          {/* La acción destructiva, discreta y al final. */}
+          <View style={estilos.eliminar}>
+            {borrando ? <Boton variante="ghost" tam="sm" texto="Eliminando..." desactivado /> : <BotonEliminar texto="Eliminar sesión" onPress={eliminar} />}
+          </View>
+        </ScrollView>
+      )}
+    </SafeAreaView>
+  );
+}
+
+function Cifra({ etiqueta, valor, unidad }) {
+  return (
+    <View style={estilos.cifra} accessible accessibilityLabel={`${etiqueta}: ${valor}${unidad ? ` ${unidad}` : ''}`}>
+      <ContornoCristal radio={tokens.radio.md} />
+      <Text style={estilos.etiqueta}>{etiqueta}</Text>
+      <Text style={estilos.valor} numberOfLines={1}>
+        {valor}
+        {unidad ? <Text style={estilos.unidad}> {unidad}</Text> : null}
+      </Text>
+    </View>
+  );
+}
+
+// Las series de un ejercicio, con una columna más para el esfuerzo solo si alguna serie lo tiene y
+// la preferencia no es "no mostrar"; "—" en las que no lo tienen (como en la web).
+function TablaSeries({ sets, modoEsfuerzo }) {
+  const conEsfuerzo = seMuestra(modoEsfuerzo) && sets.some((s) => s.rpe != null);
+  return (
+    <View style={estilos.tabla}>
+      <View style={[estilos.filaTabla, estilos.cabeceraTabla]}>
+        <Text style={[estilos.colSerie, estilos.textoCabecera]}>Serie</Text>
+        <Text style={[estilos.col, estilos.textoCabecera]}>Peso (kg)</Text>
+        <Text style={[estilos.col, estilos.textoCabecera]}>Reps</Text>
+        {conEsfuerzo ? <Text style={[estilos.col, estilos.textoCabecera]}>{modoEsfuerzo.toUpperCase()}</Text> : null}
+      </View>
+      {sets.map((set) => (
+        <View key={set._id} style={estilos.filaTabla}>
+          <Text style={[estilos.colSerie, estilos.numSerie]}>{set.numeroSerie}</Text>
+          <Text style={[estilos.col, estilos.valorSerie]}>{set.peso}</Text>
+          <Text style={[estilos.col, estilos.valorSerie]}>{set.reps}</Text>
+          {conEsfuerzo ? (
+            set.rpe != null ? (
+              <Text style={[estilos.col, estilos.valorSerie]}>{valorEsfuerzo(set.rpe, modoEsfuerzo)}</Text>
+            ) : (
+              <Text style={[estilos.col, estilos.sinEsfuerzo]} accessibilityLabel="Sin esfuerzo">—</Text>
+            )
+          ) : null}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+const estilos = StyleSheet.create({
+  pantalla: { flex: 1, backgroundColor: tokens.color.bg },
+  cabecera: { flexDirection: 'row', alignItems: 'flex-start', gap: tokens.espacio.md, paddingHorizontal: tokens.espacio.md, paddingVertical: tokens.espacio.md },
+  cabeceraTexto: { flex: 1, minWidth: 0 },
+  titulo: { ...fuente(tokens.peso.bold), fontSize: tokens.letra['2xl'], letterSpacing: -0.4, color: tokens.color.text },
+  subtitulo: { ...fuente(), marginTop: tokens.espacio.xs, fontSize: tokens.letra.sm, color: tokens.color.textMuted },
+  contenido: { paddingHorizontal: tokens.espacio.md, gap: tokens.espacio.lg },
+  cifras: { flexDirection: 'row', gap: tokens.espacio.sm },
+  cifra: {
+    flex: 1,
+    minWidth: 0,
+    alignItems: 'center',
+    gap: tokens.espacio.xs,
+    paddingVertical: tokens.espacio.md,
+    paddingHorizontal: tokens.espacio.sm,
+    borderRadius: tokens.radio.md,
+    ...estiloCristal(),
+  },
+  etiqueta: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
+  valor: { ...fuente(tokens.peso.bold), fontSize: tokens.letra.lg, fontVariant: ['tabular-nums'], color: tokens.color.accent },
+  unidad: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.sm },
+  notas: { gap: tokens.espacio.xs, padding: tokens.espacio.md, borderRadius: tokens.radio.lg, ...estiloCristal() },
+  notasTexto: { ...fuente(), fontSize: tokens.letra.base, lineHeight: tokens.letra.base * 1.5, color: tokens.color.text },
+  ejercicio: { gap: tokens.espacio.md, padding: tokens.espacio.md, borderRadius: tokens.radio.lg, ...estiloCristal() },
+  ejercicioCabecera: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.sm },
+  ejercicioNombre: { ...fuente(tokens.peso.medium), flexShrink: 1, fontSize: tokens.letra.lg, color: tokens.color.text },
+  record: { ...fuente(), marginTop: -tokens.espacio.sm, fontSize: tokens.letra.sm, color: tokens.color.textMuted },
+  recordCifra: { ...fuenteMono, color: tokens.color.accent },
+  tabla: { gap: tokens.espacio.xs },
+  filaTabla: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.sm, padding: tokens.espacio.sm },
+  cabeceraTabla: { borderBottomWidth: 1, borderBottomColor: tokens.color.border },
+  colSerie: { width: 60 },
+  col: { flex: 1, minWidth: 0 },
+  textoCabecera: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
+  numSerie: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.base, color: tokens.color.textMuted },
+  valorSerie: { ...fuente(), fontSize: tokens.letra.base, fontVariant: ['tabular-nums'], color: tokens.color.text },
+  sinEsfuerzo: { ...fuente(), fontSize: tokens.letra.base, color: tokens.color.textMuted },
+  eliminar: { alignItems: 'flex-end' },
+  error: { ...fuente(), padding: tokens.espacio.md, fontSize: tokens.letra.sm, color: tokens.color.error },
+});

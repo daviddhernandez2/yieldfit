@@ -18,10 +18,11 @@ para no renumerar (DECISIONS y el código citan los números):
 3. **12a — Prueba de viabilidad de la app móvil** con React Native y Expo
    ([página](bloques/12a-app-movil.md), [0058](../DECISIONS.md)).
 4. **12 — App móvil** (iOS primero; Android en el 12b).
-5. **12b — App móvil en Android**: marca cuándo puede salir en Google Play (12 probadores durante
+5. **12c — La app con todo lo que tiene la web** ([página](bloques/12c-app-como-la-web.md)).
+6. **12b — App móvil en Android**: marca cuándo puede salir en Google Play (12 probadores durante
    14 días antes de publicar).
-6. **6b — Cardio** en la sesión activa (análisis en la deuda técnica, abajo).
-7. **4c — Editar sesiones.**
+7. **6b — Cardio** en la sesión activa (análisis en la deuda técnica, abajo).
+8. **4c — Editar sesiones.**
 
 Sin fecha: **7 — Exportar CSV** (aplazado) y **10b — Pictogramas animados** (fase 2 del 10).
 
@@ -164,6 +165,9 @@ Sin fecha: **7 — Exportar CSV** (aplazado) y **10b — Pictogramas animados** 
       sesión, empezar una rutina, sesión activa con el descanso animado con el móvil bloqueado (Live
       Activity) y un widget; refresh token en almacenamiento seguro (Keychain). El cardio, bloqueado como en la web hasta el 6b,
       con la sesión activa pensada para añadirlo. El resto, en la web de momento.
+- **12c — La app con todo lo que tiene la web** ([página](bloques/12c-app-como-la-web.md)):
+      historial, Dashboard, gráficas y grupos, editar rutinas y ejercicios, perfil, la intro y el
+      aviso "despertando". Solo en la web: `/developer` e importar de Strong.
 - **12b — App móvil en Android** (aplazado desde el 12a por decisión de David, 2026-11-30: no tiene
       Android físico y el iPhone va primero). Incluye:
       - **Dónde probar:** emulador de Android Studio o un móvil Android físico (a decidir al empezar).
@@ -201,6 +205,10 @@ Sin fecha: **7 — Exportar CSV** (aplazado) y **10b — Pictogramas animados** 
 No se arregla sin pedirlo, pero se tiene en cuenta y se avisa si un bloque la toca:
 
 - `window.__yieldfitReplayIntro` se asigna durante el render de `App.jsx` (efecto secundario en render).
+- **Pictogramas de ejercicio apagados** (2026-12-02, decisión de David): ni las figuras del bloque 10 ni
+  los dibujos de Workout Guide (tarjeta PictogramaGuia, descartada) le convencen. Mientras,
+  `PICTOGRAMAS_ACTIVOS = false` en `compartido/pictogramas.js`: la pesa en todas las Miniaturas, sin
+  vista ampliada ni selector de icono de rutina. Los datos siguen (el servidor valida con ellos).
 - **Cardio en la sesión activa:** solo tiene campos de peso y reps, así que hoy no se puede
   registrar tiempo y distancia desde la app (los ejercicios `tiempo_distancia` se guardan con
   peso y reps a 0). El seed sí crea sesiones de cardio porque escribe directamente en la base.

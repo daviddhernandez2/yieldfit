@@ -8,7 +8,7 @@ import Button from "@/components/Button/Button.jsx";
 import DeleteButton from "@/components/DeleteButton/DeleteButton.jsx";
 import ConfirmDialog from "@/components/ConfirmDialog/ConfirmDialog.jsx";
 import { useAvisoSalir } from "@/hooks/useAvisoSalir.js";
-import { hayCambios } from "@/utils/cambios.js";
+import { hayCambios } from "@compartido/cambios.js";
 import ExercisePicker from "@/components/ExercisePicker/ExercisePicker.jsx";
 import useOpcionesEjercicio from "@/hooks/useOpcionesEjercicio.js";
 import { contar } from "@compartido/sesionActiva.js";

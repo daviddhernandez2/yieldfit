@@ -7,8 +7,8 @@ import MenuOpciones from '@/components/MenuOpciones/MenuOpciones.jsx';
 import MarcoWidget from '@/pages/Dashboard/widgets/MarcoWidget.jsx';
 import Cargando from '@/pages/Dashboard/widgets/Cargando.jsx';
 import Variacion from '@/pages/Dashboard/widgets/Variacion.jsx';
-import { desdeDeRango } from '@/utils/grupos.js';
-import { filasParaAlto } from '@/utils/reticula.js';
+import { desdeDeRango } from '@compartido/rangos.js';
+import { filasParaAlto } from '@compartido/reticula.js';
 import styles from '@/pages/Dashboard/widgets/Widget.module.css';
 
 // Ejercicios que se ven sin desplegar: los que caben en un G bajo la gráfica.

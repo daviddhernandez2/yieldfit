@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { paradasDegradado } from '@/tema/degradado.js';
+import { paradasDegradado, propsParada } from '@/tema/degradado.js';
 import { tokens, fuente } from '@/tema/index.js';
 
 // Botón (bloque 12): la tarjeta Button del design system en React Native, como
@@ -20,6 +20,7 @@ import { tokens, fuente } from '@/tema/index.js';
 // React Native no pinta degradados en un borde: el del primario se dibuja con react-native-svg
 // (ya en la app por los pictogramas), un rectángulo con el trazo en degradado detrás del texto.
 const ALTO = { sm: 36, md: 48, lg: 52 };
+const COLOR_TEXTO = { primary: tokens.color.onAction, outline: tokens.color.accent, danger: tokens.color.onDanger, ghost: tokens.color.textMuted };
 
 // El rectángulo se dibuja con el tamaño medido del botón (ancho y alto): el trazo de 1 px va medio
 // píxel hacia dentro para que no se corte en el borde.
@@ -31,7 +32,7 @@ const Degradado = ({ id, css, ancho, alto, relleno = false }) => {
       <Defs>
         <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
           {paradas.map((p) => (
-            <Stop key={p.offset} offset={p.offset} stopColor={p.color} />
+            <Stop key={p.offset} offset={p.offset} {...propsParada(p.color)} />
           ))}
         </LinearGradient>
       </Defs>
@@ -45,7 +46,9 @@ const Degradado = ({ id, css, ancho, alto, relleno = false }) => {
 };
 
 // `estilo`: solo para colocarlo (p. ej. flexGrow en una fila de botones), nunca para cambiar su aspecto.
-export default function Boton({ texto, onPress, variante = 'primary', tam = 'md', desactivado = false, anchoCompleto = false, etiqueta, estilo }) {
+// `delante(color)`: un dibujo pequeño antes del texto, del color del texto (p. ej. el ▶ de Empezar,
+// como el IconPlay de la web).
+export default function Boton({ texto, onPress, variante = 'primary', tam = 'md', desactivado = false, anchoCompleto = false, etiqueta, estilo, delante }) {
   const [pulsado, setPulsado] = useState(false);
   const [medida, setMedida] = useState({ ancho: 0, alto: 0 });
   const primario = variante === 'primary';
@@ -78,6 +81,7 @@ export default function Boton({ texto, onPress, variante = 'primary', tam = 'md'
           <Degradado id="borde-primario" css={pulsado ? tokens.color.actionBorderHover : tokens.color.actionBorder} {...medida} />
         </View>
       ) : null}
+      {delante ? delante(primario && pulsado ? tokens.color.onActionHover : COLOR_TEXTO[variante]) : null}
       <Text
         style={[
           estilos.texto,
@@ -95,6 +99,8 @@ export default function Boton({ texto, onPress, variante = 'primary', tam = 'md'
 
 const estilos = StyleSheet.create({
   boton: {
+    flexDirection: 'row',
+    gap: tokens.espacio.xs,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: tokens.espacio.lg,

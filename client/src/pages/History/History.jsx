@@ -3,48 +3,17 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { listSessions } from '@/api/sessions.js';
 import Button from '@/components/Button/Button.jsx';
 import Calendario from '@/components/Calendario/Calendario.jsx';
+import Icono from '@/components/Icono/Icono.jsx';
 import { formatDuracion } from '@compartido/formato.js';
 import Esqueleto, { ZonaCarga } from '@/components/Esqueleto/Esqueleto.jsx';
 import MarcaPR from '@/components/MarcaPR/MarcaPR.jsx';
 import AvisoRecords from '@/components/AvisoRecords/AvisoRecords.jsx';
 import { listarNombres, recordsDeSesion } from '@compartido/records.js';
+import { formatFechaSesion, pesoTotal } from '@compartido/historial.js';
 import styles from '@/pages/History/History.module.css';
 
-// Formatea fecha + hora en el estilo del historial.
-const formatFecha = (fecha) => {
-  const d = new Date(fecha);
-  const fechaStr = d.toLocaleDateString('es-ES', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
-  const horaStr = d.toLocaleTimeString('es-ES', {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-  return `${fechaStr} · ${horaStr}`;
-};
-
-// Suma total de peso × reps de todas las series de la sesión.
-const calcularPesoTotal = (sesion) => {
-  let total = 0;
-  for (const ej of sesion.ejercicios) {
-    for (const set of ej.sets) {
-      total += (set.peso || 0) * (set.reps || 0);
-    }
-  }
-  return total;
-};
-
-// Icono "upload" para el botón de importar (bloque 7b), el mismo trazo que el de exportar.
-const IconUpload = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-    <polyline points="17 8 12 3 7 8" />
-    <line x1="12" y1="3" x2="12" y2="15" />
-  </svg>
-);
+// Importar: el icono "importar" de compartido/iconos.js (lo usa también la cabecera de la app).
+const IconUpload = () => <Icono nombre="importar" tam={16} />;
 
 // Icono "download" para el botón de exportar. Placeholder en MVP.
 const IconDownload = () => (
@@ -52,18 +21,6 @@ const IconDownload = () => (
     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
     <polyline points="7 10 12 15 17 10" />
     <line x1="12" y1="15" x2="12" y2="3" />
-  </svg>
-);
-
-// Sesión con notas (bloque 11d): una hoja con líneas, de trazo 1.5 como los iconos del tema
-// Premium. role="img" con etiqueta: el lector de pantalla dice "Con notas".
-const IconNota = () => (
-  <svg className={styles.iconoNota} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="Con notas">
-    <title>Con notas</title>
-    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
-    <polyline points="14 3 14 8 19 8" />
-    <line x1="9" y1="13" x2="15" y2="13" />
-    <line x1="9" y1="17" x2="13" y2="17" />
   </svg>
 );
 
@@ -208,16 +165,21 @@ export default function History() {
                 <span className={styles.cardTitulo}>
                   <span className={styles.cardName}>{sesion.nombre}</span>
                   {records.length > 0 && <MarcaPR />}
-                  {sesion.notas && <IconNota />}
+                  {sesion.notas && (
+                    // El icono es decorativo (Icono); el texto lo da el span: "Con notas".
+                    <span className={styles.iconoNota} role="img" aria-label="Con notas" title="Con notas">
+                      <Icono nombre="nota" tam={14} />
+                    </span>
+                  )}
                 </span>
-                <span className={styles.cardDate}>{formatFecha(sesion.fecha)}</span>
+                <span className={styles.cardDate}>{formatFechaSesion(sesion.fecha)}</span>
               </div>
               <div className={styles.cardStats}>
                 <span className={styles.stat}>
                   {formatDuracion(sesion.duracionSegundos)}
                 </span>
                 <span className={styles.stat}>
-                  {calcularPesoTotal(sesion).toLocaleString('es-ES')} kg
+                  {pesoTotal(sesion).toLocaleString('es-ES')} kg
                 </span>
               </div>
               <span className={styles.chevron}>

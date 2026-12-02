@@ -123,7 +123,8 @@ npm run lint     # oxlint
 ```
 compartido/     # código común a web, API y app móvil, con sus pruebas (bloques 10 y 12): pictogramas,
                 # iconos, tokens, sesionActiva.js (empezar, reducer, resumen, envío), formato,
-                # esfuerzo, unaRM (Epley), records, opciones, registro y actividad (racha). ESM propio
+                # esfuerzo, unaRM (Epley), records, opciones, registro, actividad (racha), navegacion,
+                # marca (intro) y despertar (aviso de arranque en frío). ESM propio
                 # y alias @compartido en Vite y Metro. Si la web y la app hacen lo mismo, va aquí.
                 # Render solo despliega si cambia server/** o compartido/** (docs/operaciones.md)
 mobile/         # app iOS con Expo (bloque 12; docs/bloques/12-app-movil.md): app/ (pantallas, Expo
@@ -135,7 +136,7 @@ client/src/
   pages/        # una carpeta por vista; todas cargadas con lazy() en App.jsx
   context/      # AuthContext
   hooks/        # useAuth, useActiveSession, useStartSession, useInView, useVistaAmpliada (10)
-  utils/        # activeSession.js (localStorage; lo demás de la sesión, en compartido/), wakingUp.js, borradoEjercicio.js, importar.js (7b)
+  utils/        # activeSession.js (localStorage; lo demás de la sesión, en compartido/), importar.js (7b)
   styles/       # variables.css — tokens de diseño
 server/
   models/       # User, Exercise, Workout, Session, Chart, Dashboard, EmparejamientoImport (7b)

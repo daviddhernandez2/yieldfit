@@ -105,6 +105,16 @@ const SERIE = { segundos: 90, rutina: 'Empuje', siguiente: 'Press banca, serie 2
   ok('volver cuando ya terminó: cierra la Live Activity y lo olvida', [await m.descanso.alVolver(), m.actividades.size, await m.descanso.actual()], [null, 0, null]);
   ok('sin descanso en curso: no hace nada', await m.descanso.alVolver(), null);
 }
+{
+  // Salir de la sesión y volver a entrar: el descanso recuerda la serie que lo empezó (12c, paso 10).
+  const m = mundo({ permiso: 'concedido' });
+  await m.descanso.empezar({ ...SERIE, serieId: 'serie-7' });
+  m.reloj += 10_000;
+  const d = await m.descanso.alVolver();
+  ok('al volver: la serie del descanso, con su inicio y su fin', [d?.serieId, d?.inicio, d?.fin], ['serie-7', 1_000_000, 1_090_000]);
+  await m.descanso.empezar(SERIE);
+  ok('sin serieId (una versión anterior): null, y la pastilla no se enciende', (await m.descanso.actual())?.serieId, null);
+}
 
 // --- La Live Activity falla al empezar (lo que pasó en el iPhone, 2026-11-30) ---
 {

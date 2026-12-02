@@ -7,6 +7,7 @@ import { useFonts, Geist_400Regular, Geist_500Medium, Geist_600SemiBold } from '
 import { GeistMono_400Regular } from '@expo-google-fonts/geist-mono';
 import { configApi } from '@/api/config.js';
 import { DialogoHost } from '@/componentes/Dialogo.jsx';
+import AvisoDespertando from '@/componentes/AvisoDespertando.jsx';
 import { tokens, fuente } from '@/tema/index.js';
 
 // Raíz de la app (bloque 12a). Con Expo Router, cada archivo de app/ es una pantalla y este
@@ -43,6 +44,8 @@ export default function Raiz() {
         {/* La vista ampliada del pictograma, encima de la sesión con su fondo oscurecido. */}
         <Stack.Screen name="pictograma" options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
       </Stack>
+      {/* "Despertando el servidor" (12c): sale en cualquier pantalla si una petición tarda. */}
+      <AvisoDespertando />
       {/* Los diálogos de confirmación (design system), encima de cualquier pantalla. */}
       <DialogoHost />
     </>

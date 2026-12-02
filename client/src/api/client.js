@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { vigilarPeticion } from '@/utils/wakingUp.js';
+import { vigilarPeticion } from '@compartido/despertar.js';
 
 // Instancia de axios configurada para el backend de Yield Fit.
 // VITE_API_URL viene de client/.env en local y de las variables de Vercel en producción

@@ -62,6 +62,18 @@ export const crearClienteApi = ({ fetch, almacen, urlBase }) => {
     return renovando;
   };
 
+  // Petición autenticada. Si da 401 (el token de acceso caducó), renueva una vez y repite.
+  const pedir = async (ruta, opciones = {}) => {
+    const intentar = () =>
+      fetch(`${urlBase}${ruta}`, {
+        ...opciones,
+        headers: { 'Content-Type': 'application/json', ...opciones.headers, ...(tokenAcceso && { Authorization: `Bearer ${tokenAcceso}` }) },
+      });
+    let r = await intentar();
+    if (r.status === 401 && (await renovar())) r = await intentar();
+    return r;
+  };
+
   return {
     // { ok, user } o { ok: false, mensaje } con el texto del servidor (credenciales, 429…).
     iniciarSesion: async (email, password) => {
@@ -85,6 +97,11 @@ export const crearClienteApi = ({ fetch, almacen, urlBase }) => {
     // Al abrir la app: si hay token de renovación guardado, entra sin pedir la contraseña.
     restaurarSesion: renovar,
 
+    // ¿Hay una sesión guardada en este móvil? Solo mira el almacén, sin preguntar al servidor (puede
+    // haber caducado). Para decidir al instante si va la intro, como haySesionGuardada en la web
+    // (bloque 12c).
+    haySesionGuardada: async () => Boolean(await almacen.leer(CLAVE_RENOVACION)),
+
     // Tras borrar la cuenta (bloque 12): el servidor ya no tiene la sesión, así que solo se olvida
     // aquí (cerrarSesion intentaría revocar un token que ya no existe).
     olvidarSesion,
@@ -100,16 +117,17 @@ export const crearClienteApi = ({ fetch, almacen, urlBase }) => {
       }
     },
 
-    // Petición autenticada. Si da 401 (el token de acceso caducó), renueva una vez y repite.
-    pedir: async (ruta, opciones = {}) => {
-      const intentar = () =>
-        fetch(`${urlBase}${ruta}`, {
-          ...opciones,
-          headers: { 'Content-Type': 'application/json', ...opciones.headers, ...(tokenAcceso && { Authorization: `Bearer ${tokenAcceso}` }) },
-        });
-      let r = await intentar();
-      if (r.status === 401 && (await renovar())) r = await intentar();
-      return r;
+    pedir,
+
+    // Cambiar la contraseña (bloque 12c, como Perfil en la web). El servidor cierra las sesiones de
+    // los demás dispositivos y a este le da una nueva: en modo móvil, el token de renovación nuevo
+    // llega en el cuerpo y hay que guardarlo (el viejo ya no vale). { ok } o { ok: false, mensaje }.
+    cambiarContrasena: async (actual, nueva) => {
+      const r = await pedir('/auth/me/password', { method: 'PUT', headers: CABECERAS_MOVIL, body: JSON.stringify({ actual, nueva }) });
+      const datos = await r.json().catch(() => null);
+      if (r.status !== 200) return { ok: false, mensaje: datos?.message ?? 'No se ha podido cambiar la contraseña. Inténtalo de nuevo.' };
+      await guardarSesion(datos);
+      return { ok: true, user: datos.user };
     },
   };
 };

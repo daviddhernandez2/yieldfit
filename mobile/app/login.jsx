@@ -99,6 +99,10 @@ export default function Login() {
             autoComplete="current-password"
             textContentType="password"
           />
+          {/* Como en la web: el enlace a recuperar la contraseña, pequeño y a la derecha. */}
+          <Pressable onPress={() => router.push('/recuperar')} accessibilityRole="link" hitSlop={8} style={estilos.olvido}>
+            <Text style={estilos.olvidoTexto}>¿Olvidaste tu contraseña?</Text>
+          </Pressable>
           {error ? <Text style={estilos.error} accessibilityRole="alert">{error}</Text> : null}
           <Boton texto={entrando ? 'Entrando…' : 'Entrar'} onPress={entrar} desactivado={entrando || !email || !password} anchoCompleto />
           <Pressable onPress={() => router.push('/registro')} accessibilityRole="link" style={estilos.enlace} hitSlop={8}>
@@ -123,6 +127,8 @@ const estilos = StyleSheet.create({
   titulo: { ...fuente(tokens.peso.bold), fontSize: tokens.letra['2xl'], letterSpacing: -0.4, color: tokens.color.text },
   subtitulo: { ...fuente(), fontSize: tokens.letra.base, color: tokens.color.textMuted },
   formulario: { gap: tokens.espacio.md, marginTop: tokens.espacio.lg },
+  olvido: { alignSelf: 'flex-end', marginTop: -tokens.espacio.sm },
+  olvidoTexto: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
   error: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.error },
   enlace: { minHeight: 48, justifyContent: 'center', alignItems: 'center' },
   enlaceTexto: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.textMuted },

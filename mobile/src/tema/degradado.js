@@ -61,8 +61,30 @@ export const leerDegradado = (css) => {
   const dentro = /^linear-gradient\(\s*(-?\d*\.?\d+)deg\s*,(.*)\)$/.exec(String(css).trim());
   if (!dentro) return null;
   const colores = trozos(dentro[2]).map(parada);
-  if (colores.length === 1) return { ...direccion(parseFloat(dentro[1])), paradas: [{ offset: 0, color: colores[0].color }] };
-  return { ...direccion(parseFloat(dentro[1])), paradas: repartir(colores) };
+  const grados = parseFloat(dentro[1]);
+  if (colores.length === 1) return { ...direccion(grados), grados, paradas: [{ offset: 0, color: colores[0].color }] };
+  return { ...direccion(grados), grados, paradas: repartir(colores) };
+};
+
+// La línea del degradado en píxeles, como la calcula el navegador para una caja de ancho × alto: pasa
+// por el centro con el ángulo de verdad y mide lo justo para que las esquinas queden en 0 y 1. En una
+// tarjeta ancha, estirar el degradado a la caja (x1…y2 de 0 a 1) lo dejaría casi horizontal.
+export const lineaEnPixeles = (grados, ancho, alto) => {
+  const rad = (grados * Math.PI) / 180;
+  const vx = Math.sin(rad);
+  const vy = -Math.cos(rad);
+  const medio = (Math.abs(ancho * vx) + Math.abs(alto * vy)) / 2;
+  const r = (n) => Math.round(n * 100) / 100 + 0;
+  return { x1: r(ancho / 2 - vx * medio), y1: r(alto / 2 - vy * medio), x2: r(ancho / 2 + vx * medio), y2: r(alto / 2 + vy * medio) };
+};
+
+// react-native-svg no respeta la transparencia de un rgba(…) en una parada (<Stop stopColor>): la
+// pinta opaca. Hay que darle el color sin alfa y la transparencia aparte, en stopOpacity.
+// "rgba(62, 248, 126, 0.4)" → { stopColor: 'rgb(62, 248, 126)', stopOpacity: 0.4 }.
+export const propsParada = (color) => {
+  const m = /^rgba\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*\)$/.exec(String(color).trim());
+  if (!m) return { stopColor: color, stopOpacity: 1 };
+  return { stopColor: `rgb(${m[1]}, ${m[2]}, ${m[3]})`, stopOpacity: parseFloat(m[4]) };
 };
 
 // Solo las paradas (lo que usa el botón primario, que va de arriba abajo).

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { paradasDegradado } from '@/tema/degradado.js';
+import { paradasDegradado, propsParada } from '@/tema/degradado.js';
 import { tokens, fuente } from '@/tema/index.js';
 
 // Botón (bloque 12): la tarjeta Button del design system en React Native, como
@@ -32,7 +32,7 @@ const Degradado = ({ id, css, ancho, alto, relleno = false }) => {
       <Defs>
         <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
           {paradas.map((p) => (
-            <Stop key={p.offset} offset={p.offset} stopColor={p.color} />
+            <Stop key={p.offset} offset={p.offset} {...propsParada(p.color)} />
           ))}
         </LinearGradient>
       </Defs>

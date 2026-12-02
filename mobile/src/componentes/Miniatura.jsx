@@ -22,7 +22,9 @@ import { tokens } from '@/tema/index.js';
 //
 // Props: id (o null → vacía), tam (32, 40, 48 o 'ampliada'), etiqueta (lector de pantalla; sin
 // ella es decorativa) y fondo (por defecto surface-2; dentro de un diálogo, surface-1).
-export default function Miniatura({ id, tam = 40, etiqueta, fondo = tokens.color.surface2 }) {
+// discontinua: borde discontinuo y sin fondo, solo en la opción "Sin icono" del selector de icono
+// (ahí significa "nada elegido"), como en la web.
+export default function Miniatura({ id, tam = 40, etiqueta, fondo = tokens.color.surface2, discontinua = false }) {
   const { width } = useWindowDimensions();
   const lado = tam === 'ampliada' ? Math.min(280, width - 4 * tokens.espacio.md) : tam;
   const t = id ? trazosDe(id) : null;
@@ -31,7 +33,7 @@ export default function Miniatura({ id, tam = 40, etiqueta, fondo = tokens.color
     : { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' };
 
   return (
-    <View style={[estilos.marco, { width: lado, height: lado, backgroundColor: fondo }]} {...accesible}>
+    <View style={[estilos.marco, { width: lado, height: lado, backgroundColor: discontinua ? 'transparent' : fondo }, discontinua && estilos.discontinua]} {...accesible}>
       {t ? (
         <Svg width={lado * 0.9} height={lado * 0.9} viewBox="0 0 120 120" fill="none" strokeLinecap="round" strokeLinejoin="round">
           {t.equipo ? <Path d={t.equipo} stroke={tokens.color.pictogramaEquipo} strokeWidth={3} /> : null}
@@ -56,4 +58,5 @@ export default function Miniatura({ id, tam = 40, etiqueta, fondo = tokens.color
 
 const estilos = StyleSheet.create({
   marco: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderRadius: tokens.radio.sm },
+  discontinua: { borderWidth: 1, borderStyle: 'dashed', borderColor: tokens.color.borderStrong },
 });

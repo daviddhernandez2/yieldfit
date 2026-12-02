@@ -16,14 +16,36 @@ import { tokens, fuente } from '@/tema/index.js';
 // Props: ejercicios (el catálogo), opciones (las del servidor), excluidos (Set de ids que no salen),
 // elegidos (Set de ids marcados), onTocar(ejercicio), multiple (casillas en vez de una opción),
 // vacio (texto si no hay ninguno), encabezado y pie (lo que va antes y después de la lista, dentro
-// de su desplazamiento: p. ej. el nombre de un grupo y "Eliminar grupo").
-export default function BuscadorEjercicios({ ejercicios, opciones, excluidos, elegidos, onTocar, multiple = false, vacio = 'Ningún ejercicio coincide.', encabezado = null, pie = null }) {
+// de su desplazamiento: p. ej. el nombre de un grupo y "Eliminar grupo"), enLinea (sin lista propia
+// que se desplace: para ir dentro de la ScrollView de un formulario largo, como el de rutina).
+export default function BuscadorEjercicios({ ejercicios, opciones, excluidos, elegidos, onTocar, multiple = false, vacio = 'Ningún ejercicio coincide.', encabezado = null, pie = null, enLinea = false }) {
   const [busqueda, setBusqueda] = useState('');
   const [grupo, setGrupo] = useState(null);
   const visibles = useMemo(() => filtrarCatalogo({ ejercicios, excluidos: excluidos ?? new Set(), grupo, busqueda }), [ejercicios, excluidos, grupo, busqueda]);
 
+  const fila = (item) => {
+    const elegido = elegidos?.has(item._id) ?? false;
+    const disponible = tipoDisponible(opciones, item.tipo);
+    return (
+      <Pressable
+        onPress={() => onTocar(item)}
+        disabled={!disponible}
+        accessibilityRole={multiple ? 'checkbox' : 'radio'}
+        accessibilityState={{ checked: elegido, disabled: !disponible }}
+        style={({ pressed }) => [estilos.fila, elegido && estilos.filaElegida, pressed && estilos.pulsada, !disponible && estilos.bloqueada]}
+      >
+        <Miniatura id={elegirPictograma(item)} tam={40} />
+        <View style={estilos.flex}>
+          <Text style={estilos.nombre} numberOfLines={1}>{item.nombre}</Text>
+          <Text style={estilos.linea} numberOfLines={1}>{lineaGrupoTipo(item, opciones, etiquetaDe)}</Text>
+        </View>
+        {!disponible ? <Text style={estilos.proximamente}>Próximamente</Text> : elegido ? <Icono nombre="hecho" tam={20} color={tokens.color.accent} /> : null}
+      </Pressable>
+    );
+  };
+
   return (
-    <View style={estilos.caja}>
+    <View style={enLinea ? null : estilos.caja}>
       {encabezado}
       <View style={estilos.filtros}>
         <TextInput
@@ -54,35 +76,23 @@ export default function BuscadorEjercicios({ ejercicios, opciones, excluidos, el
           })}
         </ScrollView>
       </View>
-      <FlatList
-        data={visibles}
-        keyExtractor={(ex) => ex._id}
-        contentContainerStyle={estilos.lista}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-        ListEmptyComponent={<Text style={estilos.vacio}>{vacio}</Text>}
-        ListFooterComponent={pie}
-        renderItem={({ item }) => {
-          const elegido = elegidos?.has(item._id) ?? false;
-          const disponible = tipoDisponible(opciones, item.tipo);
-          return (
-            <Pressable
-              onPress={() => onTocar(item)}
-              disabled={!disponible}
-              accessibilityRole={multiple ? 'checkbox' : 'radio'}
-              accessibilityState={{ checked: elegido, disabled: !disponible }}
-              style={({ pressed }) => [estilos.fila, elegido && estilos.filaElegida, pressed && estilos.pulsada, !disponible && estilos.bloqueada]}
-            >
-              <Miniatura id={elegirPictograma(item)} tam={40} />
-              <View style={estilos.flex}>
-                <Text style={estilos.nombre} numberOfLines={1}>{item.nombre}</Text>
-                <Text style={estilos.linea} numberOfLines={1}>{lineaGrupoTipo(item, opciones, etiquetaDe)}</Text>
-              </View>
-              {!disponible ? <Text style={estilos.proximamente}>Próximamente</Text> : elegido ? <Icono nombre="hecho" tam={20} color={tokens.color.accent} /> : null}
-            </Pressable>
-          );
-        }}
-      />
+      {enLinea ? (
+        <View style={estilos.lista}>
+          {visibles.length ? visibles.map((item) => <View key={item._id}>{fila(item)}</View>) : <Text style={estilos.vacio}>{vacio}</Text>}
+          {pie}
+        </View>
+      ) : (
+        <FlatList
+          data={visibles}
+          keyExtractor={(ex) => ex._id}
+          contentContainerStyle={estilos.lista}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          ListEmptyComponent={<Text style={estilos.vacio}>{vacio}</Text>}
+          ListFooterComponent={pie}
+          renderItem={({ item }) => fila(item)}
+        />
+      )}
     </View>
   );
 }

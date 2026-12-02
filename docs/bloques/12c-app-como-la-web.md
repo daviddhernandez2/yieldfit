@@ -140,6 +140,21 @@ Primero lo que se usa cada día y lo que necesitan las demás pantallas.
 - A `compartido/ejercicios.js`: los textos de borrar (antes `client/src/utils/borradoEjercicio.js`),
   cuándo se ofrece crear, el tipo por defecto y los tipos bloqueados.
 
+**Paso 7 — Perfil** (2026-12-02):
+- La pestaña Perfil como la página Profile: avatar con iniciales, nombre, @usuario, datos personales
+  con "Cerrar sesión" (pregunta si hay un entreno a medias), esfuerzo por serie (`RadioGrupo`, ahora
+  común con el registro), cambiar la contraseña, ayuda, privacidad y eliminar la cuenta.
+- Cambiar la contraseña desde la app guarda el token de renovación nuevo que da el servidor
+  (`api.cambiarContrasena`, con pruebas); las comprobaciones, en `compartido/registro.js`.
+- "Reportar un fallo": en la web es un botón flotante en todas las páginas; en la app va en Perfil,
+  junto a la ayuda (la barra de pestañas ocupa abajo). Envía como "App y sistema" lo mismo que
+  enseña (cabecera User-Agent).
+- "¿Olvidaste tu contraseña?" en el inicio de sesión (`app/recuperar.jsx`); el enlace del email
+  abre la web para elegir la nueva.
+- A `compartido/perfil.js`: iniciales, @usuario, fecha de nacimiento y género (la web enseñaba un
+  hueco con "Prefiero no decirlo"; ahora, "—").
+- Importar de Strong se queda en la web: el botón Importar del Historial la abre.
+
 **Diferencias con la web y huecos del design system** (para revisar con David):
 - La barra de pestañas no lleva desenfoque detrás (haría falta `expo-blur`); el cristal es el
   mismo color. Ocupa el ancho menos 16 px por lado, con las pestañas iguales (medido: en la web, a

@@ -22,7 +22,10 @@ export default function Entrada() {
   useEffect(() => {
     (async () => {
       try {
-        if (!(await api.haySesionGuardada())) return setIntro(true);
+        // Solo en desarrollo, con la cuenta que entra sola (EXPO_PUBLIC_ENTRAR_COMO): directo al inicio
+        // de sesión, sin intro ni portada, para las capturas del simulador.
+        const entrarSolo = configApi.variante === 'desarrollo' && process.env.EXPO_PUBLIC_ENTRAR_COMO;
+        if (!(await api.haySesionGuardada())) return entrarSolo ? setDestino('/login') : setIntro(true);
         const user = await api.restaurarSesion();
         ponerUsuario(user);
         if (!user) return setDestino('/portada');

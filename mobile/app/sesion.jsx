@@ -16,11 +16,13 @@ import { seMuestra } from '@compartido/esfuerzo.js';
 import { etiquetaDe } from '@compartido/opciones.js';
 import { elegirPictograma } from '@compartido/trazosPictograma.js';
 import { recordsDeSesion } from '@compartido/records.js';
+import { indiceTrasMover } from '@compartido/orden.js';
 import Boton from '@/componentes/Boton.jsx';
 import BotonEliminar from '@/componentes/BotonEliminar.jsx';
 import { preguntar } from '@/componentes/Dialogo.jsx';
 import BotonIcono from '@/componentes/BotonIcono.jsx';
 import Icono from '@/componentes/Icono.jsx';
+import ListaOrdenable, { Asa } from '@/componentes/ListaOrdenable.jsx';
 import Miniatura from '@/componentes/Miniatura.jsx';
 import { api } from '@/api/sesion.js';
 import { descanso } from '@/descanso/index.js';
@@ -60,6 +62,16 @@ const salirA = (pathname, params) => {
 };
 const irARutinas = (params) => salirA('/rutinas', params);
 
+// "+ Añadir serie", "Reemplazar ejercicio" y "+ Añadir ejercicio": borde discontinuo y texto gris,
+// que se ponen verdes al pulsar (en la web, al pasar el ratón). El texto no se parte.
+function AccionDiscontinua({ texto, onPress }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [estilos.anadir, pressed && estilos.anadirPulsado]}>
+      {({ pressed }) => <Text style={[estilos.anadirTexto, pressed && estilos.anadirTextoPulsado]} numberOfLines={1}>{texto}</Text>}
+    </Pressable>
+  );
+}
+
 export default function Sesion() {
   const [sesion, dispatch] = useReducer(sesionReducer, null);
   const opciones = useOpciones();
@@ -77,6 +89,7 @@ export default function Sesion() {
   const [avisos, setAvisos] = useState({ sinSonido: false, conRetraso: false });
   const [error, setError] = useState('');
   const [guardando, setGuardando] = useState(false);
+  const [arrastrando, setArrastrando] = useState(false);
   const cargada = useRef(false);
   // Al terminar o descartar, ya no se escribe la sesión: una respuesta que llegue tarde (la vez
   // anterior) no debe pisar lo que deja el guardado (pendiente o nada).
@@ -179,6 +192,14 @@ export default function Sesion() {
     if (r) setEnDescanso((d) => d && { ...d, fin: r.fin });
   };
 
+  // Arrastrar un ejercicio (como la web, bloque 9b): el reducer cambia el orden; el ejercicio
+  // abierto y el descanso señalan por posición, así que se recolocan para seguir al mismo.
+  const moverEjercicio = (desde, hasta) => {
+    dispatch({ type: 'moverEjercicio', desde, hasta });
+    setAbierto((i) => indiceTrasMover(i, desde, hasta));
+    setEnDescanso((d) => (d && d.exerciseIndex !== undefined ? { ...d, exerciseIndex: indiceTrasMover(d.exerciseIndex, desde, hasta) } : d));
+  };
+
   const resumen = calcularResumen(sesion);
 
   // Terminar: como en la web, antes se mira qué ejercicios ya no existen para avisar de lo que no
@@ -269,13 +290,14 @@ export default function Sesion() {
         <BotonIcono icono="atras" etiqueta="Volver a las rutinas (la sesión sigue)" onPress={() => irARutinas()} />
         <View style={estilos.cabeceraTexto}>
           <Text style={estilos.titulo} numberOfLines={1} accessibilityRole="header">{sesion.nombre}</Text>
-          <Text style={estilos.subtitulo} numberOfLines={1}>
-            {new Date(sesion.startTime).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}
+          {/* Con el año (como la web) no cabe en una línea al lado del crono: hasta dos. */}
+          <Text style={estilos.subtitulo} numberOfLines={2}>
+            {new Date(sesion.startTime).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
           </Text>
         </View>
         <Reloj>
           {(ahora) => (
-            <Text style={estilos.crono} accessibilityLabel={`Tiempo de sesión ${formatCronometro((ahora - sesion.startTime) / 1000)}`}>
+            <Text style={estilos.crono} numberOfLines={1} accessibilityLabel={`Tiempo de sesión ${formatCronometro((ahora - sesion.startTime) / 1000)}`}>
               {formatCronometro((ahora - sesion.startTime) / 1000)}
             </Text>
           )}
@@ -283,7 +305,7 @@ export default function Sesion() {
       </View>
 
       <KeyboardAvoidingView style={estilos.flex} behavior="padding">
-        <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+        <ScrollView scrollEnabled={!arrastrando} contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
           {sesion.notaAnterior ? (
             <Pressable onPress={() => setNotaAbierta((a) => !a)} accessibilityRole="button" accessibilityState={{ expanded: notaAbierta }} style={estilos.notaAnterior}>
               <Text style={estilos.notaAnteriorTexto} numberOfLines={notaAbierta ? undefined : 2}>
@@ -293,16 +315,21 @@ export default function Sesion() {
             </Pressable>
           ) : null}
 
-          {sesion.ejercicios.map((ej, exerciseIndex) => {
+          {/* Los ejercicios se reordenan arrastrando desde el asa ⋮⋮, como en la web. */}
+          <ListaOrdenable ids={sesion.ejercicios.map((ej) => ej.exerciseId)} onMover={moverEjercicio} onArrastrando={setArrastrando}>
+          {(id, asa) => {
+            const exerciseIndex = sesion.ejercicios.findIndex((e) => e.exerciseId === id);
+            const ej = sesion.ejercicios[exerciseIndex];
             const hechas = ej.sets.filter((s) => s.completada).length;
             const completo = ej.sets.length > 0 && hechas === ej.sets.length;
             const estaAbierto = abierto === exerciseIndex && !ej.bloqueado;
             const linea = lineaGrupoTipo(ej, opciones, etiquetaDe);
             return (
-              <View key={`${ej.exerciseId}-${exerciseIndex}`} style={[estilos.tarjeta, completo && estilos.tarjetaCompleta, ej.bloqueado && estilos.tarjetaBloqueada]}>
+              <View style={[estilos.tarjeta, completo && estilos.tarjetaCompleta, ej.bloqueado && estilos.tarjetaBloqueada]}>
                 <View style={estilos.tarjetaCabecera}>
-                  <Pressable onPress={() => verPictograma(ej)} accessibilityRole="button" accessibilityLabel={`Ver «${ej.exerciseNombre}» en grande`} style={estilos.zonaMiniatura}>
-                    <Miniatura id={elegirPictograma(ej)} tam={48} />
+                  <Asa {...asa} accessibilityLabel={`Mover ${ej.exerciseNombre}`} />
+                  <Pressable onPress={() => verPictograma(ej)} hitSlop={4} accessibilityRole="button" accessibilityLabel={`Ver «${ej.exerciseNombre}» en grande`}>
+                    <Miniatura id={elegirPictograma(ej)} tam={40} />
                   </Pressable>
                   <Pressable
                     onPress={() => !ej.bloqueado && setAbierto(exerciseIndex)}
@@ -370,22 +397,17 @@ export default function Sesion() {
                       );
                     })}
                     <View style={estilos.accionesEjercicio}>
-                      <Pressable onPress={() => dispatch({ type: 'añadirSerie', exerciseIndex, id: crearId() })} accessibilityRole="button" style={[estilos.anadir, estilos.flex]}>
-                        <Text style={estilos.anadirTexto}>+ Añadir serie</Text>
-                      </Pressable>
-                      <Pressable onPress={() => router.push({ pathname: '/elegir', params: { indice: String(exerciseIndex) } })} accessibilityRole="button" style={[estilos.anadir, estilos.flex]}>
-                        <Text style={estilos.anadirTexto}>Reemplazar</Text>
-                      </Pressable>
+                      <AccionDiscontinua texto="+ Añadir serie" onPress={() => dispatch({ type: 'añadirSerie', exerciseIndex, id: crearId() })} />
+                      <AccionDiscontinua texto="Reemplazar ejercicio" onPress={() => router.push({ pathname: '/elegir', params: { indice: String(exerciseIndex) } })} />
                     </View>
                   </View>
                 ) : null}
               </View>
             );
-          })}
+          }}
+          </ListaOrdenable>
 
-          <Pressable onPress={() => router.push('/elegir')} accessibilityRole="button" style={estilos.anadir}>
-            <Text style={estilos.anadirTexto}>+ Añadir ejercicio</Text>
-          </Pressable>
+          <AccionDiscontinua texto="+ Añadir ejercicio" onPress={() => router.push('/elegir')} />
 
           <View style={estilos.notas}>
             <Text style={estilos.etiqueta}>
@@ -402,10 +424,13 @@ export default function Sesion() {
               accessibilityLabel="Notas de la sesión"
               selectionColor={tokens.color.accent}
             />
+            <Text style={estilos.contador}>{(sesion.notas ?? '').length}/{MAX_NOTAS}</Text>
           </View>
 
           {error ? <Text style={estilos.error} accessibilityRole="alert">{error}</Text> : null}
-          <Boton texto={guardando ? 'Guardando…' : 'Terminar sesión'} onPress={terminar} desactivado={guardando} tam="lg" anchoCompleto />
+          <View style={estilos.terminar}>
+            <Boton texto={guardando ? 'Guardando…' : 'Terminar sesión'} onPress={terminar} desactivado={guardando} tam="lg" estilo={estilos.botonTerminar} />
+          </View>
           <View style={estilos.descartar}>
             <BotonEliminar texto="Descartar sesión" onPress={descartar} desactivado={guardando} />
           </View>
@@ -445,7 +470,21 @@ const estilos = StyleSheet.create({
   cabeceraTexto: { flex: 1, minWidth: 0 },
   titulo: { ...fuente(tokens.peso.bold), fontSize: tokens.letra.xl, letterSpacing: -0.3, color: tokens.color.text },
   subtitulo: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
-  crono: { ...fuenteMono, fontSize: tokens.letra.lg, color: tokens.color.accent, fontVariant: ['tabular-nums'] },
+  // El crono, en una píldora con el borde verde (como la web).
+  crono: {
+    ...fuenteMono,
+    fontSize: tokens.letra.lg,
+    color: tokens.color.accent,
+    fontVariant: ['tabular-nums'],
+    textAlign: 'center',
+    minWidth: 110,
+    paddingVertical: tokens.espacio.xs,
+    paddingHorizontal: tokens.espacio.md,
+    borderWidth: 1.5,
+    borderColor: tokens.color.borderAccent,
+    borderRadius: tokens.radio.pill,
+    overflow: 'hidden',
+  },
   contenido: { padding: tokens.espacio.md, paddingBottom: tokens.espacio['2xl'], gap: tokens.espacio.sm },
   notaAnterior: { padding: tokens.espacio.md, borderRadius: tokens.radio.md, backgroundColor: tokens.color.surface1, borderWidth: 1, borderColor: tokens.color.border },
   notaAnteriorTexto: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.text },
@@ -453,23 +492,27 @@ const estilos = StyleSheet.create({
   tarjeta: { padding: tokens.espacio.md, gap: tokens.espacio.sm, borderRadius: tokens.radio.lg, borderWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.surface1 },
   tarjetaCompleta: { borderColor: tokens.color.accentMedium },
   tarjetaBloqueada: { opacity: 0.6 },
-  tarjetaCabecera: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.md },
-  zonaMiniatura: { minWidth: 48, minHeight: 48 },
+  tarjetaCabecera: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.sm, marginLeft: -tokens.espacio.sm },
   tarjetaTitulo: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.sm, minHeight: 48 },
   nombre: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.base, color: tokens.color.text },
   linea: { ...fuente(), fontSize: tokens.letra.xs, color: tokens.color.textMuted, marginTop: 2 },
   cuenta: { ...fuenteMono, fontSize: tokens.letra.sm, color: tokens.color.textMuted },
   proximamente: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.xs, color: tokens.color.textMuted },
-  series: { gap: tokens.espacio.xs },
+  // Abierto: una línea separa la cabecera de las series.
+  series: { gap: tokens.espacio.xs, paddingTop: tokens.espacio.sm, borderTopWidth: 1, borderTopColor: tokens.color.border },
   columnas: { flexDirection: 'row', gap: tokens.espacio.xs, paddingLeft: tokens.espacio.sm },
   columna: { ...fuente(), fontSize: tokens.letra.xs, color: tokens.color.textMuted, textAlign: 'center' },
-  accionesEjercicio: { flexDirection: 'row', gap: tokens.espacio.sm },
-  anadir: { minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radio.sm, borderWidth: 1, borderStyle: 'dashed', borderColor: tokens.color.border, marginTop: tokens.espacio.xs },
+  // Si no caben en una fila, se apilan (como GrupoBotones).
+  accionesEjercicio: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.espacio.sm },
+  anadir: { flexGrow: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: tokens.espacio.sm, borderRadius: tokens.radio.sm, borderWidth: 1, borderStyle: 'dashed', borderColor: tokens.color.border, marginTop: tokens.espacio.xs },
+  anadirPulsado: { borderColor: tokens.color.borderAccent },
   anadirTexto: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
+  anadirTextoPulsado: { color: tokens.color.accent },
   notas: { gap: tokens.espacio.xs, marginTop: tokens.espacio.sm },
   // Como la etiqueta de Campo, para que todas se vean iguales.
   etiqueta: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
   opcional: { color: tokens.color.textMuted, fontWeight: 'normal' },
+  contador: { ...fuenteMono, alignSelf: 'flex-end', fontSize: tokens.letra.sm, color: tokens.color.textMuted, fontVariant: ['tabular-nums'] },
   areaNotas: {
     ...fuente(),
     minHeight: 88,
@@ -484,7 +527,11 @@ const estilos = StyleSheet.create({
   },
   error: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.error, padding: tokens.espacio.md, borderRadius: tokens.radio.md, backgroundColor: tokens.color.dangerFill },
   // Como en la web: la acción destructiva, discreta y a la derecha, al final.
-  descartar: { alignItems: 'flex-end', marginTop: tokens.espacio.sm },
+  // "Terminar sesión", centrado y a su ancho (a todo el ancho competía con el resto), como la web.
+  terminar: { alignItems: 'center', paddingTop: tokens.espacio.md },
+  botonTerminar: { minWidth: 200, maxWidth: 280 },
+  // Separada del botón principal por una línea.
+  descartar: { alignItems: 'flex-end', marginTop: tokens.espacio.md, paddingTop: tokens.espacio.md, borderTopWidth: 1, borderTopColor: tokens.color.border },
   // Flota sobre la sesión: cristal (color-bg-glass), como las barras de la web.
   barra: { padding: tokens.espacio.md, paddingBottom: tokens.espacio.lg, gap: tokens.espacio.xs, borderTopWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.bgGlass },
   barraFila: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.sm },

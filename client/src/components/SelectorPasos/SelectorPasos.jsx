@@ -1,3 +1,4 @@
+import { siguientePaso } from '@compartido/pasos.js';
 import styles from '@/components/SelectorPasos/SelectorPasos.module.css';
 
 // Selector por pasos: "− 1:30 +" (bloque 9b, DECISIONS.md 0036). Para valores que se ajustan
@@ -24,10 +25,8 @@ export default function SelectorPasos({
 }) {
   // Un valor guardado que no cuadra con el paso (p. ej. 100 s con pasos de 15) se ajusta al
   // primer pulsar: 100 → 90 o 105, como lo haría un selector de reloj.
-  const cambiar = (direccion) => {
-    const siguiente = direccion > 0 ? Math.floor(valor / paso) * paso + paso : Math.ceil(valor / paso) * paso - paso;
-    onCambiar(Math.min(max, Math.max(min, siguiente)));
-  };
+  // La cuenta (con el ajuste al paso), en compartido/pasos.js: la usa también la app.
+  const cambiar = (direccion) => onCambiar(siguientePaso(valor, direccion, { paso, min, max }));
 
   return (
     <div className={styles.selector} role="group" aria-labelledby={`${id}-etiqueta`}>

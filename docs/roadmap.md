@@ -205,6 +205,10 @@ Sin fecha: **7 — Exportar CSV** (aplazado) y **10b — Pictogramas animados** 
 No se arregla sin pedirlo, pero se tiene en cuenta y se avisa si un bloque la toca:
 
 - `window.__yieldfitReplayIntro` se asigna durante el render de `App.jsx` (efecto secundario en render).
+- **Pictogramas de ejercicio apagados** (2026-12-02, decisión de David): ni las figuras del bloque 10 ni
+  los dibujos de Workout Guide (tarjeta PictogramaGuia, descartada) le convencen. Mientras,
+  `PICTOGRAMAS_ACTIVOS = false` en `compartido/pictogramas.js`: la pesa en todas las Miniaturas, sin
+  vista ampliada ni selector de icono de rutina. Los datos siguen (el servidor valida con ellos).
 - **Cardio en la sesión activa:** solo tiene campos de peso y reps, así que hoy no se puede
   registrar tiempo y distancia desde la app (los ejercicios `tiempo_distancia` se guardan con
   peso y reps a 0). El seed sí crea sesiones de cardio porque escribe directamente en la base.

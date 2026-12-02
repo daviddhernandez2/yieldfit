@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, AppState, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { pictogramaDeRutina } from '@compartido/trazosPictograma.js';
-import { formatCronometro, formatKg } from '@compartido/formato.js';
+import { formatKg } from '@compartido/formato.js';
 import Miniatura from '@/componentes/Miniatura.jsx';
 import Icono from '@/componentes/Icono.jsx';
 import BotonIcono from '@/componentes/BotonIcono.jsx';
@@ -15,15 +15,14 @@ import { api } from '@/api/sesion.js';
 import { guardado } from '@/sesion/index.js';
 import { empezarConPregunta } from '@/sesion/empezarConPregunta.js';
 import { preguntar } from '@/componentes/Dialogo.jsx';
-import Reloj from '@/sesion/Reloj.jsx';
 import { actualizarWidget } from '@/widget/index.js';
-import { tokens, fuente, fuenteMono } from '@/tema/index.js';
+import { tokens, fuente } from '@/tema/index.js';
 import { ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
 
 // Entrenamiento (bloque 12; pestaña Entrenar desde el 12c): la lista de rutinas con su Miniatura.
 // Tocar una la empieza.
-//   - Si ya hay una sesión en curso, arriba sale para continuarla (como la MiniSession de la web),
-//     y empezar otra pregunta antes de descartarla.
+//   - Si ya hay una sesión en curso, se continúa desde MiniSesion (encima de la barra, en todas las
+//     pestañas; paso 10), y empezar otra pregunta antes de descartarla.
 //   - Si quedó una sesión sin guardar por falta de cobertura, un aviso dice que se guardará sola y
 //     se reintenta al abrir, al volver a la app y cada 30 s mientras esta pantalla esté abierta.
 //   - Al guardar una sesión se va al Historial, con los récords (12c). Aquí solo sale el aviso
@@ -128,15 +127,6 @@ export default function Rutinas() {
             <Boton variante="outline" tam="sm" texto="Reintentar ahora" onPress={revisarSesion} />
           </View>
         </View>
-      ) : enCurso?.sesion ? (
-        <Pressable onPress={() => router.push('/sesion')} accessibilityRole="button" accessibilityLabel={`Sesión en curso: ${enCurso.sesion.nombre}. Continuar`} style={({ pressed }) => [estilos.enCurso, pressed && estilos.pulsada]}>
-          <View style={estilos.flex}>
-            <Text style={estilos.enCursoEtiqueta}>Sesión en curso</Text>
-            <Text style={estilos.nombre} numberOfLines={1}>{enCurso.sesion.nombre}</Text>
-          </View>
-          <Reloj>{(ahora) => <Text style={estilos.crono}>{formatCronometro((ahora - enCurso.sesion.startTime) / 1000)}</Text>}</Reloj>
-          <Icono nombre="adelante" tam={20} color={tokens.color.accent} />
-        </Pressable>
       ) : null}
     </View>
   );
@@ -243,19 +233,6 @@ const estilos = StyleSheet.create({
   },
   pulsada: { backgroundColor: tokens.color.surface2 },
   nombre: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.base, color: tokens.color.text },
-  enCurso: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: tokens.espacio.md,
-    minHeight: 64,
-    padding: tokens.espacio.md,
-    borderRadius: tokens.radio.lg,
-    borderWidth: 1,
-    borderColor: tokens.color.accentMedium,
-    backgroundColor: tokens.color.accentSoft,
-  },
-  enCursoEtiqueta: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.xs, color: tokens.color.accent },
-  crono: { ...fuenteMono, fontSize: tokens.letra.base, color: tokens.color.accent, fontVariant: ['tabular-nums'] },
   pendiente: { gap: tokens.espacio.sm, padding: tokens.espacio.md, borderRadius: tokens.radio.md, borderWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.surface1 },
   pendienteTitulo: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.base, color: tokens.color.text },
   pendienteTexto: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.textMuted },

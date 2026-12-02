@@ -7,6 +7,7 @@ import { NAV_ITEMS } from '@compartido/navegacion.js';
 import Icono from '@/componentes/Icono.jsx';
 import { tokens, fuente, curvaEstandar } from '@/tema/index.js';
 import { ContornoCristal } from '@/componentes/Cristal.jsx';
+import { HUECO_MINI_SESION, useMiniSesionVisible } from '@/sesion/MiniSesion.jsx';
 
 // Barra de pestañas (bloque 12c): el TabBar de la web (client/src/components/TabBar) en React
 // Native, con las mismas secciones, nombres e iconos (compartido/navegacion.js). Una píldora flotante
@@ -40,12 +41,15 @@ const VERDE_ACTIVA = 'rgba(62, 248, 126, 0.12)';
 const CON_DESENFOQUE = requireOptionalNativeModule('ExpoBlur') !== null;
 
 // Alto de la barra: relleno 6 + pestaña (10 + icono 20 + 2 + nombre ~13 + 10) + relleno 6 + bordes.
-const ALTO = 6 + 55 + 6 + 2;
+export const ALTO_BARRA = 6 + 55 + 6 + 2;
+const ALTO = ALTO_BARRA;
 
-// Lo que tiene que dejar libre abajo una lista para que su último elemento no quede debajo de la barra.
+// Lo que tiene que dejar libre abajo una lista para que su último elemento no quede debajo de la barra
+// (y de MiniSesion, cuando hay una sesión en curso).
 export const useHuecoBarra = () => {
   const { bottom } = useSafeAreaInsets();
-  return ALTO + Math.max(bottom, tokens.espacio.md) + tokens.espacio.md;
+  const conMini = useMiniSesionVisible();
+  return ALTO + Math.max(bottom, tokens.espacio.md) + tokens.espacio.md + (conMini ? HUECO_MINI_SESION : 0);
 };
 
 const HUECO_PESTANAS = 2;

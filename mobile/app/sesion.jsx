@@ -141,7 +141,9 @@ export default function Sesion() {
   // El descanso que siga en curso (p. ej. tras cerrar la app con él contando), al abrir y al volver.
   const sincronizarDescanso = useCallback(async () => {
     const d = await descanso.alVolver();
-    setEnDescanso((actual) => (d ? { ...actual, inicio: d.inicio, fin: d.fin } : null));
+    // Al volver a la sesión, el descanso sale del archivo con la serie que lo empezó (serieId): así
+    // su pastilla sigue encendida, no solo la píldora flotante.
+    setEnDescanso(d ? { inicio: d.inicio, fin: d.fin, serieId: d.serieId ?? null } : null);
   }, []);
   useEffect(() => {
     sincronizarDescanso();
@@ -177,22 +179,28 @@ export default function Sesion() {
   const empezarDescanso = async (exerciseIndex, setIndex, sesionTrasMarcar) => {
     const segundos = sesion.ejercicios[exerciseIndex].descansoSegundos;
     if (!(segundos > 0)) return;
-    const r = await descanso.empezar({ segundos, rutina: sesion.nombre, siguiente: textoSiguiente(sesionTrasMarcar, exerciseIndex, setIndex) });
+    const serieId = sesion.ejercicios[exerciseIndex].sets[setIndex].id;
+    const r = await descanso.empezar({ segundos, rutina: sesion.nombre, siguiente: textoSiguiente(sesionTrasMarcar, exerciseIndex, setIndex), serieId });
     setAvisos({ sinSonido: !r.sonara, conRetraso: r.sonara && r.puntual === false });
-    setEnDescanso({ inicio: r.inicio, fin: r.fin, exerciseIndex, setIndex });
+    setEnDescanso({ inicio: r.inicio, fin: r.fin, serieId });
   };
+
+  // ¿El descanso en marcha es el de esta serie? Por su id, no por su posición: sigue valiendo al
+  // reordenar ejercicios y al volver a entrar en la sesión.
+  const esDeLaSerie = (exerciseIndex, setIndex) => enDescanso?.serieId != null && enDescanso.serieId === sesion.ejercicios[exerciseIndex]?.sets[setIndex]?.id;
 
   const alternar = (exerciseIndex, setIndex) => {
     const marcando = !sesion.ejercicios[exerciseIndex].sets[setIndex].completada;
     const accion = { type: 'alternarCompletada', exerciseIndex, setIndex };
     dispatch(accion);
     if (marcando) empezarDescanso(exerciseIndex, setIndex, sesionReducer(sesion, accion));
-    else if (enDescanso?.exerciseIndex === exerciseIndex && enDescanso?.setIndex === setIndex) saltarDescanso();
+    else if (esDeLaSerie(exerciseIndex, setIndex)) saltarDescanso();
   };
 
   const quitarSerie = (exerciseIndex, setIndex) => {
+    const delDescanso = esDeLaSerie(exerciseIndex, setIndex);
     dispatch({ type: 'quitarSerie', exerciseIndex, setIndex });
-    if (enDescanso?.exerciseIndex === exerciseIndex && enDescanso?.setIndex === setIndex) saltarDescanso();
+    if (delDescanso) saltarDescanso();
   };
 
   const saltarDescanso = async () => {
@@ -205,11 +213,10 @@ export default function Sesion() {
   };
 
   // Arrastrar un ejercicio (como la web, bloque 9b): el reducer cambia el orden; el ejercicio
-  // abierto y el descanso señalan por posición, así que se recolocan para seguir al mismo.
+  // abierto señala por posición, así que se recoloca para seguir al mismo (el descanso va por id).
   const moverEjercicio = (desde, hasta) => {
     dispatch({ type: 'moverEjercicio', desde, hasta });
     setAbierto((i) => indiceTrasMover(i, desde, hasta));
-    setEnDescanso((d) => (d && d.exerciseIndex !== undefined ? { ...d, exerciseIndex: indiceTrasMover(d.exerciseIndex, desde, hasta) } : d));
   };
 
   const resumen = calcularResumen(sesion);
@@ -392,7 +399,7 @@ export default function Sesion() {
                     </View>
                     {ej.sets.map((serie, setIndex) => {
                       const anterior = serieAnterior(sesion, exerciseIndex, setIndex);
-                      const activa = enDescanso && enDescanso.exerciseIndex === exerciseIndex && enDescanso.setIndex === setIndex;
+                      const activa = enDescanso?.serieId != null && enDescanso.serieId === serie.id;
                       return (
                         <View key={serie.id}>
                           <FilaSerie

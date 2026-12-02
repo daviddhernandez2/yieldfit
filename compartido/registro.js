@@ -46,3 +46,15 @@ export const construirRegistro = (f) => {
     ...(f.genero && { genero: f.genero }),
   };
 };
+
+// Cambiar la contraseña en Perfil (bloque 11b; en compartido/ desde el 12c, para la app): las
+// mismas comprobaciones que el servidor, para avisar sin esperar a la red (el servidor las repite:
+// quien decide es él). Devuelve el error o null.
+export const CONTRASENA_MINIMO = 8; // el mismo mínimo que el modelo User
+export const errorCambioContrasena = ({ actual, nueva, repetida }) => {
+  if (!actual || !nueva) return 'Escribe la contraseña actual y la nueva.';
+  if (nueva.length < CONTRASENA_MINIMO) return `La contraseña nueva necesita al menos ${CONTRASENA_MINIMO} caracteres.`;
+  if (nueva !== repetida) return 'Las dos contraseñas nuevas no coinciden.';
+  if (nueva === actual) return 'La contraseña nueva tiene que ser distinta de la actual.';
+  return null;
+};

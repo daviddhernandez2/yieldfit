@@ -1,3 +1,4 @@
+import { CONTRASENA_MINIMO, errorCambioContrasena } from '@compartido/registro.js';
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth.js';
 import Button from '@/components/Button/Button.jsx';
@@ -5,7 +6,6 @@ import GrupoBotones from '@/components/GrupoBotones/GrupoBotones.jsx';
 import Input from '@/components/Input/Input.jsx';
 import styles from '@/pages/Profile/Profile.module.css';
 
-const MINIMO = 8; // el mismo mínimo que el modelo User del servidor
 
 // "Cambiar contraseña" en Perfil (bloque 11b, paso 11b.5). También es como se sustituye la
 // contraseña temporal que da `npm run restablecer`.
@@ -32,12 +32,10 @@ export default function CambiarContrasena() {
 
   const guardar = async (e) => {
     e.preventDefault();
-    // Las mismas comprobaciones que el servidor, para avisar sin esperar a la red. El
-    // servidor las repite: quien decide es él.
-    if (!actual || !nueva) return setError('Escribe la contraseña actual y la nueva.');
-    if (nueva.length < MINIMO) return setError(`La contraseña nueva necesita al menos ${MINIMO} caracteres.`);
-    if (nueva !== repetida) return setError('Las dos contraseñas nuevas no coinciden.');
-    if (nueva === actual) return setError('La contraseña nueva tiene que ser distinta de la actual.');
+    // Las mismas comprobaciones que el servidor (compartido/registro.js), para avisar sin esperar a
+    // la red. El servidor las repite: quien decide es él.
+    const fallo = errorCambioContrasena({ actual, nueva, repetida });
+    if (fallo) return setError(fallo);
 
     setGuardando(true);
     setError('');
@@ -93,7 +91,7 @@ export default function CambiarContrasena() {
           <Input
             id="contrasena-nueva"
             type="password"
-            label={`Contraseña nueva (mínimo ${MINIMO} caracteres)`}
+            label={`Contraseña nueva (mínimo ${CONTRASENA_MINIMO} caracteres)`}
             autoComplete="new-password"
             value={nueva}
             onChange={(e) => setNueva(e.target.value)}

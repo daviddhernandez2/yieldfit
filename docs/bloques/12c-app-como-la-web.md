@@ -120,6 +120,14 @@ Primero lo que se usa cada día y lo que necesitan las demás pantallas.
   gesto de deslizar), como useAvisoSalir en la web, con `usePreventRemove` de Expo Router.
 - La gráfica de progreso ya estaba en el paso 3. Crear un ejercicio desde el buscador, en el paso 6.
 
+**Paso 5 — Rutinas** (2026-12-02):
+- `app/rutina.jsx` (`/rutina` y `/rutina?id=…`): el WorkoutForm de la web en una sola página que se
+  desplaza: nombre, icono (`SelectorIcono`), ejercicios añadidos en orden (arrastrar desde el asa
+  con `ListaOrdenable`, también con `PanResponder`), series y descanso (`SelectorPasos`; la cuenta,
+  en `compartido/pasos.js`), el buscador en línea y "Eliminar rutina".
+- Entrenar: el "+" de rutina nueva y, al tocar una rutina, "¿Qué quieres hacer?" con Editar e
+  Iniciar, como el WorkoutActionsModal de la web. La lista se pide de nuevo al volver.
+
 **Diferencias con la web y huecos del design system** (para revisar con David):
 - La barra de pestañas no lleva desenfoque detrás (haría falta `expo-blur`); el cristal es el
   mismo color. Ocupa el ancho menos 16 px por lado, con las pestañas iguales (medido: en la web, a

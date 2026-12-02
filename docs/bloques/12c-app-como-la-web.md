@@ -206,6 +206,13 @@ aprobadas por David; BarraDescanso queda sustituida):
 - Fallo encontrado al revisar: `StyleSheet.absoluteFillObject` ya no existe en React Native 0.88 y
   expandir `undefined` no da error; la capa quedaba en el flujo (CabeceraApp, Calendario y la fila
   de la serie). Ahora `StyleSheet.absoluteFill`.
+- Al probarlo David: salir de la sesión y volver apagaba la pastilla (la serie solo vivía en la
+  memoria de la pantalla). Ahora el descanso guarda el id estable de la serie (`serieId`).
+- **Intro al abrir** (decisión de David: solo mientras carga, sin añadir espera): la pantalla de
+  arranque nativa es el icono de la web (80 pt sobre negro, `assets/arranque.png`, hecho con los
+  datos de `ICONO_MARCA`) y la intro la continúa mientras se restaura la sesión; con sesión se
+  desvanece en cuanto está lista y, sin ella, a los 1,5 s, como la web. Cambiar la pantalla de
+  arranque exige `npx expo prebuild` y reinstalar.
 
 ```mermaid
 flowchart LR

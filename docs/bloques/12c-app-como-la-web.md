@@ -128,6 +128,18 @@ Primero lo que se usa cada día y lo que necesitan las demás pantallas.
 - Entrenar: el "+" de rutina nueva y, al tocar una rutina, "¿Qué quieres hacer?" con Editar e
   Iniciar, como el WorkoutActionsModal de la web. La lista se pide de nuevo al volver.
 
+**Paso 6 — Ejercicios** (2026-12-02):
+- La pestaña Ejercicios (la página Exercises de la web): buscar, chips con "Todos", la lista en una
+  tarjeta con el pictograma (tocarlo, en grande), "Próximamente" y la papelera.
+- `app/ejercicio.jsx` (`/ejercicio` y `/ejercicio?id=…`): nombre, grupo, tipo y "Eliminar
+  ejercicio", con el aviso de los de cardio.
+- Crear un ejercicio desde los buscadores ("+ Crear «…»", `CrearEjercicio`) en rutina, grupo y
+  Elegir de la sesión, como en la web.
+- `Selector` (la tarjeta Select): con el aspecto del campo y, al tocarlo, una hoja con las opciones
+  (en la web, el `<select>` nativo).
+- A `compartido/ejercicios.js`: los textos de borrar (antes `client/src/utils/borradoEjercicio.js`),
+  cuándo se ofrece crear, el tipo por defecto y los tipos bloqueados.
+
 **Diferencias con la web y huecos del design system** (para revisar con David):
 - La barra de pestañas no lleva desenfoque detrás (haría falta `expo-blur`); el cristal es el
   mismo color. Ocupa el ancho menos 16 px por lado, con las pestañas iguales (medido: en la web, a

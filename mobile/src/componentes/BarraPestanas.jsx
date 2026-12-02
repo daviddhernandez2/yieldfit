@@ -1,10 +1,11 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurView } from 'expo-blur';
 import { requireOptionalNativeModule } from 'expo';
 import { NAV_ITEMS } from '@compartido/navegacion.js';
 import Icono from '@/componentes/Icono.jsx';
-import { tokens, fuente } from '@/tema/index.js';
+import { tokens, fuente, curvaEstandar } from '@/tema/index.js';
 
 // Barra de pestañas (bloque 12c): el TabBar de la web (client/src/components/TabBar) en React
 // Native, con las mismas secciones, nombres e iconos (compartido/navegacion.js). Una píldora flotante
@@ -19,6 +20,9 @@ import { tokens, fuente } from '@/tema/index.js';
 //   - Ocupa el ancho menos 16 px por lado, con las 5 pestañas iguales. En la web, a 375 y 390 px la
 //     barra ya llega a ese ancho máximo y las pestañas quedan casi iguales (60-76 px, medido); en un
 //     iPhone más ancho, la de la web se quedaría algo más estrecha.
+//
+// Al cambiar de pestaña, la píldora verde se desliza de la anterior a la nueva (duration-overlay con
+// la curva del sistema; tarjeta TabBar, aprobada en el 12c). Con "Reducir movimiento", salta.
 //
 // Expo Router (58) le pasa el estado de las pestañas (state), el emisor de eventos (emitter) y cómo
 // ir a una pestaña (navigateToTab): esto solo pinta. Ojo: no recibe `navigation`, como en las
@@ -43,13 +47,39 @@ export const useHuecoBarra = () => {
   return ALTO + Math.max(bottom, tokens.espacio.md) + tokens.espacio.md;
 };
 
+const HUECO_PESTANAS = 2;
+
 export default function BarraPestanas({ state, emitter, navigateToTab }) {
   const { bottom } = useSafeAreaInsets();
   const activa = state.routes[state.index]?.name;
+  const posicion = Math.max(0, NAV_ITEMS.findIndex((s) => s.pantalla === activa));
+  const [ancho, setAncho] = useState(0); // ancho de una pestaña
+  const x = useRef(new Animated.Value(0)).current;
+  const primera = useRef(true);
+
+  useEffect(() => {
+    if (!ancho) return;
+    const destino = posicion * (ancho + HUECO_PESTANAS);
+    if (primera.current) {
+      primera.current = false;
+      x.setValue(destino);
+      return;
+    }
+    AccessibilityInfo.isReduceMotionEnabled().then((reducir) => {
+      if (reducir) return x.setValue(destino);
+      Animated.timing(x, { toValue: destino, duration: tokens.movimiento.overlay, easing: curvaEstandar(Easing), useNativeDriver: true }).start();
+    });
+  }, [posicion, ancho, x]);
+
   return (
-    <View style={[estilos.barra, { bottom: Math.max(bottom, tokens.espacio.md) }]} accessibilityRole="tablist">
+    <View
+      style={[estilos.barra, { bottom: Math.max(bottom, tokens.espacio.md) }]}
+      accessibilityRole="tablist"
+      onLayout={(e) => setAncho((e.nativeEvent.layout.width - 2 * 6 - 2 - (NAV_ITEMS.length - 1) * HUECO_PESTANAS) / NAV_ITEMS.length)}
+    >
       {CON_DESENFOQUE ? <BlurView intensity={40} style={StyleSheet.absoluteFill} /> : null}
       <View style={[StyleSheet.absoluteFill, estilos.cristal]} />
+      {ancho ? <Animated.View style={[estilos.pildora, { width: ancho, transform: [{ translateX: x }] }]} /> : null}
       {NAV_ITEMS.map(({ pantalla, label, icono }) => {
         const ruta = state.routes.find((r) => r.name === pantalla);
         if (!ruta) return null;
@@ -68,7 +98,7 @@ export default function BarraPestanas({ state, emitter, navigateToTab }) {
             accessibilityRole="tab"
             accessibilityState={{ selected: seleccionada }}
             accessibilityLabel={label}
-            style={[estilos.pestana, seleccionada && estilos.activa]}
+            style={estilos.pestana}
           >
             <Icono nombre={icono} tam={20} color={color} />
             <Text style={[estilos.nombre, { color }]} numberOfLines={1}>{label}</Text>
@@ -85,7 +115,7 @@ const estilos = StyleSheet.create({
     left: tokens.espacio.md,
     right: tokens.espacio.md,
     flexDirection: 'row',
-    gap: 2,
+    gap: HUECO_PESTANAS,
     padding: 6,
     overflow: 'hidden', // el desenfoque, recortado a la píldora
     borderWidth: 1,
@@ -102,6 +132,7 @@ const estilos = StyleSheet.create({
     borderRadius: tokens.radio.pill,
   },
   cristal: { backgroundColor: tokens.color.bgGlass },
-  activa: { backgroundColor: VERDE_ACTIVA },
+  // La píldora verde de la activa: una sola, que se desliza por debajo de las pestañas.
+  pildora: { position: 'absolute', top: 6, bottom: 6, left: 6, borderRadius: tokens.radio.pill, backgroundColor: VERDE_ACTIVA },
   nombre: { ...fuente(tokens.peso.medium), fontSize: 11, lineHeight: 13 },
 });

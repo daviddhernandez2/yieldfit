@@ -17,6 +17,7 @@ import Esqueleto, { ZonaCarga } from '@/componentes/Esqueleto.jsx';
 import Icono from '@/componentes/Icono.jsx';
 import ListaOrdenable, { Asa } from '@/componentes/ListaOrdenable.jsx';
 import SelectorIcono from '@/componentes/SelectorIcono.jsx';
+import { PICTOGRAMAS_ACTIVOS } from '@compartido/pictogramas.js';
 import SelectorPasos from '@/componentes/SelectorPasos.jsx';
 import { api } from '@/api/sesion.js';
 import { useOpciones } from '@/datos/opciones.js';
@@ -143,7 +144,9 @@ export default function Rutina() {
         ) : (
           <ScrollView scrollEnabled={!arrastrando} contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
             <Campo etiqueta="Nombre" value={nombre} onChangeText={setNombre} placeholder="Ej. Push, Día de empuje..." autoFocus={!editando} />
-            <SelectorIcono valor={icono} onCambiar={setIcono} />
+            {/* Oculto mientras los pictogramas estén apagados: todas las opciones serían la misma pesa. El
+                icono que ya tenga la rutina se conserva al guardar. */}
+            {PICTOGRAMAS_ACTIVOS ? <SelectorIcono valor={icono} onCambiar={setIcono} /> : null}
 
             {ejercicios.length > 0 ? (
               <View style={estilos.seccion}>

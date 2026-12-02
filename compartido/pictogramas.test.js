@@ -3,8 +3,8 @@
 // Comprueban que los datos están completos (cada grupo muscular tiene imagen y toda referencia
 // apunta a una figura que existe) y la lógica de elegirPictograma y trazosDe. Que cada preset
 // del servidor tenga figura se comprueba en server/utils/presets.test.js, junto a los presets.
-import { PICTOGRAMAS, PICTOGRAMA_POR_PRESET, PICTOGRAMA_POR_GRUPO, ICONOS_RUTINA } from './pictogramas.js';
-import { elegirPictograma, pictogramaDeRutina, trazosDe } from './trazosPictograma.js';
+import { PICTOGRAMAS, PICTOGRAMA_POR_PRESET, PICTOGRAMA_POR_GRUPO, ICONOS_RUTINA, PICTOGRAMAS_ACTIVOS } from './pictogramas.js';
+import { elegirPictograma, figuraAPintar, pictogramaDeRutina, trazosDe } from './trazosPictograma.js';
 import { OPCIONES_GRUPO_MUSCULAR } from '../server/models/Exercise.js';
 
 let fallos = 0;
@@ -33,6 +33,11 @@ ok('sin datos (sesión antigua), null', [elegirPictograma({}), elegirPictograma(
 // pictogramaDeRutina
 ok('icono de rutina', pictogramaDeRutina('empuje'), 'r-empuje');
 ok('sin icono o inexistente, null', [pictogramaDeRutina(undefined), pictogramaDeRutina('nada')], [null, null]);
+
+// figuraAPintar: el interruptor de los pictogramas
+ok('encendidos: la figura que toca', [figuraAPintar('banca-barra', true), figuraAPintar(null, true)], ['banca-barra', null]);
+ok('apagados: ninguna', figuraAPintar('banca-barra', false), null);
+ok('ahora, apagados (decisión de David, 2026-12-02)', [PICTOGRAMAS_ACTIVOS, figuraAPintar('banca-barra')], [false, null]);
 
 // trazosDe
 const banca = trazosDe('banca-barra');

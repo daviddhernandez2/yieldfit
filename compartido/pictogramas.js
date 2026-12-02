@@ -25,6 +25,13 @@
 //   relleno  forma rellena en verde (corazón de cardio, rayo de HIIT)
 // Orden de dibujo: eq, eg, ca, gr grises, gr verdes, g, v, relleno, d, cab.
 
+// ¿Se pintan las figuras? Apagado desde el 2026-12-02 (decisión de David): ni las figuras actuales ni
+// los dibujos de Workout Guide le convencen y lo resolverá más adelante. Mientras, todas las
+// Miniaturas (ejercicios y rutinas, en la web y en la app) muestran el estado vacío, con la pesa del
+// icono "Entrenar"; no se abre la vista ampliada y no se ofrece el selector de icono de rutina.
+// Los datos se quedan: el servidor los usa para validar presetId e icono, y volver es poner true.
+export const PICTOGRAMAS_ACTIVOS = false;
+
 // id de la figura → sus trazos.
 export const PICTOGRAMAS = {
   "banca-barra": {"cab":[26,72],"g":"52,74 70,74 85,64 90,104","v":"36,74 52,74|42,74 42,50","eq":"M18 82 H102 M28 82 V104 M92 82 V104","d":[[42,40,10]]},

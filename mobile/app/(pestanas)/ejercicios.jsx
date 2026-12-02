@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import { router, useFocusEffect } from 'expo-router';
 import { MENSAJE_BORRAR_EJERCICIO, tituloBorrarEjercicio } from '@compartido/ejercicios.js';
 import { etiquetaDe, tipoDisponible } from '@compartido/opciones.js';
-import { elegirPictograma } from '@compartido/trazosPictograma.js';
+import { elegirPictograma, figuraAPintar } from '@compartido/trazosPictograma.js';
 import Cabecera from '@/componentes/Cabecera.jsx';
 import BotonIcono from '@/componentes/BotonIcono.jsx';
 import PantallaPestana from '@/componentes/CabeceraApp.jsx';
@@ -171,9 +171,14 @@ export default function Ejercicios() {
                 <ContornoCristal radio={tokens.radio.lg} />
                 {visibles.map((item, index) => (
               <View key={item._id} style={[estilos.fila, index > 0 && estilos.separada]}>
-                <Pressable onPress={() => verPictograma(item)} accessibilityRole="imagebutton" accessibilityLabel={`Ver ${item.nombre} en grande`}>
-                  <Miniatura id={elegirPictograma(item)} tam={40} />
-                </Pressable>
+                {/* Con los pictogramas apagados no hay nada que ver en grande: la Miniatura sola. */}
+                {figuraAPintar(elegirPictograma(item)) ? (
+                  <Pressable onPress={() => verPictograma(item)} accessibilityRole="imagebutton" accessibilityLabel={`Ver ${item.nombre} en grande`}>
+                    <Miniatura id={elegirPictograma(item)} tam={40} />
+                  </Pressable>
+                ) : (
+                  <Miniatura id={null} tam={40} />
+                )}
                 <Pressable onPress={() => router.push({ pathname: '/ejercicio', params: { id: item._id } })} accessibilityRole="button" accessibilityLabel={`Editar ${item.nombre}`} style={estilos.texto}>
                   <Text style={estilos.nombre} numberOfLines={1}>{item.nombre}</Text>
                   <Text style={estilos.linea} numberOfLines={1}>{lineaGrupoTipo(item, opciones, etiquetaDe)}</Text>

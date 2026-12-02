@@ -1,4 +1,4 @@
-import { PICTOGRAMAS, PICTOGRAMA_POR_PRESET, PICTOGRAMA_POR_GRUPO, ICONOS_RUTINA } from './pictogramas.js';
+import { PICTOGRAMAS, PICTOGRAMA_POR_PRESET, PICTOGRAMA_POR_GRUPO, ICONOS_RUTINA, PICTOGRAMAS_ACTIVOS } from './pictogramas.js';
 
 // Lógica pura de los pictogramas (bloque 10): qué figura le toca a cada cosa y cómo se convierten
 // sus datos en trazos SVG. Sin React ni DOM: el componente de la web solo pinta lo que devuelve
@@ -9,6 +9,11 @@ import { PICTOGRAMAS, PICTOGRAMA_POR_PRESET, PICTOGRAMA_POR_GRUPO, ICONOS_RUTINA
 // sesión antigua sin esos datos: quien lo muestra deja el hueco vacío (decisión de David).
 export const elegirPictograma = ({ presetId, grupoMuscular } = {}) =>
   PICTOGRAMA_POR_PRESET[presetId] ?? PICTOGRAMA_POR_GRUPO[grupoMuscular] ?? null;
+
+// La figura que se pinta de verdad: la que toca, o null si los pictogramas están apagados
+// (PICTOGRAMAS_ACTIVOS). Lo miran la Miniatura, la vista ampliada y el selector de icono.
+// `activos`, solo para las pruebas.
+export const figuraAPintar = (id, activos = PICTOGRAMAS_ACTIVOS) => (activos && id ? id : null);
 
 // Figura del icono de una rutina, o null si no tiene icono (es opcional) o no existe.
 export const pictogramaDeRutina = (icono) => ICONOS_RUTINA[icono]?.[0] ?? null;

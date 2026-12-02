@@ -1,6 +1,6 @@
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { trazosDe } from '@compartido/trazosPictograma.js';
+import { figuraAPintar, trazosDe } from '@compartido/trazosPictograma.js';
 import Icono from '@/componentes/Icono.jsx';
 import { tokens } from '@/tema/index.js';
 
@@ -27,7 +27,9 @@ import { tokens } from '@/tema/index.js';
 export default function Miniatura({ id, tam = 40, etiqueta, fondo = tokens.color.surface2, discontinua = false }) {
   const { width } = useWindowDimensions();
   const lado = tam === 'ampliada' ? Math.min(280, width - 4 * tokens.espacio.md) : tam;
-  const t = id ? trazosDe(id) : null;
+  // Con los pictogramas apagados (compartido/pictogramas.js), siempre el estado vacío con la pesa.
+  const figura = figuraAPintar(id);
+  const t = figura ? trazosDe(figura) : null;
   const accesible = t && etiqueta
     ? { accessible: true, accessibilityRole: 'image', accessibilityLabel: etiqueta }
     : { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' };

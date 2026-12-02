@@ -10,6 +10,7 @@ import {
 } from '@/api/workouts.js';
 import Input from '@/components/Input/Input.jsx';
 import SelectorIcono from '@/components/SelectorIcono/SelectorIcono.jsx';
+import { PICTOGRAMAS_ACTIVOS } from '@compartido/pictogramas.js';
 import Button from '@/components/Button/Button.jsx';
 import DeleteButton from '@/components/DeleteButton/DeleteButton.jsx';
 import ExercisePicker from '@/components/ExercisePicker/ExercisePicker.jsx';
@@ -204,7 +205,9 @@ export default function WorkoutForm() {
           autoFocus={!isEditMode}
         />
 
-        <SelectorIcono valor={icono} onCambiar={setIcono} />
+        {/* Oculto mientras los pictogramas estén apagados: todas las opciones serían la misma pesa. El
+            icono que ya tenga la rutina se conserva al guardar. */}
+        {PICTOGRAMAS_ACTIVOS && <SelectorIcono valor={icono} onCambiar={setIcono} />}
 
         {ejercicios.length > 0 && (
           <section className={formulario.section}>

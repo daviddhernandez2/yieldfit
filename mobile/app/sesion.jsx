@@ -14,7 +14,7 @@ import {
 import { formatCronometro, formatFechaRelativa } from '@compartido/formato.js';
 import { seMuestra } from '@compartido/esfuerzo.js';
 import { etiquetaDe } from '@compartido/opciones.js';
-import { elegirPictograma } from '@compartido/trazosPictograma.js';
+import { elegirPictograma, figuraAPintar } from '@compartido/trazosPictograma.js';
 import { recordsDeSesion } from '@compartido/records.js';
 import { indiceTrasMover } from '@compartido/orden.js';
 import Boton from '@/componentes/Boton.jsx';
@@ -362,9 +362,14 @@ export default function Sesion() {
                 <ContornoCristal radio={tokens.radio.lg} activo={estaAbierto} />
                 <View style={estilos.tarjetaCabecera}>
                   <Asa {...asa} accessibilityLabel={`Mover ${ej.exerciseNombre}`} />
-                  <Pressable onPress={() => verPictograma(ej)} hitSlop={4} accessibilityRole="button" accessibilityLabel={`Ver «${ej.exerciseNombre}» en grande`}>
-                    <Miniatura id={elegirPictograma(ej)} tam={40} />
-                  </Pressable>
+                  {/* Con los pictogramas apagados no hay nada que ver en grande: la Miniatura sola. */}
+                  {figuraAPintar(elegirPictograma(ej)) ? (
+                    <Pressable onPress={() => verPictograma(ej)} hitSlop={4} accessibilityRole="button" accessibilityLabel={`Ver «${ej.exerciseNombre}» en grande`}>
+                      <Miniatura id={elegirPictograma(ej)} tam={40} />
+                    </Pressable>
+                  ) : (
+                    <Miniatura id={null} tam={40} />
+                  )}
                   <Pressable
                     onPress={() => !ej.bloqueado && setAbierto(exerciseIndex)}
                     disabled={ej.bloqueado}

@@ -1,4 +1,4 @@
-import { trazosDe } from '@compartido/trazosPictograma.js';
+import { figuraAPintar, trazosDe } from '@compartido/trazosPictograma.js';
 import Icono from '@/components/Icono/Icono.jsx';
 import styles from '@/components/Miniatura/Miniatura.module.css';
 
@@ -28,7 +28,9 @@ import styles from '@/components/Miniatura/Miniatura.module.css';
 const TAMANOS = { 32: styles.t32, 40: styles.t40, 48: styles.t48, ampliada: styles.ampliada };
 
 export default function Miniatura({ id, tam = 40, etiqueta, discontinua = false, className = '', marcoRef }) {
-  const t = id ? trazosDe(id) : null;
+  // Con los pictogramas apagados (compartido/pictogramas.js), siempre el estado vacío con la pesa.
+  const figura = figuraAPintar(id);
+  const t = figura ? trazosDe(figura) : null;
   const clases = [styles.miniatura, TAMANOS[tam] ?? styles.t40, t ? '' : styles.vacia, discontinua ? styles.discontinua : '', className]
     .filter(Boolean)
     .join(' ');

@@ -14,7 +14,7 @@ import DeleteButton from "@/components/DeleteButton/DeleteButton.jsx";
 import ConfirmDialog from "@/components/ConfirmDialog/ConfirmDialog.jsx";
 import { useAvisoSalir } from "@/hooks/useAvisoSalir.js";
 import { hayCambios } from "@compartido/cambios.js";
-import { tituloBorrarEjercicio, MENSAJE_BORRAR_EJERCICIO } from "@/utils/borradoEjercicio.js";
+import { tituloBorrarEjercicio, MENSAJE_BORRAR_EJERCICIO, tiposParaElegir } from "@compartido/ejercicios.js";
 import useOpcionesEjercicio from "@/hooks/useOpcionesEjercicio.js";
 import { tipoDisponible } from "@compartido/opciones.js";
 import formulario from "@/styles/paginaFormulario.module.css";
@@ -121,9 +121,7 @@ export default function ExerciseForm() {
 
   // Los tipos no disponibles se ven en el select pero no se pueden elegir. En un <select>
   // nativo no se puede dar estilo a una opción, así que la etiqueta va en el texto.
-  const opcionesTipo = opciones.tipos.map((t) =>
-    t.disponible === false ? { ...t, label: `${t.label} (próximamente)`, disabled: true } : t,
-  );
+  const opcionesTipo = tiposParaElegir(opciones);
   const editandoBloqueado = tipoOriginal !== null && !tipoDisponible(opciones, tipoOriginal);
 
   return (

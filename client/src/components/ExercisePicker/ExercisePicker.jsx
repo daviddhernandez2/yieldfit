@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import Chip from '@/components/Chip/Chip.jsx';
 import Proximamente from '@/components/Proximamente/Proximamente.jsx';
 import CrearEjercicio from '@/components/ExercisePicker/CrearEjercicio.jsx';
+import { puedeCrearEjercicio } from '@compartido/ejercicios.js';
 import NombreEjercicio from '@/components/NombreEjercicio/NombreEjercicio.jsx';
 import PictogramaEjercicio from '@/components/PictogramaEjercicio/PictogramaEjercicio.jsx';
 import { tipoDisponible } from '@compartido/opciones.js';
@@ -54,8 +55,7 @@ export default function ExercisePicker({
   // (sin distinguir mayúsculas ni espacios de los extremos). Mira todo el catálogo, también
   // los excluidos: si ya existe, no se ofrece crear un duplicado.
   const textoBuscado = busqueda.trim();
-  const existeExacto = ejercicios.some((ex) => ex.nombre.trim().toLowerCase() === textoBuscado.toLowerCase());
-  const puedeCrear = Boolean(onCreado) && textoBuscado.length >= 2 && !existeExacto;
+  const puedeCrear = Boolean(onCreado) && puedeCrearEjercicio(ejercicios, busqueda);
 
   const handleCreado = (ejercicio) => {
     setCreando(false);

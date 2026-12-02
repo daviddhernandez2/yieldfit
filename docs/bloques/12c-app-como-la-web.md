@@ -2,8 +2,9 @@
 
 [← Índice](../README.md)
 
-Estado: **en curso** (plan aprobado por David el 2026-12-01). Viene del [12](12-app-movil.md), que dejó la app
-en TestFlight con lo necesario para entrenar.
+Estado: **cerrado** (2026-12-02): la app tiene lo que tiene la web (salvo `/developer` e importar
+de Strong, que se abren en la web) y va a TestFlight en la compilación 3. Viene del
+[12](12-app-movil.md), que dejó la app en TestFlight con lo necesario para entrenar.
 
 ## Qué se quiere (David, 2026-12-01)
 
@@ -263,6 +264,22 @@ flowchart LR
 
 - **Riesgo:** `expo-gl` usa OpenGL ES, obsoleto en iOS desde la 12 aunque sigue funcionando. Si Apple
   lo quita, la portada se queda en negro (sin GL no pinta nada) y habría que pasar a Metal o Skia.
+
+## Cierre (2026-12-02)
+
+- **Revisión en el navegador** (regla 15), con la cuenta del seed: la web a 375, 390, 1024 y 1280 px
+  y WebKit a 390, en la portada, el inicio de sesión, Inicio, Historial, Entrenar, Nueva rutina,
+  Ejercicios, Perfil y la sesión. Sin desbordes ni errores. Comparando las portadas salió que la
+  de la app era más oscura que la de la web: faltaba la conversión de color a sRGB (paso 11).
+- **TestFlight:** compilación 3 (`ios.buildNumber`), con el procedimiento de `docs/app-store.md`.
+- **Queda para después:**
+  - La app entra por Entrenar y no por Inicio (cuando el reintento de la sesión pendiente no
+    dependa de esa pestaña; paso 3).
+  - Al arrastrar, la lista no se desplaza sola cerca de los bordes.
+  - Pictogramas apagados hasta que David los rediseñe (deuda técnica del roadmap).
+  - Huecos del design system del paso 10 (el verde de la pestaña activa, cuatro iconos y tres
+    tarjetas).
+  - Render Starter, antes de publicar en la App Store (abajo).
 
 ## Decisiones técnicas previstas
 

@@ -14,6 +14,8 @@
  *   Bayer. Otro shader mínimo (SHADER_AMPLIAR) amplía esa imagen pequeña a la pantalla.
  * - La tabla de Bayer de 8 × 8 se calcula con una fórmula (umbralBayer): el GLSL del móvil
  *   (GLSL ES 1.0, WebGL 1) no admite tablas con valores iniciales.
+ * - Al final, la conversión de color lineal a sRGB que en la web hace postprocessing al pintar en
+ *   pantalla (sin ella, la app salía bastante más oscura: el tono 1/3 era gris 85 y no 156).
  * - Sin interacción con el ratón; los parámetros, fijos (los de la web) y escritos en el código.
  * - Sin three.js ni react-three-fiber: lo dibuja expo-gl (src/portada/Dither.jsx).
  */
@@ -121,6 +123,13 @@ float pattern(vec2 p) {
   return fbm(p + fbm(p2));
 }
 
+// De color lineal a sRGB (la fórmula estándar, por canal), como la salida de postprocessing en la web.
+vec3 aSrgb(vec3 c) {
+  vec3 bajo = c * 12.92;
+  vec3 alto = 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055;
+  return mix(bajo, alto, step(vec3(0.0031308), c));
+}
+
 // umbralBayer de shaderDither.js, con floor y mod en lugar de operaciones de bits. De 0 a 63/64.
 float bayer(vec2 celda) {
   float v = 0.0;
@@ -148,7 +157,7 @@ void main() {
   color += umbral * paso;
   color = clamp(color - 0.2, 0.0, 1.0);
   color = floor(color * (colorNum - 1.0) + 0.5) / (colorNum - 1.0);
-  gl_FragColor = vec4(color, 1.0);
+  gl_FragColor = vec4(aSrgb(color), 1.0);
 }
 `;
 }

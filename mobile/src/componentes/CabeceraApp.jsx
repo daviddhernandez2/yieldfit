@@ -76,5 +76,5 @@ const estilos = StyleSheet.create({
   // Los lados, del mismo ancho, para que el logotipo quede en el centro aunque falte un botón.
   lado: { minWidth: 48, flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.sm },
   derecha: { justifyContent: 'flex-end' },
-  centro: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
+  centro: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
 });

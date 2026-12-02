@@ -280,7 +280,7 @@ const estilos = StyleSheet.create({
   // para que su verde translúcido no se mezcle con el del día.
   marcaDia: { position: 'absolute', top: -5, right: 0 },
   marcaFondo: { backgroundColor: tokens.color.surface1, borderRadius: tokens.radio.pill },
-  vistaAnio: { ...StyleSheet.absoluteFillObject, gap: tokens.espacio.md, justifyContent: 'center' },
+  vistaAnio: { ...StyleSheet.absoluteFill, gap: tokens.espacio.md, justifyContent: 'center' },
   meses: { height: 18, marginBottom: tokens.espacio.sm },
   mesCorto: { ...fuente(), position: 'absolute', top: 0, fontSize: tokens.letra.sm, color: tokens.color.textMuted },
   semanas: { flexDirection: 'row', gap: HUECO_CASILLA },

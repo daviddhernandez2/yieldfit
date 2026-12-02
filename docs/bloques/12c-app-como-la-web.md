@@ -67,6 +67,8 @@ Primero lo que se usa cada día y lo que necesitan las demás pantallas.
    la de la web.
 10. **Cristal y sesión** (pedido por David al revisar el 9): superficies de cristal con su contorno
    de luz en toda la app, la sesión en curso más limpia con el descanso que se carga y MiniSesion.
+11. **Fondo de la portada** (pedido por David antes de pasar a producción): el Dither de la web,
+   que el plan había dejado fuera.
 
 ## Hecho
 
@@ -230,6 +232,38 @@ flowchart LR
 - Faltan en el grupo Icons "hecho", "nota", "importar" y "reportar".
 - No tienen tarjeta el Calendario ni las páginas Historial y detalle.
 
+**Paso 11 — Fondo de la portada** (2026-12-02): David pidió la animación de la portada de la web,
+que el plan había dejado fuera (abajo, "Sin fondos de WebGL").
+- `expo-gl` 58.0.4 (WebGL de Expo sobre la GPU) y **un solo shader** (`src/portada/shaderDither.js`)
+  que junta las dos pasadas de la web, las ondas y el efecto retro de postprocessing, con los mismos
+  valores. Lo dibuja `src/portada/Dither.jsx`; en `app/portada.jsx`, detrás del contenido y con el
+  degradado oscuro de abajo de la web en el móvil. El fondo de la portada pasa a negro puro, como la
+  de la web (0048).
+- La tabla de Bayer de 8 × 8 de la web no cabe en el GLSL del móvil: se calcula con una fórmula de
+  bits (`umbralBayer`) que da los mismos 64 valores (`shaderDither.test.js`).
+- **Dos pasadas por fotograma:** las ondas en una imagen pequeña, de un píxel por bloque (unos 40 000
+  en un iPhone, en vez de 3 millones), y esa imagen ampliada sin suavizar. A tamaño real, el
+  simulador tardaba segundos por fotograma.
+- **Cada fotograma espera al anterior** (`gl.flushEXP()`): sin esa espera, si la GPU va más lenta
+  que el bucle, expo-gl acumula fotogramas en su cola y no enseña ninguno (la portada salía negra).
+- Gasto: 30 fotogramas por segundo y solo con la portada a la vista (se para con el inicio de sesión
+  encima y en segundo plano); con "Reducir movimiento", quieto.
+- Descartados: three.js con react-three-fiber y postprocessing, como la web (~950 KB y tres librerías
+  para un rectángulo); Skia (varios MB, Reanimated para el reloj y el shader en otro lenguaje); un
+  vídeo en bucle (pesa más y el ruido no cierra el bucle).
+
+```mermaid
+flowchart LR
+  B[bucle a 30 fps<br/>si se ve la portada] -- time --> O[shader de las ondas<br/>un píxel por bloque]
+  O --> I[(imagen pequeña<br/>textura)]
+  I --> A[shader de ampliar<br/>sin suavizar]
+  A --> P[pantalla]
+  P -- flushEXP: dibujado --> B
+```
+
+- **Riesgo:** `expo-gl` usa OpenGL ES, obsoleto en iOS desde la 12 aunque sigue funcionando. Si Apple
+  lo quita, la portada se queda en negro (sin GL no pinta nada) y habría que pasar a Metal o Skia.
+
 ## Decisiones técnicas previstas
 
 - **Gráficas con `react-native-svg`** (decisión de David): ya está en la app; sin librería nueva.
@@ -245,5 +279,7 @@ flowchart LR
 - **Sin fondos de WebGL en la app:** ni Dither en la portada ni DarkVeil detrás. La portada es el
   logotipo sobre `color-bg`, como la pantalla de arranque, y la app va sobre el fondo liso.
   Descartado: `expo-gl` y three.js (varios MB, batería y sin probar en el móvil).
+  *Cambiado en el paso 11 (David, 2026-12-02):* la portada lleva el Dither, con `expo-gl` y sin
+  three.js; DarkVeil sigue fuera.
 - **`expo-dev-client`** en la app de desarrollo, para elegir el servidor de Metro sin recompilar.
 - **Render Starter (7 $/mes):** se decide antes de publicar en la App Store.

@@ -136,7 +136,7 @@ client/src/
   pages/        # una carpeta por vista; todas cargadas con lazy() en App.jsx
   context/      # AuthContext
   hooks/        # useAuth, useActiveSession, useStartSession, useInView, useVistaAmpliada (10)
-  utils/        # activeSession.js (localStorage; lo demás de la sesión, en compartido/), borradoEjercicio.js, importar.js (7b)
+  utils/        # activeSession.js (localStorage; lo demás de la sesión, en compartido/), importar.js (7b)
   styles/       # variables.css — tokens de diseño
 server/
   models/       # User, Exercise, Workout, Session, Chart, Dashboard, EmparejamientoImport (7b)

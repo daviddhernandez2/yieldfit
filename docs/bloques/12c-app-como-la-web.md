@@ -62,6 +62,9 @@ Primero lo que se usa cada día y lo que necesitan las demás pantallas.
 7. **Perfil:** datos, preferencia de esfuerzo, cambiar la contraseña, recuperar la contraseña,
    reportar un fallo y el enlace a Importar de la web.
 8. **Portada:** el logotipo sobre `color-bg` con entrar y crear cuenta, sin fondos de WebGL.
+9. **Revisión de diseño** (pedida por David al acabar el 8): la cabecera de la app, la barra de
+   pestañas con cristal y la píldora que se desliza (también en la web) y la sesión en curso como
+   la de la web.
 
 ## Hecho
 
@@ -163,13 +166,26 @@ Primero lo que se usa cada día y lo que necesitan las demás pantallas.
 - Revisando la web (regla 15) salió que el DeleteButton de la app llevaba una papelera y el de la
   web un círculo con un menos: ahora los dos pintan el icono "eliminar" de `compartido/iconos.js`.
 
-**Diferencias con la web y huecos del design system** (para revisar con David):
-- La barra de pestañas no lleva desenfoque detrás (haría falta `expo-blur`); el cristal es el
-  mismo color. Ocupa el ancho menos 16 px por lado, con las pestañas iguales (medido: en la web, a
-  375 y 390 px, ya llega a ese ancho).
-- El design system no tiene tarjeta **TabBar**, y el verde al 12 % de la pestaña activa no es un
-  token (la web lo escribe a mano). Añadir los dos al sistema, y los iconos "hecho", "nota" y "eliminar" al
-  grupo Icons. Tampoco tienen tarjeta el Calendario ni las páginas Historial y detalle.
+**Paso 9 — Revisión de diseño** (2026-12-02; tarjetas CabeceraApp, TabBar y BarraDescanso,
+aprobadas por David):
+- **CabeceraApp** (`mobile/src/componentes/CabeceraApp.jsx`): barra fija con el logotipo pequeño
+  en el centro, la acción de la pestaña a la izquierda (editar, importar, "+") y Reportar un fallo a
+  la derecha (sale de Perfil). El título sigue debajo, dentro del contenido. Al desplazar, cristal
+  con desenfoque (`expo-blur`, con la protección de `requireOptionalNativeModule` para los builds
+  sin él). Las pestañas la usan con `PantallaPestana`, que les da el margen de arriba.
+- **Barra de pestañas:** la píldora verde se desliza a la pestaña nueva (280 ms, `ease-standard`;
+  con reducir movimiento, salta). También en la web (`TabBar.jsx`).
+- **Sesión en curso**, como la web: reordenar ejercicios con el asa ⋮⋮ (`ListaOrdenable`; el
+  ejercicio abierto y el descanso se recolocan con `indiceTrasMover`), el crono en su píldora, la
+  fecha con el año (hasta dos líneas), miniatura de 40, una línea bajo la cabecera abierta,
+  "Reemplazar ejercicio" con el texto completo (gris y verde al pulsarlo, como el hover de la
+  web), el contador de notas, "Terminar sesión" centrado a su ancho y "Descartar" tras una línea.
+- La barra del descanso, que solo existe en la app, tiene su tarjeta **BarraDescanso**.
+
+**Huecos del design system que quedan:**
+- El verde al 12 % de la pestaña activa no es un token (la web lo escribe a mano).
+- Faltan en el grupo Icons "hecho", "nota", "importar" y "reportar".
+- No tienen tarjeta el Calendario ni las páginas Historial y detalle.
 
 ## Decisiones técnicas previstas
 

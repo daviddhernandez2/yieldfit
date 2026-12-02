@@ -65,6 +65,8 @@ Primero lo que se usa cada día y lo que necesitan las demás pantallas.
 9. **Revisión de diseño** (pedida por David al acabar el 8): la cabecera de la app, la barra de
    pestañas con cristal y la píldora que se desliza (también en la web) y la sesión en curso como
    la de la web.
+10. **Cristal y sesión** (pedido por David al revisar el 9): superficies de cristal con su contorno
+   de luz en toda la app, la sesión en curso más limpia con el descanso que se carga y MiniSesion.
 
 ## Hecho
 
@@ -181,6 +183,40 @@ aprobadas por David):
   "Reemplazar ejercicio" con el texto completo (gris y verde al pulsarlo, como el hover de la
   web), el contador de notas, "Terminar sesión" centrado a su ancho y "Descartar" tras una línea.
 - La barra del descanso, que solo existe en la app, tiene su tarjeta **BarraDescanso**.
+
+**Paso 10 — Cristal y sesión** (2026-12-02; tarjetas Cristal, opción B, SesionActiva y MiniSesion,
+aprobadas por David; BarraDescanso queda sustituida):
+- **Cristal** (`mobile/src/componentes/Cristal.jsx`): `FondoLuz` (dos halos quietos detrás de cada
+  pantalla; sin algo detrás el cristal parece gris sólido), `ContornoCristal` (el borde de luz en
+  diagonal, en SVG; en verde para lo activo), `estiloCristal` y `sombraCristal`. Tokens nuevos en
+  `compartido/tokens.json` (`color-glass*`, `blur-glass-strong`, `color-glow-*`, `shadow-glass`).
+  Las tarjetas no se desenfocan (en una lista que se desplaza iría a tirones): solo lo que flota.
+- Dos trampas de `react-native-svg` resueltas en `tema/degradado.js`: ignora el alfa de un `rgba()`
+  en una parada (`propsParada` lo pasa a `stopOpacity`) y estira el degradado a la caja, que aplana
+  los 135° en una tarjeta ancha (`lineaEnPixeles` calcula la línea como el navegador).
+- **Sesión en curso:** crono en su píldora de cristal verde, título y fecha corta en el contenido,
+  tarjetas de cristal (la abierta con el contorno verde), columnas en versalitas, "+ Añadir serie" y
+  "Reemplazar ejercicio" como texto y quitar una serie deslizando la fila. Al marcar una serie su
+  pastilla se carga de izquierda a derecha mientras cuenta (`RellenoDescanso`: `translateX` con el
+  driver nativo, para que no se trabe), y el descanso flota abajo en una píldora con el mismo
+  relleno (`DescansoFlotante`). El controlador del descanso devuelve también `inicio`.
+- **MiniSesion** (`mobile/src/sesion/MiniSesion.jsx`): la sesión en curso flota encima de la barra
+  en todas las pestañas, con el crono (o la cuenta del descanso, que se carga), la rutina y el
+  ejercicio en el que vas. Sustituye a la tarjeta de Entrenar; la sesión pendiente sigue allí.
+- Fallo encontrado al revisar: `StyleSheet.absoluteFillObject` ya no existe en React Native 0.88 y
+  expandir `undefined` no da error; la capa quedaba en el flujo (CabeceraApp, Calendario y la fila
+  de la serie). Ahora `StyleSheet.absoluteFill`.
+
+```mermaid
+flowchart LR
+  S[sesion.jsx] -- cada cambio --> G[(guardado: archivo del móvil)]
+  S -- marcar serie --> D[descanso: Live Activity y aviso]
+  D -- inicio, fin --> P[Pastilla y DescansoFlotante]
+  R[cambio de ruta o volver a la app] --> M[MiniSesion]
+  G -- leer --> M
+  D -- actual --> M
+  M -- visible --> H[useHuecoBarra: hueco de las listas]
+```
 
 **Huecos del design system que quedan:**
 - El verde al 12 % de la pestaña activa no es un token (la web lo escribe a mano).

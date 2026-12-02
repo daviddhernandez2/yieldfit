@@ -155,12 +155,20 @@ Primero lo que se usa cada día y lo que necesitan las demás pantallas.
   hueco con "Prefiero no decirlo"; ahora, "—").
 - Importar de Strong se queda en la web: el botón Importar del Historial la abre.
 
+**Paso 8 — Portada** (2026-12-02):
+- `app/portada.jsx`: la de la web sin su fondo animado (decisión de David): el logotipo
+  (`Logotipo`, con los trazos de `compartido/marca.js`, que ahora usa también el Logo de la web), el
+  titular y "Iniciar sesión" y "Registrarse". Se llega después de la intro, sin sesión, y al cerrar
+  sesión o eliminar la cuenta. Las secciones de presentación de debajo no se ponen en la app.
+- Revisando la web (regla 15) salió que el DeleteButton de la app llevaba una papelera y el de la
+  web un círculo con un menos: ahora los dos pintan el icono "eliminar" de `compartido/iconos.js`.
+
 **Diferencias con la web y huecos del design system** (para revisar con David):
 - La barra de pestañas no lleva desenfoque detrás (haría falta `expo-blur`); el cristal es el
   mismo color. Ocupa el ancho menos 16 px por lado, con las pestañas iguales (medido: en la web, a
   375 y 390 px, ya llega a ese ancho).
 - El design system no tiene tarjeta **TabBar**, y el verde al 12 % de la pestaña activa no es un
-  token (la web lo escribe a mano). Añadir los dos al sistema, y los iconos "hecho" y "nota" al
+  token (la web lo escribe a mano). Añadir los dos al sistema, y los iconos "hecho", "nota" y "eliminar" al
   grupo Icons. Tampoco tienen tarjeta el Calendario ni las páginas Historial y detalle.
 
 ## Decisiones técnicas previstas

@@ -18,6 +18,7 @@ import CambiarContrasena from '@/perfil/CambiarContrasena.jsx';
 import PreferenciaEsfuerzo from '@/perfil/PreferenciaEsfuerzo.jsx';
 import { p } from '@/perfil/estilos.js';
 import { tokens, fuente } from '@/tema/index.js';
+import { ContornoCristal } from '@/componentes/Cristal.jsx';
 
 // Perfil (bloque 12, "Cuenta"; desde el 12c, la página Profile de la web): arriba, el avatar con las
 // iniciales, el nombre y el @usuario; los datos personales con "Cerrar sesión"; el esfuerzo por
@@ -115,6 +116,7 @@ export default function Perfil() {
           </View>
 
           <View style={p.seccion}>
+            <ContornoCristal radio={tokens.radio.lg} />
             <Text style={p.titulo} accessibilityRole="header">Datos personales</Text>
             <View>
               {[

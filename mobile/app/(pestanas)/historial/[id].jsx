@@ -18,6 +18,7 @@ import { api } from '@/api/sesion.js';
 import { useUsuario } from '@/datos/usuario.js';
 import { actualizarWidget } from '@/widget/index.js';
 import { tokens, fuente, fuenteMono } from '@/tema/index.js';
+import { FondoLuz, ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
 
 // Detalle de una sesión pasada (bloque 12c, paso 2): la página SessionDetail de la web. Solo lectura,
 // salvo borrarla. Los ejercicios llevan los datos de cuando se hizo (snapshots: nombre, pictograma,
@@ -83,6 +84,8 @@ export default function DetalleSesion() {
 
   return (
     <SafeAreaView style={estilos.pantalla} edges={['top', 'left', 'right']}>
+      {/* El fondo de luz detrás del cristal (paso 10). */}
+      <FondoLuz />
       {/* Volver delante y, a su lado, el nombre y la fecha (como la web). */}
       <View style={estilos.cabecera}>
         <BotonIcono icono="atras" etiqueta="Volver al historial" onPress={volver} />
@@ -103,6 +106,7 @@ export default function DetalleSesion() {
           <View style={estilos.cifras}>
             {[0, 1, 2].map((i) => (
               <View key={i} style={estilos.cifra}>
+                <ContornoCristal radio={tokens.radio.md} />
                 <Esqueleto ancho="60%" alto={12} />
                 <Esqueleto ancho="70%" alto={20} />
               </View>
@@ -123,6 +127,7 @@ export default function DetalleSesion() {
             <View style={estilos.notas}>
               <Text style={estilos.etiqueta} accessibilityRole="header">Notas</Text>
               <Text style={estilos.notasTexto}>{sesion.notas}</Text>
+              <ContornoCristal radio={tokens.radio.lg} />
             </View>
           ) : null}
 
@@ -144,6 +149,7 @@ export default function DetalleSesion() {
                 </Text>
               ) : null}
               <TablaSeries sets={ej.sets} modoEsfuerzo={modoEsfuerzo} />
+              <ContornoCristal radio={tokens.radio.lg} />
             </View>
           ))}
 
@@ -162,6 +168,7 @@ export default function DetalleSesion() {
 function Cifra({ etiqueta, valor, unidad }) {
   return (
     <View style={estilos.cifra} accessible accessibilityLabel={`${etiqueta}: ${valor}${unidad ? ` ${unidad}` : ''}`}>
+      <ContornoCristal radio={tokens.radio.md} />
       <Text style={estilos.etiqueta}>{etiqueta}</Text>
       <Text style={estilos.valor} numberOfLines={1}>
         {valor}
@@ -217,16 +224,14 @@ const estilos = StyleSheet.create({
     paddingVertical: tokens.espacio.md,
     paddingHorizontal: tokens.espacio.sm,
     borderRadius: tokens.radio.md,
-    borderWidth: 1,
-    borderColor: tokens.color.border,
-    backgroundColor: tokens.color.surface1,
+    ...estiloCristal(),
   },
   etiqueta: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
   valor: { ...fuente(tokens.peso.bold), fontSize: tokens.letra.lg, fontVariant: ['tabular-nums'], color: tokens.color.accent },
   unidad: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.sm },
-  notas: { gap: tokens.espacio.xs, padding: tokens.espacio.md, borderRadius: tokens.radio.lg, borderWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.surface1 },
+  notas: { gap: tokens.espacio.xs, padding: tokens.espacio.md, borderRadius: tokens.radio.lg, ...estiloCristal() },
   notasTexto: { ...fuente(), fontSize: tokens.letra.base, lineHeight: tokens.letra.base * 1.5, color: tokens.color.text },
-  ejercicio: { gap: tokens.espacio.md, padding: tokens.espacio.md, borderRadius: tokens.radio.lg, borderWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.surface1 },
+  ejercicio: { gap: tokens.espacio.md, padding: tokens.espacio.md, borderRadius: tokens.radio.lg, ...estiloCristal() },
   ejercicioCabecera: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.sm },
   ejercicioNombre: { ...fuente(tokens.peso.medium), flexShrink: 1, fontSize: tokens.letra.lg, color: tokens.color.text },
   record: { ...fuente(), marginTop: -tokens.espacio.sm, fontSize: tokens.letra.sm, color: tokens.color.textMuted },

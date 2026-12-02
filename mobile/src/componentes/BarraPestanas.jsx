@@ -6,6 +6,7 @@ import { requireOptionalNativeModule } from 'expo';
 import { NAV_ITEMS } from '@compartido/navegacion.js';
 import Icono from '@/componentes/Icono.jsx';
 import { tokens, fuente, curvaEstandar } from '@/tema/index.js';
+import { ContornoCristal } from '@/componentes/Cristal.jsx';
 
 // Barra de pestañas (bloque 12c): el TabBar de la web (client/src/components/TabBar) en React
 // Native, con las mismas secciones, nombres e iconos (compartido/navegacion.js). Una píldora flotante
@@ -79,6 +80,9 @@ export default function BarraPestanas({ state, emitter, navigateToTab }) {
     >
       {CON_DESENFOQUE ? <BlurView intensity={40} style={StyleSheet.absoluteFill} /> : null}
       <View style={[StyleSheet.absoluteFill, estilos.cristal]} />
+      {/* El contorno de luz (paso 10). Va dentro del borde transparente, que se queda para no mover
+          las medidas de la píldora. */}
+      <ContornoCristal radio={tokens.radio.pill} />
       {ancho ? <Animated.View style={[estilos.pildora, { width: ancho, transform: [{ translateX: x }] }]} /> : null}
       {NAV_ITEMS.map(({ pantalla, label, icono }) => {
         const ruta = state.routes.find((r) => r.name === pantalla);
@@ -119,7 +123,7 @@ const estilos = StyleSheet.create({
     padding: 6,
     overflow: 'hidden', // el desenfoque, recortado a la píldora
     borderWidth: 1,
-    borderColor: tokens.color.border,
+    borderColor: 'transparent',
     borderRadius: tokens.radio.pill,
   },
   pestana: {

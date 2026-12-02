@@ -5,6 +5,7 @@ import { BlurView } from 'expo-blur';
 import { requireOptionalNativeModule } from 'expo';
 import BotonIcono from '@/componentes/BotonIcono.jsx';
 import Logotipo from '@/componentes/Logotipo.jsx';
+import { FondoLuz } from '@/componentes/Cristal.jsx';
 import ReportarFallo from '@/perfil/ReportarFallo.jsx';
 import { tokens } from '@/tema/index.js';
 
@@ -59,6 +60,8 @@ export default function PantallaPestana({ izquierda, derecha, ruta, children }) 
   }, []);
   return (
     <View style={estilos.pantalla}>
+      {/* El fondo de luz detrás del cristal (paso 10): quieto, el contenido pasa por encima. */}
+      <FondoLuz />
       {children({ arriba: top + ALTO, alDesplazar })}
       <CabeceraApp izquierda={izquierda} derecha={derecha} ruta={ruta} desplazado={desplazado} />
     </View>

@@ -16,6 +16,7 @@ import { api } from '@/api/sesion.js';
 import { useOpciones } from '@/datos/opciones.js';
 import { useAvisoSalir } from '@/formularios/avisoSalir.js';
 import { tokens, fuente } from '@/tema/index.js';
+import { FondoLuz } from '@/componentes/Cristal.jsx';
 
 // Crear y editar un ejercicio (bloque 12c, paso 6): el ExerciseForm de la web. /ejercicio para uno
 // nuevo y /ejercicio?id=… para editarlo. Nombre, grupo muscular y tipo (los de cardio se ven pero no
@@ -103,6 +104,8 @@ export default function Ejercicio() {
 
   return (
     <SafeAreaView style={estilos.pantalla} edges={['top', 'left', 'right', 'bottom']}>
+      {/* El fondo de luz detrás del cristal (paso 10). */}
+      <FondoLuz />
       <View style={estilos.cabecera}>
         <BotonIcono icono="atras" etiqueta="Volver al listado de ejercicios" onPress={() => router.back()} />
         <Text style={estilos.titulo} accessibilityRole="header">{editando ? 'Editar ejercicio' : 'Nuevo ejercicio'}</Text>
@@ -153,6 +156,6 @@ const estilos = StyleSheet.create({
   campoSolo: { flexDirection: 'row' },
   aviso: { ...fuente(), padding: tokens.espacio.md, fontSize: tokens.letra.sm, lineHeight: 20, color: tokens.color.text, borderRadius: tokens.radio.md, borderWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.surface1 },
   eliminar: { alignItems: 'flex-end', marginTop: tokens.espacio.xl },
-  pie: { gap: tokens.espacio.sm, padding: tokens.espacio.md, borderTopWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.bg },
+  pie: { gap: tokens.espacio.sm, padding: tokens.espacio.md, borderTopWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.bgGlass },
   error: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.error },
 });

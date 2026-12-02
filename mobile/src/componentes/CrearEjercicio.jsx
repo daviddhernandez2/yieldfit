@@ -6,6 +6,7 @@ import Campo from '@/componentes/Campo.jsx';
 import Selector from '@/componentes/Selector.jsx';
 import { api } from '@/api/sesion.js';
 import { tokens, fuente } from '@/tema/index.js';
+import { ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
 
 // Mini formulario para crear un ejercicio sin salir del buscador (bloque 12c), como CrearEjercicio en
 // la web. Lo abre el buscador cuando lo buscado no existe: el nombre llega ya escrito y el grupo, si
@@ -35,6 +36,7 @@ export default function CrearEjercicio({ nombreInicial, grupoInicial, opciones, 
 
   return (
     <View style={estilos.caja}>
+      <ContornoCristal radio={tokens.radio.lg} />
       <Text style={estilos.titulo} accessibilityRole="header">Nuevo ejercicio</Text>
       <Campo etiqueta="Nombre" value={nombre} onChangeText={setNombre} maxLength={40} autoFocus returnKeyType="done" onSubmitEditing={() => nombre.trim() && !guardando && crear()} />
       <View style={estilos.fila}>
@@ -51,7 +53,7 @@ export default function CrearEjercicio({ nombreInicial, grupoInicial, opciones, 
 }
 
 const estilos = StyleSheet.create({
-  caja: { gap: tokens.espacio.md, padding: tokens.espacio.md, marginHorizontal: tokens.espacio.md, borderRadius: tokens.radio.lg, borderWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.surface1 },
+  caja: { gap: tokens.espacio.md, padding: tokens.espacio.md, marginHorizontal: tokens.espacio.md, borderRadius: tokens.radio.lg, ...estiloCristal() },
   titulo: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.base, color: tokens.color.text },
   fila: { flexDirection: 'row', gap: tokens.espacio.sm },
   error: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.error },

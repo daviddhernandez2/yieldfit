@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { MENSAJE_BORRAR_EJERCICIO, tituloBorrarEjercicio } from '@compartido/ejercicios.js';
 import { etiquetaDe, tipoDisponible } from '@compartido/opciones.js';
@@ -17,6 +17,7 @@ import { api } from '@/api/sesion.js';
 import { useOpciones } from '@/datos/opciones.js';
 import { lineaGrupoTipo } from '@/sesion/textos.js';
 import { tokens, fuente } from '@/tema/index.js';
+import { ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
 
 // Ejercicios (bloque 12c, paso 6): la página Exercises de la web.
 //   - Arriba, "+" para uno nuevo; debajo, buscar y los grupos musculares en chips ("Todos" es la
@@ -139,6 +140,7 @@ export default function Ejercicios() {
               <Cabecera titulo="Ejercicios" />
             </View>
             <ZonaCarga etiqueta="Cargando tus ejercicios" estilo={[estilos.tarjeta, estilos.margen]}>
+              <ContornoCristal radio={tokens.radio.lg} />
               {[48, 36, 55, 42, 30, 50].map((ancho) => (
                 <View key={ancho} style={estilos.fila}>
                   <Esqueleto forma="bloque" ancho={40} alto={40} />
@@ -151,18 +153,24 @@ export default function Ejercicios() {
             </ZonaCarga>
           </View>
         ) : (
-          <FlatList
-            data={visibles}
-            keyExtractor={(ex) => ex._id}
+          // Una sola tarjeta de cristal con todas las filas (paso 10): el contorno de luz va de esquina
+          // a esquina de la tarjeta entera, y eso no se puede repartir entre las filas de una
+          // FlatList. Los ejercicios de una persona son unas decenas: no hace falta virtualizar.
+          <ScrollView
             keyboardDismissMode="on-drag"
             keyboardShouldPersistTaps="handled"
             onScroll={alDesplazar}
             scrollEventThrottle={16}
             contentContainerStyle={[estilos.margen, { paddingTop: arriba, paddingBottom: hueco }]}
-            ListHeaderComponent={encabezado}
-            ListEmptyComponent={<Text style={estilos.vacio}>No hay ejercicios que coincidan con los filtros.</Text>}
-            renderItem={({ item, index }) => (
-              <View style={[estilos.fila, estilos.filaTarjeta, index === 0 && estilos.primera, index === visibles.length - 1 && estilos.ultima]}>
+          >
+            {encabezado}
+            {visibles.length === 0 ? (
+              <Text style={estilos.vacio}>No hay ejercicios que coincidan con los filtros.</Text>
+            ) : (
+              <View style={estilos.tarjeta}>
+                <ContornoCristal radio={tokens.radio.lg} />
+                {visibles.map((item, index) => (
+              <View key={item._id} style={[estilos.fila, index > 0 && estilos.separada]}>
                 <Pressable onPress={() => verPictograma(item)} accessibilityRole="imagebutton" accessibilityLabel={`Ver ${item.nombre} en grande`}>
                   <Miniatura id={elegirPictograma(item)} tam={40} />
                 </Pressable>
@@ -176,8 +184,10 @@ export default function Ejercicios() {
                   {({ pressed }) => <Icono nombre="papelera" tam={20} color={pressed ? tokens.color.error : tokens.color.textMuted} />}
                 </Pressable>
               </View>
+                ))}
+              </View>
             )}
-          />
+          </ScrollView>
         )
       }
     </PantallaPestana>
@@ -202,12 +212,10 @@ const estilos = StyleSheet.create({
   chips: { gap: tokens.espacio.sm, paddingHorizontal: tokens.espacio.md },
   carrusel: { marginHorizontal: -tokens.espacio.md },
   margen: { marginHorizontal: tokens.espacio.md },
-  // La lista es una sola tarjeta (surface-1, borde, radius-lg) con filas separadas por una línea.
-  tarjeta: { borderRadius: tokens.radio.lg, borderWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.surface1, overflow: 'hidden' },
+  // La lista es una sola tarjeta de cristal (radius-lg) con filas separadas por una línea.
+  tarjeta: { borderRadius: tokens.radio.lg, overflow: 'hidden', ...estiloCristal() },
   fila: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.md, minHeight: 64, paddingVertical: tokens.espacio.sm, paddingLeft: tokens.espacio.md, paddingRight: tokens.espacio.xs },
-  filaTarjeta: { backgroundColor: tokens.color.surface1, borderLeftWidth: 1, borderRightWidth: 1, borderBottomWidth: 1, borderColor: tokens.color.border },
-  primera: { borderTopWidth: 1, borderTopLeftRadius: tokens.radio.lg, borderTopRightRadius: tokens.radio.lg },
-  ultima: { borderBottomLeftRadius: tokens.radio.lg, borderBottomRightRadius: tokens.radio.lg },
+  separada: { borderTopWidth: 1, borderTopColor: tokens.color.border },
   texto: { flex: 1, minWidth: 0, gap: 2, justifyContent: 'center', minHeight: 44 },
   nombre: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.base, color: tokens.color.text },
   linea: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.textMuted },

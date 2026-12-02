@@ -17,6 +17,7 @@ import Calendario from '@/historial/Calendario.jsx';
 import { api } from '@/api/sesion.js';
 import { URL_WEB } from '@/datos/enlaces.js';
 import { tokens, fuente } from '@/tema/index.js';
+import { ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
 
 // Historial (bloque 12c, paso 2): la página History de la web en la app.
 //   - Arriba, el aviso de récords si se acaba de guardar una sesión que batió alguno (llega en los
@@ -134,6 +135,7 @@ export default function Historial() {
                   <Esqueleto ancho="60%" alto={12} />
                 </View>
                 <Esqueleto ancho={64} />
+                <ContornoCristal radio={tokens.radio.lg} />
               </View>
             ))}
           </ZonaCarga>
@@ -198,6 +200,7 @@ function TarjetaSesion({ sesion }) {
           {listarNombres(records.map((r) => r.nombre))}
         </Text>
       ) : null}
+      <ContornoCristal radio={tokens.radio.lg} />
     </Pressable>
   );
 }
@@ -212,9 +215,7 @@ const estilos = StyleSheet.create({
     gap: tokens.espacio.md,
     padding: tokens.espacio.md,
     borderRadius: tokens.radio.lg,
-    borderWidth: 1,
-    borderColor: tokens.color.border,
-    backgroundColor: tokens.color.surface1,
+    ...estiloCristal(),
   },
   columna: { flexDirection: 'column', alignItems: 'stretch', gap: tokens.espacio.sm },
   fila: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.md },

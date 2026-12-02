@@ -6,6 +6,8 @@ import Campo from '@/componentes/Campo.jsx';
 import { api } from '@/api/sesion.js';
 import { ponerUsuario } from '@/datos/usuario.js';
 import { p } from './estilos.js';
+import { ContornoCristal } from '@/componentes/Cristal.jsx';
+import { tokens } from '@/tema/index.js';
 
 // "Cambiar contraseña" en Perfil (bloque 12c), como CambiarContrasena en la web. Pide la actual y la
 // nueva dos veces, con las comprobaciones de la web (compartido/registro.js). Al cambiarla, el
@@ -49,6 +51,7 @@ export default function CambiarContrasena() {
 
   return (
     <View style={p.seccion}>
+      <ContornoCristal radio={tokens.radio.lg} />
       <View style={p.cabecera}>
         <Text style={p.titulo} accessibilityRole="header">Contraseña</Text>
         {!abierto ? (

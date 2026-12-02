@@ -36,6 +36,7 @@ import EsfuerzoSerie from '@/sesion/EsfuerzoSerie.jsx';
 import Reloj from '@/sesion/Reloj.jsx';
 import { actualizarWidget } from '@/widget/index.js';
 import { tokens, fuente, fuenteMono } from '@/tema/index.js';
+import { FondoLuz } from '@/componentes/Cristal.jsx';
 
 // Sesión activa (bloque 12): la de la web (pages/ActiveSession) en el móvil.
 //
@@ -286,6 +287,8 @@ export default function Sesion() {
 
   return (
     <SafeAreaView style={estilos.pantalla} edges={['top', 'left', 'right']}>
+      {/* El fondo de luz detrás del cristal (paso 10). */}
+      <FondoLuz />
       <View style={estilos.cabecera}>
         <BotonIcono icono="atras" etiqueta="Volver a las rutinas (la sesión sigue)" onPress={() => irARutinas()} />
         <View style={estilos.cabeceraTexto}>

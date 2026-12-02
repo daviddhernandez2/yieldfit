@@ -18,6 +18,7 @@ import { preguntar } from '@/componentes/Dialogo.jsx';
 import Reloj from '@/sesion/Reloj.jsx';
 import { actualizarWidget } from '@/widget/index.js';
 import { tokens, fuente, fuenteMono } from '@/tema/index.js';
+import { ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
 
 // Entrenamiento (bloque 12; pestaña Entrenar desde el 12c): la lista de rutinas con su Miniatura.
 // Tocar una la empieza.
@@ -158,6 +159,7 @@ export default function Rutinas() {
             <View key={ancho} style={estilos.tarjeta}>
               <Esqueleto forma="bloque" ancho={48} alto={48} />
               <Esqueleto ancho={`${ancho}%`} alto={16} />
+              <ContornoCristal radio={tokens.radio.lg} />
             </View>
           ))}
         </ZonaCarga>
@@ -187,6 +189,7 @@ export default function Rutinas() {
               {/* Solo el nombre, como en la web. */}
               <Text style={[estilos.nombre, estilos.flex]} numberOfLines={1}>{item.nombre}</Text>
               {empezando === item._id ? <ActivityIndicator color={tokens.color.accent} /> : <Icono nombre="adelante" tam={20} />}
+              <ContornoCristal radio={tokens.radio.lg} />
             </Pressable>
           )}
         />
@@ -236,9 +239,7 @@ const estilos = StyleSheet.create({
     padding: tokens.espacio.md,
     paddingRight: tokens.espacio.lg,
     borderRadius: tokens.radio.lg,
-    borderWidth: 1,
-    borderColor: tokens.color.border,
-    backgroundColor: tokens.color.surface1,
+    ...estiloCristal(),
   },
   pulsada: { backgroundColor: tokens.color.surface2 },
   nombre: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.base, color: tokens.color.text },

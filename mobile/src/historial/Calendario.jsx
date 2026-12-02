@@ -10,6 +10,7 @@ import Icono from '@/componentes/Icono.jsx';
 import MarcaPR from '@/componentes/MarcaPR.jsx';
 import { api } from '@/api/sesion.js';
 import { tokens, fuente } from '@/tema/index.js';
+import { ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
 
 // Calendario de días entrenados (bloque 12c): el de la web (client/src/components/Calendario) en su
 // forma estrecha, la del móvil, arriba del Historial. Las cuentas (rejillas, semanas, niveles) son
@@ -154,6 +155,7 @@ export default function Calendario({ version = 0 }) {
 
   return (
     <View style={estilos.calendario}>
+      <ContornoCristal radio={tokens.radio.lg} />
       {/* Cabecera: título y dato a la izquierda, Mes / Año a la derecha (como las tarjetas del Dashboard). */}
       <View style={estilos.cabecera}>
         <View>
@@ -252,7 +254,7 @@ export default function Calendario({ version = 0 }) {
 }
 
 const estilos = StyleSheet.create({
-  calendario: { gap: tokens.espacio.lg, padding: tokens.espacio.lg, borderRadius: tokens.radio.lg, borderWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.surface1 },
+  calendario: { gap: tokens.espacio.lg, padding: tokens.espacio.lg, borderRadius: tokens.radio.lg, ...estiloCristal() },
   cabecera: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', rowGap: tokens.espacio.sm, columnGap: tokens.espacio.md },
   titulo: { ...fuente(tokens.peso.bold), fontSize: tokens.letra.lg, color: tokens.color.text },
   resumen: { ...fuente(), marginTop: tokens.espacio.xs, fontSize: tokens.letra.sm, color: tokens.color.textMuted },

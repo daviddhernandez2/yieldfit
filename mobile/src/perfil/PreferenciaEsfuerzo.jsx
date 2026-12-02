@@ -5,6 +5,8 @@ import { api } from '@/api/sesion.js';
 import { useOpciones } from '@/datos/opciones.js';
 import { ponerUsuario, useUsuario } from '@/datos/usuario.js';
 import { p } from './estilos.js';
+import { ContornoCristal } from '@/componentes/Cristal.jsx';
+import { tokens } from '@/tema/index.js';
 
 // "Esfuerzo por serie" en Perfil (bloque 12c), como PreferenciaEsfuerzo en la web (tarjeta Esfuerzo):
 // no mostrar, RPE o RIR. Las opciones las manda el servidor. Se guarda al tocar, sin botón, como un
@@ -35,6 +37,7 @@ export default function PreferenciaEsfuerzo() {
   if (!opciones?.esfuerzo) return null;
   return (
     <View style={p.seccion}>
+      <ContornoCristal radio={tokens.radio.lg} />
       <Text style={p.titulo} accessibilityRole="header">Entrenamiento</Text>
       <RadioGrupo etiqueta="Esfuerzo por serie" opciones={opciones.esfuerzo.opciones} valor={elegido ?? guardado} onCambiar={cambiar} error={error} />
       <Text style={p.ayuda}>

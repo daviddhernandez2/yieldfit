@@ -23,6 +23,7 @@ import { useOpciones } from '@/datos/opciones.js';
 import { useAvisoSalir } from '@/formularios/avisoSalir.js';
 import { lineaGrupoTipo } from '@/sesion/textos.js';
 import { tokens, fuente } from '@/tema/index.js';
+import { FondoLuz, ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
 
 // Crear y editar una rutina (bloque 12c, paso 5): el WorkoutForm de la web. /rutina para una nueva y
 // /rutina?id=… para editarla, a pantalla completa. De arriba abajo, como en la web:
@@ -127,6 +128,8 @@ export default function Rutina() {
 
   return (
     <SafeAreaView style={estilos.pantalla} edges={['top', 'left', 'right', 'bottom']}>
+      {/* El fondo de luz detrás del cristal (paso 10). */}
+      <FondoLuz />
       <View style={estilos.cabecera}>
         <BotonIcono icono="atras" etiqueta="Volver al listado de rutinas" onPress={() => router.back()} />
         <Text style={estilos.titulo} accessibilityRole="header">{editando ? 'Editar rutina' : 'Nueva rutina'}</Text>
@@ -152,6 +155,7 @@ export default function Rutina() {
                     const nombreEj = ex?.nombre ?? 'Ejercicio';
                     return (
                       <View style={estilos.añadido}>
+                        <ContornoCristal radio={tokens.radio.lg} />
                         <View style={estilos.añadidoCabecera}>
                           <Asa {...asa} accessibilityLabel={`Mover ${nombreEj}`} />
                           <View style={estilos.flex}>
@@ -247,7 +251,7 @@ const estilos = StyleSheet.create({
   tituloSeccion: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.base, color: tokens.color.text },
   // El buscador lleva su propio margen a los lados: aquí se le devuelve el ancho de la página.
   buscador: { marginHorizontal: -tokens.espacio.md },
-  añadido: { gap: tokens.espacio.sm, padding: tokens.espacio.sm, paddingBottom: tokens.espacio.md, borderRadius: tokens.radio.lg, borderWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.surface1 },
+  añadido: { gap: tokens.espacio.sm, padding: tokens.espacio.sm, paddingBottom: tokens.espacio.md, borderRadius: tokens.radio.lg, ...estiloCristal() },
   añadidoCabecera: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.xs },
   nombreEj: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.base, color: tokens.color.text },
   lineaEj: { ...fuente(), fontSize: tokens.letra.xs, color: tokens.color.textMuted },
@@ -255,6 +259,6 @@ const estilos = StyleSheet.create({
   quitar: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   controles: { flexDirection: 'row', gap: tokens.espacio.sm, paddingHorizontal: tokens.espacio.sm },
   eliminar: { alignItems: 'flex-end' },
-  pie: { gap: tokens.espacio.sm, padding: tokens.espacio.md, borderTopWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.bg },
+  pie: { gap: tokens.espacio.sm, padding: tokens.espacio.md, borderTopWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.bgGlass },
   error: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.error },
 });

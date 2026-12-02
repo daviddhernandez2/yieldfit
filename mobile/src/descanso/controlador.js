@@ -102,7 +102,8 @@ export const crearDescanso = ({ notificaciones, actividad, alarmaExacta = null, 
         }
       }
       await guardarActual(d);
-      return { sonara, puntual, conActividad, fin: d.fin };
+      // inicio: para que la pastilla del descanso se cargue en proporción (12c, paso 10).
+      return { sonara, puntual, conActividad, inicio: d.inicio, fin: d.fin };
     },
 
     // Suma o resta segundos al descanso en curso (p. ej. +15 s). Reprograma el aviso y la Live
@@ -114,7 +115,7 @@ export const crearDescanso = ({ notificaciones, actividad, alarmaExacta = null, 
       if ((await notificaciones.estadoPermiso()) === 'concedido') await programarAviso(d);
       if (actividad && d.idActividad) await actividad.actualizar(d.idActividad, propsActividad(d), new Date(d.fin));
       await guardarActual(d);
-      return { fin: d.fin };
+      return { inicio: d.inicio, fin: d.fin };
     },
 
     // Saltar el descanso o terminar la sesión: nada debe sonar ni quedarse en la pantalla bloqueada.

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { FlatList, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { formatDuracion } from '@compartido/formato.js';
 import { formatFechaSesion, pesoTotal } from '@compartido/historial.js';
@@ -8,6 +7,8 @@ import { listarNombres, recordsDeSesion } from '@compartido/records.js';
 import AvisoRecords from '@/componentes/AvisoRecords.jsx';
 import Boton from '@/componentes/Boton.jsx';
 import Cabecera from '@/componentes/Cabecera.jsx';
+import BotonIcono from '@/componentes/BotonIcono.jsx';
+import PantallaPestana from '@/componentes/CabeceraApp.jsx';
 import Esqueleto, { ZonaCarga } from '@/componentes/Esqueleto.jsx';
 import Icono from '@/componentes/Icono.jsx';
 import MarcaPR from '@/componentes/MarcaPR.jsx';
@@ -23,7 +24,7 @@ import { tokens, fuente } from '@/tema/index.js';
 //   - Las sesiones, de la más reciente a la más antigua, de 20 en 20: "Cargar más" pide las
 //     siguientes (paginación por cursor, DECISIONS 0027).
 //   - Tocar una abre su detalle (/historial/<id>), dentro de esta misma pestaña.
-//   - Importar de Strong se queda en la web (decisión de David): el botón la abre ahí.
+//   - Importar de Strong se queda en la web (decisión de David): el botón de la cabecera la abre.
 // Los cálculos (fecha, peso total, récords) son los de la web, en compartido/.
 
 const pedirPagina = async (cursor) => {
@@ -109,47 +110,58 @@ export default function Historial() {
       </View>
     ) : null;
 
+  // La cabecera de la app (CabeceraApp): a la izquierda, Importar de Strong (se abre la web).
   return (
-    <SafeAreaView style={estilos.pantalla} edges={['top', 'left', 'right']}>
-      <Cabecera titulo="Historial">
-        <Boton variante="outline" tam="sm" texto="Importar" etiqueta="Importar de Strong (se abre la web)" onPress={() => Linking.openURL(`${URL_WEB}/history/importar`)} />
-      </Cabecera>
-
-      {error ? (
-        <View style={estilos.errorCaja}>
-          <Text style={estilos.error} accessibilityRole="alert">{error}</Text>
-          <Boton variante="outline" texto="Reintentar" onPress={cargar} />
-        </View>
-      ) : sesiones === null ? (
-        // Mientras llegan las sesiones: cuatro tarjetas con la forma de las de verdad, como en la web.
-        <ZonaCarga etiqueta="Cargando el historial" estilo={estilos.lista}>
-          {[40, 34, 46, 38].map((ancho) => (
-            <View key={ancho} style={estilos.tarjeta}>
-              <View style={estilos.texto}>
-                <Esqueleto ancho={`${ancho}%`} alto={16} />
-                <Esqueleto ancho="60%" alto={12} />
+    <PantallaPestana
+      ruta="/historial"
+      izquierda={<BotonIcono icono="importar" etiqueta="Importar de Strong (se abre la web)" onPress={() => Linking.openURL(`${URL_WEB}/history/importar`)} />}
+    >
+      {({ arriba, alDesplazar }) =>
+        error ? (
+          <View style={[estilos.errorCaja, { paddingTop: arriba }]}>
+            <Cabecera titulo="Historial" />
+            <Text style={estilos.error} accessibilityRole="alert">{error}</Text>
+            <Boton variante="outline" texto="Reintentar" onPress={cargar} />
+          </View>
+        ) : sesiones === null ? (
+          // Mientras llegan las sesiones: cuatro tarjetas con la forma de las de verdad, como en la web.
+          <ZonaCarga etiqueta="Cargando el historial" estilo={[estilos.lista, { paddingTop: arriba }]}>
+            <Cabecera titulo="Historial" />
+            {[40, 34, 46, 38].map((ancho) => (
+              <View key={ancho} style={estilos.tarjeta}>
+                <View style={estilos.texto}>
+                  <Esqueleto ancho={`${ancho}%`} alto={16} />
+                  <Esqueleto ancho="60%" alto={12} />
+                </View>
+                <Esqueleto ancho={64} />
               </View>
-              <Esqueleto ancho={64} />
-            </View>
-          ))}
-        </ZonaCarga>
-      ) : (
-        <FlatList
-          data={sesiones}
-          keyExtractor={(s) => s._id}
-          contentContainerStyle={[estilos.lista, { paddingBottom: hueco }]}
-          ListHeaderComponent={cabecera}
-          ListFooterComponent={pie}
-          ListEmptyComponent={
-            <View style={estilos.vacio}>
-              <Text style={estilos.vacioTexto}>Aún no has terminado ninguna sesión.</Text>
-              <Text style={estilos.vacioPista}>Empieza una desde la sección de Entrenamiento.</Text>
-            </View>
-          }
-          renderItem={({ item }) => <TarjetaSesion sesion={item} />}
-        />
-      )}
-    </SafeAreaView>
+            ))}
+          </ZonaCarga>
+        ) : (
+          <FlatList
+            data={sesiones}
+            keyExtractor={(s) => s._id}
+            contentContainerStyle={[estilos.lista, { paddingTop: arriba, paddingBottom: hueco }]}
+            onScroll={alDesplazar}
+            scrollEventThrottle={16}
+            ListHeaderComponent={
+              <>
+                <Cabecera titulo="Historial" />
+                {cabecera}
+              </>
+            }
+            ListFooterComponent={pie}
+            ListEmptyComponent={
+              <View style={estilos.vacio}>
+                <Text style={estilos.vacioTexto}>Aún no has terminado ninguna sesión.</Text>
+                <Text style={estilos.vacioPista}>Empieza una desde la sección de Entrenamiento.</Text>
+              </View>
+            }
+            renderItem={({ item }) => <TarjetaSesion sesion={item} />}
+          />
+        )
+      }
+    </PantallaPestana>
   );
 }
 

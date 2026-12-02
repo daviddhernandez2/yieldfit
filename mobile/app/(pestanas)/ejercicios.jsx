@@ -1,13 +1,12 @@
 import { useCallback, useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Line } from 'react-native-svg';
 import { router, useFocusEffect } from 'expo-router';
 import { MENSAJE_BORRAR_EJERCICIO, tituloBorrarEjercicio } from '@compartido/ejercicios.js';
 import { etiquetaDe, tipoDisponible } from '@compartido/opciones.js';
 import { elegirPictograma } from '@compartido/trazosPictograma.js';
-import Boton from '@/componentes/Boton.jsx';
 import Cabecera from '@/componentes/Cabecera.jsx';
+import BotonIcono from '@/componentes/BotonIcono.jsx';
+import PantallaPestana from '@/componentes/CabeceraApp.jsx';
 import Chip from '@/componentes/Chip.jsx';
 import { preguntar } from '@/componentes/Dialogo.jsx';
 import Esqueleto, { ZonaCarga } from '@/componentes/Esqueleto.jsx';
@@ -29,12 +28,6 @@ import { tokens, fuente } from '@/tema/index.js';
 // La lista se pide de nuevo al volver a la pestaña (puede haber uno nuevo o editado).
 const TODOS = { value: 'todos', label: 'Todos' };
 
-const Mas = ({ color }) => (
-  <Svg width={16} height={16} viewBox="0 0 24 24">
-    <Line x1={12} y1={5} x2={12} y2={19} stroke={color} strokeWidth={2.5} strokeLinecap="round" />
-    <Line x1={5} y1={12} x2={19} y2={12} stroke={color} strokeWidth={2.5} strokeLinecap="round" />
-  </Svg>
-);
 
 export default function Ejercicios() {
   const hueco = useHuecoBarra();
@@ -104,11 +97,10 @@ export default function Ejercicios() {
   const listo = ejercicios && opciones && !error;
   const filtros = opciones ? [TODOS, ...opciones.gruposMusculares] : [TODOS];
 
-  return (
-    <SafeAreaView style={estilos.pantalla} edges={['top', 'left', 'right']}>
-      <Cabecera titulo="Ejercicios">
-        <Boton variante="outline" tam="sm" texto="" etiqueta="Nuevo ejercicio" onPress={() => router.push('/ejercicio')} delante={(color) => <Mas color={color} />} />
-      </Cabecera>
+  // Título, buscador y chips: van dentro del contenido (pasan por debajo de la cabecera al desplazar).
+  const encabezado = (
+    <View>
+      <Cabecera titulo="Ejercicios" />
       <View style={estilos.filtros}>
         <TextInput
           style={estilos.buscar}
@@ -121,58 +113,74 @@ export default function Ejercicios() {
           clearButtonMode="while-editing"
           selectionColor={tokens.color.accent}
         />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={estilos.chips}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={estilos.carrusel} contentContainerStyle={estilos.chips}>
           {filtros.map((f) => (
             <Chip key={f.value} texto={f.label} seleccionado={filtro === f.value} onPress={() => setFiltro(f.value)} />
           ))}
         </ScrollView>
       </View>
-
-      {error ? <Text style={estilos.error} accessibilityRole="alert">{error}</Text> : null}
       {errorBorrado ? <Text style={estilos.error} accessibilityRole="alert">{errorBorrado}</Text> : null}
+    </View>
+  );
 
-      {!error && !listo ? (
-        // Mientras llegan: la tarjeta con seis filas (pictograma, nombre y tipo), como en la web.
-        <ZonaCarga etiqueta="Cargando tus ejercicios" estilo={[estilos.tarjeta, estilos.margen]}>
-          {[48, 36, 55, 42, 30, 50].map((ancho) => (
-            <View key={ancho} style={estilos.fila}>
-              <Esqueleto forma="bloque" ancho={40} alto={40} />
-              <View style={estilos.texto}>
-                <Esqueleto ancho={`${ancho}%`} alto={16} />
-                <Esqueleto ancho={72} alto={12} />
+  // La cabecera de la app (CabeceraApp): a la izquierda, "+" para un ejercicio nuevo.
+  return (
+    <PantallaPestana ruta="/ejercicios" izquierda={<BotonIcono icono="mas" etiqueta="Nuevo ejercicio" onPress={() => router.push('/ejercicio')} />}>
+      {({ arriba, alDesplazar }) =>
+        error ? (
+          <View style={[estilos.margen, { paddingTop: arriba }]}>
+            <Cabecera titulo="Ejercicios" />
+            <Text style={estilos.error} accessibilityRole="alert">{error}</Text>
+          </View>
+        ) : !listo ? (
+          // Mientras llegan: la tarjeta con seis filas (pictograma, nombre y tipo), como en la web.
+          <View style={{ paddingTop: arriba }}>
+            <View style={estilos.margen}>
+              <Cabecera titulo="Ejercicios" />
+            </View>
+            <ZonaCarga etiqueta="Cargando tus ejercicios" estilo={[estilos.tarjeta, estilos.margen]}>
+              {[48, 36, 55, 42, 30, 50].map((ancho) => (
+                <View key={ancho} style={estilos.fila}>
+                  <Esqueleto forma="bloque" ancho={40} alto={40} />
+                  <View style={estilos.texto}>
+                    <Esqueleto ancho={`${ancho}%`} alto={16} />
+                    <Esqueleto ancho={72} alto={12} />
+                  </View>
+                </View>
+              ))}
+            </ZonaCarga>
+          </View>
+        ) : (
+          <FlatList
+            data={visibles}
+            keyExtractor={(ex) => ex._id}
+            keyboardDismissMode="on-drag"
+            keyboardShouldPersistTaps="handled"
+            onScroll={alDesplazar}
+            scrollEventThrottle={16}
+            contentContainerStyle={[estilos.margen, { paddingTop: arriba, paddingBottom: hueco }]}
+            ListHeaderComponent={encabezado}
+            ListEmptyComponent={<Text style={estilos.vacio}>No hay ejercicios que coincidan con los filtros.</Text>}
+            renderItem={({ item, index }) => (
+              <View style={[estilos.fila, estilos.filaTarjeta, index === 0 && estilos.primera, index === visibles.length - 1 && estilos.ultima]}>
+                <Pressable onPress={() => verPictograma(item)} accessibilityRole="imagebutton" accessibilityLabel={`Ver ${item.nombre} en grande`}>
+                  <Miniatura id={elegirPictograma(item)} tam={40} />
+                </Pressable>
+                <Pressable onPress={() => router.push({ pathname: '/ejercicio', params: { id: item._id } })} accessibilityRole="button" accessibilityLabel={`Editar ${item.nombre}`} style={estilos.texto}>
+                  <Text style={estilos.nombre} numberOfLines={1}>{item.nombre}</Text>
+                  <Text style={estilos.linea} numberOfLines={1}>{lineaGrupoTipo(item, opciones, etiquetaDe)}</Text>
+                </Pressable>
+                {!tipoDisponible(opciones, item.tipo) ? <Text style={estilos.proximamente}>Próximamente</Text> : null}
+                {/* La papelera, gris; al pulsarla, roja sobre rojo tonal (como el hover de la web). */}
+                <Pressable onPress={() => borrar(item)} hitSlop={4} accessibilityRole="button" accessibilityLabel={`Eliminar ${item.nombre}`} style={({ pressed }) => [estilos.papelera, pressed && estilos.papeleraPulsada]}>
+                  {({ pressed }) => <Icono nombre="papelera" tam={20} color={pressed ? tokens.color.error : tokens.color.textMuted} />}
+                </Pressable>
               </View>
-            </View>
-          ))}
-        </ZonaCarga>
-      ) : null}
-
-      {listo ? (
-        <FlatList
-          data={visibles}
-          keyExtractor={(ex) => ex._id}
-          keyboardDismissMode="on-drag"
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[estilos.margen, { paddingBottom: hueco }]}
-          ListEmptyComponent={<Text style={estilos.vacio}>No hay ejercicios que coincidan con los filtros.</Text>}
-          renderItem={({ item, index }) => (
-            <View style={[estilos.fila, estilos.filaTarjeta, index === 0 && estilos.primera, index === visibles.length - 1 && estilos.ultima]}>
-              <Pressable onPress={() => verPictograma(item)} accessibilityRole="imagebutton" accessibilityLabel={`Ver ${item.nombre} en grande`}>
-                <Miniatura id={elegirPictograma(item)} tam={40} />
-              </Pressable>
-              <Pressable onPress={() => router.push({ pathname: '/ejercicio', params: { id: item._id } })} accessibilityRole="button" accessibilityLabel={`Editar ${item.nombre}`} style={estilos.texto}>
-                <Text style={estilos.nombre} numberOfLines={1}>{item.nombre}</Text>
-                <Text style={estilos.linea} numberOfLines={1}>{lineaGrupoTipo(item, opciones, etiquetaDe)}</Text>
-              </Pressable>
-              {!tipoDisponible(opciones, item.tipo) ? <Text style={estilos.proximamente}>Próximamente</Text> : null}
-              {/* La papelera, gris; al pulsarla, roja sobre rojo tonal (como el hover de la web). */}
-              <Pressable onPress={() => borrar(item)} hitSlop={4} accessibilityRole="button" accessibilityLabel={`Eliminar ${item.nombre}`} style={({ pressed }) => [estilos.papelera, pressed && estilos.papeleraPulsada]}>
-                {({ pressed }) => <Icono nombre="papelera" tam={20} color={pressed ? tokens.color.error : tokens.color.textMuted} />}
-              </Pressable>
-            </View>
-          )}
-        />
-      ) : null}
-    </SafeAreaView>
+            )}
+          />
+        )
+      }
+    </PantallaPestana>
   );
 }
 
@@ -181,7 +189,6 @@ const estilos = StyleSheet.create({
   filtros: { gap: tokens.espacio.sm, paddingBottom: tokens.espacio.md },
   buscar: {
     ...fuente(),
-    marginHorizontal: tokens.espacio.md,
     minHeight: 48,
     paddingHorizontal: tokens.espacio.md,
     borderRadius: tokens.radio.md,
@@ -191,7 +198,9 @@ const estilos = StyleSheet.create({
     color: tokens.color.text,
     fontSize: tokens.letra.base,
   },
+  // Los chips se salen hasta el borde de la pantalla al desplazarse (como en la web).
   chips: { gap: tokens.espacio.sm, paddingHorizontal: tokens.espacio.md },
+  carrusel: { marginHorizontal: -tokens.espacio.md },
   margen: { marginHorizontal: tokens.espacio.md },
   // La lista es una sola tarjeta (surface-1, borde, radius-lg) con filas separadas por una línea.
   tarjeta: { borderRadius: tokens.radio.lg, borderWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.surface1, overflow: 'hidden' },
@@ -206,5 +215,5 @@ const estilos = StyleSheet.create({
   papelera: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radio.sm },
   papeleraPulsada: { backgroundColor: tokens.color.dangerFill },
   vacio: { ...fuente(), padding: tokens.espacio.lg, textAlign: 'center', fontSize: tokens.letra.base, color: tokens.color.textMuted },
-  error: { ...fuente(), paddingHorizontal: tokens.espacio.md, paddingBottom: tokens.espacio.sm, fontSize: tokens.letra.sm, color: tokens.color.error },
+  error: { ...fuente(), paddingBottom: tokens.espacio.sm, fontSize: tokens.letra.sm, color: tokens.color.error },
 });

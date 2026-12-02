@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, AppState, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { pictogramaDeRutina } from '@compartido/trazosPictograma.js';
 import { formatCronometro, formatKg } from '@compartido/formato.js';
@@ -9,13 +8,13 @@ import Icono from '@/componentes/Icono.jsx';
 import BotonIcono from '@/componentes/BotonIcono.jsx';
 import Boton from '@/componentes/Boton.jsx';
 import Cabecera from '@/componentes/Cabecera.jsx';
+import PantallaPestana from '@/componentes/CabeceraApp.jsx';
 import Esqueleto, { ZonaCarga } from '@/componentes/Esqueleto.jsx';
 import { useHuecoBarra } from '@/componentes/BarraPestanas.jsx';
 import { api } from '@/api/sesion.js';
 import { guardado } from '@/sesion/index.js';
 import { empezarConPregunta } from '@/sesion/empezarConPregunta.js';
 import { preguntar } from '@/componentes/Dialogo.jsx';
-import Svg, { Line } from 'react-native-svg';
 import Reloj from '@/sesion/Reloj.jsx';
 import { actualizarWidget } from '@/widget/index.js';
 import { tokens, fuente, fuenteMono } from '@/tema/index.js';
@@ -32,13 +31,6 @@ import { tokens, fuente, fuenteMono } from '@/tema/index.js';
 
 const REINTENTO_MS = 30_000;
 
-// El "+" del botón de rutina nueva, como el IconPlus de la web.
-const Mas = ({ color }) => (
-  <Svg width={16} height={16} viewBox="0 0 24 24">
-    <Line x1={12} y1={5} x2={12} y2={19} stroke={color} strokeWidth={2.5} strokeLinecap="round" />
-    <Line x1={5} y1={12} x2={19} y2={12} stroke={color} strokeWidth={2.5} strokeLinecap="round" />
-  </Svg>
-);
 
 export default function Rutinas() {
   const params = useLocalSearchParams();
@@ -148,21 +140,20 @@ export default function Rutinas() {
     </View>
   );
 
+  // La cabecera de la app (CabeceraApp): a la izquierda, "+" para una rutina nueva.
   return (
-    <SafeAreaView style={estilos.pantalla} edges={['top', 'left', 'right']}>
-      <Cabecera titulo="Entrenamiento">
-        {/* "+ Nuevo entrenamiento": en el móvil, solo el "+" (como en la web). */}
-        <Boton variante="outline" tam="sm" texto="" etiqueta="Nuevo entrenamiento" onPress={() => router.push('/rutina')} delante={(color) => <Mas color={color} />} />
-      </Cabecera>
-
-      {error ? (
-        <View style={estilos.errorCaja}>
+    <PantallaPestana ruta="/rutinas" izquierda={<BotonIcono icono="mas" etiqueta="Nuevo entrenamiento" onPress={() => router.push('/rutina')} />}>
+      {({ arriba, alDesplazar }) =>
+      error ? (
+        <View style={[estilos.errorCaja, { paddingTop: arriba }]}>
+          <Cabecera titulo="Entrenamiento" />
           <Text style={estilos.error} accessibilityRole="alert">{error}</Text>
           <Boton variante="outline" texto="Reintentar" onPress={cargar} />
         </View>
       ) : rutinas === null ? (
         // Mientras llegan las rutinas: tres tarjetas con su Miniatura y el nombre, como en la web.
-        <ZonaCarga etiqueta="Cargando tus rutinas" estilo={estilos.lista}>
+        <ZonaCarga etiqueta="Cargando tus rutinas" estilo={[estilos.lista, { paddingTop: arriba }]}>
+          <Cabecera titulo="Entrenamiento" />
           {[45, 35, 52].map((ancho) => (
             <View key={ancho} style={estilos.tarjeta}>
               <Esqueleto forma="bloque" ancho={48} alto={48} />
@@ -174,8 +165,15 @@ export default function Rutinas() {
         <FlatList
           data={rutinas}
           keyExtractor={(r) => r._id}
-          contentContainerStyle={[estilos.lista, { paddingBottom: hueco }]}
-          ListHeaderComponent={cabecera}
+          contentContainerStyle={[estilos.lista, { paddingTop: arriba, paddingBottom: hueco }]}
+          onScroll={alDesplazar}
+          scrollEventThrottle={16}
+          ListHeaderComponent={
+            <>
+              <Cabecera titulo="Entrenamiento" />
+              {cabecera}
+            </>
+          }
           ListEmptyComponent={<Text style={estilos.vacio}>Aún no tienes rutinas. Crea tu primera para empezar a entrenar.</Text>}
           renderItem={({ item }) => (
             <Pressable
@@ -186,16 +184,14 @@ export default function Rutinas() {
               accessibilityLabel={`${item.nombre}: editar o iniciar`}
             >
               <Miniatura id={pictogramaDeRutina(item.icono)} tam={48} />
-              <View style={estilos.flex}>
-                <Text style={estilos.nombre} numberOfLines={1}>{item.nombre}</Text>
-                <Text style={estilos.detalle}>{item.ejercicios.length} {item.ejercicios.length === 1 ? 'ejercicio' : 'ejercicios'}</Text>
-              </View>
+              {/* Solo el nombre, como en la web. */}
+              <Text style={[estilos.nombre, estilos.flex]} numberOfLines={1}>{item.nombre}</Text>
               {empezando === item._id ? <ActivityIndicator color={tokens.color.accent} /> : <Icono nombre="adelante" tam={20} />}
             </Pressable>
           )}
         />
       )}
-    </SafeAreaView>
+    </PantallaPestana>
   );
 }
 
@@ -246,7 +242,6 @@ const estilos = StyleSheet.create({
   },
   pulsada: { backgroundColor: tokens.color.surface2 },
   nombre: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.base, color: tokens.color.text },
-  detalle: { ...fuente(), fontSize: tokens.letra.xs, color: tokens.color.textMuted, marginTop: 2 },
   enCurso: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import PantallaPestana from '@/componentes/CabeceraApp.jsx';
 import { router } from 'expo-router';
 import Campo from '@/componentes/Campo.jsx';
 import { useHuecoBarra } from '@/componentes/BarraPestanas.jsx';
@@ -16,7 +16,6 @@ import { preguntar } from '@/componentes/Dialogo.jsx';
 import { formatFechaNacimiento, handleDe, inicialesDe, textoGenero } from '@compartido/perfil.js';
 import CambiarContrasena from '@/perfil/CambiarContrasena.jsx';
 import PreferenciaEsfuerzo from '@/perfil/PreferenciaEsfuerzo.jsx';
-import ReportarFallo from '@/perfil/ReportarFallo.jsx';
 import { p } from '@/perfil/estilos.js';
 import { tokens, fuente } from '@/tema/index.js';
 
@@ -25,8 +24,7 @@ import { tokens, fuente } from '@/tema/index.js';
 // serie; cambiar la contraseña; ayuda, reportar un fallo y privacidad; y, al final, eliminar la
 // cuenta. Las cuentas del avatar y los datos, en compartido/perfil.js.
 //
-// Reportar un fallo: en la web es un botón flotante en todas las páginas; en la app, con la barra de
-// pestañas abajo, va aquí, junto a la ayuda.
+// Reportar un fallo: en la cabecera de la app (CabeceraApp), en todas las pestañas.
 //
 // Eliminar la cuenta, como en la web (Profile/EliminarCuenta.jsx) y como pide Apple a las apps que
 // dejan crear cuentas: dos pasos a propósito (un botón discreto abre el panel; el panel dice qué se
@@ -56,7 +54,6 @@ export default function Perfil() {
   const [password, setPassword] = useState('');
   const [borrando, setBorrando] = useState(false);
   const [error, setError] = useState('');
-  const [reportando, setReportando] = useState(false);
 
   // Cerrar sesión borra lo guardado en el móvil, también el entreno a medias: si lo hay, se pregunta
   // antes (como en la web).
@@ -103,9 +100,11 @@ export default function Perfil() {
   };
 
   return (
-    <SafeAreaView style={estilos.pantalla} edges={['top', 'left', 'right']}>
+    // La cabecera de la app (CabeceraApp): en Perfil no hay acción a la izquierda.
+    <PantallaPestana ruta="/perfil">
+      {({ arriba, alDesplazar }) => (
       <KeyboardAvoidingView style={estilos.pantalla} behavior="padding">
-        <ScrollView contentContainerStyle={[estilos.contenido, { paddingBottom: hueco }]} keyboardShouldPersistTaps="handled">
+        <ScrollView onScroll={alDesplazar} scrollEventThrottle={16} contentContainerStyle={[estilos.contenido, { paddingTop: arriba, paddingBottom: hueco }]} keyboardShouldPersistTaps="handled">
           {/* Identidad: avatar con las iniciales, nombre y @usuario. */}
           <View style={estilos.identidad}>
             <View style={estilos.avatar}>
@@ -139,10 +138,9 @@ export default function Perfil() {
           <PreferenciaEsfuerzo />
           <CambiarContrasena />
 
-          {/* Ayuda, reportar un fallo y privacidad: acciones terciarias (ghost). */}
+          {/* Ayuda y privacidad: acciones terciarias (ghost). Reportar un fallo, en la cabecera. */}
           <View style={estilos.enlaces}>
             <Boton variante="ghost" tam="sm" texto="Ayuda" onPress={() => Linking.openURL(URL_SOPORTE)} />
-            <Boton variante="ghost" tam="sm" texto="Reportar un fallo" onPress={() => setReportando(true)} />
             <Boton variante="ghost" tam="sm" texto="Privacidad" onPress={() => Linking.openURL(URL_PRIVACIDAD)} />
           </View>
 
@@ -177,15 +175,15 @@ export default function Perfil() {
           )}
         </ScrollView>
       </KeyboardAvoidingView>
-      {reportando ? <ReportarFallo ruta="/perfil" onCerrar={() => setReportando(false)} /> : null}
-    </SafeAreaView>
+      )}
+    </PantallaPestana>
   );
 }
 
 const estilos = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: tokens.color.bg },
   contenido: { padding: tokens.espacio.md, gap: tokens.espacio.md },
-  identidad: { alignItems: 'center', gap: tokens.espacio.sm, paddingTop: tokens.espacio.xl, paddingBottom: tokens.espacio.md },
+  identidad: { alignItems: 'center', gap: tokens.espacio.sm, paddingTop: tokens.espacio.md, paddingBottom: tokens.espacio.md },
   // El avatar: 100 px, verde al 12 % con las iniciales en verde (como en la web).
   avatar: { width: 100, height: 100, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radio.pill, backgroundColor: 'rgba(62, 248, 126, 0.12)' },
   iniciales: { ...fuente(tokens.peso.bold), fontSize: 32, color: tokens.color.accent },

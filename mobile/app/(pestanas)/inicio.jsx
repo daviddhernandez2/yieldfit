@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { colocarWidgets } from '@compartido/reticula.js';
 import { hayCambios } from '@compartido/cambios.js';
@@ -9,6 +7,8 @@ import { cambiarTamano, empezarBorrador, gruposYaPuestos, indiceParaHueco, inser
 import Boton from '@/componentes/Boton.jsx';
 import { preguntar } from '@/componentes/Dialogo.jsx';
 import Cabecera from '@/componentes/Cabecera.jsx';
+import BotonIcono from '@/componentes/BotonIcono.jsx';
+import PantallaPestana from '@/componentes/CabeceraApp.jsx';
 import Esqueleto, { ZonaCarga } from '@/componentes/Esqueleto.jsx';
 import { useHuecoBarra } from '@/componentes/BarraPestanas.jsx';
 import { api } from '@/api/sesion.js';
@@ -57,13 +57,6 @@ const ESQUELETO = [
 ];
 const TIPOS_ACTIVIDAD = ['racha', 'frecuenciaSemanal'];
 
-// El lápiz del botón "Editar" (en el móvil, solo el lápiz), como en la web.
-const Lapiz = ({ color }) => (
-  <Svg width={16} height={16} viewBox="0 0 24 24">
-    <Path d="M12 20h9" fill="none" stroke={color} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
-    <Path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" fill="none" stroke={color} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
-  </Svg>
-);
 
 // GET a la API: devuelve los datos o lanza un error (y lleva al inicio de sesión si caducó).
 const pedir = async (ruta) => {
@@ -380,18 +373,23 @@ export default function Inicio() {
   };
 
   return (
-    <SafeAreaView style={estilos.pantalla} edges={['top', 'left', 'right']}>
-      <Cabecera titulo={editando ? 'Editar inicio' : 'Inicio'}>
-        {editando ? (
-          <View style={estilos.acciones}>
-            <Boton variante="ghost" tam="sm" texto="Cancelar" onPress={cancelar} />
-            <Boton tam="sm" texto={guardando ? 'Guardando…' : 'Hecho'} onPress={guardar} desactivado={guardando} />
-          </View>
+    // La cabecera de la app (CabeceraApp): a la izquierda, editar el inicio; editando, Cancelar a la
+    // izquierda y Hecho a la derecha (en el sitio de "Reportar un fallo").
+    <PantallaPestana
+      ruta="/inicio"
+      izquierda={
+        editando ? (
+          <Boton variante="ghost" tam="sm" texto="Cancelar" onPress={cancelar} />
         ) : widgets ? (
-          <Boton variante="outline" tam="sm" texto="" etiqueta="Editar inicio" onPress={entrar} delante={(color) => <Lapiz color={color} />} />
-        ) : null}
-      </Cabecera>
-      <ScrollView ref={scroll} scrollEnabled={!arrastre} contentContainerStyle={[estilos.contenido, { paddingBottom: hueco }]}>
+          <BotonIcono icono="editar" etiqueta="Editar inicio" onPress={entrar} />
+        ) : null
+      }
+      derecha={editando ? <Boton tam="sm" texto={guardando ? 'Guardando…' : 'Hecho'} onPress={guardar} desactivado={guardando} /> : undefined}
+    >
+      {({ arriba, alDesplazar }) => (
+      <>
+      <ScrollView ref={scroll} scrollEnabled={!arrastre} onScroll={alDesplazar} scrollEventThrottle={16} contentContainerStyle={[estilos.contenido, { paddingTop: arriba, paddingBottom: hueco }]}>
+        <Cabecera titulo={editando ? 'Editar inicio' : 'Inicio'} />
         {error ? <Text style={estilos.error} accessibilityRole="alert">{error}</Text> : null}
         {errorGuardar ? <Text style={estilos.error} accessibilityRole="alert">{errorGuardar}</Text> : null}
         <View ref={reticula} style={{ height: altoReticula }} onLayout={(ev) => setAncho(ev.nativeEvent.layout.width)}>
@@ -475,7 +473,9 @@ export default function Inicio() {
           onCerrar={() => setInsertarEn(null)}
         />
       ) : null}
-    </SafeAreaView>
+      </>
+      )}
+    </PantallaPestana>
   );
 }
 
@@ -484,7 +484,6 @@ const estilos = StyleSheet.create({
   contenido: { paddingHorizontal: tokens.espacio.md, gap: tokens.espacio.md },
   error: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.error },
   vacio: { ...fuente(), textAlign: 'center', fontSize: tokens.letra.base, color: tokens.color.textMuted },
-  acciones: { flexDirection: 'row', gap: tokens.espacio.sm },
   hueco: { alignItems: 'center', justifyContent: 'center', gap: tokens.espacio.xs, borderWidth: 1.5, borderStyle: 'dashed', borderColor: tokens.color.borderStrong, borderRadius: tokens.radio.lg },
   textoHueco: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
   anadirHueco: { minHeight: 44, justifyContent: 'center', paddingHorizontal: tokens.espacio.md },

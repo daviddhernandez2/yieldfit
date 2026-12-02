@@ -22,8 +22,8 @@ import { tokens, fuente } from '@/tema/index.js';
 //   - "Todos" (el grupo de todo el historial): solo se le cambia el nombre.
 //   - Al editar, "Eliminar grupo" al final, con su ConfirmDialog. Solo se borra el grupo.
 //   - Salir con cambios sin guardar pregunta antes (useAvisoSalir).
-// Al guardar o borrar, se vuelve al Inicio, que se pone al día al volver. Crear un ejercicio nuevo
-// desde aquí (en la web, desde el buscador) llega con el paso 6.
+// Al guardar o borrar, se vuelve al Inicio, que se pone al día al volver. Desde el buscador se puede
+// crear un ejercicio nuevo, como en la web.
 export default function Grupo() {
   const { id } = useLocalSearchParams();
   const editando = Boolean(id);
@@ -159,6 +159,11 @@ export default function Grupo() {
             multiple
             encabezado={encabezado}
             pie={pie}
+            // Creado desde el buscador: entra en el catálogo y queda marcado en el grupo.
+            onCreado={(ex) => {
+              setCatalogo((prev) => [...prev, ex]);
+              alternar(ex);
+            }}
             vacio="Ningún ejercicio coincide."
           />
         )}

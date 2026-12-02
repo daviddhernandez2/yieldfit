@@ -31,7 +31,7 @@ import { tokens, fuente } from '@/tema/index.js';
 //     cada uno con sus series y su descanso (selectores por pasos) y quitar;
 //   - "Añadir desde tu catálogo": el buscador; tocar un ejercicio lo añade o lo quita;
 //   - al editar, "Eliminar rutina" (las sesiones que la usaron no cambian).
-// Salir con cambios sin guardar pregunta antes. Crear un ejercicio desde el buscador, en el paso 6.
+// Salir con cambios sin guardar pregunta antes. Desde el buscador se puede crear un ejercicio nuevo.
 export default function Rutina() {
   const { id } = useLocalSearchParams();
   const editando = Boolean(id);
@@ -198,7 +198,19 @@ export default function Rutina() {
             <View style={estilos.seccion}>
               <Text style={estilos.tituloSeccion} accessibilityRole="header">Añadir desde tu catálogo</Text>
               <View style={estilos.buscador}>
-                <BuscadorEjercicios ejercicios={catalogo} opciones={opciones} elegidos={añadidos} onTocar={alternar} multiple enLinea />
+                <BuscadorEjercicios
+                  ejercicios={catalogo}
+                  opciones={opciones}
+                  elegidos={añadidos}
+                  onTocar={alternar}
+                  multiple
+                  enLinea
+                  // Creado desde el buscador: entra en el catálogo y se añade a la rutina.
+                  onCreado={(ex) => {
+                    setCatalogo((prev) => [...prev, ex]);
+                    alternar(ex);
+                  }}
+                />
               </View>
             </View>
 

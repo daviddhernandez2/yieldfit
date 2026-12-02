@@ -20,7 +20,7 @@ import { tokens, fuente } from '@/tema/index.js';
 // Solo para esta sesión: la rutina no cambia. El filtro y las acciones salen de compartido/ (los
 // mismos que en la web); no se aplican aquí sino en la sesión al volver (src/sesion/buzon.js).
 // Elegir no cambia nada: hace falta pulsar el botón de abajo (un toque al hacer scroll no basta).
-// Crear un ejercicio nuevo sigue en la web.
+// Si lo buscado no existe, se puede crear ahí mismo (como en la web).
 
 // Lo que se espera a la "vez anterior" de los nuevos antes de volver (como en la web).
 const ESPERA_ANTERIOR_MS = 4000;
@@ -125,7 +125,12 @@ export default function Elegir() {
             elegidos={new Set(elegidos.map((e) => e._id))}
             onTocar={elegir}
             multiple={añadiendo}
-            vacio="Ningún ejercicio coincide. Los ejercicios nuevos se crean en la web."
+            vacio="Ningún ejercicio coincide."
+            // Creado desde el buscador: entra en el catálogo y queda elegido, como en la web.
+            onCreado={(ex) => {
+              setCatalogo((prev) => [...prev, ex]);
+              elegir(ex);
+            }}
           />
           <View style={estilos.pie}>
             <Boton texto={textoBoton} onPress={confirmar} desactivado={elegidos.length === 0} tam="lg" anchoCompleto />

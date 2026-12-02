@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { filtrarCatalogo } from '@compartido/catalogo.js';
+import { puedeCrearEjercicio } from '@compartido/ejercicios.js';
 import { etiquetaDe, tipoDisponible } from '@compartido/opciones.js';
 import { elegirPictograma } from '@compartido/trazosPictograma.js';
+import CrearEjercicio from '@/componentes/CrearEjercicio.jsx';
 import Icono from '@/componentes/Icono.jsx';
 import Miniatura from '@/componentes/Miniatura.jsx';
 import { lineaGrupoTipo } from '@/sesion/textos.js';
@@ -17,10 +19,19 @@ import { tokens, fuente } from '@/tema/index.js';
 // elegidos (Set de ids marcados), onTocar(ejercicio), multiple (casillas en vez de una opción),
 // vacio (texto si no hay ninguno), encabezado y pie (lo que va antes y después de la lista, dentro
 // de su desplazamiento: p. ej. el nombre de un grupo y "Eliminar grupo"), enLinea (sin lista propia
-// que se desplace: para ir dentro de la ScrollView de un formulario largo, como el de rutina).
-export default function BuscadorEjercicios({ ejercicios, opciones, excluidos, elegidos, onTocar, multiple = false, vacio = 'Ningún ejercicio coincide.', encabezado = null, pie = null, enLinea = false }) {
+// que se desplace: para ir dentro de la ScrollView de un formulario largo, como el de rutina),
+// onCreado(ejercicio) (si se pasa, cuando lo buscado no existe sale "+ Crear «…»" y se crea ahí
+// mismo, como en la web).
+export default function BuscadorEjercicios({ ejercicios, opciones, excluidos, elegidos, onTocar, multiple = false, vacio = 'Ningún ejercicio coincide.', encabezado = null, pie = null, enLinea = false, onCreado }) {
   const [busqueda, setBusqueda] = useState('');
   const [grupo, setGrupo] = useState(null);
+  const [creando, setCreando] = useState(false);
+  const puedeCrear = Boolean(onCreado) && puedeCrearEjercicio(ejercicios, busqueda);
+  const alCrear = (ex) => {
+    setCreando(false);
+    setBusqueda('');
+    onCreado(ex);
+  };
   const visibles = useMemo(() => filtrarCatalogo({ ejercicios, excluidos: excluidos ?? new Set(), grupo, busqueda }), [ejercicios, excluidos, grupo, busqueda]);
 
   const fila = (item) => {
@@ -76,9 +87,17 @@ export default function BuscadorEjercicios({ ejercicios, opciones, excluidos, el
           })}
         </ScrollView>
       </View>
-      {enLinea ? (
+      {/* Lo buscado no existe: crearlo aquí mismo, sin salir de la pantalla. */}
+      {creando ? (
+        <CrearEjercicio nombreInicial={busqueda.trim()} grupoInicial={grupo} opciones={opciones} onCreado={alCrear} onCancelar={() => setCreando(false)} />
+      ) : puedeCrear ? (
+        <Pressable onPress={() => setCreando(true)} accessibilityRole="button" style={({ pressed }) => [estilos.crear, pressed && estilos.pulsada]}>
+          <Text style={estilos.textoCrear} numberOfLines={1}>+ Crear «{busqueda.trim()}»</Text>
+        </Pressable>
+      ) : null}
+      {creando ? null : enLinea ? (
         <View style={estilos.lista}>
-          {visibles.length ? visibles.map((item) => <View key={item._id}>{fila(item)}</View>) : <Text style={estilos.vacio}>{vacio}</Text>}
+          {visibles.length ? visibles.map((item) => <View key={item._id}>{fila(item)}</View>) : puedeCrear ? null : <Text style={estilos.vacio}>{vacio}</Text>}
           {pie}
         </View>
       ) : (
@@ -88,7 +107,7 @@ export default function BuscadorEjercicios({ ejercicios, opciones, excluidos, el
           contentContainerStyle={estilos.lista}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
-          ListEmptyComponent={<Text style={estilos.vacio}>{vacio}</Text>}
+          ListEmptyComponent={puedeCrear ? null : <Text style={estilos.vacio}>{vacio}</Text>}
           ListFooterComponent={pie}
           renderItem={({ item }) => fila(item)}
         />
@@ -127,4 +146,6 @@ const estilos = StyleSheet.create({
   linea: { ...fuente(), fontSize: tokens.letra.xs, color: tokens.color.textMuted },
   proximamente: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.xs, color: tokens.color.textMuted },
   vacio: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.textMuted, padding: tokens.espacio.md },
+  crear: { minHeight: 48, justifyContent: 'center', marginHorizontal: tokens.espacio.md, marginBottom: tokens.espacio.xs, paddingHorizontal: tokens.espacio.sm, borderRadius: tokens.radio.md, borderWidth: 1, borderStyle: 'dashed', borderColor: tokens.color.borderStrong },
+  textoCrear: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.base, color: tokens.color.accent },
 });

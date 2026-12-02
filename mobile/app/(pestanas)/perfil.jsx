@@ -42,10 +42,11 @@ const limpiarMovil = async () => {
   ponerUsuario(null);
 };
 
-// Al inicio de sesión sin nada detrás: que "volver" no lleve a pantallas de la cuenta que ya no está.
+// A la portada sin nada detrás (como la web, que vuelve a la de inicio): que "volver" no lleve a
+// pantallas de la cuenta que ya no está.
 const alLogin = () => {
   if (router.canDismiss()) router.dismissAll();
-  router.replace('/login');
+  router.replace('/portada');
 };
 
 export default function Perfil() {

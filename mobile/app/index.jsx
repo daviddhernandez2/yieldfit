@@ -12,12 +12,12 @@ import { tokens } from '@/tema/index.js';
 // Entrada de la app (bloque 12a). Si hay un token de renovación guardado, intenta entrar sin
 // pedir la contraseña (restaurarSesion); si no hay o ha caducado, al inicio de sesión. Con una
 // sesión de entrenamiento a medias (bloque 12), se vuelve a ella: cerrar la app no la interrumpe.
-// Sin sesión guardada, antes del inicio de sesión va la intro, como en la web (bloque 12c): se decide
-// al instante, mirando solo el almacén del móvil.
+// Sin sesión guardada, la intro y la portada, como en la web (bloque 12c): se decide al instante,
+// mirando solo el almacén del móvil.
 export default function Entrada() {
   const [destino, setDestino] = useState(null);
   const [intro, setIntro] = useState(false);
-  const alLogin = useCallback(() => setDestino('/login'), []);
+  const alPortada = useCallback(() => setDestino('/portada'), []);
 
   useEffect(() => {
     (async () => {
@@ -25,7 +25,7 @@ export default function Entrada() {
         if (!(await api.haySesionGuardada())) return setIntro(true);
         const user = await api.restaurarSesion();
         ponerUsuario(user);
-        if (!user) return setDestino('/login');
+        if (!user) return setDestino('/portada');
         const captura = await pantallaDeCaptura();
         if (captura) return setDestino(captura);
         const g = await guardado.leer();
@@ -36,7 +36,7 @@ export default function Entrada() {
     })();
   }, []);
 
-  if (!destino && intro) return <Intro onFin={alLogin} />;
+  if (!destino && intro) return <Intro onFin={alPortada} />;
   if (!destino) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: tokens.color.bg }}>

@@ -1,23 +1,23 @@
-import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { useEffect, useState } from 'react';
 import { Redirect } from 'expo-router';
+import { INTRO } from '@compartido/marca.js';
 import { api } from '@/api/sesion.js';
 import { ponerUsuario } from '@/datos/usuario.js';
 import { guardado } from '@/sesion/index.js';
 import { configApi } from '@/api/config.js';
 import { empezarRutina } from '@/sesion/empezar.js';
 import Intro from '@/componentes/Intro.jsx';
-import { tokens } from '@/tema/index.js';
 
 // Entrada de la app (bloque 12a). Si hay un token de renovación guardado, intenta entrar sin
 // pedir la contraseña (restaurarSesion); si no hay o ha caducado, al inicio de sesión. Con una
 // sesión de entrenamiento a medias (bloque 12), se vuelve a ella: cerrar la app no la interrumpe.
-// Sin sesión guardada, la intro y la portada, como en la web (bloque 12c): se decide al instante,
-// mirando solo el almacén del móvil.
+// Mientras se decide, la intro (el icono de la web sobre negro, que continúa la pantalla de arranque
+// nativa; 12c, paso 10): con sesión se desvanece en cuanto se sabe adónde ir; sin sesión, a los 1,5 s
+// de la web, y después la portada.
 export default function Entrada() {
+  const [siguiente, setSiguiente] = useState(null); // { ruta, espera }: adónde ir al acabar la intro
   const [destino, setDestino] = useState(null);
-  const [intro, setIntro] = useState(false);
-  const alPortada = useCallback(() => setDestino('/portada'), []);
+  const ir = (ruta, espera = 0) => setSiguiente({ ruta, espera });
 
   useEffect(() => {
     (async () => {
@@ -25,29 +25,22 @@ export default function Entrada() {
         // Solo en desarrollo, con la cuenta que entra sola (EXPO_PUBLIC_ENTRAR_COMO): directo al inicio
         // de sesión, sin intro ni portada, para las capturas del simulador.
         const entrarSolo = configApi.variante === 'desarrollo' && process.env.EXPO_PUBLIC_ENTRAR_COMO;
-        if (!(await api.haySesionGuardada())) return entrarSolo ? setDestino('/login') : setIntro(true);
+        if (!(await api.haySesionGuardada())) return entrarSolo ? ir('/login') : ir('/portada', INTRO.salida);
         const user = await api.restaurarSesion();
         ponerUsuario(user);
-        if (!user) return setDestino('/portada');
+        if (!user) return ir('/portada');
         const captura = await pantallaDeCaptura();
-        if (captura) return setDestino(captura);
+        if (captura) return ir(captura);
         const g = await guardado.leer();
-        setDestino(g?.sesion && !g.pendiente ? '/sesion' : '/rutinas');
+        ir(g?.sesion && !g.pendiente ? '/sesion' : '/rutinas');
       } catch {
-        setDestino('/login');
+        ir('/login');
       }
     })();
   }, []);
 
-  if (!destino && intro) return <Intro onFin={alPortada} />;
-  if (!destino) {
-    return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: tokens.color.bg }}>
-        <ActivityIndicator color={tokens.color.accent} />
-      </View>
-    );
-  }
-  return <Redirect href={destino} />;
+  if (destino) return <Redirect href={destino} />;
+  return <Intro lista={Boolean(siguiente)} espera={siguiente?.espera ?? 0} onFin={() => setDestino(siguiente.ruta)} />;
 }
 
 // Solo en desarrollo, para revisar pantallas en el simulador, que no se puede tocar (docs/movil.md):

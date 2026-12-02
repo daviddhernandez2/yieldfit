@@ -118,9 +118,10 @@ module.exports = {
       },
     ],
     'expo-notifications',
-    // Pantalla de arranque: el isotipo del logotipo 2.0 sobre el fondo de la app (color-bg), sin
-    // texto, el instante en que cargan las fuentes. 200 de ancho: el isotipo ocupa el 60 % (120).
-    ['expo-splash-screen', { image: './assets/arranque.png', backgroundColor: '#08090a', imageWidth: 200 }],
+    // Pantalla de arranque: el primer fotograma de la intro (12c, paso 10), el icono de la web
+    // (compartido/marca.js, ICONO_MARCA) de 80 de lado sobre negro puro, sin margen en la imagen. Así,
+    // al cargar, la intro (src/componentes/Intro.jsx) sigue sin salto. 80 = INTRO.lado.
+    ['expo-splash-screen', { image: './assets/arranque.png', backgroundColor: '#000000', imageWidth: 80 }],
     conVarianteEnXcode,
   ],
   extra: { variante: DESARROLLO ? 'desarrollo' : 'produccion' },

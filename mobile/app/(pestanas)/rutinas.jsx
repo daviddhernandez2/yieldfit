@@ -14,6 +14,8 @@ import { useHuecoBarra } from '@/componentes/BarraPestanas.jsx';
 import { api } from '@/api/sesion.js';
 import { guardado } from '@/sesion/index.js';
 import { empezarConPregunta } from '@/sesion/empezarConPregunta.js';
+import { preguntar } from '@/componentes/Dialogo.jsx';
+import Svg, { Line } from 'react-native-svg';
 import Reloj from '@/sesion/Reloj.jsx';
 import { actualizarWidget } from '@/widget/index.js';
 import { tokens, fuente, fuenteMono } from '@/tema/index.js';
@@ -29,6 +31,14 @@ import { tokens, fuente, fuenteMono } from '@/tema/index.js';
 // La racha del widget se pone al día al abrir y al volver a primer plano.
 
 const REINTENTO_MS = 30_000;
+
+// El "+" del botón de rutina nueva, como el IconPlus de la web.
+const Mas = ({ color }) => (
+  <Svg width={16} height={16} viewBox="0 0 24 24">
+    <Line x1={12} y1={5} x2={12} y2={19} stroke={color} strokeWidth={2.5} strokeLinecap="round" />
+    <Line x1={5} y1={12} x2={19} y2={12} stroke={color} strokeWidth={2.5} strokeLinecap="round" />
+  </Svg>
+);
 
 export default function Rutinas() {
   const params = useLocalSearchParams();
@@ -72,14 +82,12 @@ export default function Rutinas() {
     setEnCurso(await guardado.leer());
   }, []);
 
-  useEffect(() => {
-    cargar();
-  }, [cargar]);
-
+  // Al entrar en la pestaña (también al volver de crear o editar una rutina): las rutinas y la sesión.
   useFocusEffect(
     useCallback(() => {
+      cargar();
       revisarSesion();
-    }, [revisarSesion])
+    }, [cargar, revisarSesion])
   );
 
   useEffect(() => {
@@ -99,10 +107,21 @@ export default function Rutinas() {
     return () => clearInterval(t);
   }, [enCurso?.pendiente, revisarSesion]);
 
-  // Empezar: el mismo flujo que el widget "Empezar rutina" del Inicio (src/sesion/empezarConPregunta.js).
+  // Tocar una rutina, como en la web (WorkoutActionsModal): ¿editarla o iniciarla? Iniciar sigue el
+  // mismo flujo que el widget "Empezar rutina" del Inicio (src/sesion/empezarConPregunta.js).
   const tocarRutina = async (rutina) => {
+    const accion = await preguntar({
+      titulo: rutina.nombre,
+      mensaje: '¿Qué quieres hacer?',
+      botones: [
+        { texto: 'Editar', variante: 'outline', valor: 'editar' },
+        { texto: 'Iniciar', variante: 'primary', valor: 'iniciar' },
+      ],
+    });
+    if (accion === 'editar') return router.push({ pathname: '/rutina', params: { id: rutina._id } });
+    if (accion !== 'iniciar') return undefined;
     await empezarConPregunta(rutina, { marcarEmpezando: setEmpezando });
-    revisarSesion();
+    return revisarSesion();
   };
 
   const cabecera = (
@@ -131,7 +150,10 @@ export default function Rutinas() {
 
   return (
     <SafeAreaView style={estilos.pantalla} edges={['top', 'left', 'right']}>
-      <Cabecera titulo="Entrenamiento" />
+      <Cabecera titulo="Entrenamiento">
+        {/* "+ Nuevo entrenamiento": en el móvil, solo el "+" (como en la web). */}
+        <Boton variante="outline" tam="sm" texto="" etiqueta="Nuevo entrenamiento" onPress={() => router.push('/rutina')} delante={(color) => <Mas color={color} />} />
+      </Cabecera>
 
       {error ? (
         <View style={estilos.errorCaja}>
@@ -154,14 +176,14 @@ export default function Rutinas() {
           keyExtractor={(r) => r._id}
           contentContainerStyle={[estilos.lista, { paddingBottom: hueco }]}
           ListHeaderComponent={cabecera}
-          ListEmptyComponent={<Text style={estilos.vacio}>Aún no tienes rutinas. Créalas en la web.</Text>}
+          ListEmptyComponent={<Text style={estilos.vacio}>Aún no tienes rutinas. Crea tu primera para empezar a entrenar.</Text>}
           renderItem={({ item }) => (
             <Pressable
               style={({ pressed }) => [estilos.tarjeta, pressed && estilos.pulsada]}
               onPress={() => tocarRutina(item)}
               disabled={empezando !== null}
               accessibilityRole="button"
-              accessibilityLabel={`Empezar ${item.nombre}`}
+              accessibilityLabel={`${item.nombre}: editar o iniciar`}
             >
               <Miniatura id={pictogramaDeRutina(item.icono)} tam={48} />
               <View style={estilos.flex}>

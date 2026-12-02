@@ -51,7 +51,7 @@ export default function Entrada() {
 // si Metro se arranca con EXPO_PUBLIC_CAPTURA=<pantalla>, la app abre esa pantalla directamente.
 // "sesion" y "elegir" empiezan la primera rutina si no hay ninguna en curso; "detalle" abre la
 // sesión más reciente del historial; "editar", el Inicio en modo edición;
-// "grupo", el primer grupo que no es "Todos". En producción no existe la
+// "grupo", el primer grupo que no es "Todos"; "rutina", la primera rutina. En producción no existe la
 // variable y esto no hace nada.
 const pantallaDeCaptura = async () => {
   const pantalla = process.env.EXPO_PUBLIC_CAPTURA;
@@ -62,6 +62,11 @@ const pantallaDeCaptura = async () => {
     if (primera) await empezarRutina(primera._id);
   }
   if (pantalla === 'editar') return '/inicio?editar=1';
+  if (pantalla === 'rutina') {
+    const r = await api.pedir('/workouts');
+    const [primera] = r.ok ? (await r.json()).workouts : [];
+    return primera ? `/rutina?id=${primera._id}` : '/rutina';
+  }
   if (pantalla === 'grupo') {
     const r = await api.pedir('/charts');
     const grupo = r.ok ? (await r.json()).charts.find((g) => !g.todos) : null;

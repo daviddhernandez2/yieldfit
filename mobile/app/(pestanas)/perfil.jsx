@@ -3,7 +3,6 @@ import { KeyboardAvoidingView, Linking, ScrollView, StyleSheet, Text, View } fro
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import Campo from '@/componentes/Campo.jsx';
-import Cabecera from '@/componentes/Cabecera.jsx';
 import { useHuecoBarra } from '@/componentes/BarraPestanas.jsx';
 import Boton from '@/componentes/Boton.jsx';
 import BotonEliminar from '@/componentes/BotonEliminar.jsx';
@@ -13,11 +12,21 @@ import { guardado } from '@/sesion/index.js';
 import { descanso } from '@/descanso/index.js';
 import { vaciarWidget } from '@/widget/index.js';
 import { URL_PRIVACIDAD, URL_SOPORTE } from '@/datos/enlaces.js';
+import { preguntar } from '@/componentes/Dialogo.jsx';
+import { formatFechaNacimiento, handleDe, inicialesDe, textoGenero } from '@compartido/perfil.js';
+import CambiarContrasena from '@/perfil/CambiarContrasena.jsx';
+import PreferenciaEsfuerzo from '@/perfil/PreferenciaEsfuerzo.jsx';
+import ReportarFallo from '@/perfil/ReportarFallo.jsx';
+import { p } from '@/perfil/estilos.js';
 import { tokens, fuente } from '@/tema/index.js';
 
-// Perfil (bloque 12, "Cuenta"; pestaña Perfil desde el 12c): quién tiene la sesión abierta, cerrar
-// sesión y eliminar la cuenta. El resto del perfil (datos, contraseña, preferencias) llega en el
-// paso 7 del 12c; hasta entonces, en la web.
+// Perfil (bloque 12, "Cuenta"; desde el 12c, la página Profile de la web): arriba, el avatar con las
+// iniciales, el nombre y el @usuario; los datos personales con "Cerrar sesión"; el esfuerzo por
+// serie; cambiar la contraseña; ayuda, reportar un fallo y privacidad; y, al final, eliminar la
+// cuenta. Las cuentas del avatar y los datos, en compartido/perfil.js.
+//
+// Reportar un fallo: en la web es un botón flotante en todas las páginas; en la app, con la barra de
+// pestañas abajo, va aquí, junto a la ayuda.
 //
 // Eliminar la cuenta, como en la web (Profile/EliminarCuenta.jsx) y como pide Apple a las apps que
 // dejan crear cuentas: dos pasos a propósito (un botón discreto abre el panel; el panel dice qué se
@@ -46,6 +55,25 @@ export default function Perfil() {
   const [password, setPassword] = useState('');
   const [borrando, setBorrando] = useState(false);
   const [error, setError] = useState('');
+  const [reportando, setReportando] = useState(false);
+
+  // Cerrar sesión borra lo guardado en el móvil, también el entreno a medias: si lo hay, se pregunta
+  // antes (como en la web).
+  const pedirSalir = async () => {
+    const g = await guardado.leer();
+    if (g?.sesion) {
+      const ok = await preguntar({
+        titulo: 'Entreno sin terminar',
+        mensaje: 'Tienes un entreno sin terminar. Si cierras sesión se perderá. ¿Cerrar sesión igualmente?',
+        botones: [
+          { texto: 'Cancelar', variante: 'outline', valor: false },
+          { texto: 'Cerrar sesión', variante: 'danger', valor: true },
+        ],
+      });
+      if (!ok) return;
+    }
+    salir();
+  };
 
   const salir = async () => {
     await api.cerrarSesion().catch(() => {});
@@ -75,19 +103,45 @@ export default function Perfil() {
 
   return (
     <SafeAreaView style={estilos.pantalla} edges={['top', 'left', 'right']}>
-      <Cabecera titulo="Perfil" />
       <KeyboardAvoidingView style={estilos.pantalla} behavior="padding">
         <ScrollView contentContainerStyle={[estilos.contenido, { paddingBottom: hueco }]} keyboardShouldPersistTaps="handled">
-          <View style={estilos.tarjeta}>
-            {usuario?.nombreCompleto ? <Text style={estilos.nombre}>{usuario.nombreCompleto}</Text> : null}
-            {usuario?.email ? <Text style={estilos.email}>{usuario.email}</Text> : null}
-            <Text style={estilos.ayuda}>Tus datos, la contraseña y las preferencias se cambian en la web, en Perfil.</Text>
+          {/* Identidad: avatar con las iniciales, nombre y @usuario. */}
+          <View style={estilos.identidad}>
+            <View style={estilos.avatar}>
+              <Text style={estilos.iniciales}>{inicialesDe(usuario?.nombreCompleto)}</Text>
+            </View>
+            <Text style={estilos.nombre} accessibilityRole="header">{usuario?.nombreCompleto}</Text>
+            <Text style={estilos.handle}>{handleDe(usuario?.email)}</Text>
           </View>
 
-          <Boton variante="outline" texto="Cerrar sesión" onPress={salir} anchoCompleto />
-          {/* Enlaces a la web: acciones terciarias (ghost). */}
+          <View style={p.seccion}>
+            <Text style={p.titulo} accessibilityRole="header">Datos personales</Text>
+            <View>
+              {[
+                ['Email', usuario?.email ?? '—'],
+                ['Fecha de nacimiento', formatFechaNacimiento(usuario?.fechaNacimiento)],
+                ['Género', textoGenero(usuario?.genero)],
+                ['Peso', usuario?.peso ? `${usuario.peso} kg` : '—'],
+                ['Altura', usuario?.altura ? `${usuario.altura} cm` : '—'],
+              ].map(([clave, valor], i, filas) => (
+                <View key={clave} style={[estilos.dato, i === filas.length - 1 && estilos.ultimo]}>
+                  <Text style={estilos.clave}>{clave}</Text>
+                  <Text style={estilos.valor} numberOfLines={1}>{valor}</Text>
+                </View>
+              ))}
+            </View>
+            <View style={estilos.derecha}>
+              <BotonEliminar texto="Cerrar sesión" onPress={pedirSalir} />
+            </View>
+          </View>
+
+          <PreferenciaEsfuerzo />
+          <CambiarContrasena />
+
+          {/* Ayuda, reportar un fallo y privacidad: acciones terciarias (ghost). */}
           <View style={estilos.enlaces}>
             <Boton variante="ghost" tam="sm" texto="Ayuda" onPress={() => Linking.openURL(URL_SOPORTE)} />
+            <Boton variante="ghost" tam="sm" texto="Reportar un fallo" onPress={() => setReportando(true)} />
             <Boton variante="ghost" tam="sm" texto="Privacidad" onPress={() => Linking.openURL(URL_PRIVACIDAD)} />
           </View>
 
@@ -122,6 +176,7 @@ export default function Perfil() {
           )}
         </ScrollView>
       </KeyboardAvoidingView>
+      {reportando ? <ReportarFallo ruta="/perfil" onCerrar={() => setReportando(false)} /> : null}
     </SafeAreaView>
   );
 }
@@ -129,14 +184,21 @@ export default function Perfil() {
 const estilos = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: tokens.color.bg },
   contenido: { padding: tokens.espacio.md, gap: tokens.espacio.md },
-  tarjeta: { padding: tokens.espacio.md, gap: tokens.espacio.xs, borderRadius: tokens.radio.lg, borderWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.surface1 },
-  nombre: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.lg, color: tokens.color.text },
-  email: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
-  ayuda: { ...fuente(), fontSize: tokens.letra.xs, color: tokens.color.textMuted, marginTop: tokens.espacio.sm },
+  identidad: { alignItems: 'center', gap: tokens.espacio.sm, paddingTop: tokens.espacio.xl, paddingBottom: tokens.espacio.md },
+  // El avatar: 100 px, verde al 12 % con las iniciales en verde (como en la web).
+  avatar: { width: 100, height: 100, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radio.pill, backgroundColor: 'rgba(62, 248, 126, 0.12)' },
+  iniciales: { ...fuente(tokens.peso.bold), fontSize: 32, color: tokens.color.accent },
+  nombre: { ...fuente(tokens.peso.bold), fontSize: tokens.letra.xl, color: tokens.color.text },
+  handle: { ...fuente(), fontSize: tokens.letra.base, color: tokens.color.textMuted },
+  dato: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tokens.espacio.md, paddingVertical: tokens.espacio.sm, borderBottomWidth: 1, borderBottomColor: tokens.color.border },
+  ultimo: { borderBottomWidth: 0 },
+  clave: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
+  valor: { ...fuente(tokens.peso.medium), flexShrink: 1, textAlign: 'right', fontSize: tokens.letra.base, color: tokens.color.text },
+  derecha: { alignItems: 'flex-end' },
   // Varios botones juntos: se apilan si no caben, con la acción principal arriba (GrupoBotones).
   fila: { flexDirection: 'row', flexWrap: 'wrap-reverse', gap: tokens.espacio.sm },
   crece: { flexGrow: 1 },
-  enlaces: { flexDirection: 'row', justifyContent: 'center', gap: tokens.espacio.sm },
+  enlaces: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: tokens.espacio.xs },
   eliminarCerrado: { alignItems: 'flex-end', marginTop: tokens.espacio.xl },
   panel: { gap: tokens.espacio.md, padding: tokens.espacio.md, marginTop: tokens.espacio.xl, borderRadius: tokens.radio.lg, borderWidth: 1, borderColor: tokens.color.dangerBorder, backgroundColor: tokens.color.surface1 },
   panelTitulo: { ...fuente(tokens.peso.bold), fontSize: tokens.letra.lg, color: tokens.color.error },

@@ -65,3 +65,12 @@ pinta ahora una sola tarjeta, como la pestaña Ejercicios: el contorno de luz va
 y eso no se puede repartir entre las filas de una FlatList, así que pasa a una ScrollView (unas
 decenas de ejercicios: no hace falta virtualizar). La fila elegida, con fondo verde y sin borde. La
 prop `margen` deja que la hoja del catálogo de widgets use su margen de 16.
+
+### 3. El botón primario, con el cristal verde de la web (2026-12-04)
+
+En la web, el primario (`.primary` de Button) se ve verde oscuro, más claro arriba, aunque su
+cristal (`color-action-glass`) es casi negro: el degradado verde del borde (`color-action-border`)
+ocupa todo el botón por debajo, y el cristal, opaco al 62 %, deja pasar el 38 % (medido: arriba
+rgb(32, 102, 58) en la captura frente a (32, 100, 57) calculado). En la app, el degradado solo era
+el trazo del borde y el interior quedaba casi negro. `Boton` pinta ahora las mismas capas: el
+degradado entero, el cristal a 1 px del borde y, al pulsar, el relleno verde.

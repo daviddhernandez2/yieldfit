@@ -76,6 +76,12 @@ menos una semana**, aunque la rotación ya lo haya quitado del portátil. Así, 
 un dato mal migrado, todavía hay una copia de cómo estaba antes. Pasada la semana, se borra como
 los demás.
 
+- **Bloque 13 (2026-12-04):** backup `2026-12-04_1604`. La comparación de su restauración
+  (`yieldfit-restore-test`) con producción tras migrar dio, de 50 `record1RM`, **2 cambiados**, los
+  dos de dominadas por sumar el peso corporal (D3): uno subió y otro no tenía marca porque sus
+  series eran sin lastre. Los otros 48, iguales en valor y en tipo. **Se puede borrar del NAS a
+  partir del 11 de diciembre de 2026.**
+
 ## Probar la restauración
 
 ```bash

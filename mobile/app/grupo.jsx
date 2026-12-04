@@ -14,7 +14,7 @@ import Esqueleto, { ZonaCarga } from '@/componentes/Esqueleto.jsx';
 import { api } from '@/api/sesion.js';
 import { useOpciones } from '@/datos/opciones.js';
 import { useAvisoSalir } from '@/formularios/avisoSalir.js';
-import { tokens, fuente } from '@/tema/index.js';
+import { tokens, MAQUETA, fuente } from '@/tema/index.js';
 import { FondoLuz } from '@/componentes/Cristal.jsx';
 
 // Crear y editar un grupo de progreso (bloque 12c, paso 4): el GroupForm de la web. /grupo para uno
@@ -188,14 +188,14 @@ export default function Grupo() {
 const estilos = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: tokens.color.bg },
   flex: { flex: 1 },
-  cabecera: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.sm, paddingHorizontal: tokens.espacio.md, paddingVertical: tokens.espacio.sm },
+  cabecera: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.sm, paddingHorizontal: MAQUETA.margen, paddingVertical: tokens.espacio.sm },
   titulo: { ...fuente(tokens.peso.bold), flex: 1, fontSize: tokens.letra.xl, color: tokens.color.text },
-  encabezado: { gap: tokens.espacio.lg, paddingHorizontal: tokens.espacio.md, paddingBottom: tokens.espacio.md },
+  encabezado: { gap: MAQUETA.formulario, paddingHorizontal: MAQUETA.margen, paddingBottom: tokens.espacio.md },
   seccion: { gap: tokens.espacio.xs },
   tituloSeccion: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.base, color: tokens.color.text },
   ayuda: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
-  cargando: { gap: tokens.espacio.md, padding: tokens.espacio.md },
+  cargando: { gap: tokens.espacio.md, paddingVertical: tokens.espacio.md, paddingHorizontal: MAQUETA.margen },
   eliminar: { alignItems: 'flex-end', paddingTop: tokens.espacio.xl },
-  pieFijo: { gap: tokens.espacio.sm, padding: tokens.espacio.md, borderTopWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.bgGlass },
+  pieFijo: { gap: tokens.espacio.sm, paddingVertical: tokens.espacio.md, paddingHorizontal: MAQUETA.margen, borderTopWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.bgGlass },
   error: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.error },
 });

@@ -15,7 +15,7 @@ import Selector from '@/componentes/Selector.jsx';
 import { api } from '@/api/sesion.js';
 import { useOpciones } from '@/datos/opciones.js';
 import { useAvisoSalir } from '@/formularios/avisoSalir.js';
-import { tokens, fuente } from '@/tema/index.js';
+import { tokens, MAQUETA, fuente } from '@/tema/index.js';
 import { FondoLuz } from '@/componentes/Cristal.jsx';
 
 // Crear y editar un ejercicio (bloque 12c, paso 6): el ExerciseForm de la web. /ejercicio para uno
@@ -150,12 +150,12 @@ export default function Ejercicio() {
 const estilos = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: tokens.color.bg },
   flex: { flex: 1 },
-  cabecera: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.sm, paddingHorizontal: tokens.espacio.md, paddingVertical: tokens.espacio.sm },
+  cabecera: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.sm, paddingHorizontal: MAQUETA.margen, paddingVertical: tokens.espacio.sm },
   titulo: { ...fuente(tokens.peso.bold), flex: 1, fontSize: tokens.letra.xl, color: tokens.color.text },
-  contenido: { gap: tokens.espacio.lg, padding: tokens.espacio.md },
+  contenido: { gap: tokens.espacio.lg, paddingVertical: tokens.espacio.md, paddingHorizontal: MAQUETA.margen },
   campoSolo: { flexDirection: 'row' },
   aviso: { ...fuente(), padding: tokens.espacio.md, fontSize: tokens.letra.sm, lineHeight: 20, color: tokens.color.text, borderRadius: tokens.radio.md, borderWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.surface1 },
   eliminar: { alignItems: 'flex-end', marginTop: tokens.espacio.xl },
-  pie: { gap: tokens.espacio.sm, padding: tokens.espacio.md, borderTopWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.bgGlass },
+  pie: { gap: tokens.espacio.sm, paddingVertical: tokens.espacio.md, paddingHorizontal: MAQUETA.margen, borderTopWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.bgGlass },
   error: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.error },
 });

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Animated, PanResponder, StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { tokens } from '@/tema/index.js';
+import { tokens, MAQUETA } from '@/tema/index.js';
 
 // Lista que se reordena arrastrando (bloque 12c): la ListaOrdenable de la web (dnd-kit) hecha con
 // PanResponder, que trae React Native. La usan los ejercicios de una rutina.
@@ -13,7 +13,8 @@ import { tokens } from '@/tema/index.js';
 // arrastra, la fila sigue al dedo (por encima, con el borde verde) y las demás se apartan para
 // dejarle hueco donde caería; al soltar, onMover(desde, hasta). onArrastrando avisa para que la
 // pantalla pare su scroll mientras tanto.
-const HUECO = tokens.espacio.sm;
+// Entre filas, el de las listas de tarjetas de la web (la sesión y el editor de rutinas: 16).
+const HUECO = MAQUETA.tarjetas;
 
 export function Asa(props) {
   return (

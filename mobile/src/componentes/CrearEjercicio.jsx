@@ -5,7 +5,7 @@ import Boton from '@/componentes/Boton.jsx';
 import Campo from '@/componentes/Campo.jsx';
 import Selector from '@/componentes/Selector.jsx';
 import { api } from '@/api/sesion.js';
-import { tokens, fuente } from '@/tema/index.js';
+import { tokens, MAQUETA, fuente } from '@/tema/index.js';
 import { ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
 
 // Mini formulario para crear un ejercicio sin salir del buscador (bloque 12c), como CrearEjercicio en
@@ -53,7 +53,7 @@ export default function CrearEjercicio({ nombreInicial, grupoInicial, opciones, 
 }
 
 const estilos = StyleSheet.create({
-  caja: { gap: tokens.espacio.md, padding: tokens.espacio.md, marginHorizontal: tokens.espacio.md, borderRadius: tokens.radio.lg, ...estiloCristal() },
+  caja: { gap: tokens.espacio.md, padding: tokens.espacio.md, marginHorizontal: MAQUETA.margen, borderRadius: tokens.radio.lg, ...estiloCristal() },
   titulo: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.base, color: tokens.color.text },
   fila: { flexDirection: 'row', gap: tokens.espacio.sm },
   error: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.error },

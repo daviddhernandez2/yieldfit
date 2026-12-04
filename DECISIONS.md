@@ -2290,3 +2290,27 @@ pictogramas (no convencieron a David).
 con sus pruebas. `expo-gl` usa OpenGL ES, obsoleto en iOS: si Apple lo quita, la portada se queda en
 negro y habrá que pasar a Metal o Skia. La app aún entra por Entrenar. Detalle en
 `docs/bloques/12c-app-como-la-web.md`.
+
+## 0065 — La maquetación de la app sale de la web, medida y en un solo sitio
+
+Fecha: 2026-12-04 · Estado: vigente · Bloque: 12e · Desarrolla: 0064
+
+**Contexto:** tras el 12c, David vio la app más apretada que la web. Casi todo usaba tokens, pero en
+muchos sitios uno más pequeño que el de la web (margen de página 16 frente a 24, 8–12 entre
+tarjetas frente a 16), y el botón primario se veía casi negro en vez de verde oscuro.
+
+**Decisión:**
+- **Medir antes de cambiar:** la web a 402 px (el ancho del iPhone) frente al simulador, con la
+  cuenta del seed. La referencia es el CSS de la web, no el ojo.
+- **`MAQUETA` en `mobile/src/tema/index.js`:** margen de página, huecos entre secciones, entre
+  tarjetas y de los formularios. Son elecciones de token, como `.main` y `.page` de la web, y no
+  tokens nuevos del design system: las pantallas los usan en vez de repetir valores.
+- **Los tokens no cambian:** el fallo era qué token usaba cada sitio, y cambiarlos alteraría la web.
+- **Mismas capas que la web** cuando la web logra un efecto con CSS (el primario: el degradado del
+  borde debajo del cristal translúcido), en lugar de una aproximación.
+
+**Alternativas descartadas:** subir los valores de los tokens; retocar a ojo pantalla a pantalla.
+
+**Consecuencias:** un cambio de maquetación en la web (p. ej. el margen de `.main`) se refleja a
+mano en `MAQUETA`. Las barras flotantes siguen a 16 del borde, como en la web. Detalle en
+`docs/bloques/12e-espaciados-app.md`.

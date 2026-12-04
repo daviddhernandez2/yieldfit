@@ -16,7 +16,7 @@ import { useHuecoBarra } from '@/componentes/BarraPestanas.jsx';
 import { api } from '@/api/sesion.js';
 import { useOpciones } from '@/datos/opciones.js';
 import { lineaGrupoTipo } from '@/sesion/textos.js';
-import { tokens, fuente } from '@/tema/index.js';
+import { tokens, MAQUETA, fuente } from '@/tema/index.js';
 import { ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
 
 // Ejercicios (bloque 12c, paso 6): la página Exercises de la web.
@@ -214,12 +214,13 @@ const estilos = StyleSheet.create({
     fontSize: tokens.letra.base,
   },
   // Los chips se salen hasta el borde de la pantalla al desplazarse (como en la web).
-  chips: { gap: tokens.espacio.sm, paddingHorizontal: tokens.espacio.md },
-  carrusel: { marginHorizontal: -tokens.espacio.md },
-  margen: { marginHorizontal: tokens.espacio.md },
+  chips: { gap: tokens.espacio.sm, paddingHorizontal: MAQUETA.margen },
+  carrusel: { marginHorizontal: -MAQUETA.margen },
+  margen: { marginHorizontal: MAQUETA.margen },
   // La lista es una sola tarjeta de cristal (radius-lg) con filas separadas por una línea.
   tarjeta: { borderRadius: tokens.radio.lg, overflow: 'hidden', ...estiloCristal() },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.md, minHeight: 64, paddingVertical: tokens.espacio.sm, paddingLeft: tokens.espacio.md, paddingRight: tokens.espacio.xs },
+  // 16 arriba y abajo, como .rowMain de la web.
+  fila: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.md, paddingVertical: tokens.espacio.md, paddingLeft: tokens.espacio.md, paddingRight: tokens.espacio.xs },
   separada: { borderTopWidth: 1, borderTopColor: tokens.color.border },
   texto: { flex: 1, minWidth: 0, gap: 2, justifyContent: 'center', minHeight: 44 },
   nombre: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.base, color: tokens.color.text },

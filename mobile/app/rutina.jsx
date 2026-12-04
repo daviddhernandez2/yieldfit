@@ -23,7 +23,7 @@ import { api } from '@/api/sesion.js';
 import { useOpciones } from '@/datos/opciones.js';
 import { useAvisoSalir } from '@/formularios/avisoSalir.js';
 import { lineaGrupoTipo } from '@/sesion/textos.js';
-import { tokens, fuente } from '@/tema/index.js';
+import { tokens, MAQUETA, fuente } from '@/tema/index.js';
 import { FondoLuz, ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
 
 // Crear y editar una rutina (bloque 12c, paso 5): el WorkoutForm de la web. /rutina para una nueva y
@@ -246,22 +246,23 @@ export default function Rutina() {
 const estilos = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: tokens.color.bg },
   flex: { flex: 1, minWidth: 0 },
-  cabecera: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.sm, paddingHorizontal: tokens.espacio.md, paddingVertical: tokens.espacio.sm },
+  cabecera: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.sm, paddingHorizontal: MAQUETA.margen, paddingVertical: tokens.espacio.sm },
   titulo: { ...fuente(tokens.peso.bold), flex: 1, fontSize: tokens.letra.xl, color: tokens.color.text },
-  contenido: { gap: tokens.espacio.lg, padding: tokens.espacio.md, paddingBottom: tokens.espacio.xl },
-  cargando: { gap: tokens.espacio.md, padding: tokens.espacio.md },
-  seccion: { gap: tokens.espacio.sm },
+  contenido: { gap: MAQUETA.formulario, paddingHorizontal: MAQUETA.margen, paddingTop: tokens.espacio.md, paddingBottom: tokens.espacio.xl },
+  cargando: { gap: tokens.espacio.md, paddingVertical: tokens.espacio.md, paddingHorizontal: MAQUETA.margen },
+  seccion: { gap: MAQUETA.seccion },
   tituloSeccion: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.base, color: tokens.color.text },
   // El buscador lleva su propio margen a los lados: aquí se le devuelve el ancho de la página.
-  buscador: { marginHorizontal: -tokens.espacio.md },
-  añadido: { gap: tokens.espacio.sm, padding: tokens.espacio.sm, paddingBottom: tokens.espacio.md, borderRadius: tokens.radio.lg, ...estiloCristal() },
-  añadidoCabecera: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.xs },
+  buscador: { marginHorizontal: -MAQUETA.margen },
+  // Como .addedItem de la web: 16 de relleno y entre la cabecera y los controles.
+  añadido: { gap: tokens.espacio.md, padding: tokens.espacio.md, borderRadius: tokens.radio.lg, ...estiloCristal() },
+  añadidoCabecera: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.sm },
   nombreEj: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.base, color: tokens.color.text },
   lineaEj: { ...fuente(), fontSize: tokens.letra.xs, color: tokens.color.textMuted },
   proximamente: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.xs, color: tokens.color.textMuted },
   quitar: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  controles: { flexDirection: 'row', gap: tokens.espacio.sm, paddingHorizontal: tokens.espacio.sm },
+  controles: { flexDirection: 'row', gap: tokens.espacio.md },
   eliminar: { alignItems: 'flex-end' },
-  pie: { gap: tokens.espacio.sm, padding: tokens.espacio.md, borderTopWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.bgGlass },
+  pie: { gap: tokens.espacio.sm, paddingVertical: tokens.espacio.md, paddingHorizontal: MAQUETA.margen, borderTopWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.bgGlass },
   error: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.error },
 });

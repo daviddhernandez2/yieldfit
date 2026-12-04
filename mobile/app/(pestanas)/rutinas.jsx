@@ -16,7 +16,7 @@ import { guardado } from '@/sesion/index.js';
 import { empezarConPregunta } from '@/sesion/empezarConPregunta.js';
 import { preguntar } from '@/componentes/Dialogo.jsx';
 import { actualizarWidget } from '@/widget/index.js';
-import { tokens, fuente } from '@/tema/index.js';
+import { tokens, MAQUETA, fuente } from '@/tema/index.js';
 import { ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
 
 // Entrenamiento (bloque 12; pestaña Entrenar desde el 12c): la lista de rutinas con su Miniatura.
@@ -220,7 +220,7 @@ const estilos = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   fila: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.espacio.sm },
   encabezado: { gap: tokens.espacio.sm, marginBottom: tokens.espacio.xs },
-  lista: { paddingHorizontal: tokens.espacio.md, gap: tokens.espacio.sm },
+  lista: { paddingHorizontal: MAQUETA.margen, gap: MAQUETA.tarjetas },
   tarjeta: {
     flexDirection: 'row',
     alignItems: 'center',

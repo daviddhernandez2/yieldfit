@@ -35,7 +35,7 @@ import FilaSerie from '@/sesion/FilaSerie.jsx';
 import EsfuerzoSerie from '@/sesion/EsfuerzoSerie.jsx';
 import Reloj from '@/sesion/Reloj.jsx';
 import { actualizarWidget } from '@/widget/index.js';
-import { tokens, fuente, fuenteMono } from '@/tema/index.js';
+import { tokens, MAQUETA, fuente, fuenteMono } from '@/tema/index.js';
 import { ContornoCristal, FondoLuz, estiloCristal } from '@/componentes/Cristal.jsx';
 import DescansoFlotante, { ALTO_DESCANSO_FLOTANTE } from '@/sesion/DescansoFlotante.jsx';
 
@@ -483,15 +483,17 @@ export default function Sesion() {
 const estilos = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: tokens.color.bg },
   flex: { flex: 1 },
-  cabecera: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 56, paddingHorizontal: tokens.espacio.md },
-  // El crono, en su píldora de cristal verde (como la pastilla del descanso que cuenta).
-  crono: { minWidth: 110, alignItems: 'center', paddingVertical: 6, paddingHorizontal: 14, borderRadius: tokens.radio.pill, ...estiloCristal(true) },
+  cabecera: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 56, paddingHorizontal: MAQUETA.margen },
+  // El crono, en su píldora de cristal verde (como la pastilla del descanso que cuenta). Sin ancho
+  // mínimo: el de la web (110) es para su cifra de 24 px; con la de 16 sobraba hueco a los lados.
+  crono: { alignItems: 'center', paddingVertical: tokens.espacio.sm, paddingHorizontal: tokens.espacio.md, borderRadius: tokens.radio.pill, ...estiloCristal(true) },
   cronoTexto: { ...fuenteMono, fontSize: tokens.letra.base, color: tokens.color.accent, fontVariant: ['tabular-nums'] },
-  titulos: { gap: 2, marginBottom: tokens.espacio.md },
+  titulos: { gap: 2, marginBottom: tokens.espacio.sm }, // + el hueco de la lista: 24, como la web
   titulo: { ...fuente(tokens.peso.bold), fontSize: tokens.letra['2xl'], letterSpacing: -0.4, color: tokens.color.text },
   subtitulo: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
-  // 12 entre tarjetas; los bloques de abajo se separan 24 con su margen.
-  contenido: { paddingHorizontal: tokens.espacio.md, paddingTop: tokens.espacio.sm, paddingBottom: tokens.espacio['2xl'], gap: 12 },
+  // 16 entre bloques, como la lista de tarjetas de la web; los de debajo de la lista suman su margen
+  // para llegar a los 24 de la web entre secciones (y 40 antes de Terminar y de Descartar).
+  contenido: { paddingHorizontal: MAQUETA.margen, paddingTop: tokens.espacio.sm, paddingBottom: tokens.espacio['2xl'], gap: MAQUETA.tarjetas },
   notaAnterior: { padding: tokens.espacio.md, borderRadius: tokens.radio.md, ...estiloCristal() },
   notaAnteriorTexto: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.text },
   notaAnteriorCuando: { color: tokens.color.textMuted },
@@ -505,17 +507,17 @@ const estilos = StyleSheet.create({
   cuentaCompleta: { color: tokens.color.accent },
   proximamente: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.xs, color: tokens.color.textMuted },
   // Abierto: una línea separa la cabecera de las series.
-  series: { gap: tokens.espacio.xs, marginTop: tokens.espacio.xs, paddingTop: 12, borderTopWidth: 1, borderTopColor: tokens.color.border },
+  series: { gap: tokens.espacio.xs, marginTop: tokens.espacio.xs, paddingTop: tokens.espacio.md, borderTopWidth: 1, borderTopColor: tokens.color.border },
   columnas: { flexDirection: 'row', gap: tokens.espacio.sm, paddingHorizontal: 6, paddingBottom: tokens.espacio.xs },
   columna: { ...fuente(tokens.peso.medium), fontSize: 11, letterSpacing: 0.6, textTransform: 'uppercase', color: tokens.color.textMuted, textAlign: 'center' },
   // A los dos lados; si no caben en una fila, se apilan.
-  accionesEjercicio: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginTop: tokens.espacio.xs },
+  accionesEjercicio: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginTop: tokens.espacio.sm },
   accionTexto: { minHeight: 44, justifyContent: 'center', paddingHorizontal: tokens.espacio.sm },
-  anadir: { flexGrow: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: tokens.espacio.sm, borderRadius: tokens.radio.sm, borderWidth: 1, borderStyle: 'dashed', borderColor: tokens.color.border, marginTop: tokens.espacio.xs },
+  anadir: { flexGrow: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: tokens.espacio.sm, borderRadius: tokens.radio.sm, borderWidth: 1, borderStyle: 'dashed', borderColor: tokens.color.border, marginTop: tokens.espacio.sm },
   anadirPulsado: { borderColor: tokens.color.borderAccent },
   anadirTexto: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
   anadirTextoPulsado: { color: tokens.color.accent },
-  notas: { gap: tokens.espacio.xs, marginTop: 12 },
+  notas: { gap: tokens.espacio.xs, marginTop: tokens.espacio.sm },
   // Como la etiqueta de Campo, para que todas se vean iguales.
   etiqueta: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
   opcional: { color: tokens.color.textMuted, fontWeight: 'normal' },
@@ -535,8 +537,8 @@ const estilos = StyleSheet.create({
   error: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.error, padding: tokens.espacio.md, borderRadius: tokens.radio.md, backgroundColor: tokens.color.dangerFill },
   // Como en la web: la acción destructiva, discreta y a la derecha, al final.
   // "Terminar sesión", centrado y a su ancho (a todo el ancho competía con el resto), como la web.
-  terminar: { alignItems: 'center', paddingTop: 12 },
+  terminar: { alignItems: 'center', paddingTop: tokens.espacio.lg },
   botonTerminar: { minWidth: 200, maxWidth: 280 },
   // Separada del botón principal por una línea.
-  descartar: { alignItems: 'flex-end', marginTop: 12, paddingTop: tokens.espacio.md, borderTopWidth: 1, borderTopColor: tokens.color.border },
+  descartar: { alignItems: 'flex-end', marginTop: tokens.espacio.lg, paddingTop: tokens.espacio.md, borderTopWidth: 1, borderTopColor: tokens.color.border },
 });

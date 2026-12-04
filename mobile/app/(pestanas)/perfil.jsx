@@ -17,7 +17,7 @@ import { formatFechaNacimiento, handleDe, inicialesDe, textoGenero } from '@comp
 import CambiarContrasena from '@/perfil/CambiarContrasena.jsx';
 import PreferenciaEsfuerzo from '@/perfil/PreferenciaEsfuerzo.jsx';
 import { p } from '@/perfil/estilos.js';
-import { tokens, fuente } from '@/tema/index.js';
+import { tokens, MAQUETA, fuente } from '@/tema/index.js';
 import { ContornoCristal } from '@/componentes/Cristal.jsx';
 
 // Perfil (bloque 12, "Cuenta"; desde el 12c, la página Profile de la web): arriba, el avatar con las
@@ -118,7 +118,7 @@ export default function Perfil() {
           <View style={p.seccion}>
             <ContornoCristal radio={tokens.radio.lg} />
             <Text style={p.titulo} accessibilityRole="header">Datos personales</Text>
-            <View>
+            <View style={estilos.datos}>
               {[
                 ['Email', usuario?.email ?? '—'],
                 ['Fecha de nacimiento', formatFechaNacimiento(usuario?.fechaNacimiento)],
@@ -184,13 +184,15 @@ export default function Perfil() {
 
 const estilos = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: tokens.color.bg },
-  contenido: { padding: tokens.espacio.md, gap: tokens.espacio.md },
+  contenido: { paddingVertical: tokens.espacio.md, paddingHorizontal: MAQUETA.margen, gap: MAQUETA.secciones },
   identidad: { alignItems: 'center', gap: tokens.espacio.sm, paddingTop: tokens.espacio.md, paddingBottom: tokens.espacio.md },
   // El avatar: 100 px, verde al 12 % con las iniciales en verde (como en la web).
   avatar: { width: 100, height: 100, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radio.pill, backgroundColor: 'rgba(62, 248, 126, 0.12)' },
   iniciales: { ...fuente(tokens.peso.bold), fontSize: 32, color: tokens.color.accent },
   nombre: { ...fuente(tokens.peso.bold), fontSize: tokens.letra.xl, color: tokens.color.text },
   handle: { ...fuente(), fontSize: tokens.letra.base, color: tokens.color.textMuted },
+  // 8 entre filas, como .detailsList de la web.
+  datos: { gap: tokens.espacio.sm },
   dato: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tokens.espacio.md, paddingVertical: tokens.espacio.sm, borderBottomWidth: 1, borderBottomColor: tokens.color.border },
   ultimo: { borderBottomWidth: 0 },
   clave: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.textMuted },

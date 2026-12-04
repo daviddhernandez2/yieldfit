@@ -17,14 +17,18 @@ import { tokens, fuente } from '@/tema/index.js';
 // Tamaños: sm 36 (dentro de tarjetas y filas), md 48 (formularios, por defecto), lg 52 (el CTA de
 // una pantalla). Al pulsar escala a 0,98. Desactivado, opacidad 0,5. El texto nunca se parte.
 //
-// React Native no pinta degradados en un borde: el del primario se dibuja con react-native-svg
-// (ya en la app por los pictogramas), un rectángulo con el trazo en degradado detrás del texto.
+// React Native no pinta degradados en un borde: el primario se dibuja como en la web, por capas
+// (bloque 12e). En la web, el degradado verde del borde (color-action-border) ocupa todo el botón y
+// el cristal oscuro (color-action-glass, opaco al 62 %) va encima, dejando 1 px de borde: el verde
+// se transparenta por el cristal y el botón se ve verde oscuro, más claro arriba. Antes, aquí el
+// degradado era solo el trazo del borde y el interior quedaba casi negro. Las capas, de abajo
+// arriba: el degradado entero (react-native-svg, ya en la app por los pictogramas), el cristal a
+// 1 px del borde y, al pulsar, el relleno verde (color-action-glass-hover).
 const ALTO = { sm: 36, md: 48, lg: 52 };
 const COLOR_TEXTO = { primary: tokens.color.onAction, outline: tokens.color.accent, danger: tokens.color.onDanger, ghost: tokens.color.textMuted };
 
-// El rectángulo se dibuja con el tamaño medido del botón (ancho y alto): el trazo de 1 px va medio
-// píxel hacia dentro para que no se corte en el borde.
-const Degradado = ({ id, css, ancho, alto, relleno = false }) => {
+// Una píldora rellena con un degradado de los tokens (CSS), del tamaño medido del botón.
+const Degradado = ({ id, css, ancho, alto }) => {
   const paradas = paradasDegradado(css) ?? [];
   if (!ancho || !alto) return null;
   return (
@@ -36,11 +40,7 @@ const Degradado = ({ id, css, ancho, alto, relleno = false }) => {
           ))}
         </LinearGradient>
       </Defs>
-      {relleno ? (
-        <Rect x={0} y={0} width={ancho} height={alto} rx={alto / 2} fill={`url(#${id})`} />
-      ) : (
-        <Rect x={0.5} y={0.5} width={ancho - 1} height={alto - 1} rx={(alto - 1) / 2} fill="none" stroke={`url(#${id})`} strokeWidth={1} />
-      )}
+      <Rect x={0} y={0} width={ancho} height={alto} rx={alto / 2} fill={`url(#${id})`} />
     </Svg>
   );
 };
@@ -77,8 +77,9 @@ export default function Boton({ texto, onPress, variante = 'primary', tam = 'md'
     >
       {primario ? (
         <View style={StyleSheet.absoluteFill} pointerEvents="none">
-          {pulsado ? <Degradado id="relleno-primario" css={tokens.color.actionGlassHover} {...medida} relleno /> : null}
           <Degradado id="borde-primario" css={pulsado ? tokens.color.actionBorderHover : tokens.color.actionBorder} {...medida} />
+          <View style={estilos.cristalPrimario} />
+          {pulsado ? <Degradado id="relleno-primario" css={tokens.color.actionGlassHover} {...medida} /> : null}
         </View>
       ) : null}
       {delante ? delante(primario && pulsado ? tokens.color.onActionHover : COLOR_TEXTO[variante]) : null}
@@ -109,7 +110,9 @@ const estilos = StyleSheet.create({
   },
   anchoCompleto: { alignSelf: 'stretch' },
   sm: { paddingHorizontal: tokens.espacio.md },
-  primary: { backgroundColor: tokens.color.actionGlass },
+  // El fondo del primario lo pintan sus capas (arriba): el botón en sí, transparente.
+  primary: { backgroundColor: 'transparent' },
+  cristalPrimario: { position: 'absolute', top: 1, left: 1, right: 1, bottom: 1, borderRadius: tokens.radio.pill, backgroundColor: tokens.color.actionGlass },
   outline: { backgroundColor: tokens.color.outlineGlass, borderWidth: 1.5, borderColor: tokens.color.outlineBorder },
   danger: { backgroundColor: tokens.color.dangerFill, borderWidth: 1, borderColor: tokens.color.dangerBorder },
   ghost: { backgroundColor: 'transparent', paddingHorizontal: tokens.espacio.md },

@@ -3,7 +3,7 @@
 [← Índice](../README.md)
 
 Estado: **pendiente**. Aplazado desde el [12a](12a-app-movil.md) por decisión de David
-(2026-11-30): no tiene un Android físico y el iPhone va primero. Va después del [12c](12c-app-como-la-web.md)
+(2026-11-30): no tiene un Android físico y el iPhone va primero. Va después del [12c](12c-app-como-la-web.md) y del [12e](12e-espaciados-app.md)
 y antes del 12d (publicar en la App Store), según el [roadmap](../roadmap.md).
 
 ## Qué incluye

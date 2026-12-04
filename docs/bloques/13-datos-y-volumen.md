@@ -243,6 +243,16 @@ caso a caso.
 - **Las estadísticas se adaptan.** Sin tipo de serie, todas las series cuentan como normales, y
   Volumen lo avisa en una línea.
 
+**El modo, Lite o Pro** ([vision.md](../vision.md#dos-modos-lite-y-pro), 2026-12-04):
+
+- **`preferencias.modo`:** `'lite'` | `'pro'`. El valor por defecto para las cuentas nuevas lo
+  decide la pregunta abierta de vision.md. Los usuarios actuales pasan a Pro, para no quitarles
+  nada de lo que ya usan.
+- **En Lite, las demás preferencias de la tabla toman valores fijos y no se muestran.** Se guardan
+  los valores de Pro para recuperarlos al volver.
+- **Se implementa en el 13b** con el resto de preferencias. Qué se muestra en cada modo se decide
+  pantalla a pantalla en cada paso (13b–13f), siguiendo la tabla de vision.md.
+
 **Qué no tiene preferencia:**
 
 - **`completadaEn`:** no cuesta nada al usuario.

@@ -28,8 +28,9 @@ tres funciones —recoger, mostrar y predecir— y los principios con los que se
 7. **12d — Publicar en la App Store** y **15 — Lanzamiento**, juntos: la ficha y las capturas son
    las mismas. Mientras, la app sigue en TestFlight.
 
-Sin fecha: **7 — Exportar CSV** (aplazado), **10b — Pictogramas animados** y el **modo
-mantenimiento** (una idea de la visión, sin bloque).
+Sin fecha: **7 — Exportar CSV** (aplazado), **10b — Pictogramas animados**, **18 — Preparadores y
+asesorados** ([visión](vision.md#18--preparadores-y-asesorados)) y el **modo mantenimiento** (una
+idea de la visión, sin bloque).
 
 ## Bloques pendientes
 

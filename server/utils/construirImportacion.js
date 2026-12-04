@@ -5,6 +5,7 @@
 
 import { derivarTracking } from '../models/Exercise.js';
 import { mejor1RMDeEjercicio } from '../../compartido/unaRM.js';
+import { pesoEnFecha } from '../../compartido/pesoCorporal.js';
 import { juntarNotas } from './importarStrong.js';
 import { normalizarNombre, trackingDe } from './emparejarStrong.js';
 
@@ -84,8 +85,10 @@ const serieParaGuardar = (serie, tracking, numeroSerie) => {
 
 // Monta los documentos de sesión que se van a guardar.
 //   sesiones: las de agruparSesiones que se importan (ya sin las importadas ni las saltadas);
-//   ejercicioDe: Map nombreStrong → { _id, nombre, tracking, grupoMuscular, presetId? } (los elegidos y
-//     los recién creados, que no tienen presetId);
+//   ejercicioDe: Map nombreStrong → { _id, nombre, tracking, grupoMuscular, presetId?, sumaPesoCorporal? }
+//     (los elegidos y los recién creados, que no tienen presetId ni suman el peso corporal);
+//   registrosPeso: los registros de peso del usuario, de más antiguo a más reciente, para el 1RM de
+//     dominadas y fondos (bloque 13, D3). Strong también apunta el lastre en esos ejercicios;
 //   omitidos: Set de nombres de Strong que no se importan ("No importar");
 //   rutinas: [{ _id, nombre }] del usuario; userId, lote: los de esta importación.
 // Devuelve { documentos, seriesSinDatos, juntados, notasCortadas, seriesOmitidas,
@@ -94,7 +97,7 @@ const serieParaGuardar = (serie, tracking, numeroSerie) => {
 // cuenta en saltadasPorOmitidos.
 // Las notas se vuelven a montar aquí, con el número de serie que se verá en Yield Fit (decisión
 // de David): al juntar dos ejercicios, la serie 1 del segundo pasa a ser la 3.
-export const construirSesiones = ({ sesiones, ejercicioDe, omitidos = new Set(), rutinas, userId, lote, origen }) => {
+export const construirSesiones = ({ sesiones, ejercicioDe, omitidos = new Set(), rutinas, userId, lote, origen, registrosPeso = [] }) => {
   // Solo se enlaza la rutina si el nombre coincide exactamente con UNA (decisión del plan): con
   // dos rutinas del mismo nombre no se sabe cuál era.
   const rutinaPorNombre = new Map();
@@ -137,6 +140,7 @@ export const construirSesiones = ({ sesiones, ejercicioDe, omitidos = new Set(),
 
     const ejercicios = [];
     const notasSerie = [];
+    const pesoCorporal = pesoEnFecha(registrosPeso, s.fecha)?.kg ?? null;
     for (const { destino, series, descansoSegundos } of porEjercicio.values()) {
       const sets = [];
       for (const { serie, deStrong } of series) {
@@ -156,9 +160,12 @@ export const construirSesiones = ({ sesiones, ejercicioDe, omitidos = new Set(),
         // Pictograma (bloque 10), igual que en las sesiones de la app.
         ...(destino.presetId && { presetIdSnapshot: destino.presetId }),
         grupoMuscularSnapshot: destino.grupoMuscular,
+        ...(destino.sumaPesoCorporal && { sumaPesoCorporalSnapshot: true }),
         ...(descansoSegundos !== null && descansoSegundos !== undefined && { descansoSegundos }),
         orden: ejercicios.length,
-        mejor1RM: mejor1RMDeEjercicio({ trackingSnapshot: destino.tracking, sets }) ?? undefined,
+        mejor1RM: mejor1RMDeEjercicio(
+          { trackingSnapshot: destino.tracking, sets, sumaPesoCorporalSnapshot: destino.sumaPesoCorporal }, pesoCorporal
+        ) ?? undefined,
         sets,
       });
     }

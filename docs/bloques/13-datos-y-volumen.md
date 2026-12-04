@@ -74,64 +74,82 @@ Cada una irá a `DECISIONS.md` en el paso que la implemente.
 
 ### D2 — Músculos editables: `exercise.musculos: [{ musculo, factor }]`
 
-**Cómo se cuentan las series: método fraccionado.**
+Revisada el 2026-12-04 porque el mapa de los presets salía incoherente: cada ejercicio se decidía
+caso a caso.
 
-- Un músculo primario cuenta 1 serie y uno secundario cuenta 0,5.
-- Es el método con el que el metaanálisis de dosis-respuesta de Pelland et al. obtuvo el mejor
-  ajuste para la hipertrofia. Lo comparó con contar cualquier serie como 1 y con contar solo las
-  directas.
-- Las bandas de referencia de 13d van en estas mismas unidades.
+**En qué se basa, por niveles:**
 
-**Reglas para rellenar el mapa de cada ejercicio:**
-
-- **Primarios:** 1 o 2. Por ejemplo, la sentadilla tiene dos: cuádriceps y glúteo.
-- **Secundarios:** hasta 3.
-- **Total:** como máximo 5 músculos.
-- **Qué cuenta como secundario:** solo un músculo que **mueve la articulación** durante el
-  ejercicio.
-- **Qué no cuenta:** los estabilizadores isométricos (el core en la sentadilla, el antebrazo por
-  el agarre en un remo, la lumbar en un press). Inflarían el volumen de esos músculos y la
-  estadística dejaría de significar algo.
-
-| Ejercicio | Primarios (1) | Secundarios (0,5) |
+| Nivel | Qué decide | Base |
 |---|---|---|
-| Press banca | Pecho | Tríceps, deltoides anterior |
-| Dominadas | Dorsal | Bíceps, espalda alta |
-| Sentadilla | Cuádriceps, glúteo | Aductores |
-| Peso muerto | Glúteo, isquios | Erectores (lumbar), espalda alta |
-| Press militar | Deltoides anterior | Deltoides lateral, tríceps |
-| Curl de bíceps | Bíceps | Antebrazo |
+| 1. Cómo se cuentan las series | Primario 1, secundario 0,5 | **Ciencia:** el método fraccionado, con el que mejor ajustó el metaanálisis de dosis-respuesta de Pelland et al. (comparó contar todo 1, contar solo lo directo y fraccionado) |
+| 2. Qué músculo es primario o secundario en cada ejercicio | El mapa | **Biomecánica:** qué músculos mueven las articulaciones del ejercicio. No existe un estudio con un mapa ejercicio → músculos; ninguna app lo tiene publicado con respaldo |
+| 3. Excepciones | Casos concretos | **Estudios de entrenamiento**, cuando existen. Por ejemplo, Kubo et al. (2019): con la sentadilla crecieron glúteo, aductores y cuádriceps, pero no los isquios |
+
+**La consistencia sale de un método escrito, no de decidir cada ejercicio.**
+
+1. **Tabla fija de acciones articulares** en `compartido/acciones.js`. Para cada acción, su motor
+   principal y sus asistentes:
+
+   | Acción | Motor principal | Asistentes |
+   |---|---|---|
+   | Flexión horizontal del hombro | Pecho | Deltoides anterior |
+   | Flexión del hombro | Deltoides anterior | Pecho |
+   | Abducción del hombro | Deltoides lateral | — |
+   | Abducción horizontal del hombro | Deltoides posterior | Espalda alta |
+   | Extensión/aducción del hombro | Dorsal | — |
+   | Retracción escapular | Espalda alta | — |
+   | Extensión del codo | Tríceps | — |
+   | Flexión del codo | Bíceps | Antebrazo |
+   | Extensión de rodilla | Cuádriceps | — |
+   | Flexión de rodilla | Isquios | Gemelos |
+   | Extensión de cadera | Glúteo | Isquios, aductores |
+   | Flexión plantar | Gemelos | — |
+   | Flexión del tronco | Abdomen | — |
+   | Extensión del tronco | Erectores | — |
+
+2. **Cada preset declara sus acciones:**
+   - 1 o 2 **principales**: las que el ejercicio busca cargar.
+   - Las **secundarias**: las demás acciones dinámicas del movimiento.
+3. **El mapa se deriva por código:**
+   - Primario = motor principal de las acciones principales.
+   - Secundario = asistentes de las acciones principales y motores de las secundarias.
+4. **Regla de los isométricos, sin excepciones:** un músculo que solo sujeta no cuenta. Por eso el
+   peso muerto no suma erectores ni espalda alta.
+   - Los erectores se trabajan con extensión del tronco: se añade el preset **Hiperextensiones**,
+     que necesita su pictograma (lo comprueba `presets.test.js`).
+5. **Regla de los biarticulares:** si un músculo se acorta en una articulación mientras se alarga
+   en la otra, su longitud apenas cambia y no cuenta. Es el caso de los isquios en la sentadilla,
+   y coincide con Kubo et al. (2019).
+6. **Excepciones por estudio:** cada una va en un comentario con su referencia. Sin estudio no hay
+   excepción.
+
+**Límites:**
+
+- **Tamaño del mapa:** como máximo 5 músculos. El número de primarios sale del método, no se fija
+  aparte.
+- **Validación en el servidor:** al menos 1 primario.
 
 **Lista de músculos (16):**
 
-- Sigue el patrón `value/label` de `OPCIONES_GRUPO_MUSCULAR` (0024): el servidor es la única fuente
-  y el cliente la recibe de `/api/exercises/opciones`.
-- La lista:
-  - **Torso:** pecho, dorsal, espalda alta (trapecio y romboides), erectores (lumbar).
-  - **Hombro:** deltoides anterior, deltoides lateral, deltoides posterior.
-  - **Brazo:** bíceps, tríceps, antebrazo.
-  - **Pierna:** cuádriceps, isquios, glúteo, aductores, gemelos.
-  - **Abdomen.**
-- **Por qué este nivel de detalle:** es el nivel al que existen las referencias de volumen. Ir más
-  fino (cabeza larga del tríceps, pecho superior) no tiene datos de volumen detrás y complica la
-  edición en el móvil.
+- Sigue el patrón `value/label` de `OPCIONES_GRUPO_MUSCULAR` (0024).
+- Son: pecho, dorsal, espalda alta, erectores (lumbar), deltoides anterior, lateral y posterior,
+  bíceps, tríceps, antebrazo, cuádriceps, isquios, glúteo, aductores, gemelos y abdomen.
+- Es el nivel al que existen las referencias de volumen.
 
-**Cómo convive con lo que ya existe:**
+**Qué cambia en lo ya hecho (13a):**
 
-- **No sustituye a `grupoMuscular`.** Ese campo lo usan los pictogramas, los filtros, el
-  emparejamiento de Strong y los snapshots.
-- **Presets:** los 59 traen su mapa. Un script lo aplica a los ejercicios que ya existen,
-  emparejándolos por `presetId`.
-- **Ejercicios sin mapa** (creados por el usuario o importados): cuentan en su `grupoMuscular` como
-  "sin detallar" hasta que se editen. No se adivina nada.
-- **Sin snapshot en la sesión:** es una clasificación, así que corregirla corrige también el volumen
-  pasado.
-- **Validación:** el servidor comprueba los límites (1–2 primarios, hasta 3 secundarios).
+- `DETALLES_POR_PRESET` pasa a declarar **acciones** en lugar de músculos. Los músculos se derivan
+  con una función pura, y una prueba comprueba que todos los presets salen del método.
+- **Hay que hacerlo antes de ejecutar `migrar:musculos` en producción**, que todavía no se ha
+  ejecutado.
 
-**Descartado:**
+**Lo que no cambia:**
 
-- Sustituir `grupoMuscular`.
-- Usar `grupoMuscular` como único músculo: es demasiado grueso.
+- **El usuario puede editar el mapa** de cualquier ejercicio a mano (13b). El método solo rellena
+  los presets.
+- **No sustituye a `grupoMuscular`.**
+- **Ejercicios sin mapa:** cuentan como "sin detallar" en su grupo.
+- **Sin snapshot en la sesión.**
 
 ### D3 — Convención de carga: dos booleanos en el ejercicio
 
@@ -224,6 +242,16 @@ Cada una irá a `DECISIONS.md` en el paso que la implemente.
   mostrando.
 - **Las estadísticas se adaptan.** Sin tipo de serie, todas las series cuentan como normales, y
   Volumen lo avisa en una línea.
+
+**El modo, Lite o Pro** ([vision.md](../vision.md#dos-modos-lite-y-pro), 2026-12-04):
+
+- **`preferencias.modo`:** `'lite'` | `'pro'`. El valor por defecto para las cuentas nuevas lo
+  decide la pregunta abierta de vision.md. Los usuarios actuales pasan a Pro, para no quitarles
+  nada de lo que ya usan.
+- **En Lite, las demás preferencias de la tabla toman valores fijos y no se muestran.** Se guardan
+  los valores de Pro para recuperarlos al volver.
+- **Se implementa en el 13b** con el resto de preferencias. Qué se muestra en cada modo se decide
+  pantalla a pantalla en cada paso (13b–13f), siguiendo la tabla de vision.md.
 
 **Qué no tiene preferencia:**
 
@@ -343,6 +371,64 @@ porque varios dependen de la máquina concreta.
 - Un perfil por serie.
 - Un perfil por músculo dentro del ejercicio.
 
+### D12 — Descripción de los ejercicios: ficha del preset y notas del usuario
+
+Decidida por David el 2026-12-04. **Motivo:** un mismo ejercicio se puede hacer con técnicas
+distintas, y la técnica cambia qué músculos trabajan y cómo. La extensión lumbar lo demuestra: con la
+espalda recta, los erectores no se mueven y el ejercicio es de glúteo e isquios.
+
+**Dos capas:**
+
+1. **Ficha del preset:**
+   - **Qué es:** un texto escrito por nosotros, el mismo para todos los usuarios y de solo lectura.
+   - **Dónde vive:** en el servidor, en `server/data/`, por `presetId`. El servidor la añade al
+     ejercicio **solo en el detalle** (`GET /api/exercises/:id`), no en la lista: la lista se pide en
+     muchas pantallas y 59 fichas la harían varias veces más pesada.
+   - **No se copia** en el documento de cada usuario: corregir o mejorar una ficha llega a todos sin
+     migrar nada y sin una compilación nueva de la app.
+   - **Descartado:** copiarla en cada ejercicio (habría que migrar cada vez que cambia el texto) y
+     meterla en `compartido/` (cambiar el texto obligaría a subir una versión nueva de la app).
+2. **Notas del usuario:**
+   - **Campo `exercise.descripcion`:** opcional, editable, hasta 1000 caracteres.
+   - **Ejemplos:** "agarre en V", "asiento en el agujero 4", "en este gimnasio el pin se atasca".
+   - **Es la única descripción** de los ejercicios creados por el usuario o importados.
+
+**Contenido de cada ficha**, corto y siempre con la misma estructura:
+
+- **Variante que asume:** la técnica sobre la que está hecho el mapa de músculos. Por ejemplo: "con
+  flexión y extensión de columna; si lo haces con la espalda recta, trabaja glúteo e isquios y
+  puedes editar los músculos".
+- **Técnica clave:** 3 o 4 puntos.
+- **Errores comunes:** 2 o 3 puntos.
+- **Perfil de resistencia y por qué** (D11), cuando esté asignado.
+- **Referencias,** solo cuando la ficha se apoye en un estudio. Por ejemplo, el rumano con Bourne
+  et al. (2017).
+
+**Lo que no lleva:** los músculos. Se muestran a partir del mapa (D2), para que no haya dos fuentes
+que puedan contradecirse.
+
+**Formato y redacción:**
+
+- **Datos estructurados:** campos `variante`, `tecnica[]`, `errores[]` y `referencias[]`, no un
+  bloque de Markdown libre. Así la web y la app los pintan igual.
+- **Reutilización:** las mismas fichas servirán para las páginas públicas de ejercicios del bloque 17
+  (SEO).
+- **Redacción:** Claude prepara las 59 fichas y David las revisa antes del commit, igual que la lista
+  de perfiles de resistencia. En español, de momento.
+
+**En la interfaz (13b):**
+
+- **Lite:** variante y técnica clave. **Pro:** la ficha completa. **En los dos:** las notas del
+  usuario.
+- **Dónde se ve:** en la ficha del ejercicio, y plegada en la sesión activa, junto al panel de
+  stats (D10).
+
+**A resolver en el 13b:** si el usuario cambia el tipo de un ejercicio clonado de un preset (por
+ejemplo, de barra a mancuernas), la ficha puede dejar de aplicarse. Propuesta: mostrarla mientras
+exista `presetId`, con la opción "ocultar ficha" en ese ejercicio.
+
+**Pasos:** el 13a-bis no toca nada; todo va en el 13b.
+
 ## Qué se mostrará
 
 ### Volumen (13d)
@@ -386,7 +472,8 @@ porque varios dependen de la máquina concreta.
 Cada paso tiene su commit, pasa las pruebas de todo el repo y David lo confirma antes del
 siguiente.
 
-1. **13a — Modelo (solo servidor)**
+0. **13a-bis — Antes de migrar en producción:** el mapa de los presets por acciones articulares (D2) y el preset Hiperextensiones.
+1. **13a — Modelo (solo servidor)** — hecho, en `app-movil`
    - Esquemas de D1–D6 y D11, y opciones de músculos y perfiles en `/api/exercises/opciones`.
    - Validación de los límites de músculos.
    - Mapa de músculos y carga de los 59 presets, y script `npm run migrar:musculos`.
@@ -400,6 +487,13 @@ siguiente.
      y perfil de resistencia (si la preferencia está activa).
    - Perfil: preferencias de D7, y registro e historial de peso.
    - Lista de perfiles de los presets, revisada por David.
+   - Descripción de los ejercicios (D12): campo `descripcion` y su validación; archivo de fichas y
+     su prueba (todos los presets con ficha y estructura válida); ficha y notas en la web y en la
+     app. David revisa el contenido de las fichas antes del commit.
+   - El modo Lite/Pro (D7).
+   - Activar o desactivar `sumaPesoCorporal` en un ejercicio con historial: actualizar
+     `sumaPesoCorporalSnapshot` en sus sesiones y recalcular su 1RM y sus récords, con el mismo
+     mecanismo que al cambiar un registro de peso (`utils/pesoCorporal.js`).
    - `docs/privacidad.md`.
 3. **13c — Recoger en la sesión activa (web y app)**
    - Marcar una serie como calentamiento.
@@ -412,11 +506,59 @@ siguiente.
 
 Al empezar el bloque: actualizar el roadmap (el 4c pasa aquí) y el tablero de GitHub Projects.
 
+## Hecho
+
+### 13a — Modelo (2026-12-04)
+
+Cinco commits en `app-movil`, uno por pieza: campos del ejercicio, campos de la serie, presets,
+peso corporal y 1RM con peso corporal. Decisiones al implementar, en [0066](../../DECISIONS.md):
+
+- **Presets:** 52 con mapa de músculos (los 6 de cardio, sin él). Por lado, 14; con peso corporal,
+  solo dominadas y fondos en paralelas (flexiones y fondos en banco mueven una parte del peso).
+  Los perfiles de resistencia siguen para el 13b.
+- **El día del registro de peso en UTC**, para que "uno por día" sea un índice único simple. Una
+  sesión entre las 00:00 y las 02:00 de Madrid usa el registro del día anterior: no cambia nada
+  apreciable.
+- **La migración del peso, fechada en `createdAt`** y no en `updatedAt`: hasta el 13 el peso solo
+  se ponía al registrarse.
+- **La sesión guarda `sumaPesoCorporalSnapshot`**: lo apuntado conserva su significado aunque luego
+  cambie la opción del ejercicio, y el recálculo encuentra esas sesiones sin mirar los ejercicios.
+- **Dominadas sin ningún registro de peso: `mejor1RM` null** (no 0).
+- **La página `/privacidad`** se actualizó ya aquí (historial de peso, hora de cada serie), porque
+  la regla es cambiarla con el primer código que guarda el dato.
+
+### 13a-bis — Músculos por acciones articulares (2026-12-04)
+
+El mapa de los presets sale de sus acciones (D2 revisada, [0067](../../DECISIONS.md)). Hay un preset
+nuevo, **Extensión lumbar en banco 45°**, y son 59: 51 con mapa y 8 sin él (los 6 de cardio y las dos
+planchas, que son isométricas). La tabla que aprobó David cambió 20 mapas respecto al 13a; los más
+visibles: peso muerto (glúteo, sin isquios ni erectores), fondos en paralelas (tríceps y deltoides
+anterior), rumano (glúteo e isquios, por Bourne et al. 2017) y la rueda (dorsal).
+
+**En producción, con David** (procedimiento de [operaciones.md](../operaciones.md#reparaciones-puntuales-de-producción)):
+
+1. Backup con `npm run backup`, prueba de restauración y copia al NAS. Este backup se queda en el
+   NAS al menos una semana, aunque la rotación lo quite del portátil.
+2. **Antes del merge:** `npm run diagnostico:lastre` (solo lectura, usuario de backup), con el código
+   antiguo aún desplegado: la lista de usuarios con dominadas o fondos de 40 kg o más. No se corrige
+   nada solo: David les pregunta. Va aquí y no justo antes de `migrar:1rm` para que las migraciones
+   vayan seguidas: con el código nuevo desplegado y los récords sin recalcular, una sesión nueva de
+   dominadas sumaría el peso corporal frente a un récord calculado solo con el lastre, y saldría un
+   récord falso.
+3. Merge de `app-movil` a `main` y esperar al despliegue de Render: la API crea al arrancar el
+   índice único de `PesoCorporal`, que `migrar:peso` necesita.
+4. Seguido, sin pausas, cada script primero en simulación y luego con `--aplicar`:
+   `migrar:musculos` → `migrar:presets-nuevos` → `migrar:peso` → `migrar:1rm` → `migrar:pr`.
+   Si pasan más de 60 minutos desde el backup, los scripts se niegan y hay que hacer otro; el que
+   se guarda una semana sigue siendo el del paso 1.
+5. Al final, repetir cada script con `--aplicar` y comprobar que no cambia nada.
+
 ## Fuera de este bloque
 
 - **Drop sets**: quitados de momento.
 - **Leer los calentamientos al importar de Strong**: quitado de momento.
 - **Predicción**: RPE de sesión (sRPE), carga aguda:crónica, readiness, sueño y energía.
 - **Cardio (6b)**: tiene su propio bloque.
+- **Lugar del entrenamiento**: aplazado (2026-12-04). Está apuntado en [vision.md](../vision.md).
 - **Carpetas y plantillas (16), uso sin conexión (14), web pública (17)**: en
   [vision.md](../vision.md).

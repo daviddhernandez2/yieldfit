@@ -2,7 +2,7 @@
 
 [← Índice](README.md)
 
-Cinco colecciones en MongoDB (una por modelo de Mongoose en `server/models/`). La regla de
+Una colección de MongoDB por cada modelo de Mongoose de `server/models/` (once). La regla de
 diseño ([0003](../DECISIONS.md)): **embeber lo que se lee junto al padre y referenciar lo que
 existe de forma independiente**.
 
@@ -19,6 +19,7 @@ erDiagram
     User ||--o{ BugReport : "envía (userId)"
     User ||--o{ PasswordReset : "pide (userId)"
     User ||--o{ EmparejamientoImport : "recuerda (userId)"
+    User ||--o{ PesoCorporal : "registra (userId)"
     EmparejamientoImport }o--o| Exercise : "exerciseId (salvo omitir)"
 
     Workout ||--|{ WorkoutExercise_embebido : "ejercicios[]"
@@ -35,7 +36,7 @@ erDiagram
         string password "hash bcrypt, nunca sale en JSON"
         string nombreCompleto
         date fechaNacimiento
-        number peso "opcional"
+        number peso "copia del último PesoCorporal"
         number altura "opcional"
         string genero "enum, opcional"
         string rol "usuario | admin, por defecto usuario"
@@ -49,6 +50,17 @@ erDiagram
         string tipo "enum"
         string tracking "1RM o tiempo_distancia, derivado"
         number record1RM "récord actual; copia reconstruible"
+        string presetId "preset del que se clonó; opcional"
+        array musculos "musculo + factor 1 o 0,5; opcional"
+        boolean cargaPorLado "por defecto false"
+        boolean sumaPesoCorporal "por defecto false"
+        string marca "opcional, hasta 40"
+        string perfilResistencia "enum, opcional"
+    }
+    PesoCorporal {
+        ObjectId userId FK "único con fecha"
+        date fecha "el día, a las 00:00 UTC"
+        number kg "20-400"
     }
     Workout {
         ObjectId userId FK "indexado"
@@ -72,6 +84,7 @@ erDiagram
         ObjectId exerciseId FK
         string nombreSnapshot "copia al guardar"
         string trackingSnapshot "copia al guardar"
+        boolean sumaPesoCorporalSnapshot "solo si es true"
         number mejor1RM "calculado al guardar; null en cardio"
         boolean esPR "solo si fue récord"
         number prAnterior "marca que batió; solo si fue récord"
@@ -85,6 +98,8 @@ erDiagram
         number tiempoSegundos
         number distanciaMetros
         number rpe "opcional, 1-10 en pasos de 0,5"
+        string tipoSerie "calentamiento; sin campo, normal"
+        date completadaEn "opcional, al marcarla hecha"
     }
     Chart {
         ObjectId userId FK "indexado"
@@ -117,11 +132,13 @@ Todos los modelos tienen además `createdAt` y `updatedAt` (`timestamps: true`).
 - `preferencias.esfuerzo` ([0056](../DECISIONS.md), bloque 5c): cómo ver el esfuerzo por serie (`no`,
   `rpe` o `rir`; por defecto `no`). Solo la cambia `PUT /api/auth/me/preferencias`. Los usuarios
   anteriores no tienen el campo: Mongoose les aplica el valor por defecto al leerlos.
+- `peso` ([0066](../DECISIONS.md), bloque 13): desde el 13, **copia del último registro de
+  [PesoCorporal](#pesocorporal)**. Solo la escriben el alta de la cuenta y `utils/pesoCorporal.js`.
 - **Borrar la cuenta** (bloque 11b, [auth.md](auth.md#borrar-la-cuenta)) borra en una transacción
   el usuario y todos los documentos con su `userId` en las demás colecciones.
 
 ### Exercise
-- **Por usuario:** al registrarse, se clonan 58 presets de `server/data/exercisePresets.js`
+- **Por usuario:** al registrarse, se clonan 59 presets de `server/data/exercisePresets.js`
   ([0002](../DECISIONS.md)).
 - `grupoMuscular` y `tipo` son enums. Sus valores, con el texto que ve el usuario, viven
   **solo** en `models/Exercise.js` (`OPCIONES_GRUPO_MUSCULAR`, `OPCIONES_TIPO`). El cliente los
@@ -153,6 +170,20 @@ flowchart LR
   ejercicio. Es una copia de lo que dicen las sesiones, para decidir los récords sin recorrer el
   historial (ver [Récords personales](#récords-personales)). Solo la escribe el servidor.
 
+- **Detalles del bloque 13** ([0066](../DECISIONS.md)), todos opcionales y editables por el usuario
+  desde el 13b:
+  - `musculos`: `[{ musculo, factor }]`, con factor 1 (primario) o 0,5 (secundario); al menos 1
+    primario y como mucho 5 en total (`compartido/musculos.js`). Los 16 músculos, en
+    `OPCIONES_MUSCULO` de `models/Exercise.js`, servidos en `/api/exercises/opciones`. Sin mapa,
+    el ejercicio cuenta en su grupo muscular.
+  - `cargaPorLado` (el peso es de una mancuerna o un lado) y `sumaPesoCorporal` (el peso es el
+    lastre: dominadas y fondos).
+  - `marca` (de la máquina, para cambiar de gimnasio) y `perfilResistencia`.
+  - Los presets traen los suyos (`DETALLES_POR_PRESET` en `data/exercisePresets.js`): cada preset
+    declara sus acciones articulares y el mapa se deriva con `derivarMusculos`
+    (`compartido/acciones.js`, [0067](../DECISIONS.md)). Los ejercicios anteriores los reciben con
+    `npm run migrar:musculos`.
+
 La regla vive en una sola función, `derivarTracking`, exportada desde `models/Exercise.js`. La
 usan el `pre('save')` y el clonado de presets (`utils/presets.js`). El clonado no puede depender
 del middleware porque usa `insertMany`, que no ejecuta `pre('save')`.
@@ -170,8 +201,15 @@ Entrenamiento realizado.
   los nombres actuales y el cliente nunca lo usó; se eliminó en el bloque 1. Una sesión solo se
   crea o se borra.
 - **`mejor1RM`** en cada ejercicio ([0026](../DECISIONS.md)): el mejor 1RM estimado (Epley) de sus
-  series, calculado una vez al guardar con `compartido/unaRM.js`; null en tiempo/distancia. Las
-  sesiones anteriores al bloque 4 lo recibieron con `npm run migrar:1rm`.
+  series, calculado al guardar con `compartido/unaRM.js`; null en tiempo/distancia. Las
+  sesiones anteriores al bloque 4 lo recibieron con `npm run migrar:1rm`. Las series de
+  calentamiento (`tipoSerie`) no cuentan.
+- **Dominadas y fondos** ([0066](../DECISIONS.md)): si el ejercicio suma el peso corporal, la
+  sesión lo guarda en `sumaPesoCorporalSnapshot` y su `mejor1RM` usa peso corporal + lastre, con el
+  peso de la fecha de la sesión. Cambiar un registro de peso lo recalcula
+  ([PesoCorporal](#pesocorporal)).
+- **`completadaEn`** en cada serie: cuándo se marcó como hecha. La base del descanso real y la
+  densidad (13d); no existe en las importadas.
 - **Índice `{ userId: 1, fecha: -1 }`:** lo usan las dos consultas que crecen con el historial:
   la lista paginada (`GET /api/sessions`, de la más reciente a la más antigua) y el progreso de
   un rango (`GET /api/progress`).
@@ -280,6 +318,28 @@ de ejercicio de Strong (`nombreOrigen`, tal cual sale en el CSV), **o** el ejerc
 cambiarla es el mismo documento. Borrar el ejercicio borra su emparejamiento (no los "no
 importar"); deshacer una importación no los toca; se borran con la cuenta.
 
+### PesoCorporal
+Historial del peso del usuario ([0066](../DECISIONS.md), bloque 13): `{ userId, fecha, kg }`, con un
+**índice único `{ userId, fecha }`**: un registro por día, y volver a registrar el mismo día lo
+sustituye. `fecha` es el día a las 00:00 UTC (`compartido/pesoCorporal.js`); el cliente la muestra
+en UTC. API: `GET /api/peso-corporal?desde=AAAA-MM-DD` (hasta 1000), `POST` (`{ fecha, kg }`,
+upsert) y `DELETE /:id`. El peso que pone el usuario al registrarse es su primer registro, y los
+usuarios anteriores al 13 lo recibieron con `npm run migrar:peso`.
+
+**Qué peso corresponde a una sesión** (`pesoEnFecha`): el último registro en esa fecha o antes, en
+escalón; antes del primero, el primero (aproximado); sin registros, ninguno, y las dominadas se
+quedan sin 1RM.
+
+```mermaid
+flowchart LR
+    R["POST o DELETE<br/>/api/peso-corporal"] --> T["transacción"]
+    T --> A["upsert o borrado<br/>del registro"]
+    A --> C["User.peso = último registro"]
+    C --> S["sesiones con dominadas o fondos<br/>desde ese día hasta el registro siguiente<br/>(y las anteriores, si no hay registro antes)"]
+    S --> M["recalcular mejor1RM<br/>(solo las que cambian)"]
+    M --> P["recalcularRecords<br/>de esos ejercicios"]
+```
+
 ### BugReport
 Reporte de un fallo enviado con el botón de la app (bloque 11b): `POST /api/reports`, 5 por hora
 por usuario. El cliente manda `descripcion`, `contexto`, `ruta` y `pantalla`; el navegador lo toma
@@ -342,5 +402,6 @@ crecen sin límite:
 | Colección | Crecimiento | Estado |
 |---|---|---|
 | Session | una por entrenamiento, indefinidamente | indexada; lista paginada por cursor, progreso por rango sin leer las series (bloque 4), serie anterior por índice (bloque 5) y récords al guardar sin leer el historial (bloque 4b) |
-| Exercise | ~58 + los que cree el usuario | acotada |
+| Exercise | ~59 + los que cree el usuario | acotada |
+| PesoCorporal | como mucho una por día | índice único `{ userId, fecha }`; lista por rango y limitada a 1000 |
 | Workout, Chart | pocas por usuario | acotadas |

@@ -18,7 +18,8 @@ const noExisten = (ids) => ids.filter((id) => !PICTOGRAMAS[id]);
 // Datos completos
 ok('cada grupo muscular del servidor tiene imagen', OPCIONES_GRUPO_MUSCULAR.map((g) => g.value).filter((g) => !PICTOGRAMA_POR_GRUPO[g]), []);
 ok('las imágenes de grupo existen', noExisten(Object.values(PICTOGRAMA_POR_GRUPO)), []);
-ok('las figuras de los presets existen', noExisten(Object.values(PICTOGRAMA_POR_PRESET)), []);
+ok('las figuras de los presets existen (null: sin figura todavía)', noExisten(Object.values(PICTOGRAMA_POR_PRESET).filter((id) => id !== null)), []);
+ok('un preset sin figura usa la de su grupo', elegirPictograma({ presetId: 'extension-lumbar', grupoMuscular: 'Espalda' }), 'g-espalda');
 ok('los iconos de rutina existen y tienen etiqueta', Object.values(ICONOS_RUTINA).filter(([id, etiqueta]) => !PICTOGRAMAS[id] || !etiqueta), []);
 ok('13 iconos de rutina', Object.keys(ICONOS_RUTINA).length, 13);
 ok('toda figura tiene cabeza [x, y] dentro de la caja de 120', Object.entries(PICTOGRAMAS).filter(([, f]) => !(Array.isArray(f.cab) && f.cab.every((n) => n >= 0 && n <= 120))).map(([id]) => id), []);

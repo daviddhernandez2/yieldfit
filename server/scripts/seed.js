@@ -20,10 +20,13 @@ import Exercise from '../models/Exercise.js';
 import Workout from '../models/Workout.js';
 import Session from '../models/Session.js';
 import Chart from '../models/Chart.js';
+import PesoCorporal from '../models/PesoCorporal.js';
 import { clonarPresetsAUsuario } from '../utils/presets.js';
 import { mejor1RMDeEjercicio } from '../../compartido/unaRM.js';
 import { recalcularRecords } from '../utils/records.js';
 import { MODELOS_DEL_USUARIO } from '../utils/borrarCuenta.js';
+import { actualizarCopiaPeso } from '../utils/pesoCorporal.js';
+import { diaUTCDe } from '../../compartido/pesoCorporal.js';
 
 // Credenciales del usuario de prueba. Pueden estar en un repo público: solo
 // existen en la base de desarrollo, que se regenera con este script.
@@ -220,12 +223,26 @@ const main = async () => {
   const ids1RM = ejercicios.filter((ex) => ex.tracking === '1RM').map((ex) => ex._id);
   const records = await recalcularRecords({ db: mongoose.connection.db, userId: user._id, exerciseIds: ids1RM });
 
+  // Peso corporal (bloque 13, D4): un registro a la semana (los lunes que entrena), de 80 a 76 kg
+  // con medio kilo de ruido, y User.peso con el último. Con su propio azar, para no cambiar las
+  // sesiones de arriba respecto a los seeds anteriores.
+  const azarPeso = crearAzar(7);
+  const lunes = sesiones.filter((s) => s.fecha.getDay() === 1);
+  const pesos = lunes.map((s, i) => ({
+    userId: user._id,
+    fecha: diaUTCDe(s.fecha),
+    kg: Math.round((80 - (4 * i) / Math.max(lunes.length - 1, 1) + (azarPeso() - 0.5)) * 10) / 10,
+  }));
+  await PesoCorporal.insertMany(pesos);
+  await actualizarCopiaPeso(user._id);
+
   console.log('Seed completado:');
   console.log(`  usuario:    ${USUARIO_PRUEBA.email} / ${USUARIO_PRUEBA.password}`);
   console.log(`  ejercicios: ${ejercicios.length}`);
   console.log(`  rutinas:    ${workouts.length}`);
   console.log(`  sesiones:   ${sesiones.length} (${anios} años)`);
   console.log(`  récords:    ${records.sesionesCambiadas} sesiones con algún récord`);
+  console.log(`  pesos:      ${pesos.length} registros de peso corporal`);
 };
 
 main()

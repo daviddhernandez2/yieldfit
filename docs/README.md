@@ -17,6 +17,7 @@ renderiza los diagramas mermaid de forma nativa (ver [0016](../DECISIONS.md)).
 | [App móvil](movil.md) | Instalar la versión de desarrollo en el iPhone y los problemas que ya han salido |
 | [App Store y TestFlight](app-store.md) | Subir la app a TestFlight con Xcode, la ficha, la privacidad y la cuenta de revisión |
 | [Privacidad](privacidad.md) | Dónde está la nota de privacidad de la app y cuándo hay que actualizarla |
+| [Visión del producto](vision.md) | Para quién es la app, sus tres funciones, los principios y los bloques nuevos (14–17) |
 | [Roadmap](roadmap.md) | Orden de trabajo, qué es cada bloque y deuda técnica (el estado, en el tablero) |
 | [Decisiones](../DECISIONS.md) | Registro de decisiones técnicas y de producto (fuente única, no se duplica aquí) |
 
@@ -55,6 +56,7 @@ Una página por bloque, que se añade al cerrarlo. El orden y qué es cada bloqu
 | 12c — La app con todo lo que tiene la web | [bloques/12c-app-como-la-web.md](bloques/12c-app-como-la-web.md) |
 | 12b — App móvil en Android (pendiente) | [bloques/12b-app-android.md](bloques/12b-app-android.md) |
 | 12e — Espaciados de la app como la web | [bloques/12e-espaciados-app.md](bloques/12e-espaciados-app.md) |
+| 13 — Datos de entrenamiento y volumen (en curso) | [bloques/13-datos-y-volumen.md](bloques/13-datos-y-volumen.md) |
 
 ## Cómo mantener esta documentación
 

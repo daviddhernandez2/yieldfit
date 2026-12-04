@@ -55,7 +55,10 @@ export const conectar = async ({ desarrollo, servicioLlavero }) => {
   const { uri, dbName } = obtenerUri({ desarrollo, servicioLlavero });
   claveSecreta = uri.match(/^mongodb(?:\+srv)?:\/\/[^:/@]+:([^@]*)@/)?.[1] ?? '';
 
-  await mongoose.connect(uri, { dbName, serverSelectionTimeoutMS: 15000 });
+  // autoIndex y autoCreate apagados: si un script carga un modelo (p. ej. utils/presets.js carga
+  // Exercise), Mongoose intentaría crear sus índices y colecciones en producción al conectar. Los
+  // índices los crea la API al arrancar; un script nunca.
+  await mongoose.connect(uri, { dbName, serverSelectionTimeoutMS: 15000, autoIndex: false, autoCreate: false });
   const db = mongoose.connection.db;
 
   if (desarrollo && !db.databaseName.endsWith('-dev')) {

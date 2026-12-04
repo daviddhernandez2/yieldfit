@@ -10,6 +10,8 @@
 // guardado en los ejercicios de los usuarios y en sus sesiones. Un preset nuevo necesita su
 // figura antes (lo comprueba utils/presets.test.js).
 
+import { derivarMusculos } from '../../compartido/acciones.js';
+
 export const exercisePresets = [
   // ───────────── PECHO ─────────────
   { presetId: 'banca-barra', nombre: 'Press banca con barra', grupoMuscular: 'Pecho', tipo: 'Pesas libres' },
@@ -31,6 +33,9 @@ export const exercisePresets = [
   { presetId: 'remo-polea-baja', nombre: 'Remo en polea baja', grupoMuscular: 'Espalda', tipo: 'Poleas' },
   { presetId: 'pullover-polea', nombre: 'Pullover en polea', grupoMuscular: 'Espalda', tipo: 'Poleas' },
   { presetId: 'peso-muerto', nombre: 'Peso muerto', grupoMuscular: 'Espalda', tipo: 'Pesas libres' },
+  // Bloque 13 (0067): el ejercicio de los erectores, en la variante con flexión y extensión de la
+  // columna. Con la espalda recta, los erectores solo sujetan y es un ejercicio de glúteo e isquios.
+  { presetId: 'extension-lumbar', nombre: 'Extensión lumbar en banco 45°', grupoMuscular: 'Espalda', tipo: 'Peso corporal' },
 
   // ───────────── HOMBROS ─────────────
   { presetId: 'militar-barra', nombre: 'Press militar con barra', grupoMuscular: 'Hombros', tipo: 'Pesas libres' },
@@ -83,3 +88,116 @@ export const exercisePresets = [
   { presetId: 'remo-cardio', nombre: 'Remo en máquina (cardio)', grupoMuscular: 'Cardio', tipo: 'Cardio' },
   { presetId: 'comba', nombre: 'Saltos a la comba', grupoMuscular: 'Cardio', tipo: 'Cardio' },
 ];
+// Detalles de cada preset del bloque 13 (D2 y D3): sus acciones articulares, de las que salen los
+// músculos (compartido/acciones.js → derivarMusculos), y su convención de carga. Van aparte, por
+// presetId, para leerlos como una tabla. Se aplican al clonar (utils/presets.js) y, a los ejercicios
+// que ya existen, con `npm run migrar:musculos`.
+//   - principales (1 o 2): las acciones que el ejercicio busca cargar.
+//   - secundarias: las demás acciones dinámicas. Las isométricas no se declaran (no cuentan).
+//   - excepciones: solo con un estudio detrás, con su referencia.
+//   - porLado: el peso apuntado es el de una mancuerna o un lado (el tonelaje se multiplica por 2).
+//   - pesoCorporal: el peso apuntado es el lastre; la carga suma el peso corporal (dominadas y
+//     fondos). Las flexiones y los fondos en banco no: solo mueven una parte del peso corporal.
+// Los de cardio no llevan acciones: no cuentan en el volumen. Plancha y plancha lateral tampoco: son
+// isométricas, así que se quedan sin mapa y cuentan en su grupo (Core). El perfil de resistencia
+// (D11) no está aquí: se rellena en el 13b con una lista que revisa David.
+const FHH = 'flexion-horizontal-hombro';
+const FH = 'flexion-hombro';
+const AB = 'abduccion-hombro';
+const AH = 'abduccion-horizontal-hombro';
+const EH = 'extension-hombro';
+const RE = 'retraccion-escapular';
+const EC = 'extension-codo';
+const FC = 'flexion-codo';
+const ER = 'extension-rodilla';
+const FR = 'flexion-rodilla';
+const ECA = 'extension-cadera';
+const FP = 'flexion-plantar';
+const FT = 'flexion-tronco';
+const ET = 'extension-tronco';
+const RT = 'rotacion-tronco';
+
+// Bourne et al. (2017, Br J Sports Med 51:469-477): 10 semanas de extensión de cadera con la rodilla
+// estirada (45°) hicieron crecer los isquios, más el bíceps femoral largo que el ejercicio nórdico.
+// Con la rodilla estirada, los isquios trabajan como extensores de cadera de primera, no de apoyo.
+const ISQUIOS_CON_RODILLA_ESTIRADA = { musculo: 'isquios', factor: 1, ref: 'Bourne et al. 2017' };
+
+export const DETALLES_POR_PRESET = {
+  // Pecho
+  'banca-barra': { principales: [FHH], secundarias: [EC] },
+  'banca-mancuernas': { principales: [FHH], secundarias: [EC], porLado: true },
+  'inclinado-barra': { principales: [FHH], secundarias: [FH, EC] },
+  'inclinado-mancuernas': { principales: [FHH], secundarias: [FH, EC], porLado: true },
+  aperturas: { principales: [FHH], porLado: true },
+  'cruces-polea': { principales: [FHH], porLado: true },
+  'press-maquina-pecho': { principales: [FHH], secundarias: [EC] },
+  // El hombro pasa de extensión a neutro: es flexión del hombro, cuyo motor en la tabla es el
+  // deltoides anterior, y el pecho queda de asistente (la limitación de un motor por acción).
+  'fondos-paralelas': { principales: [EC, FH], pesoCorporal: true },
+  flexiones: { principales: [FHH], secundarias: [EC] },
+  // Espalda
+  dominadas: { principales: [EH], secundarias: [FC, RE], pesoCorporal: true },
+  jalon: { principales: [EH], secundarias: [FC, RE] },
+  // Con barra, los codos van abiertos (abducción horizontal); con mancuerna, máquina o polea, pegados.
+  'remo-barra': { principales: [EH, RE], secundarias: [FC, AH] },
+  'remo-mancuerna': { principales: [EH, RE], secundarias: [FC], porLado: true },
+  'remo-maquina': { principales: [EH, RE], secundarias: [FC] },
+  'remo-polea-baja': { principales: [EH, RE], secundarias: [FC] },
+  'pullover-polea': { principales: [EH] },
+  // Erectores y espalda alta solo sujetan (isométricos); los isquios salen por la regla de los
+  // biarticulares, porque la rodilla también se extiende.
+  'peso-muerto': { principales: [ECA], secundarias: [ER] },
+  // Variante con la columna en movimiento (ver el preset). La cadera también se extiende, y con la
+  // rodilla estirada los isquios son primarios, como en el rumano (Bourne et al. 2017).
+  'extension-lumbar': { principales: [ET, ECA], excepciones: [ISQUIOS_CON_RODILLA_ESTIRADA] },
+  // Hombros
+  'militar-barra': { principales: [FH], secundarias: [EC, AB] },
+  'militar-mancuernas': { principales: [FH], secundarias: [EC, AB], porLado: true },
+  'press-maquina-hombros': { principales: [FH], secundarias: [EC, AB] },
+  'laterales-mancuernas': { principales: [AB], porLado: true },
+  'laterales-polea': { principales: [AB], porLado: true },
+  frontales: { principales: [FH], porLado: true },
+  pajaros: { principales: [AH], secundarias: [RE], porLado: true },
+  'face-pull': { principales: [AH], secundarias: [RE, FC] },
+  // Brazos
+  'curl-barra': { principales: [FC] },
+  'curl-mancuernas': { principales: [FC], porLado: true },
+  'curl-martillo': { principales: [FC], porLado: true },
+  'curl-polea': { principales: [FC] },
+  'curl-predicador': { principales: [FC] },
+  'triceps-polea': { principales: [EC] },
+  'press-frances': { principales: [EC] },
+  'fondos-banco': { principales: [EC], secundarias: [FH] },
+  'triceps-mancuerna': { principales: [EC] },
+  // Piernas: sentadilla, frontal, búlgara, prensa y zancadas mueven las mismas articulaciones, así
+  // que tienen el mismo mapa (la frontal cambia el énfasis, no qué músculos se acortan).
+  sentadilla: { principales: [ER, ECA] },
+  'sentadilla-frontal': { principales: [ER, ECA] },
+  bulgara: { principales: [ER, ECA], porLado: true },
+  prensa: { principales: [ER, ECA] },
+  'extension-cuadriceps': { principales: [ER] },
+  'femoral-tumbado': { principales: [FR] },
+  'femoral-sentado': { principales: [FR] },
+  rumano: { principales: [ECA], excepciones: [ISQUIOS_CON_RODILLA_ESTIRADA] },
+  'hip-thrust': { principales: [ECA] },
+  zancadas: { principales: [ER, ECA], porLado: true },
+  talones: { principales: [FP] },
+  // Core. Plancha y plancha lateral: isométricas, sin mapa. En la rueda el abdomen sujeta
+  // (isométrico) y lo que se mueve es el hombro.
+  crunch: { principales: [FT] },
+  'crunch-polea': { principales: [FT] },
+  'elevacion-piernas': { principales: [FT] },
+  rueda: { principales: [EH] },
+  'russian-twist': { principales: [RT] },
+};
+
+// Los campos del ejercicio que salen de los detalles de un preset (vacío si no tiene).
+export const camposDePreset = (presetId) => {
+  const d = DETALLES_POR_PRESET[presetId];
+  if (!d) return {};
+  return {
+    ...(d.principales && { musculos: derivarMusculos(d) }),
+    cargaPorLado: Boolean(d.porLado),
+    sumaPesoCorporal: Boolean(d.pesoCorporal),
+  };
+};

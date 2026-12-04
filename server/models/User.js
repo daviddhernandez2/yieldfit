@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import bcrypt from 'bcrypt';
 import { ESFUERZO_POR_DEFECTO, VALORES_ESFUERZO } from '../../compartido/esfuerzo.js';
 import { VALORES_GENERO } from '../../compartido/registro.js';
+import { LIMITES_PESO } from '../../compartido/pesoCorporal.js';
 
 const userSchema = new mongoose.Schema(
   {
@@ -29,10 +30,12 @@ const userSchema = new mongoose.Schema(
       type: Date,
       required: [true, 'La fecha de nacimiento es obligatoria'],
     },
+    // Desde el bloque 13 (D4), copia del último registro de PesoCorporal: solo la escriben el
+    // registro de la cuenta y utils/pesoCorporal.js. El historial está en PesoCorporal.
     peso: {
       type: Number,
-      min: [20, 'El peso debe ser al menos 20 kg'],
-      max: [400, 'El peso no puede superar los 400 kg'],
+      min: [LIMITES_PESO.min, `El peso debe ser al menos ${LIMITES_PESO.min} kg`],
+      max: [LIMITES_PESO.max, `El peso no puede superar los ${LIMITES_PESO.max} kg`],
     },
     altura: {
       type: Number,

@@ -98,6 +98,25 @@ ok('la nota de una serie juntada lleva el número de Yield Fit y el nombre de St
 ok('la nota no se guarda dentro de la serie', 'nota' in brazo.ejercicios[0].sets[2], false);
 ok('ninguna serie sin datos', seriesSinDatos, 0);
 
+// Dominadas (bloque 13, D3): Strong apunta el lastre, y el 1RM suma el peso corporal de esa fecha.
+{
+  const dominadas = { _id: 'dom', nombre: 'Dominadas', tracking: '1RM', grupoMuscular: 'Espalda', sumaPesoCorporal: true };
+  const sesion = (fecha, series) => ({
+    clave: fecha, fecha: new Date(`${fecha}T17:00:00Z`), nombre: 'Tirón', nombreStrong: 'Tirón', duracionSegundos: null, notaEntreno: '',
+    ejercicios: [{ nombreStrong: 'Pull Up', descansoSegundos: null, series }],
+  });
+  const registrosPeso = [{ fecha: new Date('2026-02-01T00:00:00Z'), kg: 80 }, { fecha: new Date('2026-03-01T00:00:00Z'), kg: 78 }];
+  const construir = (pesos) => construirSesiones({
+    sesiones: [sesion('2026-02-10', [serie(10, 5)]), sesion('2026-03-05', [serie(0, 8)])],
+    ejercicioDe: new Map([['Pull Up', dominadas]]), rutinas: [], userId: 'u', lote: 'L', origen: 'strong', registrosPeso: pesos,
+  }).documentos.map((d) => d.ejercicios[0]);
+  const [feb, mar] = construir(registrosPeso);
+  ok('dominadas: 1RM con el peso corporal de cada fecha (80 + 10 x 5; 78 x 8)', [feb.mejor1RM, mar.mejor1RM], [105, 98.8]);
+  ok('dominadas: guardan que suman el peso corporal', feb.sumaPesoCorporalSnapshot, true);
+  ok('dominadas sin registros de peso: sin 1RM', construir([]).map((e) => e.mejor1RM), [undefined, undefined]);
+  ok('un ejercicio normal no lleva el campo', 'sumaPesoCorporalSnapshot' in brazo.ejercicios[0], false);
+}
+
 // "No importar": las series del omitido fuera, el resto de la sesión dentro; una sesión que
 // solo tenía omitidos se salta y se cuenta.
 ok('no importar: fuera sus series, el resto entra; sesión solo con omitidos, saltada', (() => {

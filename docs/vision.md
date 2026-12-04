@@ -42,6 +42,80 @@ Una persona **apasionada del entrenamiento** que:
 4. **Registrar cuesta poco.** Los datos opcionales se activan o desactivan en el perfil (D7 del
    13). Lo que se puede capturar solo, como la hora de cada serie, se captura en silencio.
 
+## Dos modos: Lite y Pro
+
+Cambio de visión de David (2026-12-04). Como en Binance: la misma cuenta y los mismos datos, con dos
+niveles de interfaz.
+
+- **Lite:** para quien no quiere volverse loco con funciones como las de Strong o Hevy. Registrar
+  rápido y ver lo esencial.
+- **Pro:** todos los ajustes y toda la personalización.
+
+### Principios del modo
+
+1. **Un solo modelo de datos.** Lite oculta, no recorta. Todo lo que se registra en Lite es válido
+   en Pro, y pasar de Pro a Lite no borra nada. Es la regla de la D7 del 13 llevada a toda la app.
+2. **El modo es un ajuste de la cuenta** (`preferencias.modo`: `'lite'` | `'pro'`) y se cambia con
+   un toque, como en Binance. No es un plan de pago: el modo de interfaz y el negocio son decisiones
+   distintas (ver [Modelo de negocio](#modelo-de-negocio-hipótesis-sin-decidir)).
+3. **Lite fija las preferencias; Pro las abre.** En Lite, las preferencias de la D7 toman valores
+   fijos y el usuario no las ve. En Pro aparecen todas y son editables. Al volver a Pro se recupera
+   lo que el usuario tenía configurado allí.
+4. **Lite no es Pro con datos de peor calidad.** Las estadísticas de Lite tienen que salir bien con
+   lo que Lite recoge. Si una métrica necesita un dato que Lite no pide, esa métrica no está en Lite.
+5. **Cada función nueva se decide para los dos modos:** está en Lite, solo en Pro, o en Lite en
+   versión simple. La decisión va en la página de su bloque.
+
+### Reparto inicial (propuesta, por confirmar con David)
+
+| Función | Lite | Pro |
+|---|---|---|
+| Registrar series (peso × reps) | ✓ | ✓ |
+| Serie anterior, temporizador de descanso | ✓ | ✓ |
+| RPE/RIR | — | Preferencia |
+| Marcar calentamientos | Ver las preguntas abiertas | Preferencia (activada por defecto) |
+| Perfil de resistencia | — | Preferencia |
+| Músculos del ejercicio | Los del preset, sin editar | Editables |
+| Marca de máquina | — | ✓ |
+| Carga por lado / suma peso corporal | Los del preset | Editables |
+| Registro de peso corporal | ✓ (simple) | ✓ |
+| Dashboard | Widgets fijos: progreso, récords, volumen semanal resumido | Personalizable (9d), todos los widgets |
+| Volumen | Series por músculo de la semana | Todo el 13d |
+| Fuerza | Tendencia del 1RM y récords | Todo el 13e (drawdown, intensidad, base 100…) |
+| Stats en la sesión activa (D10) | PR y "para batir el PR" | Panel completo |
+| Editar historial | ✓ | ✓ |
+| Carpetas y plantillas (16) | ✓ | ✓ |
+
+### Modelo de negocio (hipótesis, sin decidir)
+
+**Pro para preparadores y Lite para asesorados.** El preparador trabaja en Pro y su asesorado
+registra en Lite. El preparador ve los datos del asesorado con todo el detalle de Pro.
+
+Exige separar dos conceptos:
+
+- **Modo** (Lite/Pro): cómo ve la app cada persona. Gratis, y se cambia con un toque.
+- **Rol** (preparador/asesorado): qué relación hay entre cuentas y quién ve qué. Es lo que podría
+  tener precio.
+
+Un asesorado puede querer el modo Pro, y nada lo impide. El rol es el [bloque 18](#18--preparadores-y-asesorados).
+
+**Al decidir cobrar:** las ventas de funciones digitales dentro de la app de iOS tienen normas
+propias de Apple sobre los pagos, y el canal de venta (web o app) condiciona el diseño. Hay que
+revisarlo con las normas vigentes en ese momento.
+
+**Encaja con el bloque 17:** la web pública y las rutinas descargables son el canal natural para
+captar preparadores.
+
+### Preguntas abiertas
+
+1. **Calentamientos en Lite:**
+   - **a.** Lite no los pide, y su volumen incluye los calentamientos (menos preciso).
+   - **b.** Un botón simple "calentamiento", siempre visible.
+   - **c.** Detectarlos solos: por ejemplo, una serie muy por debajo del peso de trabajo del día se
+     marca como calentamiento, y el usuario puede desmarcarla.
+2. **Modo por defecto al registrarse:** ¿Lite, con la invitación a pasar a Pro?
+3. **Dónde se cambia el modo:** ¿en el perfil, o siempre visible, como el interruptor de Binance?
+
 ## Bloques nuevos (sin fecha, pendientes de ordenar)
 
 ### 14 — Uso sin conexión (app móvil)
@@ -154,21 +228,41 @@ del login y no necesita indexarse. Queda por decidir el reparto de dominios:
 estables, el ejercicio se empareja con la copia del preset que tiene cada usuario. Los que no
 casen pasan por el emparejamiento que ya existe para Strong.
 
-## Orden propuesto
+### 18 — Preparadores y asesorados
 
-Ninguno de estos bloques tiene fecha todavía; el orden queda pendiente de que David lo apruebe.
+Sin fecha; necesita su propio análisis. Es el rol del [modelo de negocio](#modelo-de-negocio-hipótesis-sin-decidir).
 
-1. **13a–13c y 4c:** recoger y editar el historial.
-2. **13d–13f:** mostrar.
-3. **16:** carpetas y plantillas. Es pequeño y desbloquea el 17.
-4. **14:** sin conexión.
-   - **Después del 13 a propósito:** el 13 cambia el modelo de datos (series, ejercicios,
-     sesiones), y la caché y la cola tienen que guardar el modelo definitivo. Al revés,
-     rehacerlas sería doble trabajo.
-   - La D10 ya deja preparada la "petición única al empezar".
-5. **12b:** Android, que hereda el modo sin conexión.
-6. **6b:** cardio.
-7. **17:** web pública y SEO.
-   - **Antes del lanzamiento:** el posicionamiento tarda meses en dar frutos, así que conviene
-     que el contenido esté madurando cuando se anuncie la app.
-8. **15:** lanzamiento (hero, capturas, Instagram).
+- **Invitación y vínculo** entre cuentas.
+- **Permisos:** qué ve el preparador y qué no; el asesorado puede revocarlo.
+- **Asignar rutinas y plantillas:** el bloque 16 es la base.
+- **Vista de seguimiento** de varios asesorados.
+- **Comentarios.**
+
+**Es un cambio grande de arquitectura:** hoy cada dato pertenece a un solo `userId` y ninguna
+consulta contempla el acceso de un tercero.
+
+### Idea sin bloque — Lugar del entrenamiento
+
+Aplazado por David (2026-12-04). Así quedó el diseño, para cuando se retome:
+
+- **Modelo:**
+  - Una colección `Lugar`: `{ userId, nombre, tipo }`.
+  - Un campo `session.lugarId`, opcional.
+- **Sin GPS.**
+- **Al empezar la sesión** se propone el último lugar usado.
+- **Es una preferencia del perfil**, desactivada por defecto.
+- **Uso:**
+  - Filtrar el volumen y la fuerza por lugar.
+  - Más adelante, saber qué máquinas hay en cada sitio para proponer equivalencias al cambiar de
+    gimnasio.
+
+## Orden
+
+El orden de los bloques vive en el [roadmap](roadmap.md#orden-de-trabajo), que es la única fuente.
+Aquí, solo el porqué de las dos posiciones que no son obvias:
+
+- **14 después del 13:** el 13 cambia el modelo de datos (series, ejercicios, sesiones), y la caché y
+  la cola tienen que guardar el modelo definitivo. Al revés, habría que rehacerlas. La D10 del 13 ya
+  deja preparada la "petición única al empezar".
+- **17 antes del 15:** el posicionamiento tarda meses en dar frutos, así que conviene que el
+  contenido esté madurando cuando se anuncie la app.

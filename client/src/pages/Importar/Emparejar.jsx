@@ -55,7 +55,7 @@ export default function Emparejar({ fila, catalogo, opcionesEjercicio, decisione
         permitirBloqueados
       />
       {/* Sin listaCompleta: la lista va en su caja con altura máxima (como en el formulario de
-          rutinas), para que "O crear uno nuevo" se vea sin bajar más allá de 58 ejercicios. */}
+          rutinas), para que "O crear uno nuevo" se vea sin bajar más allá de 59 ejercicios. */}
 
       <section className={styles.tarjeta}>
         <h2 className={styles.tituloTarjeta}>O crear uno nuevo</h2>

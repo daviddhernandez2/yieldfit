@@ -2314,3 +2314,126 @@ tarjetas frente a 16), y el botón primario se veía casi negro en vez de verde 
 **Consecuencias:** un cambio de maquetación en la web (p. ej. el margen de `.main`) se refleja a
 mano en `MAQUETA`. Las barras flotantes siguen a 16 del borde, como en la web. Detalle en
 `docs/bloques/12e-espaciados-app.md`.
+
+## 0066 — Modelo del bloque 13: músculos, carga, series y peso corporal
+
+Fecha: 2026-12-04 · Estado: vigente · Bloque: 13a
+
+**Contexto:** el bloque 13 (recoger, mostrar y, más adelante, predecir) necesita datos que hoy no
+existen: qué músculos trabaja cada ejercicio, cómo se interpreta el peso apuntado, qué series son de
+calentamiento, cuándo se hizo cada una y el peso corporal a lo largo del tiempo. Las decisiones de
+fondo (D1–D11) están en `docs/bloques/13-datos-y-volumen.md`; esta entrada recoge el modelo y lo
+que se decidió al implementarlo.
+
+**Decisión:**
+- **Ejercicio:** `musculos` (`[{ musculo, factor }]`, 1 o 0,5; reglas en `compartido/musculos.js`),
+  `cargaPorLado`, `sumaPesoCorporal`, `marca` y `perfilResistencia`, todos opcionales. Los presets
+  traen músculos y carga (`DETALLES_POR_PRESET`), y `npm run migrar:musculos` se los pone a los
+  ejercicios ya clonados que no tengan mapa.
+- **Serie:** `tipoSerie` (hoy solo `calentamiento`, que no cuenta en el 1RM) y `completadaEn`.
+- **Peso corporal:** colección `PesoCorporal` (`{ userId, fecha, kg }`, uno por día, índice único) y
+  `User.peso` como copia del último registro. El día se guarda a las 00:00 UTC. El peso del alta es
+  el primer registro; `npm run migrar:peso` crea el de los usuarios anteriores, fechado en su
+  `createdAt` (el peso solo se podía poner al registrarse).
+- **1RM de dominadas y fondos:** peso corporal + lastre, con el peso de la fecha de la sesión (el
+  último registro anterior, o el primero si la sesión es anterior a todos). La sesión guarda
+  `sumaPesoCorporalSnapshot`. Sin registros de peso, `mejor1RM` es null. Añadir, cambiar o borrar
+  un registro recalcula, en una transacción, el 1RM de las sesiones afectadas y sus récords;
+  `npm run migrar:1rm` hace lo mismo con el historial anterior.
+
+**Alternativas descartadas:** un array de pesos dentro de `User` (crece sin límite); el día en la
+zona del usuario (complica el modelo sin cambiar ningún resultado); leer `sumaPesoCorporal` del
+ejercicio en cada cálculo (cambiar la opción reinterpretaría todo lo apuntado); 1RM 0 sin registros
+de peso (pintaría un cero en el progreso).
+
+**Consecuencias:** el cliente muestra la fecha de un registro de peso en UTC. Si alguien apuntaba
+su peso entero en las dominadas, la migración le doblaría el 1RM: la simulación lo cuenta antes de
+aplicar. Las cuatro migraciones se ejecutan en producción con David, en el orden de
+`docs/bloques/13-datos-y-volumen.md`.
+
+## 0067 — Los músculos de los presets salen de sus acciones articulares
+
+Fecha: 2026-12-04 · Estado: vigente · Bloque: 13a-bis · Desarrolla: 0066
+
+**Contexto:** el primer mapa de músculos de los presets (0066) se decidió ejercicio a ejercicio y
+salía incoherente: el peso muerto sumaba erectores que solo sujetan, y dos ejercicios que mueven las
+mismas articulaciones tenían mapas distintos. No existe un estudio con un mapa ejercicio → músculos,
+así que hace falta un método escrito.
+
+**Decisión:**
+- **Base por niveles:** cómo se cuentan las series, el método fraccionado (1 primario, 0,5
+  secundario; Pelland et al.); qué músculo es primario o secundario, la biomecánica; las
+  excepciones, estudios de entrenamiento.
+- **Tabla fija de acciones** en `compartido/acciones.js`: 15 acciones articulares, cada una con su
+  motor principal y sus asistentes. La rotación del tronco (motor: abdomen) se añadió para el
+  russian twist.
+- **Cada preset declara sus acciones:** 1 o 2 principales y las secundarias. `derivarMusculos`
+  calcula el mapa: primario = motor de las principales; secundario = asistentes de las principales
+  y motores de las secundarias. Los asistentes de las secundarias no cuentan.
+- **Regla de los isométricos, sin excepciones:** un músculo que solo sujeta no cuenta. El peso muerto
+  no suma erectores ni espalda alta, la plancha y la plancha lateral se quedan sin mapa (cuentan en
+  Core) y en la rueda solo cuenta el dorsal (el abdomen sujeta, el hombro se mueve).
+- **Regla de los biarticulares:** un músculo que se acorta en una articulación mientras se alarga
+  en la otra no cuenta. Se aplica a isquios y gemelos, los dos grupos casi enteros biarticulares:
+  fuera los isquios de la sentadilla, la prensa, la búlgara, las zancadas y el peso muerto, como
+  en Kubo et al. (2019), donde 10 semanas de sentadilla no hicieron crecer los isquios. Bíceps,
+  tríceps y cuádriceps tienen cabezas de una sola articulación y no entran; que los jalones hacen
+  crecer los flexores del codo lo confirma Gentil et al. (2015).
+- **Excepciones, solo con estudio:** una. Bourne et al. (2017): la extensión de cadera con la
+  rodilla estirada hizo crecer los isquios, así que en el peso muerto rumano son primarios.
+- **Límites:** como mucho 5 músculos y al menos 1 primario. Se quita el "como mucho 2 primarios":
+  cuántos hay sale de las acciones.
+- **Preset nuevo, "Extensión lumbar en banco 45°"** (`extension-lumbar`), para que los erectores
+  tengan su ejercicio: es la variante con flexión y extensión de la columna. Con la espalda recta,
+  los erectores son isométricos y el ejercicio es de glúteo e isquios.
+
+**Limitación aceptada: un solo motor por acción.** El papel de un músculo cambia con el ángulo de la
+articulación, y la tabla no lo recoge. En los fondos en paralelas, el hombro pasa de extensión a
+neutro: es flexión del hombro, cuyo motor es el deltoides anterior, así que el mapa queda en
+tríceps y deltoides anterior primarios y el pecho secundario, aunque con el tronco inclinado el
+pecho trabaje más. Afinarlo exigiría acciones por rango de ángulo, sin estudios que digan dónde
+cortar.
+
+**Alternativas descartadas:** decidir cada mapa a mano (lo que salió incoherente); contar los
+estabilizadores (inflan el volumen de erectores y abdomen); copiar el mapa de otra app (ninguna lo
+publica con respaldo).
+
+**Consecuencias:** un preset nuevo solo declara acciones y la prueba de los presets comprueba que
+su mapa sale del método y cumple los límites. El usuario puede editar el mapa de cualquier
+ejercicio (13b). `migrar:musculos` aún no se ha ejecutado en producción, así que ningún usuario
+tiene los mapas de 0066.
+
+Referencias: Pelland et al., metaanálisis de dosis-respuesta del volumen (método fraccionado);
+Kubo, Ikebukuro y Yata (2019), Eur J Appl Physiol 119:1933-1942; Bourne et al. (2017), Br J Sports
+Med 51:469-477; Gentil, Soares y Bottaro (2015), Asian J Sports Med.
+
+## 0068 — Descripción de los ejercicios: ficha del preset en el servidor y notas del usuario
+
+Fecha: 2026-12-04 · Estado: vigente (se implementa en el 13b) · Bloque: 13 (D12)
+
+**Contexto:** un mismo ejercicio se puede hacer con técnicas distintas, y la técnica cambia qué
+músculos trabajan. El mapa de músculos (0067) asume una variante concreta (la extensión lumbar con
+la columna en movimiento, por ejemplo), y el usuario no tiene dónde verlo ni dónde apuntar sus
+propios detalles.
+
+**Decisión:**
+- **Ficha del preset:** texto nuestro, igual para todos y de solo lectura, en `server/data/` por
+  `presetId`. El servidor la añade al ejercicio solo en el detalle (`GET /api/exercises/:id`), no en
+  la lista, que se pide en muchas pantallas; no se copia en cada ejercicio.
+  Estructura fija: `variante` (la técnica que asume el mapa de músculos), `tecnica[]` (3-4 puntos),
+  `errores[]` (2-3), el perfil de resistencia (D11) cuando lo haya y `referencias[]` solo si se
+  apoya en un estudio. No lleva los músculos: salen del mapa.
+- **Notas del usuario:** `exercise.descripcion`, opcional, hasta 1000 caracteres. Es la única
+  descripción de los ejercicios propios e importados.
+- **Interfaz:** en Lite, la variante y la técnica; en Pro, la ficha entera; las notas, en los dos.
+  En la ficha del ejercicio y plegada en la sesión activa.
+- **Redacción:** Claude prepara las 59 fichas y David las revisa antes del commit.
+
+**Alternativas descartadas:** copiar la ficha en cada ejercicio (una migración por cada cambio de
+texto); guardarla en `compartido/` (cambiar un texto exigiría una versión nueva de la app); un
+bloque de Markdown libre (la web y la app lo pintarían distinto, y no se podría reutilizar por
+campos en las páginas públicas del bloque 17).
+
+**Consecuencias:** las fichas son contenido mantenido en el repo, con su prueba (todos los presets
+con ficha válida). Queda para el 13b qué hacer si el usuario cambia el tipo de un ejercicio de
+preset.

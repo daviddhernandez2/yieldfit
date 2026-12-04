@@ -2314,3 +2314,39 @@ tarjetas frente a 16), y el botón primario se veía casi negro en vez de verde 
 **Consecuencias:** un cambio de maquetación en la web (p. ej. el margen de `.main`) se refleja a
 mano en `MAQUETA`. Las barras flotantes siguen a 16 del borde, como en la web. Detalle en
 `docs/bloques/12e-espaciados-app.md`.
+
+## 0066 — Modelo del bloque 13: músculos, carga, series y peso corporal
+
+Fecha: 2026-12-04 · Estado: vigente · Bloque: 13a
+
+**Contexto:** el bloque 13 (recoger, mostrar y, más adelante, predecir) necesita datos que hoy no
+existen: qué músculos trabaja cada ejercicio, cómo se interpreta el peso apuntado, qué series son de
+calentamiento, cuándo se hizo cada una y el peso corporal a lo largo del tiempo. Las decisiones de
+fondo (D1–D11) están en `docs/bloques/13-datos-y-volumen.md`; esta entrada recoge el modelo y lo
+que se decidió al implementarlo.
+
+**Decisión:**
+- **Ejercicio:** `musculos` (`[{ musculo, factor }]`, 1 o 0,5; reglas en `compartido/musculos.js`),
+  `cargaPorLado`, `sumaPesoCorporal`, `marca` y `perfilResistencia`, todos opcionales. Los presets
+  traen músculos y carga (`DETALLES_POR_PRESET`), y `npm run migrar:musculos` se los pone a los
+  ejercicios ya clonados que no tengan mapa.
+- **Serie:** `tipoSerie` (hoy solo `calentamiento`, que no cuenta en el 1RM) y `completadaEn`.
+- **Peso corporal:** colección `PesoCorporal` (`{ userId, fecha, kg }`, uno por día, índice único) y
+  `User.peso` como copia del último registro. El día se guarda a las 00:00 UTC. El peso del alta es
+  el primer registro; `npm run migrar:peso` crea el de los usuarios anteriores, fechado en su
+  `createdAt` (el peso solo se podía poner al registrarse).
+- **1RM de dominadas y fondos:** peso corporal + lastre, con el peso de la fecha de la sesión (el
+  último registro anterior, o el primero si la sesión es anterior a todos). La sesión guarda
+  `sumaPesoCorporalSnapshot`. Sin registros de peso, `mejor1RM` es null. Añadir, cambiar o borrar
+  un registro recalcula, en una transacción, el 1RM de las sesiones afectadas y sus récords;
+  `npm run migrar:1rm` hace lo mismo con el historial anterior.
+
+**Alternativas descartadas:** un array de pesos dentro de `User` (crece sin límite); el día en la
+zona del usuario (complica el modelo sin cambiar ningún resultado); leer `sumaPesoCorporal` del
+ejercicio en cada cálculo (cambiar la opción reinterpretaría todo lo apuntado); 1RM 0 sin registros
+de peso (pintaría un cero en el progreso).
+
+**Consecuencias:** el cliente muestra la fecha de un registro de peso en UTC. Si alguien apuntaba
+su peso entero en las dominadas, la migración le doblaría el 1RM: la simulación lo cuenta antes de
+aplicar. Las cuatro migraciones se ejecutan en producción con David, en el orden de
+`docs/bloques/13-datos-y-volumen.md`.

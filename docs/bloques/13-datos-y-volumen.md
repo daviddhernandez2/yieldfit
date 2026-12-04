@@ -389,7 +389,7 @@ siguiente.
 1. **13a — Modelo (solo servidor)**
    - Esquemas de D1–D6 y D11, y opciones de músculos y perfiles en `/api/exercises/opciones`.
    - Validación de los límites de músculos.
-   - Mapa de músculos y carga de los 59 presets, y script `npm run migrar:musculos`.
+   - Mapa de músculos y carga de los 58 presets, y script `npm run migrar:musculos`.
    - Modelo `PesoCorporal`, copia en `User.peso` y migración del peso actual.
    - 1RM con peso corporal en `compartido/unaRM.js`, recálculo al cambiar un registro de peso, y
      recálculo general con `migrar-1rm` y `migrar:pr`.
@@ -409,6 +409,32 @@ siguiente.
 5. **13d — Sección Volumen.**
 6. **13e — Estadísticas de fuerza y peso corporal.**
 7. **13f — Stats en la sesión activa (D10) y aplicar cambios a la rutina (D9).**
+
+## Hecho
+
+### 13a — Modelo (2026-12-04)
+
+Cinco commits en `app-movil`, uno por pieza: campos del ejercicio, campos de la serie, presets,
+peso corporal y 1RM con peso corporal. Decisiones al implementar, en [0066](../../DECISIONS.md):
+
+- **Presets:** 52 con mapa de músculos (los 6 de cardio, sin él). Por lado, 14; con peso corporal,
+  solo dominadas y fondos en paralelas (flexiones y fondos en banco mueven una parte del peso).
+  Los perfiles de resistencia siguen para el 13b.
+- **El día del registro de peso en UTC**, para que "uno por día" sea un índice único simple. Una
+  sesión entre las 00:00 y las 02:00 de Madrid usa el registro del día anterior: no cambia nada
+  apreciable.
+- **La migración del peso, fechada en `createdAt`** y no en `updatedAt`: hasta el 13 el peso solo
+  se ponía al registrarse.
+- **La sesión guarda `sumaPesoCorporalSnapshot`**: lo apuntado conserva su significado aunque luego
+  cambie la opción del ejercicio, y el recálculo encuentra esas sesiones sin mirar los ejercicios.
+- **Dominadas sin ningún registro de peso: `mejor1RM` null** (no 0).
+- **La página `/privacidad`** se actualizó ya aquí (historial de peso, hora de cada serie), porque
+  la regla es cambiarla con el primer código que guarda el dato.
+
+**En producción, con David** (backup y usuario `yieldfit-reparacion`, como siempre), en este orden:
+`migrar:musculos`, `migrar:peso`, `migrar:1rm` y `migrar:pr`. La simulación de `migrar:1rm` dice
+cuántas series de dominadas y fondos tienen 40 kg o más: si alguien apuntaba su peso entero en vez
+del lastre, su 1RM saldría del doble y hay que decidir antes qué hacer.
 
 ## Fuera de este bloque
 

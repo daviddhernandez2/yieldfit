@@ -115,7 +115,10 @@ export const PICTOGRAMAS = {
 };
 
 // presetId → id de la figura. Hoy son iguales; la tabla existe para poder redibujar o compartir
-// una figura sin tocar los presetId guardados en la base de datos.
+// una figura sin tocar los presetId guardados en la base de datos. Un preset con null todavía no
+// tiene figura propia (decisión de David, 2026-12-04: las imágenes no son prioritarias): la
+// Miniatura usa la de su grupo. Tiene que estar aquí igualmente, porque estas claves son el enum
+// de Exercise.presetId.
 export const PICTOGRAMA_POR_PRESET = {
   "banca-barra": "banca-barra",
   "banca-mancuernas": "banca-mancuernas",
@@ -134,6 +137,7 @@ export const PICTOGRAMA_POR_PRESET = {
   "remo-polea-baja": "remo-polea-baja",
   "pullover-polea": "pullover-polea",
   "peso-muerto": "peso-muerto",
+  "extension-lumbar": null,
   "militar-barra": "militar-barra",
   "militar-mancuernas": "militar-mancuernas",
   "press-maquina-hombros": "press-maquina-hombros",

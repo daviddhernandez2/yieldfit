@@ -138,7 +138,7 @@ Todos los modelos tienen además `createdAt` y `updatedAt` (`timestamps: true`).
   el usuario y todos los documentos con su `userId` en las demás colecciones.
 
 ### Exercise
-- **Por usuario:** al registrarse, se clonan 58 presets de `server/data/exercisePresets.js`
+- **Por usuario:** al registrarse, se clonan 59 presets de `server/data/exercisePresets.js`
   ([0002](../DECISIONS.md)).
 - `grupoMuscular` y `tipo` son enums. Sus valores, con el texto que ve el usuario, viven
   **solo** en `models/Exercise.js` (`OPCIONES_GRUPO_MUSCULAR`, `OPCIONES_TIPO`). El cliente los
@@ -402,6 +402,6 @@ crecen sin límite:
 | Colección | Crecimiento | Estado |
 |---|---|---|
 | Session | una por entrenamiento, indefinidamente | indexada; lista paginada por cursor, progreso por rango sin leer las series (bloque 4), serie anterior por índice (bloque 5) y récords al guardar sin leer el historial (bloque 4b) |
-| Exercise | ~58 + los que cree el usuario | acotada |
+| Exercise | ~59 + los que cree el usuario | acotada |
 | PesoCorporal | como mucho una por día | índice único `{ userId, fecha }`; lista por rango y limitada a 1000 |
 | Workout, Chart | pocas por usuario | acotadas |

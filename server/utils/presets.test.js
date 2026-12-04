@@ -21,10 +21,11 @@ const ok = (desc, real, esperado) => {
 ok('todos los presets tienen presetId', exercisePresets.filter((p) => !p.presetId).map((p) => p.nombre), []);
 const ids = exercisePresets.map((p) => p.presetId);
 ok('ningún presetId se repite', ids.filter((id, i) => ids.indexOf(id) !== i), []);
-ok('cada presetId está en la tabla de pictogramas', ids.filter((id) => !PICTOGRAMA_POR_PRESET[id]), []);
-ok('y su figura existe', ids.filter((id) => !PICTOGRAMAS[PICTOGRAMA_POR_PRESET[id]]), []);
+ok('cada presetId está en la tabla de pictogramas', ids.filter((id) => !(id in PICTOGRAMA_POR_PRESET)), []);
+ok('y su figura existe, salvo las pendientes (null)', ids.filter((id) => PICTOGRAMA_POR_PRESET[id] !== null && !PICTOGRAMAS[PICTOGRAMA_POR_PRESET[id]]), []);
+ok('presets sin figura todavía', ids.filter((id) => PICTOGRAMA_POR_PRESET[id] === null), ['extension-lumbar']);
 ok('la tabla no tiene presets que ya no existen', Object.keys(PICTOGRAMA_POR_PRESET).filter((id) => !ids.includes(id)), []);
-ok('58 presets', exercisePresets.length, 58);
+ok('59 presets', exercisePresets.length, 59);
 
 // --- Detalles del bloque 13: acciones, músculos y carga (D2, 13a-bis) ---
 const detalles = Object.entries(DETALLES_POR_PRESET);

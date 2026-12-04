@@ -44,7 +44,7 @@ sequenceDiagram
         rect rgba(62, 248, 126, 0.12)
         Note over API,DB: transacción
         API->>DB: user.save() → pre('save') hashea la contraseña
-        API->>DB: Exercise.insertMany(58 presets)
+        API->>DB: Exercise.insertMany(59 presets)
         end
         API-->>CTX: 201 { token, user } + cookie de renovación
         CTX->>CTX: token de acceso en memoria<br/>status = authenticated

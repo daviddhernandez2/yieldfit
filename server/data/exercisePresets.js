@@ -33,6 +33,9 @@ export const exercisePresets = [
   { presetId: 'remo-polea-baja', nombre: 'Remo en polea baja', grupoMuscular: 'Espalda', tipo: 'Poleas' },
   { presetId: 'pullover-polea', nombre: 'Pullover en polea', grupoMuscular: 'Espalda', tipo: 'Poleas' },
   { presetId: 'peso-muerto', nombre: 'Peso muerto', grupoMuscular: 'Espalda', tipo: 'Pesas libres' },
+  // Bloque 13 (0067): el ejercicio de los erectores, en la variante con flexión y extensión de la
+  // columna. Con la espalda recta, los erectores solo sujetan y es un ejercicio de glúteo e isquios.
+  { presetId: 'extension-lumbar', nombre: 'Extensión lumbar en banco 45°', grupoMuscular: 'Espalda', tipo: 'Peso corporal' },
 
   // ───────────── HOMBROS ─────────────
   { presetId: 'militar-barra', nombre: 'Press militar con barra', grupoMuscular: 'Hombros', tipo: 'Pesas libres' },
@@ -144,6 +147,9 @@ export const DETALLES_POR_PRESET = {
   // Erectores y espalda alta solo sujetan (isométricos); los isquios salen por la regla de los
   // biarticulares, porque la rodilla también se extiende.
   'peso-muerto': { principales: [ECA], secundarias: [ER] },
+  // Variante con la columna en movimiento (ver el preset). La cadera también se extiende, y con la
+  // rodilla estirada los isquios son primarios, como en el rumano (Bourne et al. 2017).
+  'extension-lumbar': { principales: [ET, ECA], excepciones: [ISQUIOS_CON_RODILLA_ESTIRADA] },
   // Hombros
   'militar-barra': { principales: [FH], secundarias: [EC, AB] },
   'militar-mancuernas': { principales: [FH], secundarias: [EC, AB], porLado: true },

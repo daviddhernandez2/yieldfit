@@ -38,7 +38,7 @@ export const limiteLogin = rateLimit({
 });
 
 // Registro: 5 cuentas por hora y por IP. Frena la creación masiva de cuentas (cada una
-// clona 58 ejercicios en la base) sin molestar a una persona que se registra.
+// clona 59 ejercicios en la base) sin molestar a una persona que se registra.
 export const limiteRegistro = rateLimit({
   windowMs: UNA_HORA,
   limit: 5,

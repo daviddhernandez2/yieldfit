@@ -149,8 +149,8 @@ const exerciseSchema = new mongoose.Schema(
         message: 'Preset no válido',
       },
     },
-    // Mapa de músculos (bloque 13, D2), con las reglas de compartido/musculos.js (1–2 primarios,
-    // hasta 3 secundarios). Sin el campo, el ejercicio está "sin detallar" y su volumen cuenta en
+    // Mapa de músculos (bloque 13, D2), con las reglas de compartido/musculos.js (al menos 1
+    // primario, como mucho 5 músculos). Sin el campo, el ejercicio está "sin detallar" y su volumen cuenta en
     // grupoMuscular; no se adivina nada. Sin snapshot en las sesiones: es una clasificación, y
     // corregirla corrige también el volumen pasado. default undefined: los ejercicios sin mapa
     // no guardan una lista vacía.

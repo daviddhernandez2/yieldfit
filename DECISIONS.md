@@ -2406,3 +2406,33 @@ tiene los mapas de 0066.
 Referencias: Pelland et al., metaanálisis de dosis-respuesta del volumen (método fraccionado);
 Kubo, Ikebukuro y Yata (2019), Eur J Appl Physiol 119:1933-1942; Bourne et al. (2017), Br J Sports
 Med 51:469-477; Gentil, Soares y Bottaro (2015), Asian J Sports Med.
+
+## 0068 — Descripción de los ejercicios: ficha del preset en el servidor y notas del usuario
+
+Fecha: 2026-12-04 · Estado: vigente (se implementa en el 13b) · Bloque: 13 (D13)
+
+**Contexto:** un mismo ejercicio se puede hacer con técnicas distintas, y la técnica cambia qué
+músculos trabajan. El mapa de músculos (0067) asume una variante concreta (la extensión lumbar con
+la columna en movimiento, por ejemplo), y el usuario no tiene dónde verlo ni dónde apuntar sus
+propios detalles.
+
+**Decisión:**
+- **Ficha del preset:** texto nuestro, igual para todos y de solo lectura, en `server/data/` por
+  `presetId`. El servidor la añade al ejercicio al devolverlo; no se copia en cada ejercicio.
+  Estructura fija: `variante` (la técnica que asume el mapa de músculos), `tecnica[]` (3-4 puntos),
+  `errores[]` (2-3), el perfil de resistencia (D11) cuando lo haya y `referencias[]` solo si se
+  apoya en un estudio. No lleva los músculos: salen del mapa.
+- **Notas del usuario:** `exercise.descripcion`, opcional, hasta 1000 caracteres. Es la única
+  descripción de los ejercicios propios e importados.
+- **Interfaz:** en Lite, la variante y la técnica; en Pro, la ficha entera; las notas, en los dos.
+  En la ficha del ejercicio y plegada en la sesión activa.
+- **Redacción:** Claude prepara las 59 fichas y David las revisa antes del commit.
+
+**Alternativas descartadas:** copiar la ficha en cada ejercicio (una migración por cada cambio de
+texto); guardarla en `compartido/` (cambiar un texto exigiría una versión nueva de la app); un
+bloque de Markdown libre (la web y la app lo pintarían distinto, y no se podría reutilizar por
+campos en las páginas públicas del bloque 17).
+
+**Consecuencias:** las fichas son contenido mantenido en el repo, con su prueba (todos los presets
+con ficha válida). Quedan para el 13b qué hacer si el usuario cambia el tipo de un ejercicio de
+preset y en qué respuesta de la API va la ficha.

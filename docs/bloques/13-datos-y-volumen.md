@@ -371,6 +371,68 @@ porque varios dependen de la máquina concreta.
 - Un perfil por serie.
 - Un perfil por músculo dentro del ejercicio.
 
+### D13 — Descripción de los ejercicios: ficha del preset y notas del usuario
+
+Decidida por David el 2026-12-04. **Motivo:** un mismo ejercicio se puede hacer con técnicas
+distintas, y la técnica cambia qué músculos trabajan y cómo. La extensión lumbar lo demuestra: con la
+espalda recta, los erectores no se mueven y el ejercicio es de glúteo e isquios.
+
+**Dos capas:**
+
+1. **Ficha del preset:**
+   - **Qué es:** un texto escrito por nosotros, el mismo para todos los usuarios y de solo lectura.
+   - **Dónde vive:** en el servidor, en `server/data/`, por `presetId`. El servidor la añade al
+     ejercicio cuando lo devuelve.
+   - **No se copia** en el documento de cada usuario: corregir o mejorar una ficha llega a todos sin
+     migrar nada y sin una compilación nueva de la app.
+   - **Descartado:** copiarla en cada ejercicio (habría que migrar cada vez que cambia el texto) y
+     meterla en `compartido/` (cambiar el texto obligaría a subir una versión nueva de la app).
+2. **Notas del usuario:**
+   - **Campo `exercise.descripcion`:** opcional, editable, hasta 1000 caracteres.
+   - **Ejemplos:** "agarre en V", "asiento en el agujero 4", "en este gimnasio el pin se atasca".
+   - **Es la única descripción** de los ejercicios creados por el usuario o importados.
+
+**Contenido de cada ficha**, corto y siempre con la misma estructura:
+
+- **Variante que asume:** la técnica sobre la que está hecho el mapa de músculos. Por ejemplo: "con
+  flexión y extensión de columna; si lo haces con la espalda recta, trabaja glúteo e isquios y
+  puedes editar los músculos".
+- **Técnica clave:** 3 o 4 puntos.
+- **Errores comunes:** 2 o 3 puntos.
+- **Perfil de resistencia y por qué** (D11), cuando esté asignado.
+- **Referencias,** solo cuando la ficha se apoye en un estudio. Por ejemplo, el rumano con Bourne
+  et al. (2017).
+
+**Lo que no lleva:** los músculos. Se muestran a partir del mapa (D2), para que no haya dos fuentes
+que puedan contradecirse.
+
+**Formato y redacción:**
+
+- **Datos estructurados:** campos `variante`, `tecnica[]`, `errores[]` y `referencias[]`, no un
+  bloque de Markdown libre. Así la web y la app los pintan igual.
+- **Reutilización:** las mismas fichas servirán para las páginas públicas de ejercicios del bloque 17
+  (SEO).
+- **Redacción:** Claude prepara las 59 fichas y David las revisa antes del commit, igual que la lista
+  de perfiles de resistencia. En español, de momento.
+
+**En la interfaz (13b):**
+
+- **Lite:** variante y técnica clave. **Pro:** la ficha completa. **En los dos:** las notas del
+  usuario.
+- **Dónde se ve:** en la ficha del ejercicio, y plegada en la sesión activa, junto al panel de
+  stats (D10).
+
+**A resolver en el 13b:**
+
+- **Si el usuario cambia el tipo** de un ejercicio clonado de un preset (por ejemplo, de barra a
+  mancuernas), la ficha puede dejar de aplicarse. Propuesta: mostrarla mientras exista `presetId`,
+  con la opción "ocultar ficha" en ese ejercicio.
+- **En qué respuesta va la ficha.** Propuesta de Claude: en el detalle (`GET /api/exercises/:id`) y
+  no en la lista. La lista se pide en muchas pantallas y 59 fichas la harían varias veces más
+  pesada.
+
+**Pasos:** el 13a-bis no toca nada; todo va en el 13b.
+
 ## Qué se mostrará
 
 ### Volumen (13d)
@@ -429,6 +491,10 @@ siguiente.
      y perfil de resistencia (si la preferencia está activa).
    - Perfil: preferencias de D7, y registro e historial de peso.
    - Lista de perfiles de los presets, revisada por David.
+   - Descripción de los ejercicios (D13): campo `descripcion` y su validación; archivo de fichas y
+     su prueba (todos los presets con ficha y estructura válida); ficha y notas en la web y en la
+     app. David revisa el contenido de las fichas antes del commit.
+   - El modo Lite/Pro (D7).
    - `docs/privacidad.md`.
 3. **13c — Recoger en la sesión activa (web y app)**
    - Marcar una serie como calentamiento.

@@ -2,7 +2,8 @@
 
 [← Índice](../README.md)
 
-Estado: **en curso** (desde 2026-12-04). Viene del [12c](12c-app-como-la-web.md), que dejó en la
+Estado: **cerrado** (2026-12-04): la app con los espaciados, el catálogo y el botón primario de la
+web, en TestFlight en la compilación 4 ([0065](../../DECISIONS.md)). Viene del [12c](12c-app-como-la-web.md), que dejó en la
 app todo lo que tiene la web. Va antes del [12b](12b-app-android.md) (decisión de David,
 2026-12-04).
 

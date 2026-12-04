@@ -14,19 +14,15 @@ el código citan los números).
 
 Revisado por David el 2026-12-04:
 
-1. **12e — Espaciados de la app como la web** ([página](bloques/12e-espaciados-app.md); David,
-   2026-12-04).
-2. **12b — App móvil en Android** ([página](bloques/12b-app-android.md)).
-3. **12d — Publicar en la App Store.**
-4. **6b — Cardio** en la sesión activa.
-5. **4c — Editar sesiones.**
+1. **12b — App móvil en Android** ([página](bloques/12b-app-android.md)).
+2. **12d — Publicar en la App Store.**
+3. **6b — Cardio** en la sesión activa.
+4. **4c — Editar sesiones.**
 
 Sin fecha: **7 — Exportar CSV** (aplazado) y **10b — Pictogramas animados**.
 
 ## Bloques pendientes
 
-- **12e — Espaciados de la app como la web** ([página](bloques/12e-espaciados-app.md)): medir
-  la app contra la web a 390 px y usar en cada sitio el token de espaciado que usa la web.
 - **12b — App móvil en Android** ([página](bloques/12b-app-android.md)): dónde probar, el descanso
   con el móvil bloqueado (Kotlin y alarmas exactas), el widget, revisar en Android lo del 12c y la
   prueba cerrada de Google Play (12 probadores durante 14 días antes de publicar). La página
@@ -109,6 +105,7 @@ Una línea por bloque; el detalle, en su página y en sus decisiones.
 - **12a — Prueba de viabilidad de la app móvil** ([página](bloques/12a-app-movil.md); 0058, 0062).
 - **12 — App móvil en iOS** ([página](bloques/12-app-movil.md); 0063): TestFlight.
 - **12c — La app con todo lo que tiene la web** ([página](bloques/12c-app-como-la-web.md); 0064).
+- **12e — Espaciados de la app como la web** ([página](bloques/12e-espaciados-app.md); 0065).
 
 ## Deuda técnica
 

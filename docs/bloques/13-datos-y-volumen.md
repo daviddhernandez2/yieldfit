@@ -2,7 +2,7 @@
 
 [← Índice](../README.md)
 
-**Estado:** plan cerrado el 2026-12-04, sin preguntas abiertas.
+**Estado:** en curso (desde 2026-12-04). Plan cerrado el 2026-12-04, sin preguntas abiertas.
 
 - Absorbe el **4c — Editar sesiones**, que pasa a ser un paso de este bloque.
 - El contexto de producto (usuario objetivo, principios, bloques siguientes) está en
@@ -409,8 +409,6 @@ siguiente.
 5. **13d — Sección Volumen.**
 6. **13e — Estadísticas de fuerza y peso corporal.**
 7. **13f — Stats en la sesión activa (D10) y aplicar cambios a la rutina (D9).**
-
-Al empezar el bloque: actualizar el roadmap (el 4c pasa aquí) y el tablero de GitHub Projects.
 
 ## Fuera de este bloque
 

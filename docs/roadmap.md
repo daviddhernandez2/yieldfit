@@ -12,22 +12,43 @@ el código citan los números).
 
 ## Orden de trabajo
 
-Revisado por David el 2026-12-04:
+Revisado por David el 2026-12-04, con la [visión del producto](vision.md) (para quién es la app, sus
+tres funciones —recoger, mostrar y predecir— y los principios con los que se filtra cada bloque):
 
-1. **12b — App móvil en Android** ([página](bloques/12b-app-android.md)).
-2. **12d — Publicar en la App Store.**
-3. **6b — Cardio** en la sesión activa.
-4. **4c — Editar sesiones.**
+1. **13 — Datos de entrenamiento y volumen** ([página](bloques/13-datos-y-volumen.md)): recoger
+   (13a–13c y el antiguo 4c) y mostrar (13d–13f).
+2. **16 — Carpetas de rutinas y rutinas plantilla.** Pequeño; desbloquea el 17.
+3. **14 — Uso sin conexión** (solo la app). Después del 13 a propósito: la caché y la cola guardan
+   el modelo de datos definitivo.
+4. **12b — App móvil en Android** ([página](bloques/12b-app-android.md)). Hereda el modo sin
+   conexión.
+5. **6b — Cardio** en la sesión activa.
+6. **17 — Web pública: contenido, calculadoras y captación.** Antes del lanzamiento: el
+   posicionamiento tarda meses en dar fruto.
+7. **12d — Publicar en la App Store** y **15 — Lanzamiento**, juntos: la ficha y las capturas son
+   las mismas. Mientras, la app sigue en TestFlight.
 
-Sin fecha: **7 — Exportar CSV** (aplazado) y **10b — Pictogramas animados**.
+Sin fecha: **7 — Exportar CSV** (aplazado), **10b — Pictogramas animados** y el **modo
+mantenimiento** (una idea de la visión, sin bloque).
 
 ## Bloques pendientes
 
+- **13 — Datos de entrenamiento y volumen** ([página](bloques/13-datos-y-volumen.md); plan cerrado
+  el 2026-12-04): tipo de serie (calentamiento), músculos editables con series fraccionadas, carga
+  por lado y con peso corporal, registro de peso corporal, hora de cada serie, marca de máquina,
+  perfil de resistencia, preferencias de qué registrar, **editar el historial** (el antiguo **4c**),
+  aplicar a la rutina los cambios de la sesión, la sección Volumen, estadísticas de fuerza y stats
+  en la sesión activa.
+- **16 — Carpetas de rutinas y rutinas plantilla** ([visión](vision.md#16--carpetas-de-rutinas-y-rutinas-plantilla)):
+  carpetas de un nivel y copias de una rutina base que guardan de qué plantilla vienen.
+- **14 — Uso sin conexión** ([visión](vision.md#14--uso-sin-conexión-app-móvil)): caché local para
+  empezar y entrenar sin red y bandeja de salida idempotente para guardar las sesiones. Solo la app.
 - **12b — App móvil en Android** ([página](bloques/12b-app-android.md)): dónde probar, el descanso
   con el móvil bloqueado (Kotlin y alarmas exactas), el widget, revisar en Android lo del 12c y la
   prueba cerrada de Google Play (12 probadores durante 14 días antes de publicar). La página
   tiene la instalación de Android Studio propuesta (unos 20 GB) y cómo desinstalarlo.
-- **12d — Publicar en la App Store** (después del 12b, decisión de David del 2026-12-04):
+- **12d — Publicar en la App Store** (con el 15, al final del orden; decisión de David del
+  2026-12-04):
   - **Render Starter** (7 $/mes) o seguir en el plan gratuito, donde la API tarda 30-60 s en
     despertar tras 15 minutos sin uso: se decide antes de enviar a revisión.
   - La **cuenta para la revisión de Apple**, la **ficha** y la **privacidad** de App Store
@@ -45,7 +66,6 @@ Sin fecha: **7 — Exportar CSV** (aplazado) y **10b — Pictogramas animados**.
   - quitar el bloqueo (una línea en `OPCIONES_TIPO`).
 
   Las sesiones de cardio guardadas con peso y reps a 0 no se pueden recuperar.
-- **4c — Editar sesiones.**
 - **7 — Exportar CSV** (aplazado el 2026-11-23 por David; el botón del Historial sigue con
   "Próximamente"): historial exportable, generado en el backend. Propuesta:
   - `GET /api/sessions/export` que escribe el CSV **por partes con un cursor** de MongoDB: la
@@ -62,6 +82,11 @@ Sin fecha: **7 — Exportar CSV** (aplazado) y **10b — Pictogramas animados**.
     funciones puras con pruebas.
   - En la web, descarga con axios (el token va en cabecera; un `<a href>` no lo envía). En la app
     móvil, con el menú de compartir del sistema.
+- **17 — Web pública: contenido, calculadoras y captación** ([visión](vision.md#17--web-pública-contenido-calculadoras-y-captación-seo-e-ia)):
+  artículos de rutinas con "Añadir a mi YieldFit", calculadoras sobre `compartido/` e indexación
+  en buscadores y en IA; propuesta inicial, Astro para la parte pública.
+- **15 — Lanzamiento** ([visión](vision.md#15--lanzamiento-hero-page-capturas-e-instagram)): hero
+  page, imágenes y descripción de las tiendas y contenido para Instagram.
 - **10b — Pictogramas animados** (fase 2 del 10): una segunda postura por figura e interpolar entre
   las dos en la vista ampliada. Depende de rediseñar antes los pictogramas, hoy apagados (ver la
   deuda técnica).

@@ -42,7 +42,7 @@ Una persona **apasionada del entrenamiento** que:
 4. **Registrar cuesta poco.** Los datos opcionales se activan o desactivan en el perfil (D7 del
    13). Lo que se puede capturar solo, como la hora de cada serie, se captura en silencio.
 
-## Bloques nuevos (sin fecha, pendientes de ordenar)
+## Bloques nuevos
 
 ### 14 — Uso sin conexión (app móvil)
 
@@ -154,21 +154,14 @@ del login y no necesita indexarse. Queda por decidir el reparto de dominios:
 estables, el ejercicio se empareja con la copia del preset que tiene cada usuario. Los que no
 casen pasan por el emparejamiento que ya existe para Strong.
 
-## Orden propuesto
+## Orden
 
-Ninguno de estos bloques tiene fecha todavía; el orden queda pendiente de que David lo apruebe.
+Aprobado por David el 2026-12-04, con Android más adelante. El orden vive en el
+[roadmap](roadmap.md#orden-de-trabajo), que es la única fuente; aquí, solo el porqué de las dos
+posiciones que no son obvias:
 
-1. **13a–13c y 4c:** recoger y editar el historial.
-2. **13d–13f:** mostrar.
-3. **16:** carpetas y plantillas. Es pequeño y desbloquea el 17.
-4. **14:** sin conexión.
-   - **Después del 13 a propósito:** el 13 cambia el modelo de datos (series, ejercicios,
-     sesiones), y la caché y la cola tienen que guardar el modelo definitivo. Al revés,
-     rehacerlas sería doble trabajo.
-   - La D10 ya deja preparada la "petición única al empezar".
-5. **12b:** Android, que hereda el modo sin conexión.
-6. **6b:** cardio.
-7. **17:** web pública y SEO.
-   - **Antes del lanzamiento:** el posicionamiento tarda meses en dar frutos, así que conviene
-     que el contenido esté madurando cuando se anuncie la app.
-8. **15:** lanzamiento (hero, capturas, Instagram).
+- **14 después del 13:** el 13 cambia el modelo de datos (series, ejercicios, sesiones), y la caché y
+  la cola tienen que guardar el modelo definitivo. Al revés, habría que rehacerlas. La D10 del 13 ya
+  deja preparada la "petición única al empezar".
+- **17 antes del 15:** el posicionamiento tarda meses en dar frutos, así que conviene que el
+  contenido esté madurando cuando se anuncie la app.

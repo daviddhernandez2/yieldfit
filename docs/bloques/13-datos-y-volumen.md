@@ -371,7 +371,7 @@ porque varios dependen de la máquina concreta.
 - Un perfil por serie.
 - Un perfil por músculo dentro del ejercicio.
 
-### D13 — Descripción de los ejercicios: ficha del preset y notas del usuario
+### D12 — Descripción de los ejercicios: ficha del preset y notas del usuario
 
 Decidida por David el 2026-12-04. **Motivo:** un mismo ejercicio se puede hacer con técnicas
 distintas, y la técnica cambia qué músculos trabajan y cómo. La extensión lumbar lo demuestra: con la
@@ -382,7 +382,8 @@ espalda recta, los erectores no se mueven y el ejercicio es de glúteo e isquios
 1. **Ficha del preset:**
    - **Qué es:** un texto escrito por nosotros, el mismo para todos los usuarios y de solo lectura.
    - **Dónde vive:** en el servidor, en `server/data/`, por `presetId`. El servidor la añade al
-     ejercicio cuando lo devuelve.
+     ejercicio **solo en el detalle** (`GET /api/exercises/:id`), no en la lista: la lista se pide en
+     muchas pantallas y 59 fichas la harían varias veces más pesada.
    - **No se copia** en el documento de cada usuario: corregir o mejorar una ficha llega a todos sin
      migrar nada y sin una compilación nueva de la app.
    - **Descartado:** copiarla en cada ejercicio (habría que migrar cada vez que cambia el texto) y
@@ -422,14 +423,9 @@ que puedan contradecirse.
 - **Dónde se ve:** en la ficha del ejercicio, y plegada en la sesión activa, junto al panel de
   stats (D10).
 
-**A resolver en el 13b:**
-
-- **Si el usuario cambia el tipo** de un ejercicio clonado de un preset (por ejemplo, de barra a
-  mancuernas), la ficha puede dejar de aplicarse. Propuesta: mostrarla mientras exista `presetId`,
-  con la opción "ocultar ficha" en ese ejercicio.
-- **En qué respuesta va la ficha.** Propuesta de Claude: en el detalle (`GET /api/exercises/:id`) y
-  no en la lista. La lista se pide en muchas pantallas y 59 fichas la harían varias veces más
-  pesada.
+**A resolver en el 13b:** si el usuario cambia el tipo de un ejercicio clonado de un preset (por
+ejemplo, de barra a mancuernas), la ficha puede dejar de aplicarse. Propuesta: mostrarla mientras
+exista `presetId`, con la opción "ocultar ficha" en ese ejercicio.
 
 **Pasos:** el 13a-bis no toca nada; todo va en el 13b.
 
@@ -491,7 +487,7 @@ siguiente.
      y perfil de resistencia (si la preferencia está activa).
    - Perfil: preferencias de D7, y registro e historial de peso.
    - Lista de perfiles de los presets, revisada por David.
-   - Descripción de los ejercicios (D13): campo `descripcion` y su validación; archivo de fichas y
+   - Descripción de los ejercicios (D12): campo `descripcion` y su validación; archivo de fichas y
      su prueba (todos los presets con ficha y estructura válida); ficha y notas en la web y en la
      app. David revisa el contenido de las fichas antes del commit.
    - El modo Lite/Pro (D7).

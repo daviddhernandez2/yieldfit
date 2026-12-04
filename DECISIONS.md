@@ -2409,7 +2409,7 @@ Med 51:469-477; Gentil, Soares y Bottaro (2015), Asian J Sports Med.
 
 ## 0068 — Descripción de los ejercicios: ficha del preset en el servidor y notas del usuario
 
-Fecha: 2026-12-04 · Estado: vigente (se implementa en el 13b) · Bloque: 13 (D13)
+Fecha: 2026-12-04 · Estado: vigente (se implementa en el 13b) · Bloque: 13 (D12)
 
 **Contexto:** un mismo ejercicio se puede hacer con técnicas distintas, y la técnica cambia qué
 músculos trabajan. El mapa de músculos (0067) asume una variante concreta (la extensión lumbar con
@@ -2418,7 +2418,8 @@ propios detalles.
 
 **Decisión:**
 - **Ficha del preset:** texto nuestro, igual para todos y de solo lectura, en `server/data/` por
-  `presetId`. El servidor la añade al ejercicio al devolverlo; no se copia en cada ejercicio.
+  `presetId`. El servidor la añade al ejercicio solo en el detalle (`GET /api/exercises/:id`), no en
+  la lista, que se pide en muchas pantallas; no se copia en cada ejercicio.
   Estructura fija: `variante` (la técnica que asume el mapa de músculos), `tecnica[]` (3-4 puntos),
   `errores[]` (2-3), el perfil de resistencia (D11) cuando lo haya y `referencias[]` solo si se
   apoya en un estudio. No lleva los músculos: salen del mapa.
@@ -2434,5 +2435,5 @@ bloque de Markdown libre (la web y la app lo pintarían distinto, y no se podrí
 campos en las páginas públicas del bloque 17).
 
 **Consecuencias:** las fichas son contenido mantenido en el repo, con su prueba (todos los presets
-con ficha válida). Quedan para el 13b qué hacer si el usuario cambia el tipo de un ejercicio de
-preset y en qué respuesta de la API va la ficha.
+con ficha válida). Queda para el 13b qué hacer si el usuario cambia el tipo de un ejercicio de
+preset.

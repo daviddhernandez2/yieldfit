@@ -101,7 +101,11 @@ Para corregir o migrar datos de producción con un script:
 | Script | Qué hace | Comprobación del paso 6 |
 |---|---|---|
 | `npm run reparar:borrados` | Borra las sesiones vacías y limpia las rutinas que apuntan a ejercicios inexistentes (bloque 1) | `npm run diagnostico:borrados`: apartados 1 y 2 a 0 |
-| `npm run migrar:1rm` | Rellena `mejor1RM` en las sesiones guardadas antes del bloque 4. Se puede repetir sin efecto | la propia salida: "quedan pendientes: 0" |
+| `npm run migrar:1rm` | Rellena `mejor1RM` en las sesiones guardadas antes del bloque 4 y, desde el 13, marca las de dominadas y fondos (`sumaPesoCorporalSnapshot`) y les recalcula el 1RM con peso corporal + lastre. Se puede repetir sin efecto | la propia salida: "quedan pendientes: 0" en las dos partes |
+| `npm run migrar:musculos` | Pone a los ejercicios de preset sin mapa sus músculos (por acciones articulares, 0067), `cargaPorLado` y `sumaPesoCorporal`. Bloque 13 | la propia salida: "Comprobación: pendientes 0" |
+| `npm run migrar:peso` | Convierte el `User.peso` de cada usuario en su primer registro de `PesoCorporal`, fechado en su `createdAt`. Bloque 13. Necesita el índice único de `PesoCorporal`, que crea la API al arrancar: después del despliegue | la propia salida: "Comprobación: pendientes 0" |
+| `npm run migrar:presets-nuevos` | Añade a los usuarios que ya existen los presets creados después de su registro (lista `PRESETS_NUEVOS`; hoy, la extensión lumbar). Nunca devuelve un preset borrado | la propia salida: "Comprobación: pendientes 0" |
+| `npm run diagnostico:lastre` | Solo lectura (usuario de backup): usuarios con series de 40 kg o más en dominadas o fondos, antes de `migrar:1rm`. **Imprime emails**: la salida no se copia en el repo | — |
 | `npm run migrar:pr` | Marca los récords personales (`esPR`, `prAnterior`) en las sesiones y rellena `record1RM` en los ejercicios (bloque 4b). Solo escribe lo que cambia: se puede repetir, y sirve para reconstruir los récords si no cuadran | la propia salida: "Comprobación: sesiones pendientes 0" |
 | `npm run migrar:preset` | Pone `presetId` a los ejercicios clonados de los presets antes del bloque 10, por nombre y grupo exactos, para que muestren su pictograma. Los renombrados se quedan con la figura de su grupo. Solo escribe en ejercicios sin `presetId`: se puede repetir | la propia salida: "Comprobación: pendientes 0" |
 | `npm run admin -- correo` | Da el rol de admin a ese usuario (`--quitar` lo devuelve a `usuario`). Bloque 11b | la propia salida: rol nuevo y "Admins en esta base: 1" |

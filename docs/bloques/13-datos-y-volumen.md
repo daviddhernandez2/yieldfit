@@ -535,10 +535,16 @@ planchas, que son isométricas). La tabla que aprobó David cambió 20 mapas res
 visibles: peso muerto (glúteo, sin isquios ni erectores), fondos en paralelas (tríceps y deltoides
 anterior), rumano (glúteo e isquios, por Bourne et al. 2017) y la rueda (dorsal).
 
-**En producción, con David** (backup y usuario `yieldfit-reparacion`, como siempre), en este orden:
-`migrar:musculos`, `migrar:peso`, `migrar:1rm` y `migrar:pr`. La simulación de `migrar:1rm` dice
-cuántas series de dominadas y fondos tienen 40 kg o más: si alguien apuntaba su peso entero en vez
-del lastre, su 1RM saldría del doble y hay que decidir antes qué hacer.
+**En producción, con David** (procedimiento de [operaciones.md](../operaciones.md#reparaciones-puntuales-de-producción)):
+
+1. Backup con `npm run backup`, prueba de restauración y copia al NAS.
+2. Merge de `app-movil` a `main` y esperar al despliegue de Render: la API crea al arrancar el
+   índice único de `PesoCorporal`, que `migrar:peso` necesita.
+3. Cada script primero en simulación y luego con `--aplicar`: `migrar:musculos` →
+   `migrar:presets-nuevos` → `migrar:peso` → `diagnostico:lastre` → `migrar:1rm` → `migrar:pr`.
+4. **Antes de `migrar:1rm`:** la lista de `diagnostico:lastre` (usuarios con dominadas o fondos de
+   40 kg o más). No se corrige nada solo: David les pregunta.
+5. Al final, repetir cada script con `--aplicar` y comprobar que no cambia nada.
 
 ## Fuera de este bloque
 

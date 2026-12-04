@@ -14,6 +14,7 @@
     "diagnostico:borrados": "node scripts/diagnostico-borrados.js",
     "diagnostico:cardio": "node scripts/diagnostico-cardio.js",
     "diagnostico:huerfanos": "node scripts/diagnostico-huerfanos.js",
+    "diagnostico:lastre": "node scripts/diagnostico-lastre.js",
     "reparar:borrados": "node scripts/reparar-borrados.js",
     "reparar:huerfanos": "node scripts/reparar-huerfanos.js",
     "migrar:1rm": "node scripts/migrar-1rm.js",
@@ -21,6 +22,7 @@
     "migrar:preset": "node scripts/migrar-preset.js",
     "migrar:musculos": "node scripts/migrar-musculos.js",
     "migrar:peso": "node scripts/migrar-peso.js",
+    "migrar:presets-nuevos": "node scripts/migrar-presets-nuevos.js",
     "admin": "node scripts/asignar-admin.js",
     "restablecer": "node scripts/restablecer-contrasena.js"
   },

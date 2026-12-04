@@ -42,7 +42,7 @@ Una persona **apasionada del entrenamiento** que:
 4. **Registrar cuesta poco.** Los datos opcionales se activan o desactivan en el perfil (D7 del
    13). Lo que se puede capturar solo, como la hora de cada serie, se captura en silencio.
 
-## Bloques nuevos
+## Bloques nuevos (sin fecha, pendientes de ordenar)
 
 ### 14 — Uso sin conexión (app móvil)
 
@@ -154,11 +154,25 @@ del login y no necesita indexarse. Queda por decidir el reparto de dominios:
 estables, el ejercicio se empareja con la copia del preset que tiene cada usuario. Los que no
 casen pasan por el emparejamiento que ya existe para Strong.
 
+### Idea sin bloque — Lugar del entrenamiento
+
+Aplazado por David (2026-12-04). Así quedó el diseño, para cuando se retome:
+
+- **Modelo:**
+  - Una colección `Lugar`: `{ userId, nombre, tipo }`.
+  - Un campo `session.lugarId`, opcional.
+- **Sin GPS.**
+- **Al empezar la sesión** se propone el último lugar usado.
+- **Es una preferencia del perfil**, desactivada por defecto.
+- **Uso:**
+  - Filtrar el volumen y la fuerza por lugar.
+  - Más adelante, saber qué máquinas hay en cada sitio para proponer equivalencias al cambiar de
+    gimnasio.
+
 ## Orden
 
-Aprobado por David el 2026-12-04, con Android más adelante. El orden vive en el
-[roadmap](roadmap.md#orden-de-trabajo), que es la única fuente; aquí, solo el porqué de las dos
-posiciones que no son obvias:
+El orden de los bloques vive en el [roadmap](roadmap.md#orden-de-trabajo), que es la única fuente.
+Aquí, solo el porqué de las dos posiciones que no son obvias:
 
 - **14 después del 13:** el 13 cambia el modelo de datos (series, ejercicios, sesiones), y la caché y
   la cola tienen que guardar el modelo definitivo. Al revés, habría que rehacerlas. La D10 del 13 ya

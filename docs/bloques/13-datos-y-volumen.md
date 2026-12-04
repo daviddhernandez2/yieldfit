@@ -2,7 +2,7 @@
 
 [← Índice](../README.md)
 
-**Estado:** en curso (desde 2026-12-04). Plan cerrado el 2026-12-04, sin preguntas abiertas.
+**Estado:** plan cerrado el 2026-12-04, sin preguntas abiertas.
 
 - Absorbe el **4c — Editar sesiones**, que pasa a ser un paso de este bloque.
 - El contexto de producto (usuario objetivo, principios, bloques siguientes) está en
@@ -74,64 +74,82 @@ Cada una irá a `DECISIONS.md` en el paso que la implemente.
 
 ### D2 — Músculos editables: `exercise.musculos: [{ musculo, factor }]`
 
-**Cómo se cuentan las series: método fraccionado.**
+Revisada el 2026-12-04 porque el mapa de los presets salía incoherente: cada ejercicio se decidía
+caso a caso.
 
-- Un músculo primario cuenta 1 serie y uno secundario cuenta 0,5.
-- Es el método con el que el metaanálisis de dosis-respuesta de Pelland et al. obtuvo el mejor
-  ajuste para la hipertrofia. Lo comparó con contar cualquier serie como 1 y con contar solo las
-  directas.
-- Las bandas de referencia de 13d van en estas mismas unidades.
+**En qué se basa, por niveles:**
 
-**Reglas para rellenar el mapa de cada ejercicio:**
-
-- **Primarios:** 1 o 2. Por ejemplo, la sentadilla tiene dos: cuádriceps y glúteo.
-- **Secundarios:** hasta 3.
-- **Total:** como máximo 5 músculos.
-- **Qué cuenta como secundario:** solo un músculo que **mueve la articulación** durante el
-  ejercicio.
-- **Qué no cuenta:** los estabilizadores isométricos (el core en la sentadilla, el antebrazo por
-  el agarre en un remo, la lumbar en un press). Inflarían el volumen de esos músculos y la
-  estadística dejaría de significar algo.
-
-| Ejercicio | Primarios (1) | Secundarios (0,5) |
+| Nivel | Qué decide | Base |
 |---|---|---|
-| Press banca | Pecho | Tríceps, deltoides anterior |
-| Dominadas | Dorsal | Bíceps, espalda alta |
-| Sentadilla | Cuádriceps, glúteo | Aductores |
-| Peso muerto | Glúteo, isquios | Erectores (lumbar), espalda alta |
-| Press militar | Deltoides anterior | Deltoides lateral, tríceps |
-| Curl de bíceps | Bíceps | Antebrazo |
+| 1. Cómo se cuentan las series | Primario 1, secundario 0,5 | **Ciencia:** el método fraccionado, con el que mejor ajustó el metaanálisis de dosis-respuesta de Pelland et al. (comparó contar todo 1, contar solo lo directo y fraccionado) |
+| 2. Qué músculo es primario o secundario en cada ejercicio | El mapa | **Biomecánica:** qué músculos mueven las articulaciones del ejercicio. No existe un estudio con un mapa ejercicio → músculos; ninguna app lo tiene publicado con respaldo |
+| 3. Excepciones | Casos concretos | **Estudios de entrenamiento**, cuando existen. Por ejemplo, Kubo et al. (2019): con la sentadilla crecieron glúteo, aductores y cuádriceps, pero no los isquios |
+
+**La consistencia sale de un método escrito, no de decidir cada ejercicio.**
+
+1. **Tabla fija de acciones articulares** en `compartido/acciones.js`. Para cada acción, su motor
+   principal y sus asistentes:
+
+   | Acción | Motor principal | Asistentes |
+   |---|---|---|
+   | Flexión horizontal del hombro | Pecho | Deltoides anterior |
+   | Flexión del hombro | Deltoides anterior | Pecho |
+   | Abducción del hombro | Deltoides lateral | — |
+   | Abducción horizontal del hombro | Deltoides posterior | Espalda alta |
+   | Extensión/aducción del hombro | Dorsal | — |
+   | Retracción escapular | Espalda alta | — |
+   | Extensión del codo | Tríceps | — |
+   | Flexión del codo | Bíceps | Antebrazo |
+   | Extensión de rodilla | Cuádriceps | — |
+   | Flexión de rodilla | Isquios | Gemelos |
+   | Extensión de cadera | Glúteo | Isquios, aductores |
+   | Flexión plantar | Gemelos | — |
+   | Flexión del tronco | Abdomen | — |
+   | Extensión del tronco | Erectores | — |
+
+2. **Cada preset declara sus acciones:**
+   - 1 o 2 **principales**: las que el ejercicio busca cargar.
+   - Las **secundarias**: las demás acciones dinámicas del movimiento.
+3. **El mapa se deriva por código:**
+   - Primario = motor principal de las acciones principales.
+   - Secundario = asistentes de las acciones principales y motores de las secundarias.
+4. **Regla de los isométricos, sin excepciones:** un músculo que solo sujeta no cuenta. Por eso el
+   peso muerto no suma erectores ni espalda alta.
+   - Los erectores se trabajan con extensión del tronco: se añade el preset **Hiperextensiones**,
+     que necesita su pictograma (lo comprueba `presets.test.js`).
+5. **Regla de los biarticulares:** si un músculo se acorta en una articulación mientras se alarga
+   en la otra, su longitud apenas cambia y no cuenta. Es el caso de los isquios en la sentadilla,
+   y coincide con Kubo et al. (2019).
+6. **Excepciones por estudio:** cada una va en un comentario con su referencia. Sin estudio no hay
+   excepción.
+
+**Límites:**
+
+- **Tamaño del mapa:** como máximo 5 músculos. El número de primarios sale del método, no se fija
+  aparte.
+- **Validación en el servidor:** al menos 1 primario.
 
 **Lista de músculos (16):**
 
-- Sigue el patrón `value/label` de `OPCIONES_GRUPO_MUSCULAR` (0024): el servidor es la única fuente
-  y el cliente la recibe de `/api/exercises/opciones`.
-- La lista:
-  - **Torso:** pecho, dorsal, espalda alta (trapecio y romboides), erectores (lumbar).
-  - **Hombro:** deltoides anterior, deltoides lateral, deltoides posterior.
-  - **Brazo:** bíceps, tríceps, antebrazo.
-  - **Pierna:** cuádriceps, isquios, glúteo, aductores, gemelos.
-  - **Abdomen.**
-- **Por qué este nivel de detalle:** es el nivel al que existen las referencias de volumen. Ir más
-  fino (cabeza larga del tríceps, pecho superior) no tiene datos de volumen detrás y complica la
-  edición en el móvil.
+- Sigue el patrón `value/label` de `OPCIONES_GRUPO_MUSCULAR` (0024).
+- Son: pecho, dorsal, espalda alta, erectores (lumbar), deltoides anterior, lateral y posterior,
+  bíceps, tríceps, antebrazo, cuádriceps, isquios, glúteo, aductores, gemelos y abdomen.
+- Es el nivel al que existen las referencias de volumen.
 
-**Cómo convive con lo que ya existe:**
+**Qué cambia en lo ya hecho (13a):**
 
-- **No sustituye a `grupoMuscular`.** Ese campo lo usan los pictogramas, los filtros, el
-  emparejamiento de Strong y los snapshots.
-- **Presets:** los 59 traen su mapa. Un script lo aplica a los ejercicios que ya existen,
-  emparejándolos por `presetId`.
-- **Ejercicios sin mapa** (creados por el usuario o importados): cuentan en su `grupoMuscular` como
-  "sin detallar" hasta que se editen. No se adivina nada.
-- **Sin snapshot en la sesión:** es una clasificación, así que corregirla corrige también el volumen
-  pasado.
-- **Validación:** el servidor comprueba los límites (1–2 primarios, hasta 3 secundarios).
+- `DETALLES_POR_PRESET` pasa a declarar **acciones** en lugar de músculos. Los músculos se derivan
+  con una función pura, y una prueba comprueba que todos los presets salen del método.
+- **Hay que hacerlo antes de ejecutar `migrar:musculos` en producción**, que todavía no se ha
+  ejecutado.
 
-**Descartado:**
+**Lo que no cambia:**
 
-- Sustituir `grupoMuscular`.
-- Usar `grupoMuscular` como único músculo: es demasiado grueso.
+- **El usuario puede editar el mapa** de cualquier ejercicio a mano (13b). El método solo rellena
+  los presets.
+- **No sustituye a `grupoMuscular`.**
+- **Ejercicios sin mapa:** cuentan como "sin detallar" en su grupo.
+- **Sin snapshot en la sesión.**
 
 ### D3 — Convención de carga: dos booleanos en el ejercicio
 
@@ -386,10 +404,11 @@ porque varios dependen de la máquina concreta.
 Cada paso tiene su commit, pasa las pruebas de todo el repo y David lo confirma antes del
 siguiente.
 
-1. **13a — Modelo (solo servidor)**
+0. **13a-bis — Antes de migrar en producción:** el mapa de los presets por acciones articulares (D2) y el preset Hiperextensiones.
+1. **13a — Modelo (solo servidor)** — hecho, en `app-movil`
    - Esquemas de D1–D6 y D11, y opciones de músculos y perfiles en `/api/exercises/opciones`.
    - Validación de los límites de músculos.
-   - Mapa de músculos y carga de los 58 presets, y script `npm run migrar:musculos`.
+   - Mapa de músculos y carga de los 59 presets, y script `npm run migrar:musculos`.
    - Modelo `PesoCorporal`, copia en `User.peso` y migración del peso actual.
    - 1RM con peso corporal en `compartido/unaRM.js`, recálculo al cambiar un registro de peso, y
      recálculo general con `migrar-1rm` y `migrar:pr`.
@@ -409,6 +428,8 @@ siguiente.
 5. **13d — Sección Volumen.**
 6. **13e — Estadísticas de fuerza y peso corporal.**
 7. **13f — Stats en la sesión activa (D10) y aplicar cambios a la rutina (D9).**
+
+Al empezar el bloque: actualizar el roadmap (el 4c pasa aquí) y el tablero de GitHub Projects.
 
 ## Hecho
 
@@ -442,5 +463,6 @@ del lastre, su 1RM saldría del doble y hay que decidir antes qué hacer.
 - **Leer los calentamientos al importar de Strong**: quitado de momento.
 - **Predicción**: RPE de sesión (sRPE), carga aguda:crónica, readiness, sueño y energía.
 - **Cardio (6b)**: tiene su propio bloque.
+- **Lugar del entrenamiento**: aplazado (2026-12-04). Está apuntado en [vision.md](../vision.md).
 - **Carpetas y plantillas (16), uso sin conexión (14), web pública (17)**: en
   [vision.md](../vision.md).

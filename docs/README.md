@@ -53,6 +53,7 @@ Una página por bloque, que se añade al cerrarlo. El orden y qué es cada bloqu
 | 12a — App móvil: prueba de viabilidad | [bloques/12a-app-movil.md](bloques/12a-app-movil.md) |
 | 12 — App móvil (iOS): cómo está montada | [bloques/12-app-movil.md](bloques/12-app-movil.md) |
 | 12c — La app con todo lo que tiene la web | [bloques/12c-app-como-la-web.md](bloques/12c-app-como-la-web.md) |
+| 12b — App móvil en Android (pendiente) | [bloques/12b-app-android.md](bloques/12b-app-android.md) |
 
 ## Cómo mantener esta documentación
 

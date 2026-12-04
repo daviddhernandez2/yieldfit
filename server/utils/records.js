@@ -95,11 +95,13 @@ const TAMANO_LOTE = 500; // operaciones por bulkWrite
 // Las posiciones del array ('ejercicios.2.esPR') son seguras porque una sesión no se edita
 // nunca después de guardarla (no hay PUT).
 //
-// Devuelve { sesionesCambiadas, records: Map(exerciseId → récord o null) }.
+// Devuelve { sesionesCambiadas, records: Map(exerciseId → récord o null), recordsCambiados }:
+// recordsCambiados, los `record1RM` que cambiaron de verdad (o cambiarían, en la simulación).
 export const recalcularRecords = async ({ db, userId, exerciseIds, session, escribir = true }) => {
   const sesiones = db.collection('sessions');
   const ejercicios = db.collection('exercises');
   let sesionesCambiadas = 0;
+  let recordsCambiados = 0;
   const records = new Map();
 
   // Sin duplicados y como ObjectId (desde el cliente llegan como texto).
@@ -142,13 +144,21 @@ export const recalcularRecords = async ({ db, userId, exerciseIds, session, escr
 
     records.set(String(exerciseId), record);
     if (escribir) {
-      // Si el ejercicio ya no existe (borrado), no encuentra nada y no pasa nada.
-      await ejercicios.updateOne(
+      // Si el ejercicio ya no existe (borrado), no encuentra nada y no pasa nada. El $set va
+      // siempre, cambie o no: MongoDB no modifica el documento si el valor es el mismo, y
+      // modifiedCount dice cuántos cambiaron de verdad (lo que enseña migrar:pr).
+      const r = await ejercicios.updateOne(
         { _id: exerciseId, userId },
         record === null ? { $unset: { record1RM: '' } } : { $set: { record1RM: record } },
         { session }
       );
+      recordsCambiados += r.modifiedCount;
+    } else {
+      // Simulación: sin escribir no hay modifiedCount, así que se compara con lo guardado. Esta
+      // lectura de más solo la hace migrar:pr (la app siempre escribe).
+      const actual = await ejercicios.findOne({ _id: exerciseId, userId }, { projection: { record1RM: 1 }, session });
+      if (actual && (actual.record1RM ?? null) !== record) recordsCambiados++;
     }
   }
-  return { sesionesCambiadas, records };
+  return { sesionesCambiadas, records, recordsCambiados };
 };

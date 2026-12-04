@@ -91,7 +91,7 @@ export default function CatalogoWidgets({ catalogo, yaPuestos, gruposPuestos, gr
   } else if (def.necesita === 'exercise') {
     cuerpo =
       ejercicios && opciones ? (
-        <BuscadorEjercicios ejercicios={ejercicios} opciones={opciones} onTocar={(ex) => onElegir(def, ex._id)} />
+        <BuscadorEjercicios ejercicios={ejercicios} opciones={opciones} onTocar={(ex) => onElegir(def, ex._id)} margen={tokens.espacio.md} />
       ) : (
         <Text style={estilos.mensaje}>Cargando…</Text>
       );

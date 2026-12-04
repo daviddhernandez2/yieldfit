@@ -2350,3 +2350,59 @@ de peso (pintaría un cero en el progreso).
 su peso entero en las dominadas, la migración le doblaría el 1RM: la simulación lo cuenta antes de
 aplicar. Las cuatro migraciones se ejecutan en producción con David, en el orden de
 `docs/bloques/13-datos-y-volumen.md`.
+
+## 0067 — Los músculos de los presets salen de sus acciones articulares
+
+Fecha: 2026-12-04 · Estado: vigente · Bloque: 13a-bis · Desarrolla: 0066
+
+**Contexto:** el primer mapa de músculos de los presets (0066) se decidió ejercicio a ejercicio y
+salía incoherente: el peso muerto sumaba erectores que solo sujetan, y dos ejercicios que mueven las
+mismas articulaciones tenían mapas distintos. No existe un estudio con un mapa ejercicio → músculos,
+así que hace falta un método escrito.
+
+**Decisión:**
+- **Base por niveles:** cómo se cuentan las series, el método fraccionado (1 primario, 0,5
+  secundario; Pelland et al.); qué músculo es primario o secundario, la biomecánica; las
+  excepciones, estudios de entrenamiento.
+- **Tabla fija de acciones** en `compartido/acciones.js`: 15 acciones articulares, cada una con su
+  motor principal y sus asistentes. La rotación del tronco (motor: abdomen) se añadió para el
+  russian twist.
+- **Cada preset declara sus acciones:** 1 o 2 principales y las secundarias. `derivarMusculos`
+  calcula el mapa: primario = motor de las principales; secundario = asistentes de las principales
+  y motores de las secundarias. Los asistentes de las secundarias no cuentan.
+- **Regla de los isométricos, sin excepciones:** un músculo que solo sujeta no cuenta. El peso muerto
+  no suma erectores ni espalda alta, la plancha y la plancha lateral se quedan sin mapa (cuentan en
+  Core) y en la rueda solo cuenta el dorsal (el abdomen sujeta, el hombro se mueve).
+- **Regla de los biarticulares:** un músculo que se acorta en una articulación mientras se alarga
+  en la otra no cuenta. Se aplica a isquios y gemelos, los dos grupos casi enteros biarticulares:
+  fuera los isquios de la sentadilla, la prensa, la búlgara, las zancadas y el peso muerto, como
+  en Kubo et al. (2019), donde 10 semanas de sentadilla no hicieron crecer los isquios. Bíceps,
+  tríceps y cuádriceps tienen cabezas de una sola articulación y no entran; que los jalones hacen
+  crecer los flexores del codo lo confirma Gentil et al. (2015).
+- **Excepciones, solo con estudio:** una. Bourne et al. (2017): la extensión de cadera con la
+  rodilla estirada hizo crecer los isquios, así que en el peso muerto rumano son primarios.
+- **Límites:** como mucho 5 músculos y al menos 1 primario. Se quita el "como mucho 2 primarios":
+  cuántos hay sale de las acciones.
+- **Preset nuevo, "Extensión lumbar en banco 45°"** (`extension-lumbar`), para que los erectores
+  tengan su ejercicio: es la variante con flexión y extensión de la columna. Con la espalda recta,
+  los erectores son isométricos y el ejercicio es de glúteo e isquios.
+
+**Limitación aceptada: un solo motor por acción.** El papel de un músculo cambia con el ángulo de la
+articulación, y la tabla no lo recoge. En los fondos en paralelas, el hombro pasa de extensión a
+neutro: es flexión del hombro, cuyo motor es el deltoides anterior, así que el mapa queda en
+tríceps y deltoides anterior primarios y el pecho secundario, aunque con el tronco inclinado el
+pecho trabaje más. Afinarlo exigiría acciones por rango de ángulo, sin estudios que digan dónde
+cortar.
+
+**Alternativas descartadas:** decidir cada mapa a mano (lo que salió incoherente); contar los
+estabilizadores (inflan el volumen de erectores y abdomen); copiar el mapa de otra app (ninguna lo
+publica con respaldo).
+
+**Consecuencias:** un preset nuevo solo declara acciones y la prueba de los presets comprueba que
+su mapa sale del método y cumple los límites. El usuario puede editar el mapa de cualquier
+ejercicio (13b). `migrar:musculos` aún no se ha ejecutado en producción, así que ningún usuario
+tiene los mapas de 0066.
+
+Referencias: Pelland et al., metaanálisis de dosis-respuesta del volumen (método fraccionado);
+Kubo, Ikebukuro y Yata (2019), Eur J Appl Physiol 119:1933-1942; Bourne et al. (2017), Br J Sports
+Med 51:469-477; Gentil, Soares y Bottaro (2015), Asian J Sports Med.

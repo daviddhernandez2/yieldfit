@@ -452,6 +452,14 @@ peso corporal y 1RM con peso corporal. Decisiones al implementar, en [0066](../.
 - **La página `/privacidad`** se actualizó ya aquí (historial de peso, hora de cada serie), porque
   la regla es cambiarla con el primer código que guarda el dato.
 
+### 13a-bis — Músculos por acciones articulares (2026-12-04)
+
+El mapa de los presets sale de sus acciones (D2 revisada, [0067](../../DECISIONS.md)). Hay un preset
+nuevo, **Extensión lumbar en banco 45°**, y son 59: 51 con mapa y 8 sin él (los 6 de cardio y las dos
+planchas, que son isométricas). La tabla que aprobó David cambió 20 mapas respecto al 13a; los más
+visibles: peso muerto (glúteo, sin isquios ni erectores), fondos en paralelas (tríceps y deltoides
+anterior), rumano (glúteo e isquios, por Bourne et al. 2017) y la rueda (dorsal).
+
 **En producción, con David** (backup y usuario `yieldfit-reparacion`, como siempre), en este orden:
 `migrar:musculos`, `migrar:peso`, `migrar:1rm` y `migrar:pr`. La simulación de `migrar:1rm` dice
 cuántas series de dominadas y fondos tienen 40 kg o más: si alguien apuntaba su peso entero en vez

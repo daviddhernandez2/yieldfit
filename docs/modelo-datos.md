@@ -172,15 +172,17 @@ flowchart LR
 
 - **Detalles del bloque 13** ([0066](../DECISIONS.md)), todos opcionales y editables por el usuario
   desde el 13b:
-  - `musculos`: `[{ musculo, factor }]`, con factor 1 (primario) o 0,5 (secundario); de 1 a 2
-    primarios y hasta 3 secundarios (`compartido/musculos.js`). Los 16 músculos, en
+  - `musculos`: `[{ musculo, factor }]`, con factor 1 (primario) o 0,5 (secundario); al menos 1
+    primario y como mucho 5 en total (`compartido/musculos.js`). Los 16 músculos, en
     `OPCIONES_MUSCULO` de `models/Exercise.js`, servidos en `/api/exercises/opciones`. Sin mapa,
     el ejercicio cuenta en su grupo muscular.
   - `cargaPorLado` (el peso es de una mancuerna o un lado) y `sumaPesoCorporal` (el peso es el
     lastre: dominadas y fondos).
   - `marca` (de la máquina, para cambiar de gimnasio) y `perfilResistencia`.
-  - Los presets traen los suyos (`DETALLES_POR_PRESET` en `data/exercisePresets.js`); los ejercicios
-    anteriores los recibieron con `npm run migrar:musculos`.
+  - Los presets traen los suyos (`DETALLES_POR_PRESET` en `data/exercisePresets.js`): cada preset
+    declara sus acciones articulares y el mapa se deriva con `derivarMusculos`
+    (`compartido/acciones.js`, [0067](../DECISIONS.md)). Los ejercicios anteriores los reciben con
+    `npm run migrar:musculos`.
 
 La regla vive en una sola función, `derivarTracking`, exportada desde `models/Exercise.js`. La
 usan el `pre('save')` y el clonado de presets (`utils/presets.js`). El clonado no puede depender

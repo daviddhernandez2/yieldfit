@@ -92,6 +92,13 @@ const sessionExerciseSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
+    // Si el ejercicio suma el peso corporal al guardar (bloque 13, D3: dominadas, fondos), sus
+    // series apuntan el lastre y el 1RM usa peso corporal + lastre. Foto como el nombre: si luego
+    // se cambia la opción del ejercicio, lo ya registrado conserva lo que significaba. Solo existe
+    // si es true (el mismo patrón que esPR). Lo escribe solo el servidor.
+    sumaPesoCorporalSnapshot: {
+      type: Boolean,
+    },
     descansoSegundos: {
       type: Number,
       min: 0,
@@ -102,10 +109,11 @@ const sessionExerciseSchema = new mongoose.Schema(
       required: true,
       min: 0,
     },
-    // Mejor 1RM estimado de las series de este ejercicio en esta sesión, calculado UNA
-    // vez al guardar (compartido/unaRM.js). El progreso lo lee de aquí sin tocar las series.
-    // null en ejercicios de tiempo/distancia. Las series no se editan nunca (no hay
-    // PUT), así que este valor no se desfasa; si cambiara la fórmula, se recalcula con
+    // Mejor 1RM estimado de las series de este ejercicio en esta sesión, calculado al guardar
+    // (compartido/unaRM.js). El progreso lo lee de aquí sin tocar las series.
+    // null en ejercicios de tiempo/distancia, y en los que suman el peso corporal si el usuario no
+    // tiene ningún registro de peso. Esos se recalculan al añadir, cambiar o borrar un registro de
+    // peso (utils/pesoCorporal.js). Si cambiara la fórmula, se recalcula con
     // scripts/migrar-1rm.js. No es required: las sesiones anteriores al bloque 4 no
     // lo tenían hasta la migración.
     mejor1RM: {

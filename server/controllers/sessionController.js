@@ -4,6 +4,7 @@ import Exercise from '../models/Exercise.js';
 import Workout from '../models/Workout.js';
 import { mejor1RMDeEjercicio } from '../../compartido/unaRM.js';
 import { evaluarEjercicioEnSesion, recalcularRecords } from '../utils/records.js';
+import { pesoCorporalEn } from '../utils/pesoCorporal.js';
 import { zonaValida } from '../utils/zona.js';
 
 // Verifica que el workoutId (si viene) pertenezca al usuario.
@@ -54,9 +55,12 @@ const construirEjerciciosConSnapshots = async (ejerciciosInput, userId) => {
       // Pictograma (bloque 10). Sin presetId, el campo no se guarda (undefined).
       presetIdSnapshot: exercise.presetId,
       grupoMuscularSnapshot: exercise.grupoMuscular,
+      // Dominadas y fondos (bloque 13, D3): su 1RM necesita el peso corporal en la fecha de la
+      // sesión, y se calcula en create cuando ya se conoce la fecha. Sin el campo si es false.
+      sumaPesoCorporalSnapshot: exercise.sumaPesoCorporal || undefined,
       descansoSegundos: ejInput.descansoSegundos,
       orden: index,
-      mejor1RM: mejor1RMDeEjercicio({ trackingSnapshot: exercise.tracking, sets }),
+      mejor1RM: exercise.sumaPesoCorporal ? null : mejor1RMDeEjercicio({ trackingSnapshot: exercise.tracking, sets }),
       sets,
     };
   });
@@ -418,6 +422,14 @@ export const create = async (req, res, next) => {
     // Se valida antes de usar session.fecha en la consulta de abajo: una fecha no válida
     // responde 400 (ValidationError, en el catch) en lugar de consultar con undefined.
     await session.validate();
+
+    // 1RM de los ejercicios que suman el peso corporal (bloque 13, D3 y D4): con el peso del
+    // usuario en la fecha de la sesión. Solo se consulta si hay alguno.
+    const conPesoCorporal = session.ejercicios.filter((ej) => ej.sumaPesoCorporalSnapshot);
+    if (conPesoCorporal.length) {
+      const kg = await pesoCorporalEn(req.user._id, session.fecha);
+      for (const ej of conPesoCorporal) ej.mejor1RM = mejor1RMDeEjercicio(ej, kg);
+    }
 
     // Récords (bloque 4b). Lo normal es que la sesión sea la más reciente de sus ejercicios,
     // y basta con compararla con la marca guardada (record1RM). Si ya hay una sesión POSTERIOR

@@ -9,6 +9,7 @@ import { resumirEjercicios } from '../utils/emparejarStrong.js';
 import { buscarCoincidencias, montarVistaPrevia, rangoParaCoincidencias, separarYaImportadas } from '../utils/vistaPreviaStrong.js';
 import { construirSesiones, validarDecisiones } from '../utils/construirImportacion.js';
 import { recalcularRecords } from '../utils/records.js';
+import { registrosDePeso } from '../utils/pesoCorporal.js';
 import { zonaValida } from '../utils/zona.js';
 import { ocupar, responderOcupado } from '../utils/operacionPesada.js';
 
@@ -70,7 +71,7 @@ const filtroLote = (userId, lote) => ({ userId, 'importacion.lote': { $eq: lote,
 const leerContexto = async (userId, agrupado) => {
   const claves = agrupado.sesiones.map((s) => s.clave);
   const [ejercicios, recordados, yaImportadas] = await Promise.all([
-    Exercise.find({ userId }, { nombre: 1, grupoMuscular: 1, tipo: 1, tracking: 1, presetId: 1 }).lean(),
+    Exercise.find({ userId }, { nombre: 1, grupoMuscular: 1, tipo: 1, tracking: 1, presetId: 1, sumaPesoCorporal: 1 }).lean(),
     EmparejamientoImport.find({ userId, origen: ORIGEN_STRONG }, { nombreOrigen: 1, exerciseId: 1, omitir: 1 }).lean(),
     // Usa el índice único importacion_unica y solo lee la clave: no trae las sesiones.
     Session.find(
@@ -142,9 +143,10 @@ export const importar = async (req, res, next) => {
       throw new ErrorImportacion('incluirCoincidencias tiene que ser una lista de claves');
     }
 
-    const [contexto, rutinas] = await Promise.all([
+    const [contexto, rutinas, registrosPeso] = await Promise.all([
       leerContexto(userId, agrupado),
       Workout.find({ userId }, { nombre: 1 }).lean(),
+      registrosDePeso(userId),
     ]);
     const { nuevas, yaImportadas } = separarYaImportadas(agrupado.sesiones, contexto.clavesYaImportadas);
     const incluir = new Set(incluirCoincidencias);
@@ -170,8 +172,12 @@ export const importar = async (req, res, next) => {
         omitidos.add(nombreStrong);
       } else if (decision.exerciseId) {
         const e = porId.get(decision.exerciseId);
-        // presetId y grupoMuscular, para el pictograma de la sesión (bloque 10).
-        ejercicioDe.set(nombreStrong, { _id: e._id, nombre: e.nombre, tracking: e.tracking, presetId: e.presetId, grupoMuscular: e.grupoMuscular });
+        // presetId y grupoMuscular, para el pictograma de la sesión (bloque 10); sumaPesoCorporal,
+        // para el 1RM de dominadas y fondos (bloque 13).
+        ejercicioDe.set(nombreStrong, {
+          _id: e._id, nombre: e.nombre, tracking: e.tracking, presetId: e.presetId, grupoMuscular: e.grupoMuscular,
+          sumaPesoCorporal: e.sumaPesoCorporal,
+        });
       } else {
         const _id = new mongoose.Types.ObjectId();
         // insertMany no ejecuta pre('save'): el tracking va ya calculado (validarDecisiones). El
@@ -186,7 +192,7 @@ export const importar = async (req, res, next) => {
 
     const lote = new mongoose.Types.ObjectId();
     const { documentos, seriesSinDatos, juntados, notasCortadas, seriesOmitidas, saltadasPorOmitidos } = construirSesiones({
-      sesiones: aImportar, ejercicioDe, omitidos, rutinas, userId, lote, origen: ORIGEN_STRONG,
+      sesiones: aImportar, ejercicioDe, omitidos, rutinas, userId, lote, origen: ORIGEN_STRONG, registrosPeso,
     });
     if (documentos.length === 0) {
       throw new ErrorImportacion('No queda ninguna sesión que importar: todas tienen solo ejercicios que no importas');

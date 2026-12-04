@@ -33,4 +33,29 @@ system), sino qué token usa cada sitio de la app.
 
 ## Pasos
 
-Se completan al avanzar el bloque.
+### 1. Los espaciados de la web (2026-12-04)
+
+Medido con la web a 402 px (el ancho del iPhone 16 Pro) y la app en el simulador, con la cuenta del
+seed. Las medidas comunes van en `MAQUETA` (`mobile/src/tema/index.js`), no sueltas en cada pantalla:
+
+| Medida | Web | App antes | App ahora |
+|---|---|---|---|
+| Margen de página | 24 (`.main` de Layout) | 16 | `MAQUETA.margen` (24) |
+| Entre secciones de una página | 24 (`.page`) | 12–16 | `MAQUETA.secciones` (24) |
+| Entre tarjetas de una lista | 16 | 8–12 | `MAQUETA.tarjetas` (16) |
+| Formularios de rutina y grupo | 32 entre secciones, 16 dentro | 24 y 8 | `MAQUETA.formulario` y `MAQUETA.seccion` |
+
+Además:
+
+- **Sesión:** el crono pierde el ancho mínimo de 110 (era para la cifra de 24 px de la web; con la de
+  16 sobraba hueco a los lados) y lleva el relleno de la web (8 y 16). La pastilla del RPE tiene 8
+  por encima: antes tocaba la fila, y se notaba con la serie hecha (fondo verde). Los bloques de
+  debajo de la lista suman su margen para llegar a los huecos de la web (24 y 40).
+- **ListaOrdenable:** 16 entre filas (la sesión y el editor de rutinas), como la web.
+- **Perfil:** 8 entre las filas de datos (`.detailsList`).
+- **Filas de Ejercicios y del buscador del catálogo:** 16 arriba y abajo, como en la web.
+
+Las barras flotantes (pestañas, MiniSesión, descanso) siguen a 16 del borde, como en la web.
+
+**Queda distinto, pero no es un espaciado:** en la web, el catálogo del editor de rutinas y de
+grupos es una tarjeta con líneas entre filas; en la app, filas sueltas.

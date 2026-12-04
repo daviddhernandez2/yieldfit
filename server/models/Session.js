@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { esRpeValido } from '../../compartido/esfuerzo.js';
+import { TIPOS_SERIE } from '../../compartido/series.js';
 import { ORIGENES_IMPORTACION } from '../data/importacion.js';
 
 // Subschema más anidado: cada serie individual del ejercicio.
@@ -38,6 +39,18 @@ const setSchema = new mongoose.Schema(
         validator: esRpeValido,
         message: 'El RPE va de 1 a 10, en pasos de 0,5',
       },
+    },
+    // Tipo de serie (bloque 13, D1, compartido/series.js): hoy solo 'calentamiento'. Sin el campo,
+    // la serie es normal. El calentamiento no cuenta en el 1RM, el volumen ni las series efectivas.
+    tipoSerie: {
+      type: String,
+      enum: { values: TIPOS_SERIE, message: 'Tipo de serie no válido' },
+    },
+    // Cuándo se marcó como hecha (bloque 13, D5): la base del descanso real y la densidad. La
+    // guarda la sesión activa en silencio; no existe en las importadas ni en las añadidas al editar
+    // el historial.
+    completadaEn: {
+      type: Date,
     },
   },
   {

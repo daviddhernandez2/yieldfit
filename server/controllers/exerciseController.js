@@ -5,6 +5,7 @@ import Chart from '../models/Chart.js';
 import Dashboard from '../models/Dashboard.js';
 import EmparejamientoImport from '../models/EmparejamientoImport.js';
 import { OPCIONES_ESFUERZO, RPE } from '../../compartido/esfuerzo.js';
+import { OPCIONES_TIPO_SERIE } from '../../compartido/series.js';
 
 // GET /api/exercises
 // Lista los ejercicios del usuario autenticado.
@@ -24,6 +25,7 @@ export const opciones = (req, res) => {
       // Bloque 13: la lista de músculos (D2) y los perfiles de resistencia (D11).
       musculos: OPCIONES_MUSCULO,
       perfilesResistencia: OPCIONES_PERFIL_RESISTENCIA,
+      tiposSerie: OPCIONES_TIPO_SERIE,
     },
   });
 };

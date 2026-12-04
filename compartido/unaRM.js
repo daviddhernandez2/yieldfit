@@ -1,3 +1,5 @@
+import { esCalentamiento } from './series.js';
+
 // Cálculo del 1RM estimado (una repetición máxima). Es la ÚNICA copia de la fórmula (en
 // compartido/ desde el bloque 12, para que la app móvil no la copie): la usan
 // sessionController.create (al guardar una sesión), el seed, el script de migración y la app. Antes vivía en el cliente (utils/performance.js) y se recalculaba sobre
@@ -14,9 +16,11 @@ export const calcularUnaRM = (peso, reps) => {
 
 // El mejor 1RM estimado de un conjunto de series (la "mejor serie" del ejercicio en
 // esa sesión). Redondeado a 2 decimales: más precisión no aporta nada y ocupa más.
+// Los calentamientos no cuentan (bloque 13, D1).
 export const mejor1RMDeSets = (sets = []) => {
   let mejor = 0;
   for (const set of sets) {
+    if (esCalentamiento(set)) continue;
     mejor = Math.max(mejor, calcularUnaRM(set.peso, set.reps));
   }
   return Math.round(mejor * 100) / 100;

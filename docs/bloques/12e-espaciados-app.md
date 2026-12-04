@@ -57,5 +57,11 @@ Además:
 
 Las barras flotantes (pestañas, MiniSesión, descanso) siguen a 16 del borde, como en la web.
 
-**Queda distinto, pero no es un espaciado:** en la web, el catálogo del editor de rutinas y de
-grupos es una tarjeta con líneas entre filas; en la app, filas sueltas.
+### 2. El catálogo del buscador en una tarjeta (2026-12-04)
+
+En la web, el catálogo (ExercisePicker) es una tarjeta de cristal con líneas entre filas; en la app
+eran filas sueltas. `BuscadorEjercicios` (Elegir, editor de rutinas, grupo y catálogo de widgets)
+pinta ahora una sola tarjeta, como la pestaña Ejercicios: el contorno de luz va de esquina a esquina
+y eso no se puede repartir entre las filas de una FlatList, así que pasa a una ScrollView (unas
+decenas de ejercicios: no hace falta virtualizar). La fila elegida, con fondo verde y sin borde. La
+prop `margen` deja que la hoja del catálogo de widgets use su margen de 16.

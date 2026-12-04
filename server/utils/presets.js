@@ -1,5 +1,5 @@
 import Exercise, { derivarTracking } from '../models/Exercise.js';
-import { exercisePresets } from '../data/exercisePresets.js';
+import { camposDePreset, exercisePresets } from '../data/exercisePresets.js';
 
 // Clona el catálogo de ejercicios preset a un usuario en una única operación bulk.
 // Más eficiente que recorrer la lista con save() individuales.
@@ -18,6 +18,8 @@ export const clonarPresetsAUsuario = async (userId, session) => {
     // insertMany no ejecuta pre('save'), así que el tracking se calcula aquí
     // con la misma función que usa el modelo.
     tracking: derivarTracking(preset.grupoMuscular, preset.tipo),
+    // Músculos y convención de carga (bloque 13). insertMany sí valida con el schema.
+    ...camposDePreset(preset.presetId),
   }));
 
   await Exercise.insertMany(documentos, { session });

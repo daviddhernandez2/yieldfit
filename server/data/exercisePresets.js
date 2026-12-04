@@ -83,3 +83,87 @@ export const exercisePresets = [
   { presetId: 'remo-cardio', nombre: 'Remo en máquina (cardio)', grupoMuscular: 'Cardio', tipo: 'Cardio' },
   { presetId: 'comba', nombre: 'Saltos a la comba', grupoMuscular: 'Cardio', tipo: 'Cardio' },
 ];
+// Detalles de cada preset del bloque 13 (D2 y D3): sus músculos y su convención de carga. Van
+// aparte, por presetId, para leerlos como una tabla. Se aplican al clonar (utils/presets.js) y, a
+// los ejercicios que ya existen, con `npm run migrar:musculos`.
+//   - P: músculo primario (cuenta 1 serie); S: secundario (0,5). Secundario es solo un músculo que
+//     mueve una articulación; los estabilizadores isométricos no cuentan (compartido/musculos.js).
+//   - porLado: el peso apuntado es el de una mancuerna o un lado (el tonelaje se multiplica por 2).
+//   - pesoCorporal: el peso apuntado es el lastre; la carga suma el peso corporal (dominadas y
+//     fondos). Las flexiones y los fondos en banco no: solo mueven una parte del peso corporal.
+// Los de cardio no llevan músculos: no cuentan en el volumen. El perfil de resistencia (D11) no
+// está aquí: se rellena en el 13b con una lista que revisa David.
+const P = (musculo) => ({ musculo, factor: 1 });
+const S = (musculo) => ({ musculo, factor: 0.5 });
+
+export const DETALLES_POR_PRESET = {
+  // Pecho
+  'banca-barra': { musculos: [P('pecho'), S('triceps'), S('deltoides-anterior')] },
+  'banca-mancuernas': { musculos: [P('pecho'), S('triceps'), S('deltoides-anterior')], porLado: true },
+  'inclinado-barra': { musculos: [P('pecho'), S('deltoides-anterior'), S('triceps')] },
+  'inclinado-mancuernas': { musculos: [P('pecho'), S('deltoides-anterior'), S('triceps')], porLado: true },
+  aperturas: { musculos: [P('pecho'), S('deltoides-anterior')], porLado: true },
+  'cruces-polea': { musculos: [P('pecho'), S('deltoides-anterior')], porLado: true },
+  'press-maquina-pecho': { musculos: [P('pecho'), S('triceps'), S('deltoides-anterior')] },
+  'fondos-paralelas': { musculos: [P('pecho'), P('triceps'), S('deltoides-anterior')], pesoCorporal: true },
+  flexiones: { musculos: [P('pecho'), S('triceps'), S('deltoides-anterior')] },
+  // Espalda
+  dominadas: { musculos: [P('dorsal'), S('biceps'), S('espalda-alta')], pesoCorporal: true },
+  jalon: { musculos: [P('dorsal'), S('biceps'), S('espalda-alta')] },
+  'remo-barra': { musculos: [P('dorsal'), P('espalda-alta'), S('biceps'), S('deltoides-posterior')] },
+  'remo-mancuerna': { musculos: [P('dorsal'), S('espalda-alta'), S('biceps'), S('deltoides-posterior')], porLado: true },
+  'remo-maquina': { musculos: [P('dorsal'), P('espalda-alta'), S('biceps'), S('deltoides-posterior')] },
+  'remo-polea-baja': { musculos: [P('dorsal'), P('espalda-alta'), S('biceps'), S('deltoides-posterior')] },
+  'pullover-polea': { musculos: [P('dorsal')] },
+  'peso-muerto': { musculos: [P('gluteo'), P('isquios'), S('erectores'), S('espalda-alta')] },
+  // Hombros
+  'militar-barra': { musculos: [P('deltoides-anterior'), S('deltoides-lateral'), S('triceps')] },
+  'militar-mancuernas': { musculos: [P('deltoides-anterior'), S('deltoides-lateral'), S('triceps')], porLado: true },
+  'press-maquina-hombros': { musculos: [P('deltoides-anterior'), S('deltoides-lateral'), S('triceps')] },
+  'laterales-mancuernas': { musculos: [P('deltoides-lateral'), S('espalda-alta')], porLado: true },
+  'laterales-polea': { musculos: [P('deltoides-lateral'), S('espalda-alta')], porLado: true },
+  frontales: { musculos: [P('deltoides-anterior'), S('pecho')], porLado: true },
+  pajaros: { musculos: [P('deltoides-posterior'), S('espalda-alta')], porLado: true },
+  'face-pull': { musculos: [P('deltoides-posterior'), S('espalda-alta')] },
+  // Brazos
+  'curl-barra': { musculos: [P('biceps'), S('antebrazo')] },
+  'curl-mancuernas': { musculos: [P('biceps'), S('antebrazo')], porLado: true },
+  'curl-martillo': { musculos: [P('biceps'), S('antebrazo')], porLado: true },
+  'curl-polea': { musculos: [P('biceps'), S('antebrazo')] },
+  'curl-predicador': { musculos: [P('biceps'), S('antebrazo')] },
+  'triceps-polea': { musculos: [P('triceps')] },
+  'press-frances': { musculos: [P('triceps')] },
+  'fondos-banco': { musculos: [P('triceps'), S('pecho'), S('deltoides-anterior')] },
+  'triceps-mancuerna': { musculos: [P('triceps')] },
+  // Piernas
+  sentadilla: { musculos: [P('cuadriceps'), P('gluteo'), S('aductores')] },
+  'sentadilla-frontal': { musculos: [P('cuadriceps'), S('gluteo'), S('aductores')] },
+  bulgara: { musculos: [P('cuadriceps'), P('gluteo'), S('aductores')], porLado: true },
+  prensa: { musculos: [P('cuadriceps'), P('gluteo'), S('aductores')] },
+  'extension-cuadriceps': { musculos: [P('cuadriceps')] },
+  'femoral-tumbado': { musculos: [P('isquios'), S('gemelos')] },
+  'femoral-sentado': { musculos: [P('isquios')] },
+  rumano: { musculos: [P('isquios'), P('gluteo'), S('erectores')] },
+  'hip-thrust': { musculos: [P('gluteo'), S('isquios')] },
+  zancadas: { musculos: [P('cuadriceps'), P('gluteo'), S('aductores')], porLado: true },
+  talones: { musculos: [P('gemelos')] },
+  // Core
+  plancha: { musculos: [P('abdomen')] },
+  'plancha-lateral': { musculos: [P('abdomen')] },
+  crunch: { musculos: [P('abdomen')] },
+  'crunch-polea': { musculos: [P('abdomen')] },
+  'elevacion-piernas': { musculos: [P('abdomen')] },
+  rueda: { musculos: [P('abdomen')] },
+  'russian-twist': { musculos: [P('abdomen')] },
+};
+
+// Los campos del ejercicio que salen de los detalles de un preset (vacío si no tiene).
+export const camposDePreset = (presetId) => {
+  const d = DETALLES_POR_PRESET[presetId];
+  if (!d) return {};
+  return {
+    ...(d.musculos && { musculos: d.musculos }),
+    cargaPorLado: Boolean(d.porLado),
+    sumaPesoCorporal: Boolean(d.pesoCorporal),
+  };
+};

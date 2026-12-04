@@ -245,9 +245,12 @@ caso a caso.
 
 **El modo, Lite o Pro** ([vision.md](../vision.md#dos-modos-lite-y-pro), 2026-12-04):
 
-- **`preferencias.modo`:** `'lite'` | `'pro'`. El valor por defecto para las cuentas nuevas lo
-  decide la pregunta abierta de vision.md. Los usuarios actuales pasan a Pro, para no quitarles
+- **`preferencias.modo`:** `'lite'` | `'pro'`. Los usuarios actuales pasan a Pro, para no quitarles
   nada de lo que ya usan.
+- **Por defecto, Pro** también en las cuentas nuevas (David, 2026-12-04). **Se revisa al cerrar el
+  13e**, cuando Lite ya tenga sus estadísticas de volumen y de fuerza.
+- **Dónde se cambia:** en el perfil, con dos píldoras Lite y Pro (tarjeta Perfil del design system).
+- **Calentamientos en Lite:** se decide en el 13c.
 - **En Lite, las demás preferencias de la tabla toman valores fijos y no se muestran.** Se guardan
   los valores de Pro para recuperarlos al volver.
 - **Se implementa en el 13b** con el resto de preferencias. Qué se muestra en cada modo se decide
@@ -423,9 +426,12 @@ que puedan contradecirse.
 - **Dónde se ve:** en la ficha del ejercicio, y plegada en la sesión activa, junto al panel de
   stats (D10).
 
-**A resolver en el 13b:** si el usuario cambia el tipo de un ejercicio clonado de un preset (por
-ejemplo, de barra a mancuernas), la ficha puede dejar de aplicarse. Propuesta: mostrarla mientras
-exista `presetId`, con la opción "ocultar ficha" en ese ejercicio.
+**Cuándo no se muestra la ficha** (David, 2026-12-04):
+
+- **Sola:** si el tipo del ejercicio ya no es el del preset, con una línea que lo explica y "Mostrar".
+- **A mano:** "Ocultar ficha", con un campo booleano en el ejercicio (`fichaOculta`). Hace falta
+  además de lo anterior porque un cambio de técnica (barra a mancuernas en un ejercicio propio, otro
+  agarre) no siempre cambia el tipo.
 
 **Pasos:** el 13a-bis no toca nada; todo va en el 13b.
 

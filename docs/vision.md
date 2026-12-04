@@ -76,7 +76,7 @@ niveles de interfaz.
 | Marcar calentamientos | Ver las preguntas abiertas | Preferencia (activada por defecto) |
 | Perfil de resistencia | — | Preferencia |
 | Músculos del ejercicio | Los del preset, sin editar | Editables |
-| Marca de máquina | — | ✓ |
+| Marca de máquina | Visible, sin editar | ✓ |
 | Carga por lado / suma peso corporal | Los del preset | Editables |
 | Registro de peso corporal | ✓ (simple) | ✓ |
 | Dashboard | Widgets fijos: progreso, récords, volumen semanal resumido | Personalizable (9d), todos los widgets |
@@ -113,8 +113,11 @@ captar preparadores.
    - **b.** Un botón simple "calentamiento", siempre visible.
    - **c.** Detectarlos solos: por ejemplo, una serie muy por debajo del peso de trabajo del día se
      marca como calentamiento, y el usuario puede desmarcarla.
-2. **Modo por defecto al registrarse:** ¿Lite, con la invitación a pasar a Pro?
-3. **Dónde se cambia el modo:** ¿en el perfil, o siempre visible, como el interruptor de Binance?
+   Se decide en el 13c.
+2. **Modo por defecto al registrarse:** decidido el 2026-12-04, **Pro**. Se revisa al cerrar el 13e,
+   cuando Lite tenga sus estadísticas; entonces, quizá Lite con la invitación a pasar a Pro.
+3. **Dónde se cambia el modo:** decidido el 2026-12-04, **en el perfil**. Un interruptor siempre
+   visible se puede añadir después sin cambiar el modelo.
 
 ## Bloques nuevos (sin fecha, pendientes de ordenar)
 

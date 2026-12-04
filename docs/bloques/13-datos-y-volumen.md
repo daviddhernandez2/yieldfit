@@ -495,6 +495,9 @@ siguiente.
      su prueba (todos los presets con ficha y estructura válida); ficha y notas en la web y en la
      app. David revisa el contenido de las fichas antes del commit.
    - El modo Lite/Pro (D7).
+   - Activar o desactivar `sumaPesoCorporal` en un ejercicio con historial: actualizar
+     `sumaPesoCorporalSnapshot` en sus sesiones y recalcular su 1RM y sus récords, con el mismo
+     mecanismo que al cambiar un registro de peso (`utils/pesoCorporal.js`).
    - `docs/privacidad.md`.
 3. **13c — Recoger en la sesión activa (web y app)**
    - Marcar una serie como calentamiento.

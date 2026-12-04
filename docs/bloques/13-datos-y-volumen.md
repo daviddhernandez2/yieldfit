@@ -1,0 +1,422 @@
+# Bloque 13 — Datos de entrenamiento y volumen
+
+[← Índice](../README.md)
+
+**Estado:** plan cerrado el 2026-12-04, sin preguntas abiertas.
+
+- Absorbe el **4c — Editar sesiones**, que pasa a ser un paso de este bloque.
+- El contexto de producto (usuario objetivo, principios, bloques siguientes) está en
+  [vision.md](../vision.md).
+
+## Qué se quiere (David, 2026-12-02 a 2026-12-04)
+
+La visión de la app se divide en tres funciones: **recoger** los datos, **mostrarlos** y
+**predecirlos**. Ahora toca **recoger y mostrar**. La predicción queda para más adelante, pero lo
+que se recoja ahora tiene que servirle.
+
+Peticiones concretas:
+
+- Una sección de **volumen de entrenamiento**.
+- Aprovechar mejor el **1RM**.
+- **Editar el historial.**
+- **Marca de la máquina** en el ejercicio, editable.
+- **Músculos editables** en el ejercicio.
+- **Perfil de resistencia** en el ejercicio (ascendente, descendente, en campana o plano). En
+  volumen se ve cuánto se usa cada perfil.
+- En el **perfil**, elegir **qué datos registrar**.
+- **Registro de peso corporal** en el perfil. Se ve en gráficas del Dashboard y se compara con el 1RM
+  o con cualquier otra serie, para calcular la relación entre ambos.
+- En la **sesión activa**, un panel de **stats** por ejercicio: PR, tendencia y volumen semanal.
+- Si la sesión cambia respecto a la rutina, que la app **ofrezca aplicar los cambios a la rutina**.
+
+**Quitado del plan por decisión de David (2026-12-04):**
+
+- **Drop sets:** les falta consistencia, no hay una forma clara de contarlos.
+- **Leer los calentamientos al importar de Strong:** la importación del 7b se queda como está.
+- **Pedir el peso corporal al empezar la sesión:** es poco práctico. Lo sustituye el registro de
+  peso (D4).
+
+## De dónde partimos (revisión del repo, commit `ae4cb3f`)
+
+| Dato | Dónde está hoy | Lo que falta |
+|---|---|---|
+| Peso × reps por serie | `Session.ejercicios[].sets[]` | — |
+| RPE por serie | `set.rpe` (5c, 0056), opcional | No entra en el cálculo del 1RM (correcto por ahora) |
+| 1RM estimado | `mejor1RM` se precalcula al guardar (Epley, `compartido/unaRM.js`); el récord va en `record1RM`, en el ejercicio | Con `peso: 0` (dominadas, fondos) da 0: **esos ejercicios no tienen 1RM** |
+| Grupo muscular | `Exercise.grupoMuscular`, un valor de 7 | "Brazos" mezcla bíceps y tríceps, y "Piernas" mezcla cuádriceps e isquios; no hay secundarios |
+| Tipo de serie | No existe | Los calentamientos inflan el volumen |
+| Convención de carga | No existe | Una mancuerna de 30 kg cuenta como 30 kg en el tonelaje, no como 60 |
+| Peso corporal | `User.peso`, un único valor actual | No hay histórico |
+| Momento de cada serie | Solo `duracionSegundos` de la sesión | No hay descanso real ni densidad |
+| Marca de máquina | No existe | — |
+| Perfil de resistencia | No existe | — |
+| Editar una sesión | No hay `PUT`: "las series no se editan nunca" | Todo el 4c |
+| Cambios de la sesión frente a la rutina | Lo añadido en la sesión "solo vale para esta sesión"; la rutina no cambia y nada lo avisa | Ofrecer aplicarlos |
+
+## Decisiones
+
+Cada una irá a `DECISIONS.md` en el paso que la implemente.
+
+### D1 — Tipo de serie: `set.tipoSerie`
+
+- **Valor único de momento:** `'calentamiento'`. Una serie sin el campo es una serie normal.
+- **Por qué sin campo = normal:**
+  - No hay que migrar las sesiones antiguas.
+  - El documento no crece en la mayoría de las series.
+  - Es el mismo patrón que `esPR`.
+- **Se guarda como enum, no como booleano:** si vuelve el drop u otro tipo, basta con añadir un
+  valor, sin migrar nada.
+- **Efecto en los cálculos:** el calentamiento no cuenta ni en el volumen, ni en las series
+  efectivas, ni en el 1RM.
+- **Descartado:**
+  - **"Fallo":** ya es RPE 10, sería el mismo dato dos veces.
+  - **Drop (de momento):** le falta consistencia.
+
+### D2 — Músculos editables: `exercise.musculos: [{ musculo, factor }]`
+
+**Cómo se cuentan las series: método fraccionado.**
+
+- Un músculo primario cuenta 1 serie y uno secundario cuenta 0,5.
+- Es el método con el que el metaanálisis de dosis-respuesta de Pelland et al. obtuvo el mejor
+  ajuste para la hipertrofia. Lo comparó con contar cualquier serie como 1 y con contar solo las
+  directas.
+- Las bandas de referencia de 13d van en estas mismas unidades.
+
+**Reglas para rellenar el mapa de cada ejercicio:**
+
+- **Primarios:** 1 o 2. Por ejemplo, la sentadilla tiene dos: cuádriceps y glúteo.
+- **Secundarios:** hasta 3.
+- **Total:** como máximo 5 músculos.
+- **Qué cuenta como secundario:** solo un músculo que **mueve la articulación** durante el
+  ejercicio.
+- **Qué no cuenta:** los estabilizadores isométricos (el core en la sentadilla, el antebrazo por
+  el agarre en un remo, la lumbar en un press). Inflarían el volumen de esos músculos y la
+  estadística dejaría de significar algo.
+
+| Ejercicio | Primarios (1) | Secundarios (0,5) |
+|---|---|---|
+| Press banca | Pecho | Tríceps, deltoides anterior |
+| Dominadas | Dorsal | Bíceps, espalda alta |
+| Sentadilla | Cuádriceps, glúteo | Aductores |
+| Peso muerto | Glúteo, isquios | Erectores (lumbar), espalda alta |
+| Press militar | Deltoides anterior | Deltoides lateral, tríceps |
+| Curl de bíceps | Bíceps | Antebrazo |
+
+**Lista de músculos (16):**
+
+- Sigue el patrón `value/label` de `OPCIONES_GRUPO_MUSCULAR` (0024): el servidor es la única fuente
+  y el cliente la recibe de `/api/exercises/opciones`.
+- La lista:
+  - **Torso:** pecho, dorsal, espalda alta (trapecio y romboides), erectores (lumbar).
+  - **Hombro:** deltoides anterior, deltoides lateral, deltoides posterior.
+  - **Brazo:** bíceps, tríceps, antebrazo.
+  - **Pierna:** cuádriceps, isquios, glúteo, aductores, gemelos.
+  - **Abdomen.**
+- **Por qué este nivel de detalle:** es el nivel al que existen las referencias de volumen. Ir más
+  fino (cabeza larga del tríceps, pecho superior) no tiene datos de volumen detrás y complica la
+  edición en el móvil.
+
+**Cómo convive con lo que ya existe:**
+
+- **No sustituye a `grupoMuscular`.** Ese campo lo usan los pictogramas, los filtros, el
+  emparejamiento de Strong y los snapshots.
+- **Presets:** los 59 traen su mapa. Un script lo aplica a los ejercicios que ya existen,
+  emparejándolos por `presetId`.
+- **Ejercicios sin mapa** (creados por el usuario o importados): cuentan en su `grupoMuscular` como
+  "sin detallar" hasta que se editen. No se adivina nada.
+- **Sin snapshot en la sesión:** es una clasificación, así que corregirla corrige también el volumen
+  pasado.
+- **Validación:** el servidor comprueba los límites (1–2 primarios, hasta 3 secundarios).
+
+**Descartado:**
+
+- Sustituir `grupoMuscular`.
+- Usar `grupoMuscular` como único músculo: es demasiado grueso.
+
+### D3 — Convención de carga: dos booleanos en el ejercicio
+
+- **`cargaPorLado`:** el peso que se apunta es el de una mancuerna o el de un lado.
+  - El tonelaje se multiplica por 2.
+  - El 1RM sigue siendo por lado, que es como lo compara quien entrena.
+- **`sumaPesoCorporal`** (dominadas, fondos):
+  - `peso` pasa a significar el lastre.
+  - La carga real es peso corporal + lastre, con el peso corporal que dicta D4.
+  - Así **se arregla el 1RM de estos ejercicios**.
+- **Valores por defecto:** `false` en los dos. Los presets traen el suyo.
+- **Descartado:** un `factorCarga` numérico libre. Es más flexible, pero también más fácil de
+  equivocarse.
+
+### D4 — Peso corporal: registro en el perfil
+
+**Modelo:**
+
+- **Colección nueva `PesoCorporal`:** `{ userId, fecha, kg }`.
+  - Índice único `userId` + `fecha` (día): un registro por día. Si se registra otra vez el mismo
+    día, sustituye al anterior.
+- **`User.peso` pasa a ser una copia del último registro.**
+  - Solo la escribe el servidor, igual que `record1RM`.
+  - Guardar el peso desde el perfil crea el registro de hoy.
+- **Migración:** el `User.peso` actual se convierte en el primer registro, fechado en el
+  `updatedAt` del usuario.
+- **Descartado:**
+  - **Un array dentro de `User`:** crece sin límite, en contra del principio de historial escalable.
+  - **Pedir el peso al empezar la sesión:** es poco práctico.
+
+**Qué peso corresponde a una sesión:**
+
+- **Regla:** el último registro **en la fecha de la sesión o antes**, en escalón.
+- **Sesiones anteriores al primer registro:** usan el primero y se marcan como aproximadas.
+- **Sin ningún registro:** los ejercicios con `sumaPesoCorporal` no tienen 1RM, como hoy.
+- **Descartado:** interpolar entre registros, porque inventa un dato que no se ha medido.
+
+**Efecto en el 1RM guardado:**
+
+- El `mejor1RM` de los ejercicios con `sumaPesoCorporal` depende del peso corporal.
+- Al añadir, editar o borrar un registro, el servidor recalcula `mejor1RM` y los récords de esos
+  ejercicios, desde la fecha del registro hasta el siguiente. Lo hace con `recalcularRecords`.
+- El coste está acotado: solo afecta a dominadas, fondos y ejercicios similares.
+
+**También hay que tocar:**
+
+- **Borrar cuenta:** añadir la colección a `scripts/lib/coleccionesUsuario.js`.
+- **Privacidad:** el peso es un dato de salud.
+  - Actualizar `docs/privacidad.md`.
+  - Tenerlo en cuenta en la etiqueta de privacidad de App Store.
+
+### D5 — Momento de cada serie: `set.completadaEn: Date`
+
+- La sesión activa ya tiene el evento "completada"; solo hay que guardar la hora.
+- **Siempre, en silencio:** no cuesta nada al usuario.
+- **Para qué sirve:** es la base del descanso real, la densidad y el temporizador de la app.
+- **Cuándo no existe:** en las series importadas y en las añadidas al editar el historial.
+
+### D6 — Marca de máquina: `exercise.marca`
+
+- **Formato:** texto libre, opcional, hasta 40 caracteres.
+- **Dónde se edita y se ve:** en el formulario del ejercicio; se muestra bajo el nombre.
+- **Cuándo se ofrece el campo:** solo con los tipos Máquinas, Máquinas de discos y Poleas. Si el
+  tipo cambia, el valor se conserva.
+- **Va en el ejercicio, no en la sesión:** el 1RM de un press en Hammer y en Technogym no son
+  comparables. Si entrenas en dos gimnasios con máquinas distintas, son dos ejercicios.
+- **Autocompletado:** con las marcas que el usuario ya ha escrito.
+- **Sin snapshot:** corregir una errata debe verse en todo el historial.
+- **Descartado:**
+  - **Marca por sesión:** mezclaría máquinas en la misma curva.
+  - **Lista cerrada de marcas:** hay demasiadas.
+
+### D7 — Qué datos registrar: preferencias en el perfil
+
+**Cómo funciona:**
+
+- Amplía `User.preferencias`, que hoy solo tiene `esfuerzo`, con el mismo patrón.
+- Se cambian con `PUT /api/auth/me/preferencias`.
+- Los valores por defecto se aplican al leer, sin migración.
+
+| Preferencia | Valores | Qué cambia |
+|---|---|---|
+| `esfuerzo` (ya existe) | no / RPE / RIR | El campo de esfuerzo por serie |
+| `tipoSerie` | sí / no (por defecto **sí**) | Poder marcar una serie como calentamiento en la sesión activa |
+| `perfilResistencia` | sí / no (por defecto **no**) | El campo del formulario del ejercicio y la gráfica de perfiles en Volumen |
+
+**Reglas:**
+
+- **Una preferencia oculta campos, nunca borra datos.** Lo registrado antes se conserva y se sigue
+  mostrando.
+- **Las estadísticas se adaptan.** Sin tipo de serie, todas las series cuentan como normales, y
+  Volumen lo avisa en una línea.
+
+**Qué no tiene preferencia:**
+
+- **`completadaEn`:** no cuesta nada al usuario.
+- **La marca:** es del ejercicio.
+- **El peso corporal:** se registra en el perfil y su widget es opcional. Quien no quiera ver su
+  peso, no añade el widget.
+
+### D8 — Editar el historial (el antiguo 4c)
+
+- **Endpoint:** `PUT /api/sessions/:id`.
+- **Qué se puede editar:**
+  - Fecha, duración y notas.
+  - Ejercicios: añadir, quitar y reordenar.
+  - Series: peso, reps, RPE y tipo; también añadir y quitar.
+- **El servidor recalcula; el cliente no envía nada calculado:**
+  - El `mejor1RM` de cada ejercicio.
+  - `recalcularRecords` sobre la unión de los ejercicios de antes y de después. Ya se usa al borrar
+    y al guardar con fecha atrasada.
+- **Una sola validación:** la de crear sesión pasa a una función compartida por `POST` y `PUT`.
+- **Sesiones importadas:**
+  - Se pueden editar.
+  - Conservan `importacion` (clave y lote), así que no se vuelven a importar ni se rompe "deshacer
+    importación".
+- **Conflictos web/app:**
+  - El `PUT` envía el `updatedAt` que leyó.
+  - Si ya no coincide, responde 409 y el cliente avisa en vez de pisar el cambio.
+- **UI:** la de la sesión activa en "modo edición", reutilizando el reducer de
+  `compartido/sesionActiva.js`, en la web y en la app.
+- **Descartado:**
+  - **Un `PATCH` por serie:** son muchas peticiones y habría que recalcular los récords en cada una.
+  - **Que gane el último en escribir:** con la web y la app a la vez se perderían cambios.
+
+### D9 — Aplicar a la rutina los cambios de la sesión
+
+**Cuándo se ofrece:** al pulsar "Terminar", si la sesión difiere de su rutina se abre una hoja (no
+una notificación push) que lista las diferencias:
+
+- Ejercicios añadidos, quitados o reemplazados.
+- Cambios en el orden.
+- Cambios en el número de series.
+
+**Opciones de la hoja:**
+
+- **Actualizar la rutina.**
+- **Solo esta vez** (opción por defecto): no cambia nada.
+- **Guardar como rutina nueva.**
+
+**Detalles:**
+
+- **No se comparan pesos ni reps:** no forman parte de la rutina, y la "serie anterior" (bloque 5)
+  ya los recuerda.
+- **La lógica es una función pura** `diferenciasConRutina(rutina, sesion)`, en `compartido/` y con
+  pruebas.
+- **No se ofrece al editar el historial (D8):** corregir el pasado no es cambiar el plan.
+
+**Descartado:**
+
+- **Actualizar la rutina sin preguntar:** un cambio puntual, como una máquina ocupada, estropearía
+  el plan.
+- **Preguntar en cada cambio durante la sesión:** interrumpe el entreno.
+
+### D10 — Stats en la sesión activa
+
+Un panel plegable por ejercicio, debajo de la serie anterior (bloque 5):
+
+| Dato | Para qué sirve al encarar la serie |
+|---|---|
+| **PR:** récord de 1RM y mejor marca real en el rango de reps de hoy | Saber qué hay que batir |
+| **Para batir el PR:** el peso que lo bate a las reps previstas (Epley a la inversa) | Un objetivo concreto |
+| **Tendencia del 1RM:** últimas 6–8 sesiones, mini gráfica y % | Saber si toca apretar o mantener |
+| **Volumen semanal del músculo:** series efectivas de esta semana frente a la banda de referencia | Saber si falta o sobra volumen |
+
+**Cómo se carga:**
+
+- **Una sola petición al empezar la sesión** para todos los ejercicios. Se guarda en el estado de la
+  sesión, así que no hay llamadas entre series, y deja el panel listo para el modo sin conexión
+  (bloque 14).
+- **Mientras entrenas**, el panel se actualiza en el cliente con `compartido/unaRM.js`. El récord
+  oficial lo decide el servidor al guardar.
+- **Depende de los cálculos de 13d y 13e.**
+
+### D11 — Perfil de resistencia: `exercise.perfilResistencia`
+
+- **Valores:** `'ascendente' | 'descendente' | 'campana' | 'plano'`.
+  - Es opcional; sin el campo, el ejercicio queda sin clasificar.
+  - Sigue el patrón `value/label`, servido desde `/api/exercises/opciones`.
+
+| Perfil | Más duro en… | Ejemplos (orientativos, editables) |
+|---|---|---|
+| Ascendente | El músculo acortado (al final del movimiento) | Hip thrust, puente de glúteo |
+| Descendente | El músculo estirado (al inicio) | Aperturas con mancuernas, curl en banco inclinado, extensión de tríceps sobre la cabeza |
+| Campana | La mitad del recorrido | Curl de bíceps de pie con mancuerna o barra |
+| Plano | Parecido en todo el recorrido | Ejercicios en polea; máquinas con leva |
+
+**Por qué va en el ejercicio:**
+
+- El perfil depende del implemento, y en YieldFit cada implemento ya es un ejercicio distinto.
+- No lleva snapshot, igual que los músculos.
+
+**Simplificación aceptada:** el perfil describe al **músculo primario**. En un ejercicio
+multiarticular cada músculo puede tener un perfil distinto, pero modelarlo así multiplica el
+trabajo de clasificar sin un uso claro.
+
+**Presets:** de entrada van **sin perfil**. En 13b se rellenan con una lista que David revisa antes,
+porque varios dependen de la máquina concreta.
+
+**Qué se muestra (13d):**
+
+- El reparto de las series efectivas por perfil, en total y por músculo, con los factores
+  fraccionados. Por ejemplo: "pecho: 70 % descendente, 30 % plano".
+- Los ejercicios sin perfil cuentan como "sin clasificar".
+- Se muestra la distribución, pero no se recomienda ningún reparto.
+
+**Descartado:**
+
+- Un perfil por serie.
+- Un perfil por músculo dentro del ejercicio.
+
+## Qué se mostrará
+
+### Volumen (13d)
+
+- **Series efectivas por músculo y semana**, en unidades fraccionadas y con una banda de referencia
+  orientativa de 10–20 series. Indica si estás por debajo, en rango o por encima.
+- **Tendencia semanal** de series por músculo en las últimas 8–12 semanas.
+- **Tonelaje por ejercicio**, con el selector de rango de los grupos (9).
+- **Frecuencia por músculo:** días por semana.
+- **Reparto por perfil de resistencia (D11)**, si la preferencia está activa.
+- **Fase 2:** mapa corporal de la semana.
+
+### Fuerza y peso corporal (13e)
+
+- **Tendencia del 1RM**, en kg/mes y en %.
+- **Drawdown:** el % por debajo del máximo histórico.
+- **Récords por rango de reps:** 1, 3, 5, 8 y 10RM reales.
+- **Distribución de intensidad**, en % del 1RM vigente.
+- **Widget "Peso corporal"** en el catálogo del Dashboard (9d): el peso y su media móvil de 7
+  registros.
+- **Comparar series en base 100:** cada serie empieza en 100 al inicio del rango, como al comparar
+  activos en bolsa.
+  - Se construye sobre una forma común de serie temporal `{ id, etiqueta, unidad, puntos }` que
+    vale para el 1RM, los grupos, el volumen y el peso.
+  - **Descartado:** el gráfico de dos ejes, que engaña según la escala.
+- **Fuerza relativa** (1RM / peso corporal) como serie derivada.
+- **Por decidir en 13e:** si el 1RM usa reps + RIR cuando hay RPE. Cambia récords ya guardados, así
+  que necesita su propia decisión y su migración.
+
+### Cómo se calcula
+
+- **Solo se guardan datos base.** Lo derivado lo calcula el servidor.
+- **Los agregados semanales se calculan al leer**, apoyados en el índice por usuario y fecha. Como
+  los músculos, la carga y el perfil son editables, un agregado guardado habría que invalidarlo en
+  cada edición.
+- **Si al medir con `explain` resulta lento** con años de historial, se precalcula con
+  invalidación, como en el bloque 4.
+
+## Pasos (en este orden)
+
+Cada paso tiene su commit, pasa las pruebas de todo el repo y David lo confirma antes del
+siguiente.
+
+1. **13a — Modelo (solo servidor)**
+   - Esquemas de D1–D6 y D11, y opciones de músculos y perfiles en `/api/exercises/opciones`.
+   - Validación de los límites de músculos.
+   - Mapa de músculos y carga de los 59 presets, y script `npm run migrar:musculos`.
+   - Modelo `PesoCorporal`, copia en `User.peso` y migración del peso actual.
+   - 1RM con peso corporal en `compartido/unaRM.js`, recálculo al cambiar un registro de peso, y
+     recálculo general con `migrar-1rm` y `migrar:pr`.
+   - Borrar cuenta.
+   - Pruebas, `DECISIONS.md` y `docs/modelo-datos.md`.
+2. **13b — Ejercicio y perfil (web y app)**
+   - Formulario del ejercicio: músculos (primarios y secundarios), carga, marca con autocompletado
+     y perfil de resistencia (si la preferencia está activa).
+   - Perfil: preferencias de D7, y registro e historial de peso.
+   - Lista de perfiles de los presets, revisada por David.
+   - `docs/privacidad.md`.
+3. **13c — Recoger en la sesión activa (web y app)**
+   - Marcar una serie como calentamiento.
+   - `completadaEn`.
+4. **13-4c — Editar el historial (web y app), con D8.** Va antes de mostrar para poder marcar los
+   calentamientos antiguos.
+5. **13d — Sección Volumen.**
+6. **13e — Estadísticas de fuerza y peso corporal.**
+7. **13f — Stats en la sesión activa (D10) y aplicar cambios a la rutina (D9).**
+
+Al empezar el bloque: actualizar el roadmap (el 4c pasa aquí) y el tablero de GitHub Projects.
+
+## Fuera de este bloque
+
+- **Drop sets**: quitados de momento.
+- **Leer los calentamientos al importar de Strong**: quitado de momento.
+- **Predicción**: RPE de sesión (sRPE), carga aguda:crónica, readiness, sueño y energía.
+- **Cardio (6b)**: tiene su propio bloque.
+- **Carpetas y plantillas (16), uso sin conexión (14), web pública (17)**: en
+  [vision.md](../vision.md).

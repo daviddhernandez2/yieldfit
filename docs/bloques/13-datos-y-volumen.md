@@ -537,13 +537,20 @@ anterior), rumano (glúteo e isquios, por Bourne et al. 2017) y la rueda (dorsal
 
 **En producción, con David** (procedimiento de [operaciones.md](../operaciones.md#reparaciones-puntuales-de-producción)):
 
-1. Backup con `npm run backup`, prueba de restauración y copia al NAS.
-2. Merge de `app-movil` a `main` y esperar al despliegue de Render: la API crea al arrancar el
+1. Backup con `npm run backup`, prueba de restauración y copia al NAS. Este backup se queda en el
+   NAS al menos una semana, aunque la rotación lo quite del portátil.
+2. **Antes del merge:** `npm run diagnostico:lastre` (solo lectura, usuario de backup), con el código
+   antiguo aún desplegado: la lista de usuarios con dominadas o fondos de 40 kg o más. No se corrige
+   nada solo: David les pregunta. Va aquí y no justo antes de `migrar:1rm` para que las migraciones
+   vayan seguidas: con el código nuevo desplegado y los récords sin recalcular, una sesión nueva de
+   dominadas sumaría el peso corporal frente a un récord calculado solo con el lastre, y saldría un
+   récord falso.
+3. Merge de `app-movil` a `main` y esperar al despliegue de Render: la API crea al arrancar el
    índice único de `PesoCorporal`, que `migrar:peso` necesita.
-3. Cada script primero en simulación y luego con `--aplicar`: `migrar:musculos` →
-   `migrar:presets-nuevos` → `migrar:peso` → `diagnostico:lastre` → `migrar:1rm` → `migrar:pr`.
-4. **Antes de `migrar:1rm`:** la lista de `diagnostico:lastre` (usuarios con dominadas o fondos de
-   40 kg o más). No se corrige nada solo: David les pregunta.
+4. Seguido, sin pausas, cada script primero en simulación y luego con `--aplicar`:
+   `migrar:musculos` → `migrar:presets-nuevos` → `migrar:peso` → `migrar:1rm` → `migrar:pr`.
+   Si pasan más de 60 minutos desde el backup, los scripts se niegan y hay que hacer otro; el que
+   se guarda una semana sigue siendo el del paso 1.
 5. Al final, repetir cada script con `--aplicar` y comprobar que no cambia nada.
 
 ## Fuera de este bloque

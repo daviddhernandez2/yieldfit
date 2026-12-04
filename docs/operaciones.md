@@ -71,6 +71,11 @@ allí las copias que ya no estén en `~/yieldfit-backups`**: así el NAS tiene s
 copia del NAS con su `.sha256` (`shasum -a 256 -c yieldfit.archive.gz.sha256` dentro de la
 carpeta).
 
+**Excepción: el backup previo a una migración** (como la del bloque 13) se queda en el NAS **al
+menos una semana**, aunque la rotación ya lo haya quitado del portátil. Así, si en esos días aparece
+un dato mal migrado, todavía hay una copia de cómo estaba antes. Pasada la semana, se borra como
+los demás.
+
 ## Probar la restauración
 
 ```bash
@@ -105,7 +110,7 @@ Para corregir o migrar datos de producción con un script:
 | `npm run migrar:musculos` | Pone a los ejercicios de preset sin mapa sus músculos (por acciones articulares, 0067), `cargaPorLado` y `sumaPesoCorporal`. Bloque 13 | la propia salida: "Comprobación: pendientes 0" |
 | `npm run migrar:peso` | Convierte el `User.peso` de cada usuario en su primer registro de `PesoCorporal`, fechado en su `createdAt`. Bloque 13. Necesita el índice único de `PesoCorporal`, que crea la API al arrancar: después del despliegue | la propia salida: "Comprobación: pendientes 0" |
 | `npm run migrar:presets-nuevos` | Añade a los usuarios que ya existen los presets creados después de su registro (lista `PRESETS_NUEVOS`; hoy, la extensión lumbar). Nunca devuelve un preset borrado | la propia salida: "Comprobación: pendientes 0" |
-| `npm run diagnostico:lastre` | Solo lectura (usuario de backup): usuarios con series de 40 kg o más en dominadas o fondos, antes de `migrar:1rm`. **Imprime emails**: la salida no se copia en el repo | — |
+| `npm run diagnostico:lastre` | Solo lectura (usuario de backup): usuarios con series de 40 kg o más en dominadas o fondos. Bloque 13: después del backup y **antes del merge**, con el código antiguo aún desplegado, para que luego las migraciones vayan seguidas ([bloque 13](bloques/13-datos-y-volumen.md)). **Imprime emails**: la salida no se copia en el repo | — |
 | `npm run migrar:pr` | Marca los récords personales (`esPR`, `prAnterior`) en las sesiones y rellena `record1RM` en los ejercicios (bloque 4b). Solo escribe lo que cambia: se puede repetir, y sirve para reconstruir los récords si no cuadran | la propia salida: "Comprobación: sesiones pendientes 0" |
 | `npm run migrar:preset` | Pone `presetId` a los ejercicios clonados de los presets antes del bloque 10, por nombre y grupo exactos, para que muestren su pictograma. Los renombrados se quedan con la figura de su grupo. Solo escribe en ejercicios sin `presetId`: se puede repetir | la propia salida: "Comprobación: pendientes 0" |
 | `npm run admin -- correo` | Da el rol de admin a ese usuario (`--quitar` lo devuelve a `usuario`). Bloque 11b | la propia salida: rol nuevo y "Admins en esta base: 1" |
@@ -166,7 +171,7 @@ Antes de producción, el script se prueba en desarrollo con `-- --desarrollo` (u
 
 En **este portátil** y, copiados a mano, en una **carpeta privada del NAS** de David
 ([0061](../DECISIONS.md), que sustituye a la 0019 en esto), con las mismas 3 últimas copias en los
-dos sitios. Si el portátil se pierde o se estropea, los backups siguen en el NAS. La copia es
+dos sitios (salvo el backup previo a una migración, que el NAS guarda una semana como mínimo). Si el portátil se pierde o se estropea, los backups siguen en el NAS. La copia es
 manual porque el proyecto es pequeño; si crece el número de usuarios, se revisa (copia
 automática).
 

@@ -1,7 +1,12 @@
-// Diagnóstico de SOLO LECTURA antes de `npm run migrar:1rm` (bloque 13, D3): qué usuarios tienen
+// Diagnóstico de SOLO LECTURA antes de migrar (bloque 13, D3): qué usuarios tienen
 // series de dominadas o fondos en paralelas con 40 kg o más. Desde el 13, en esos ejercicios el peso
 // apuntado es el LASTRE y el 1RM suma el peso corporal: si alguien apuntaba su peso entero, su 1RM
-// saldría del doble. No se corrige nada solo: David les pregunta antes de migrar.
+// saldría del doble. No se corrige nada solo: David les pregunta.
+//
+// Cuándo: después del backup y ANTES del merge a main, con el código antiguo aún desplegado. Así
+// las migraciones van seguidas, sin pausa: con el código nuevo desplegado y los récords sin
+// recalcular, una dominada nueva sumaría el peso corporal frente a un récord de solo lastre y
+// saldría un récord falso.
 //
 // Uso (desde /server):
 //   npm run diagnostico:lastre                    → producción (usuario de backup, solo lectura)

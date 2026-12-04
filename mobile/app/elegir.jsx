@@ -11,7 +11,7 @@ import { api } from '@/api/sesion.js';
 import { useOpciones } from '@/datos/opciones.js';
 import { crearId, guardado } from '@/sesion/index.js';
 import { dejarAcciones } from '@/sesion/buzon.js';
-import { tokens, fuente } from '@/tema/index.js';
+import { tokens, MAQUETA, fuente } from '@/tema/index.js';
 import { FondoLuz } from '@/componentes/Cristal.jsx';
 
 // Elegir ejercicios para la sesión activa (bloque 12), como ReplaceExercise en la web, en dos
@@ -147,10 +147,10 @@ export default function Elegir() {
 const estilos = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: tokens.color.bg },
   flex: { flex: 1, minWidth: 0 },
-  cabecera: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.sm, paddingHorizontal: tokens.espacio.md, paddingVertical: tokens.espacio.sm },
+  cabecera: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.sm, paddingHorizontal: MAQUETA.margen, paddingVertical: tokens.espacio.sm },
   titulo: { ...fuente(tokens.peso.bold), fontSize: tokens.letra.xl, color: tokens.color.text },
   subtitulo: { ...fuente(), fontSize: tokens.letra.xs, color: tokens.color.textMuted },
   error: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.error, padding: tokens.espacio.md },
   cargando: { marginTop: tokens.espacio.xl },
-  pie: { padding: tokens.espacio.md, borderTopWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.bgGlass },
+  pie: { paddingVertical: tokens.espacio.md, paddingHorizontal: MAQUETA.margen, borderTopWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.bgGlass },
 });

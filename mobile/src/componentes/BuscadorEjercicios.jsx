@@ -8,7 +8,7 @@ import CrearEjercicio from '@/componentes/CrearEjercicio.jsx';
 import Icono from '@/componentes/Icono.jsx';
 import Miniatura from '@/componentes/Miniatura.jsx';
 import { lineaGrupoTipo } from '@/sesion/textos.js';
-import { tokens, fuente } from '@/tema/index.js';
+import { tokens, MAQUETA, fuente } from '@/tema/index.js';
 
 // Buscador de ejercicios (bloque 12c): el ExercisePicker de la web. Un campo de búsqueda, los
 // grupos musculares en chips y la lista con su Miniatura; el filtro es el de la web
@@ -119,10 +119,11 @@ export default function BuscadorEjercicios({ ejercicios, opciones, excluidos, el
 const estilos = StyleSheet.create({
   caja: { flex: 1 },
   flex: { flex: 1, minWidth: 0 },
-  filtros: { gap: tokens.espacio.sm, paddingBottom: tokens.espacio.sm },
+  // 16 entre el campo, los chips y la lista, como .picker de la web.
+  filtros: { gap: tokens.espacio.md, paddingBottom: tokens.espacio.md },
   buscar: {
     ...fuente(),
-    marginHorizontal: tokens.espacio.md,
+    marginHorizontal: MAQUETA.margen,
     minHeight: 48,
     paddingHorizontal: tokens.espacio.md,
     borderRadius: tokens.radio.md,
@@ -132,13 +133,14 @@ const estilos = StyleSheet.create({
     color: tokens.color.text,
     fontSize: tokens.letra.base,
   },
-  chips: { gap: tokens.espacio.sm, paddingHorizontal: tokens.espacio.md },
+  chips: { gap: tokens.espacio.sm, paddingHorizontal: MAQUETA.margen },
   chip: { minHeight: 36, justifyContent: 'center', paddingHorizontal: tokens.espacio.md, borderRadius: tokens.radio.pill, borderWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.bgElevated },
   chipActivo: { borderColor: tokens.color.accent, backgroundColor: tokens.color.accentSoft },
   chipTexto: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
   chipTextoActivo: { color: tokens.color.accent },
-  lista: { paddingHorizontal: tokens.espacio.md, paddingBottom: tokens.espacio.lg, gap: tokens.espacio.xs },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.md, minHeight: 56, padding: tokens.espacio.sm, borderRadius: tokens.radio.md, borderWidth: 1, borderColor: 'transparent' },
+  lista: { paddingHorizontal: MAQUETA.margen, paddingBottom: tokens.espacio.lg, gap: tokens.espacio.xs },
+  // 16 arriba y abajo, como .catalogoItem de la web.
+  fila: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.md, paddingVertical: tokens.espacio.md, paddingHorizontal: tokens.espacio.sm, borderRadius: tokens.radio.md, borderWidth: 1, borderColor: 'transparent' },
   filaElegida: { borderColor: tokens.color.accentMedium, backgroundColor: tokens.color.accentSoft },
   pulsada: { backgroundColor: tokens.color.surface2 },
   bloqueada: { opacity: 0.5 },
@@ -146,6 +148,6 @@ const estilos = StyleSheet.create({
   linea: { ...fuente(), fontSize: tokens.letra.xs, color: tokens.color.textMuted },
   proximamente: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.xs, color: tokens.color.textMuted },
   vacio: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.textMuted, padding: tokens.espacio.md },
-  crear: { minHeight: 48, justifyContent: 'center', marginHorizontal: tokens.espacio.md, marginBottom: tokens.espacio.xs, paddingHorizontal: tokens.espacio.sm, borderRadius: tokens.radio.md, borderWidth: 1, borderStyle: 'dashed', borderColor: tokens.color.borderStrong },
+  crear: { minHeight: 48, justifyContent: 'center', marginHorizontal: MAQUETA.margen, marginBottom: tokens.espacio.xs, paddingHorizontal: tokens.espacio.sm, borderRadius: tokens.radio.md, borderWidth: 1, borderStyle: 'dashed', borderColor: tokens.color.borderStrong },
   textoCrear: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.base, color: tokens.color.accent },
 });

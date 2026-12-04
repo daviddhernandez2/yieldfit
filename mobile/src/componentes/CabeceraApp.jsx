@@ -7,7 +7,7 @@ import BotonIcono from '@/componentes/BotonIcono.jsx';
 import Logotipo from '@/componentes/Logotipo.jsx';
 import { FondoLuz } from '@/componentes/Cristal.jsx';
 import ReportarFallo from '@/perfil/ReportarFallo.jsx';
-import { tokens } from '@/tema/index.js';
+import { tokens, MAQUETA } from '@/tema/index.js';
 
 // Cabecera de la app (bloque 12c, tarjeta CabeceraApp del design system, aprobada por David): una
 // barra de 56 px fija arriba con el logotipo pequeño (104 px) en el centro y una acción redonda a
@@ -72,7 +72,7 @@ const estilos = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: tokens.color.bg },
   cabecera: { position: 'absolute', top: 0, left: 0, right: 0, overflow: 'hidden' },
   cristal: { backgroundColor: tokens.color.bgGlass, borderBottomWidth: 1, borderBottomColor: tokens.color.border },
-  fila: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: tokens.espacio.md },
+  fila: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: MAQUETA.margen },
   // Los lados, del mismo ancho, para que el logotipo quede en el centro aunque falte un botón.
   lado: { minWidth: 48, flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.sm },
   derecha: { justifyContent: 'flex-end' },

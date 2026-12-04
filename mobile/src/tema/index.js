@@ -4,6 +4,22 @@ import { tokens } from './tokens.js';
 
 export { tokens };
 
+// Maquetación de las pantallas (bloque 12e): las medidas que la web usa en el móvil, para que la app
+// no se vea más apretada. Son elecciones de token, no tokens nuevos (por eso no van en tokens.json):
+//   - margen: el relleno de la página (.main de components/Layout: --space-lg);
+//   - secciones: entre la cabecera y los bloques de una página (.page de cada página: gap --space-lg);
+//   - tarjetas: entre las tarjetas de una lista (las listas de Historial, Rutinas y la sesión: --space-md);
+//   - formulario y seccion: los huecos de los formularios de rutina y de grupo.
+export const MAQUETA = {
+  margen: tokens.espacio.lg,
+  secciones: tokens.espacio.lg,
+  tarjetas: tokens.espacio.md,
+  // Formularios de rutina y de grupo (styles/paginaFormulario.module.css): entre secciones (.form)
+  // y dentro de una sección, entre el título y lo demás (.section).
+  formulario: tokens.espacio.xl,
+  seccion: tokens.espacio.md,
+};
+
 // Geist y Geist Mono, cargadas en app/_layout.jsx con expo-font. Son la misma familia que la web,
 // pero en TTF (de Google Fonts): la web usa woff2 de fontsource, que React Native no sabe leer.
 //

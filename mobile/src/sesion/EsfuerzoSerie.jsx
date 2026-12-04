@@ -63,7 +63,8 @@ export default function EsfuerzoSerie({ rpe, rpeAnterior, modo, rango, numeroSer
 const estilos = StyleSheet.create({
   // La pastilla, bajo el peso (sangría del número de serie); los valores, a todo el ancho de la
   // tarjeta: a 375 caben 5 por fila de 52 (5 × 52 + 4 × 8 = 292 de 311).
-  caja: { paddingBottom: tokens.espacio.xs, gap: tokens.espacio.sm },
+  // 8 por encima para que la pastilla no toque la fila (sobre todo si está hecha, con su fondo verde).
+  caja: { paddingTop: tokens.espacio.sm, paddingBottom: tokens.espacio.xs, gap: tokens.espacio.sm },
   pastilla: {
     alignSelf: 'flex-start',
     marginLeft: 28,

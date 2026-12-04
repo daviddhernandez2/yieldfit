@@ -25,7 +25,7 @@ import WidgetNuevosRecords from '@/inicio/widgets/WidgetNuevosRecords.jsx';
 import WidgetRacha from '@/inicio/widgets/WidgetRacha.jsx';
 import WidgetRecordEjercicio from '@/inicio/widgets/WidgetRecordEjercicio.jsx';
 import WidgetUltimaSesion from '@/inicio/widgets/WidgetUltimaSesion.jsx';
-import { tokens, fuente } from '@/tema/index.js';
+import { tokens, MAQUETA, fuente } from '@/tema/index.js';
 
 // Inicio (bloque 12c, paso 3): el Dashboard de la web en la app. Los widgets que el usuario tiene en
 // el servidor (GET /api/dashboard), en su orden y tamaño, en la retícula de 2 columnas del móvil:
@@ -481,7 +481,7 @@ export default function Inicio() {
 
 const estilos = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: tokens.color.bg },
-  contenido: { paddingHorizontal: tokens.espacio.md, gap: tokens.espacio.md },
+  contenido: { paddingHorizontal: MAQUETA.margen, gap: tokens.espacio.md },
   error: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.error },
   vacio: { ...fuente(), textAlign: 'center', fontSize: tokens.letra.base, color: tokens.color.textMuted },
   hueco: { alignItems: 'center', justifyContent: 'center', gap: tokens.espacio.xs, borderWidth: 1.5, borderStyle: 'dashed', borderColor: tokens.color.borderStrong, borderRadius: tokens.radio.lg },

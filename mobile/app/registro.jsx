@@ -11,7 +11,7 @@ import BotonIcono from '@/componentes/BotonIcono.jsx';
 import { api } from '@/api/sesion.js';
 import { ponerUsuario } from '@/datos/usuario.js';
 import { URL_PRIVACIDAD } from '@/datos/enlaces.js';
-import { tokens, fuente } from '@/tema/index.js';
+import { tokens, MAQUETA, fuente } from '@/tema/index.js';
 
 // Crear cuenta (bloque 12), como el registro de la web: los mismos campos, la misma validación y
 // lo mismo que se envía (compartido/registro.js). El servidor clona los ejercicios de ejemplo y
@@ -110,7 +110,7 @@ export default function Registro() {
 
 const estilos = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: tokens.color.bg },
-  cabecera: { paddingHorizontal: tokens.espacio.md, paddingTop: tokens.espacio.sm },
+  cabecera: { paddingHorizontal: MAQUETA.margen, paddingTop: tokens.espacio.sm },
   contenido: { padding: tokens.espacio.lg, paddingTop: tokens.espacio.sm, gap: tokens.espacio.md },
   titulo: { ...fuente(tokens.peso.bold), fontSize: tokens.letra['2xl'], letterSpacing: -0.4, color: tokens.color.text },
   subtitulo: { ...fuente(), fontSize: tokens.letra.base, color: tokens.color.textMuted, marginBottom: tokens.espacio.sm },

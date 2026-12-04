@@ -16,7 +16,7 @@ import { useHuecoBarra } from '@/componentes/BarraPestanas.jsx';
 import Calendario from '@/historial/Calendario.jsx';
 import { api } from '@/api/sesion.js';
 import { URL_WEB } from '@/datos/enlaces.js';
-import { tokens, fuente } from '@/tema/index.js';
+import { tokens, MAQUETA, fuente } from '@/tema/index.js';
 import { ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
 
 // Historial (bloque 12c, paso 2): la página History de la web en la app.
@@ -207,8 +207,8 @@ function TarjetaSesion({ sesion }) {
 
 const estilos = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: tokens.color.bg },
-  encabezado: { gap: tokens.espacio.md },
-  lista: { paddingHorizontal: tokens.espacio.md, gap: tokens.espacio.md },
+  encabezado: { gap: MAQUETA.secciones },
+  lista: { paddingHorizontal: MAQUETA.margen, gap: MAQUETA.tarjetas },
   tarjeta: {
     flexDirection: 'row',
     alignItems: 'center',

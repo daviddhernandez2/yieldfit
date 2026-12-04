@@ -14,4 +14,5 @@ export const COLECCIONES_DEL_USUARIO = [
   'passwordresets',
   'dashboards',
   'emparejamientoimports',
+  'pesocorporals',
 ];

@@ -1,6 +1,8 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcrypt';
 import User from '../models/User.js';
+import PesoCorporal from '../models/PesoCorporal.js';
+import { diaUTCDe } from '../../compartido/pesoCorporal.js';
 import RefreshToken from '../models/RefreshToken.js';
 import { signToken } from '../utils/jwt.js';
 import {
@@ -99,6 +101,11 @@ export const register = async (req, res, next) => {
           genero,
         });
         await user.save({ session });
+
+        // El peso del registro es el primer registro de peso corporal (bloque 13, D4), de hoy.
+        if (user.peso !== undefined) {
+          await PesoCorporal.create([{ userId: user._id, fecha: diaUTCDe(), kg: user.peso }], { session });
+        }
 
         await clonarPresetsAUsuario(user._id, session);
       });

@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import Exercise, { OPCIONES_GRUPO_MUSCULAR, OPCIONES_TIPO, tipoDisponible } from '../models/Exercise.js';
+import Exercise, { OPCIONES_GRUPO_MUSCULAR, OPCIONES_MUSCULO, OPCIONES_PERFIL_RESISTENCIA, OPCIONES_TIPO, tipoDisponible } from '../models/Exercise.js';
 import Workout from '../models/Workout.js';
 import Chart from '../models/Chart.js';
 import Dashboard from '../models/Dashboard.js';
@@ -21,6 +21,9 @@ export const opciones = (req, res) => {
       gruposMusculares: OPCIONES_GRUPO_MUSCULAR,
       tipos: OPCIONES_TIPO,
       esfuerzo: { opciones: OPCIONES_ESFUERZO, rpe: RPE },
+      // Bloque 13: la lista de músculos (D2) y los perfiles de resistencia (D11).
+      musculos: OPCIONES_MUSCULO,
+      perfilesResistencia: OPCIONES_PERFIL_RESISTENCIA,
     },
   });
 };
@@ -86,6 +89,19 @@ const responderTipoNoDisponible = (res, tipo) =>
     message: `Los ejercicios de tipo «${tipo}» estarán disponibles próximamente.`,
   });
 
+// Los detalles del ejercicio del bloque 13 que el usuario puede editar: músculos, convención de
+// carga, marca y perfil de resistencia. Solo se tocan los que vienen en la petición; vacío (null,
+// '' o una lista vacía) quita el campo, para que el ejercicio vuelva a "sin detallar" o "sin
+// clasificar" en vez de guardar un valor vacío. Los valores los valida el schema.
+const aplicarDetalles = (exercise, body) => {
+  const { musculos, cargaPorLado, sumaPesoCorporal, marca, perfilResistencia } = body;
+  if (musculos !== undefined) exercise.musculos = Array.isArray(musculos) && musculos.length === 0 ? undefined : musculos ?? undefined;
+  if (cargaPorLado !== undefined) exercise.cargaPorLado = cargaPorLado;
+  if (sumaPesoCorporal !== undefined) exercise.sumaPesoCorporal = sumaPesoCorporal;
+  if (marca !== undefined) exercise.marca = marca || undefined;
+  if (perfilResistencia !== undefined) exercise.perfilResistencia = perfilResistencia || undefined;
+};
+
 // POST /api/exercises
 // Crea un nuevo ejercicio. El tracking se deriva en el middleware pre('save').
 export const create = async (req, res, next) => {
@@ -99,6 +115,7 @@ export const create = async (req, res, next) => {
       grupoMuscular,
       tipo,
     });
+    aplicarDetalles(exercise, req.body);
     await exercise.save();
 
     res.status(201).json({ exercise });
@@ -142,6 +159,7 @@ export const update = async (req, res, next) => {
     if (nombre !== undefined) exercise.nombre = nombre;
     if (grupoMuscular !== undefined) exercise.grupoMuscular = grupoMuscular;
     if (tipo !== undefined) exercise.tipo = tipo;
+    aplicarDetalles(exercise, req.body);
 
     await exercise.save();
 

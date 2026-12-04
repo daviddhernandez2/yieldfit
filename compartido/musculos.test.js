@@ -15,13 +15,14 @@ assert.equal(errorMusculos([]), null);
 assert.equal(errorMusculos([p('pecho'), s('triceps'), s('deltoides-anterior')]), null); // press banca
 assert.equal(errorMusculos([p('cuadriceps'), p('gluteo'), s('aductores')]), null); // sentadilla
 assert.equal(errorMusculos([p('gluteo'), p('isquios'), s('erectores'), s('espalda-alta')]), null); // peso muerto
-// El máximo: 2 primarios y 3 secundarios.
+// El máximo: 5 músculos, con cualquier reparto (13a-bis: los primarios salen de las acciones).
 assert.equal(errorMusculos([p('a'), p('b'), s('c'), s('d'), s('e')]), null);
+assert.equal(errorMusculos([p('a'), p('b'), p('c')]), null);
+assert.equal(errorMusculos([p('a'), s('b'), s('c'), s('d'), s('e')]), null);
 
 // Límites.
 assert.equal(errorMusculos([s('triceps')]), 'Hace falta al menos un músculo primario');
-assert.equal(errorMusculos([p('a'), p('b'), p('c')]), 'Como mucho 2 músculos primarios');
-assert.equal(errorMusculos([p('a'), s('b'), s('c'), s('d'), s('e')]), 'Como mucho 3 músculos secundarios');
+assert.equal(errorMusculos([p('a'), p('b'), s('c'), s('d'), s('e'), s('f')]), 'Como mucho 5 músculos');
 
 // Forma.
 assert.equal(errorMusculos('pecho'), 'Los músculos tienen que ser una lista');

@@ -7,9 +7,10 @@
 //   npm run migrar:musculos -- --aplicar                 → producción, aplica los cambios
 //   npm run migrar:musculos -- --desarrollo [--aplicar]  → base de desarrollo (MONGO_URI del .env)
 //
-// Qué hace: a cada ejercicio con presetId y SIN músculos le pone los de su preset, y cargaPorLado y
-// sumaPesoCorporal. Los creados por el usuario (sin presetId) y los de cardio se quedan "sin
-// detallar" y cuentan en su grupo muscular hasta que se editen (D2). Se fía del presetId aunque el
+// Qué hace: a cada ejercicio con presetId y SIN músculos le pone los de su preset (derivados de sus
+// acciones articulares, compartido/acciones.js), y cargaPorLado y sumaPesoCorporal. Los creados por
+// el usuario (sin presetId), los de cardio y las planchas (isométricas) se quedan "sin detallar" y
+// cuentan en su grupo muscular hasta que se editen (D2). Se fía del presetId aunque el
 // usuario haya renombrado el ejercicio: el presetId solo existe si se clonó de ese preset.
 //
 // Solo escribe en ejercicios sin músculos, así que nunca pisa un mapa que haya puesto el usuario,

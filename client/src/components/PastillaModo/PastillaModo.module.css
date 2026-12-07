@@ -1,0 +1,41 @@
+/* Pastilla del modo junto al logo: pequeña, en Mono como los datos técnicos. La zona táctil
+   crece con ::after hasta 44 px sin cambiar su tamaño visible. Relleno lateral de --space-xs:
+   en la barra lateral (212 px útiles) caben justo el logo de 130, su sangría y la pastilla. */
+.pastilla {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 var(--space-xs);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+  text-decoration: none;
+  transition: var(--transition-control);
+}
+
+.pastilla::after {
+  content: '';
+  position: absolute;
+  inset: -11px -4px;
+}
+
+.pastilla:hover {
+  color: var(--color-text);
+}
+
+.pro {
+  border-color: var(--color-border-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.pro:hover {
+  color: var(--color-accent);
+  background: var(--color-accent-medium);
+}

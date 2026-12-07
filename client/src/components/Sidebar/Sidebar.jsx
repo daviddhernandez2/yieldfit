@@ -2,6 +2,7 @@ import { NavLink } from 'react-router-dom';
 import { NAV_ITEMS } from '@compartido/navegacion.js';
 import Icono from '@/components/Icono/Icono.jsx';
 import Logo from '@/components/Logo/Logo.jsx';
+import PastillaModo from '@/components/PastillaModo/PastillaModo.jsx';
 import ReportarFallo from '@/components/ReportarFallo/ReportarFallo.jsx';
 import styles from '@/components/Sidebar/Sidebar.module.css';
 
@@ -15,6 +16,8 @@ export default function Sidebar() {
           el propio botón no podría cambiarlo. */}
       <div className={styles.logo}>
         <Logo width={130} />
+        {/* Lite o Pro, junto al logo (bloque 13b). */}
+        <PastillaModo />
       </div>
 
       <nav className={styles.nav}>

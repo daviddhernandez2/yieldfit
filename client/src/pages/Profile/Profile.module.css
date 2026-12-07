@@ -271,3 +271,103 @@
   font-size: var(--font-size-sm);
   color: var(--color-error);
 }
+
+/* --- Peso corporal (bloque 13b) --- */
+
+.pesoCabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.pesoCabecera > div {
+  display: flex;
+  flex-direction: column;
+}
+
+/* El último peso en grande: 32 px y cifras tabulares. */
+.pesoCifra {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-2xl);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.pesoCifra small {
+  font-size: var(--font-size-base);
+  color: var(--color-text-muted);
+}
+
+.pesoForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.pesoCampos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-sm);
+}
+
+.pesoAcciones {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.pesoAcciones > :last-child {
+  margin-left: auto;
+}
+
+.pesoGrafica {
+  height: 120px;
+}
+
+.pesoLista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pesoLista li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+/* Cada registro, una fila de 48 px que se puede tocar: fecha, kilos y variación. */
+.pesoFila {
+  display: grid;
+  grid-template-columns: 1fr auto 4.5rem;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  min-height: 48px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.pesoFila:hover {
+  background: var(--color-hover);
+}
+
+.pesoKg {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.pesoVariacion {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  text-align: right;
+}

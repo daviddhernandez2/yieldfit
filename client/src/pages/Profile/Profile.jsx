@@ -9,6 +9,7 @@ import EliminarCuenta from '@/pages/Profile/EliminarCuenta.jsx';
 import CambiarContrasena from '@/pages/Profile/CambiarContrasena.jsx';
 import PreferenciaEsfuerzo from '@/pages/Profile/PreferenciaEsfuerzo.jsx';
 import PreferenciaModo from '@/pages/Profile/PreferenciaModo.jsx';
+import PesoCorporal from '@/pages/Profile/PesoCorporal.jsx';
 import styles from '@/pages/Profile/Profile.module.css';
 
 // Icono ⋯ (three-dots horizontal) para el botón de editar del card.
@@ -82,12 +83,6 @@ export default function Profile() {
             </dd>
           </div>
           <div className={styles.detailRow}>
-            <dt className={styles.detailKey}>Peso</dt>
-            <dd className={styles.detailValue}>
-              {user.peso ? `${user.peso} kg` : '—'}
-            </dd>
-          </div>
-          <div className={styles.detailRow}>
             <dt className={styles.detailKey}>Altura</dt>
             <dd className={styles.detailValue}>
               {user.altura ? `${user.altura} cm` : '—'}
@@ -101,6 +96,9 @@ export default function Profile() {
           <DeleteButton onClick={pedirCerrarSesion}>Cerrar sesión</DeleteButton>
         </div>
       </section>
+
+      {/* Peso corporal (bloque 13b, D4): sale de "Datos personales" a su propia tarjeta. */}
+      <PesoCorporal />
 
       {/* Preferencias del entreno (bloque 5c; 13b): esfuerzo, calentamientos y perfil de resistencia. */}
       <PreferenciaEsfuerzo />

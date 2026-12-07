@@ -141,6 +141,13 @@ export function AuthProvider({ children }) {
     dispatch({ type: 'AUTH_SUCCESS', payload: { user: response.data.user } });
   };
 
+  // Copias del servidor que cambian sin pedir el usuario otra vez (bloque 13b): p. ej. `peso`, que
+  // el servidor reescribe con el último registro al registrar o quitar uno. Quien la llama ya
+  // sabe el valor nuevo; así no hace falta otra petición.
+  const actualizarUsuario = (cambios) => {
+    if (state.user) dispatch({ type: 'AUTH_SUCCESS', payload: { user: { ...state.user, ...cambios } } });
+  };
+
   const value = {
     user: state.user,
     status: state.status,
@@ -150,6 +157,7 @@ export function AuthProvider({ children }) {
     eliminarCuenta,
     cambiarContrasena,
     cambiarPreferencias,
+    actualizarUsuario,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

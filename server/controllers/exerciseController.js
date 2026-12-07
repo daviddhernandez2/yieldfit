@@ -98,8 +98,23 @@ export const getOne = async (req, res, next) => {
       });
     }
 
-    const numSesiones = await Session.countDocuments({ userId: req.user._id, 'ejercicios.exerciseId': exercise._id });
-    res.status(200).json({ exercise: { ...exercise.toJSON(), ficha: fichaDe(exercise), preset: presetDe(exercise), numSesiones } });
+    // Las cifras de la cabecera del formulario (13b): cuántas sesiones lo tienen y la fecha de la
+    // última. Las dos usan el índice { userId, ejercicios.exerciseId, fecha } de Session, así que no
+    // crecen con el historial más que el propio recuento.
+    const filtro = { userId: req.user._id, 'ejercicios.exerciseId': exercise._id };
+    const [numSesiones, ultima] = await Promise.all([
+      Session.countDocuments(filtro),
+      Session.findOne(filtro).sort({ fecha: -1 }).select('fecha').lean(),
+    ]);
+    res.status(200).json({
+      exercise: {
+        ...exercise.toJSON(),
+        ficha: fichaDe(exercise),
+        preset: presetDe(exercise),
+        numSesiones,
+        ultimaSesion: ultima?.fecha ?? null,
+      },
+    });
   } catch (error) {
     if (error.name === 'CastError') {
       return res.status(404).json({

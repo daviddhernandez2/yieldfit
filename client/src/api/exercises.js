@@ -14,7 +14,14 @@ export const getOpcionesEjercicio = () => {
   return apiClient.get('/exercises/opciones');
 };
 
+// GET /api/exercises/marcas
+// Las marcas de máquina que el usuario ya ha escrito, para el autocompletado (bloque 13b, D6).
+export const getMarcas = () => {
+  return apiClient.get('/exercises/marcas');
+};
+
 // GET /api/exercises/:id
+// Al ejercicio le acompañan, solo aquí, `ficha`, `preset` y `numSesiones` (bloque 13b).
 export const getExercise = (id) => {
   return apiClient.get(`/exercises/${id}`);
 };

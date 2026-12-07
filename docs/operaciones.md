@@ -178,6 +178,9 @@ Antes de producción, el script se prueba en desarrollo con `-- --desarrollo` (u
 
 ### Sesión de producción del 13b (una sola, todo junto)
 
+Hecha el 2026-12-07; los números, en la [página del bloque 13](bloques/13-datos-y-volumen.md). Se
+deja como modelo de sesión con varias migraciones.
+
 La revisión biomecánica (0070) y los perfiles de resistencia (D11) van a producción en una única
 sesión, con David, con los mismos requisitos que arriba (usuario temporal, Llavero, backup de menos
 de 60 minutos para cada `--aplicar`).

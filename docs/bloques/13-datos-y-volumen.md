@@ -675,6 +675,15 @@ lectura → backup → merge y despliegue → `migrar:musculos` → `migrar:nomb
 ir antes de la interfaz del 13b: el controlador que guarda `null` o `[]` al quitar (0072) llega a
 `main` con esa interfaz o antes, así que las migraciones no pisan lo quitado a propósito.
 
+**Hecha el 2026-12-07** (merge `a8d8ab0`):
+- Diagnóstico previo: ningún ejercicio con perfil, 0 fuera del enum.
+- Backup `2026-12-07_1626`, restauración verificada y copia en el NAS, donde se guarda al menos hasta
+  el 14 de diciembre.
+- `migrar:musculos`: 77 mapas actualizados (los 7 presets × 11 cuentas); ninguno sin mapa.
+- `migrar:nombres-preset`: 11 renombrados a "Crunch inverso colgado".
+- `migrar:perfiles`: 552 ejercicios con perfil (244 alargado, 110 medio, 88 acortado, 110 constante).
+- Segunda pasada: 0 cambios en las tres. Usuario temporal borrado de Atlas y del Llavero.
+
 ## Fuera de este bloque
 
 - **Drop sets**: quitados de momento.

@@ -244,9 +244,10 @@ Sin fecha; necesita su propio análisis. Es el rol del [modelo de negocio](#mode
 **Es un cambio grande de arquitectura:** hoy cada dato pertenece a un solo `userId` y ninguna
 consulta contempla el acceso de un tercero.
 
-### Idea sin bloque — Lugar del entrenamiento
+### 19 — Lugar del entrenamiento
 
-Aplazado por David (2026-12-04). Así quedó el diseño, para cuando se retome:
+Aplazado por David el 2026-12-04 y con bloque desde el 2026-12-07
+([página](bloques/19-lugar-del-entrenamiento.md)). Así quedó el diseño:
 
 - **Modelo:**
   - Una colección `Lugar`: `{ userId, nombre, tipo }`.

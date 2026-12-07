@@ -15,7 +15,7 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 
 ## Siguiente
 
-[16 — Carpetas de rutinas y rutinas plantilla](bloques/16-carpetas-de-rutinas.md).
+[19 — Lugar del entrenamiento](bloques/19-lugar-del-entrenamiento.md).
 
 ## Pendiente en producción
 

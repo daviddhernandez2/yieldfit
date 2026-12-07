@@ -690,6 +690,7 @@ ir antes de la interfaz del 13b: el controlador que guarda `null` o `[]` al quit
 - **Leer los calentamientos al importar de Strong**: quitado de momento.
 - **Predicción**: RPE de sesión (sRPE), carga aguda:crónica, readiness, sueño y energía.
 - **Cardio (6b)**: tiene su propio bloque.
-- **Lugar del entrenamiento**: aplazado (2026-12-04). Está apuntado en [vision.md](../vision.md).
+- **Lugar del entrenamiento**: aplazado (2026-12-04); bloque propio justo después de este, el
+  [19](19-lugar-del-entrenamiento.md) (2026-12-07).
 - **Carpetas y plantillas (16), uso sin conexión (14), web pública (17)**: en
   [vision.md](../vision.md).

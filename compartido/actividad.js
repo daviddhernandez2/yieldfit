@@ -67,3 +67,42 @@ export const textosRacha = ({ semanas, masDe, estado }, tamano = 'M') => {
 // tamaño (anatomía de widget, bloque 9d). Como mucho, las que hay.
 export const semanasQueCaben = (ancho, disponibles) =>
   Math.max(0, Math.min(disponibles, Math.floor((ancho + 8) / 20)));
+
+// --- Frecuencia semanal, revisión del 2026-12-07 ("como la de Strava") ---
+
+// Un día "AAAA-MM-DD" (el inicio de semana que manda el servidor, en la zona del usuario) como
+// fecha local, sin que la zona del dispositivo lo mueva un día.
+const diaLocal = (texto) => {
+  const [a, m, d] = texto.split('-').map(Number);
+  return new Date(a, m - 1, d);
+};
+const MES_CORTO = (fecha) => fecha.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '');
+
+// Qué semana es, para la persona. `semana.inicio`: "AAAA-MM-DD" (lunes).
+//   - largo: "Semana del 23 al 29 nov" (o "del 30 nov al 6 dic" si cambia de mes).
+//   - corto: "23 nov – 29 nov" (el resumen de M, que es estrecho).
+// La actual es siempre "Esta semana".
+export const textoSemana = (semana, esActual, corto = false) => {
+  if (esActual) return 'Esta semana';
+  const ini = diaLocal(semana.inicio);
+  const fin = new Date(ini);
+  fin.setDate(fin.getDate() + 6);
+  if (corto) return `${ini.getDate()} ${MES_CORTO(ini)} – ${fin.getDate()} ${MES_CORTO(fin)}`;
+  const mismoMes = ini.getMonth() === fin.getMonth();
+  return `Semana del ${ini.getDate()}${mismoMes ? '' : ` ${MES_CORTO(ini)}`} al ${fin.getDate()} ${MES_CORTO(fin)}`;
+};
+
+// Los meses del eje: la primera semana (por su lunes) de cada mes, con el mes en corto. La primera
+// semana de la lista siempre lleva el suyo, para que se sepa dónde empieza.
+export const mesesDeSemanas = (semanas) => {
+  const marcas = [];
+  let anterior = null;
+  semanas.forEach((s, indice) => {
+    const ini = diaLocal(s.inicio);
+    const clave = `${ini.getFullYear()}-${ini.getMonth()}`;
+    if (clave === anterior) return;
+    anterior = clave;
+    marcas.push({ indice, mes: MES_CORTO(ini) });
+  });
+  return marcas;
+};

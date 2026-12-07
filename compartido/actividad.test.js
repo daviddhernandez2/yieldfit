@@ -1,6 +1,6 @@
 // Pruebas de compartido/actividad.js. Desde la raíz: node compartido/actividad.test.js
 import assert from 'node:assert/strict';
-import { alturasBarras, mediaPorSemana, semanasQueCaben, textoRacha, textosRacha } from './actividad.js';
+import { alturasBarras, mediaPorSemana, mesesDeSemanas, semanasQueCaben, textoRacha, textoSemana, textosRacha } from './actividad.js';
 
 const s = (...n) => n.map((sesiones) => ({ sesiones }));
 assert.equal(mediaPorSemana(s(3, 4, 3, 3, 2, 4, 3, 3, 4, 3, 2, 3)), 3.1);
@@ -26,4 +26,16 @@ assert.equal(semanasQueCaben(310, 32), 15);
 assert.equal(semanasQueCaben(636, 32), 32);
 assert.equal(semanasQueCaben(2000, 32), 32);
 assert.equal(semanasQueCaben(0, 32), 0);
+
+// Frecuencia semanal (revisión del 2026-12-07).
+assert.equal(textoSemana({ inicio: '2026-11-23' }, true), 'Esta semana');
+assert.equal(textoSemana({ inicio: '2026-11-23' }, false), 'Semana del 23 al 29 nov');
+assert.equal(textoSemana({ inicio: '2026-11-30' }, false), 'Semana del 30 nov al 6 dic', 'cambia de mes');
+assert.equal(textoSemana({ inicio: '2026-12-28' }, false), 'Semana del 28 dic al 3 ene', 'cambia de año');
+assert.equal(textoSemana({ inicio: '2026-11-23' }, false, true), '23 nov – 29 nov');
+assert.deepEqual(
+  mesesDeSemanas([{ inicio: '2026-09-21' }, { inicio: '2026-09-28' }, { inicio: '2026-10-05' }, { inicio: '2026-10-12' }, { inicio: '2026-11-02' }]),
+  [{ indice: 0, mes: 'sept' }, { indice: 2, mes: 'oct' }, { indice: 4, mes: 'nov' }],
+);
+assert.deepEqual(mesesDeSemanas([]), []);
 console.log('actividad: todo correcto');

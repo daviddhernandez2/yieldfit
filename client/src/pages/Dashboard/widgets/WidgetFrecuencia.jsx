@@ -7,9 +7,12 @@ import styles from '@/pages/Dashboard/widgets/Widget.module.css';
 
 // Semanas que se muestran (el servidor manda más, para la Racha).
 const SEMANAS = 12;
-// Alto de la línea por tamaño (design system, tarjeta Widget, revisión del 2026-12-07): en M, 100
-// junto al resumen; en G, 208 a todo el ancho.
-const ALTO_LINEA = { M: 100, G: 208 };
+// Alto de la línea por tamaño. Sale de lo que cabe en el contenido del widget, con los meses
+// debajo (4 + 12 px):
+//   - M (una fila de 168 px): contenido de 84 px en escritorio (92 en el móvil) → 84 − 16 = 68.
+//   - G (dos filas y el hueco): contenido de 276 → 276 − resumen (32 + 8 + 18) − 12 − 16 = 190.
+// La revisión del 2026-12-07 los ponía a 100 y 208 y se salían por abajo del relleno.
+const ALTO_LINEA = { M: 68, G: 190 };
 // Relleno a los lados para que el primer y el último punto no se corten.
 const MARGEN = 5;
 

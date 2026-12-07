@@ -18,6 +18,9 @@
 // EXACTAMENTE el de la versión anterior (MAPAS_ANTERIORES). Uno que el usuario haya cambiado ya no
 // coincide y no se toca. Solo cambia `musculos`, no la convención de carga.
 //
+// "Sin mapa" es el campo ausente ("nunca se rellenó"). `musculos: []` es "sin detallar a propósito"
+// (el usuario los quitó, DECISIONS 0072): no lo filtra ninguna de las dos partes y no se toca.
+//
 // Las dos partes solo escriben en lo que filtran (sin mapa, o con el mapa anterior), así que nunca
 // pisan un mapa que haya puesto el usuario, se pueden repetir sin efecto y no usan una transacción:
 // si se corta a mitad, basta con volver a lanzarlo. Al terminar, repite el recuento sin escribir y
@@ -97,11 +100,13 @@ const main = async () => {
   const ejercicios = db.collection('exercises');
   const conPreset = await ejercicios.countDocuments({ presetId: { $exists: true } });
   const yaDetallados = await ejercicios.countDocuments({ 'musculos.0': { $exists: true } });
+  const aProposito = await ejercicios.countDocuments({ presetId: { $exists: true }, musculos: { $size: 0 } });
   const { porPreset, total } = await pendientes(db);
   const cambiados = await anteriores(db);
   console.log(`Ejercicios con presetId: ${conPreset} · ya con músculos: ${yaDetallados}`);
   console.log(`  se les ponen los músculos del preset: ${total} (en ${porPreset.size} presets distintos)`);
   console.log(`  con el mapa anterior de su preset, se actualizan: ${cambiados.total}`);
+  console.log(`  de preset, sin detallar a propósito ([]): ${aProposito} (no se tocan)`);
   for (const [presetId, n] of cambiados.porPreset) console.log(`    ${presetId}: ${n}`);
 
   if (!aplicar) {

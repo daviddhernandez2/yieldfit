@@ -20,6 +20,8 @@ const SERVICIO_LLAVERO = 'yieldfit-backup';
 const desarrollo = process.argv.includes('--desarrollo');
 
 const VALORES = OPCIONES_PERFIL_RESISTENCIA.map((o) => o.value);
+// null es "sin clasificar a propósito" (DECISIONS 0072): válido, se cuenta aparte.
+const VALIDOS = [...VALORES, null];
 
 const main = async () => {
   const db = await conectar({ desarrollo, servicioLlavero: SERVICIO_LLAVERO });
@@ -32,11 +34,14 @@ const main = async () => {
       { $sort: { _id: 1 } },
     ])
     .toArray();
-  const fuera = porValor.filter((v) => !VALORES.includes(v._id));
+  const fuera = porValor.filter((v) => !VALIDOS.includes(v._id));
 
   console.log(`Base: ${db.databaseName} (solo lectura)`);
-  console.log(`Ejercicios: ${await ejercicios.countDocuments()} · con perfil: ${porValor.reduce((s, v) => s + v.n, 0)}`);
-  for (const v of porValor) console.log(`  ${JSON.stringify(v._id)}: ${v.n}${VALORES.includes(v._id) ? '' : '  ← fuera del enum actual'}`);
+  console.log(`Ejercicios: ${await ejercicios.countDocuments()} · con el campo: ${porValor.reduce((s, v) => s + v.n, 0)}`);
+  for (const v of porValor) {
+    const nota = v._id === null ? '  (sin clasificar a propósito)' : VALIDOS.includes(v._id) ? '' : '  ← fuera del enum actual';
+    console.log(`  ${JSON.stringify(v._id)}: ${v.n}${nota}`);
+  }
   console.log(`Con un valor fuera del enum actual: ${fuera.reduce((s, v) => s + v.n, 0)}`);
 };
 

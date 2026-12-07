@@ -10,13 +10,6 @@ export const mediaPorSemana = (semanas) => {
   return Math.round((total / semanas.length) * 10) / 10;
 };
 
-// Alto de cada barra en % del máximo (la semana con más sesiones llega arriba). Sin sesiones,
-// 0: la barra se pinta como una línea en la base.
-export const alturasBarras = (semanas) => {
-  const max = Math.max(0, ...semanas.map((s) => s.sesiones));
-  return semanas.map((s) => (max === 0 ? 0 : Math.round((s.sesiones / max) * 100)));
-};
-
 // Texto de la racha: "5 semanas", "1 semana", "más de 104 semanas".
 export const textoRacha = ({ semanas, masDe }) =>
   `${masDe ? 'más de ' : ''}${semanas} ${semanas === 1 ? 'semana' : 'semanas'}`;

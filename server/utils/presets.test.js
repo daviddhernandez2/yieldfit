@@ -45,6 +45,12 @@ ok('peso muerto: sin isquios (biarticular) ni erectores (isométricos)', mapa('p
 ok('rumano: isquios primarios por Bourne et al. 2017', mapa('rumano'), ['P gluteo', 'P isquios', 'S aductores']);
 ok('sentadilla y frontal, el mismo mapa', [mapa('sentadilla'), mapa('sentadilla-frontal')], [['P cuadriceps', 'P gluteo', 'S aductores'], ['P cuadriceps', 'P gluteo', 'S aductores']]);
 ok('fondos en paralelas: el pecho, asistente de la flexión del hombro', mapa('fondos-paralelas'), ['P triceps', 'P deltoides-anterior', 'S pecho']);
+// Revisión del 2026-12-07 (DECISIONS 0070).
+ok('dominadas y jalón: aducción, sin espalda alta (la escápula acompaña)', [mapa('dominadas'), mapa('jalon')], [['P dorsal', 'S biceps'], ['P dorsal', 'S biceps']]);
+ok('remo con codos pegados: el deltoides posterior asiste a la extensión', mapa('remo-mancuerna'), ['P dorsal', 'P espalda-alta', 'S deltoides-posterior', 'S biceps']);
+ok('pullover y rueda: extensión del hombro', [mapa('pullover-polea'), mapa('rueda')], [['P dorsal', 'S deltoides-posterior'], ['P dorsal', 'S deltoides-posterior']]);
+ok('crunch inverso colgado: abdomen; la flexión de cadera (iliopsoas) no suma', mapa('elevacion-piernas'), ['P abdomen']);
+ok('el preset elevacion-piernas se llama "Crunch inverso colgado"', exercisePresets.find((p) => p.presetId === 'elevacion-piernas').nombre, 'Crunch inverso colgado');
 ok('solo dominadas y fondos en paralelas suman el peso corporal',
   Object.keys(DETALLES_POR_PRESET).filter((id) => DETALLES_POR_PRESET[id].pesoCorporal), ['fondos-paralelas', 'dominadas']);
 ok('camposDePreset de un preset con carga por lado',

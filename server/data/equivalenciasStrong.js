@@ -67,7 +67,7 @@ export const EQUIVALENCIAS_STRONG = [
   ['Side Plank', 'Plancha lateral', 'Core'],
   ['Crunch', 'Crunch abdominal', 'Core'],
   ['Cable Crunch', 'Crunch en polea', 'Core'],
-  ['Hanging Leg Raise', 'Elevación de piernas colgado', 'Core'],
+  ['Hanging Leg Raise', 'Crunch inverso colgado', 'Core'],
   ['Ab Wheel', 'Rueda abdominal', 'Core'],
   ['Russian Twist', 'Russian twist con peso', 'Core'],
   // Cardio

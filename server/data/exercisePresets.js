@@ -76,7 +76,7 @@ export const exercisePresets = [
   { presetId: 'plancha-lateral', nombre: 'Plancha lateral', grupoMuscular: 'Core', tipo: 'Peso corporal' },
   { presetId: 'crunch', nombre: 'Crunch abdominal', grupoMuscular: 'Core', tipo: 'Peso corporal' },
   { presetId: 'crunch-polea', nombre: 'Crunch en polea', grupoMuscular: 'Core', tipo: 'Poleas' },
-  { presetId: 'elevacion-piernas', nombre: 'Elevación de piernas colgado', grupoMuscular: 'Core', tipo: 'Peso corporal' },
+  { presetId: 'elevacion-piernas', nombre: 'Crunch inverso colgado', grupoMuscular: 'Core', tipo: 'Peso corporal' },
   { presetId: 'rueda', nombre: 'Rueda abdominal', grupoMuscular: 'Core', tipo: 'Peso corporal' },
   { presetId: 'russian-twist', nombre: 'Russian twist con peso', grupoMuscular: 'Core', tipo: 'Pesas libres' },
 
@@ -101,21 +101,24 @@ export const exercisePresets = [
 // Los de cardio no llevan acciones: no cuentan en el volumen. Plancha y plancha lateral tampoco: son
 // isométricas, así que se quedan sin mapa y cuentan en su grupo (Core). El perfil de resistencia
 // (D11) no está aquí: se rellena en el 13b con una lista que revisa David.
-const FHH = 'flexion-horizontal-hombro';
+const ADHH = 'aduccion-horizontal-hombro';
 const FH = 'flexion-hombro';
 const AB = 'abduccion-hombro';
 const AH = 'abduccion-horizontal-hombro';
 const EH = 'extension-hombro';
+const ADH = 'aduccion-hombro';
+const REH = 'rotacion-externa-hombro';
 const RE = 'retraccion-escapular';
 const EC = 'extension-codo';
 const FC = 'flexion-codo';
 const ER = 'extension-rodilla';
 const FR = 'flexion-rodilla';
 const ECA = 'extension-cadera';
+const FCA = 'flexion-cadera';
 const FP = 'flexion-plantar';
-const FT = 'flexion-tronco';
-const ET = 'extension-tronco';
-const RT = 'rotacion-tronco';
+const FCO = 'flexion-columna';
+const ECO = 'extension-columna';
+const RCO = 'rotacion-columna';
 
 // Bourne et al. (2017, Br J Sports Med 51:469-477): 10 semanas de extensión de cadera con la rodilla
 // estirada (45°) hicieron crecer los isquios, más el bíceps femoral largo que el ejercicio nórdico.
@@ -124,21 +127,24 @@ const ISQUIOS_CON_RODILLA_ESTIRADA = { musculo: 'isquios', factor: 1, ref: 'Bour
 
 export const DETALLES_POR_PRESET = {
   // Pecho
-  'banca-barra': { principales: [FHH], secundarias: [EC] },
-  'banca-mancuernas': { principales: [FHH], secundarias: [EC], porLado: true },
-  'inclinado-barra': { principales: [FHH], secundarias: [FH, EC] },
-  'inclinado-mancuernas': { principales: [FHH], secundarias: [FH, EC], porLado: true },
-  aperturas: { principales: [FHH], porLado: true },
-  'cruces-polea': { principales: [FHH], porLado: true },
-  'press-maquina-pecho': { principales: [FHH], secundarias: [EC] },
+  'banca-barra': { principales: [ADHH], secundarias: [EC] },
+  'banca-mancuernas': { principales: [ADHH], secundarias: [EC], porLado: true },
+  'inclinado-barra': { principales: [ADHH], secundarias: [FH, EC] },
+  'inclinado-mancuernas': { principales: [ADHH], secundarias: [FH, EC], porLado: true },
+  aperturas: { principales: [ADHH], porLado: true },
+  'cruces-polea': { principales: [ADHH], porLado: true },
+  'press-maquina-pecho': { principales: [ADHH], secundarias: [EC] },
   // El hombro pasa de extensión a neutro: es flexión del hombro, cuyo motor en la tabla es el
   // deltoides anterior, y el pecho queda de asistente (la limitación de un motor por acción).
   'fondos-paralelas': { principales: [EC, FH], pesoCorporal: true },
-  flexiones: { principales: [FHH], secundarias: [EC] },
+  flexiones: { principales: [ADHH], secundarias: [EC] },
   // Espalda
-  dominadas: { principales: [EH], secundarias: [FC, RE], pesoCorporal: true },
-  jalon: { principales: [EH], secundarias: [FC, RE] },
-  // Con barra, los codos van abiertos (abducción horizontal); con mancuerna, máquina o polea, pegados.
+  // Agarre ancho: el hombro baja en el plano frontal (aducción). La retracción de la escápula que
+  // acompaña no cuenta (DECISIONS 0070), así que la espalda alta no sale.
+  dominadas: { principales: [ADH], secundarias: [FC], pesoCorporal: true },
+  jalon: { principales: [ADH], secundarias: [FC] },
+  // Remos: la retracción es la acción buscada, así que cuenta. Con barra, los codos van abiertos
+  // (abducción horizontal); con mancuerna, máquina o polea, pegados (extensión del hombro).
   'remo-barra': { principales: [EH, RE], secundarias: [FC, AH] },
   'remo-mancuerna': { principales: [EH, RE], secundarias: [FC], porLado: true },
   'remo-maquina': { principales: [EH, RE], secundarias: [FC] },
@@ -149,7 +155,7 @@ export const DETALLES_POR_PRESET = {
   'peso-muerto': { principales: [ECA], secundarias: [ER] },
   // Variante con la columna en movimiento (ver el preset). La cadera también se extiende, y con la
   // rodilla estirada los isquios son primarios, como en el rumano (Bourne et al. 2017).
-  'extension-lumbar': { principales: [ET, ECA], excepciones: [ISQUIOS_CON_RODILLA_ESTIRADA] },
+  'extension-lumbar': { principales: [ECO, ECA], excepciones: [ISQUIOS_CON_RODILLA_ESTIRADA] },
   // Hombros
   'militar-barra': { principales: [FH], secundarias: [EC, AB] },
   'militar-mancuernas': { principales: [FH], secundarias: [EC, AB], porLado: true },
@@ -158,7 +164,8 @@ export const DETALLES_POR_PRESET = {
   'laterales-polea': { principales: [AB], porLado: true },
   frontales: { principales: [FH], porLado: true },
   pajaros: { principales: [AH], secundarias: [RE], porLado: true },
-  'face-pull': { principales: [AH], secundarias: [RE, FC] },
+  // La rotación externa la hace el manguito (fuera de los 16): se declara, pero no suma músculos.
+  'face-pull': { principales: [AH], secundarias: [RE, FC, REH] },
   // Brazos
   'curl-barra': { principales: [FC] },
   'curl-mancuernas': { principales: [FC], porLado: true },
@@ -184,11 +191,14 @@ export const DETALLES_POR_PRESET = {
   talones: { principales: [FP] },
   // Core. Plancha y plancha lateral: isométricas, sin mapa. En la rueda el abdomen sujeta
   // (isométrico) y lo que se mueve es el hombro.
-  crunch: { principales: [FT] },
-  'crunch-polea': { principales: [FT] },
-  'elevacion-piernas': { principales: [FT] },
+  crunch: { principales: [FCO] },
+  'crunch-polea': { principales: [FCO] },
+  // Variante con retroversión pélvica (de ahí el nombre, "Crunch inverso colgado"): la columna se
+  // flexiona y el abdomen es el motor. Sin retroversión solo se flexiona la cadera, cuyo motor, el
+  // iliopsoas, no está entre los 16; por eso la flexión de cadera es secundaria y no suma músculos.
+  'elevacion-piernas': { principales: [FCO], secundarias: [FCA] },
   rueda: { principales: [EH] },
-  'russian-twist': { principales: [RT] },
+  'russian-twist': { principales: [RCO] },
 };
 
 // Los campos del ejercicio que salen de los detalles de un preset (vacío si no tiene).

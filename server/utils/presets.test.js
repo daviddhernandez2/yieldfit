@@ -4,7 +4,7 @@
 // producción.
 
 import { DETALLES_POR_PRESET, camposDePreset, exercisePresets } from '../data/exercisePresets.js';
-import { errorMusculos } from '../../compartido/musculos.js';
+import { DEFINICION_MUSCULO, errorMusculos } from '../../compartido/musculos.js';
 import { errorAcciones } from '../../compartido/acciones.js';
 import { PICTOGRAMAS, PICTOGRAMA_POR_PRESET } from '../../compartido/pictogramas.js';
 import Exercise, { MUSCULOS } from '../models/Exercise.js';
@@ -45,6 +45,8 @@ ok('peso muerto: sin isquios (biarticular) ni erectores (isométricos)', mapa('p
 ok('rumano: isquios primarios por Bourne et al. 2017', mapa('rumano'), ['P gluteo', 'P isquios', 'S aductores']);
 ok('sentadilla y frontal, el mismo mapa', [mapa('sentadilla'), mapa('sentadilla-frontal')], [['P cuadriceps', 'P gluteo', 'S aductores'], ['P cuadriceps', 'P gluteo', 'S aductores']]);
 ok('fondos en paralelas: el pecho, asistente de la flexión del hombro', mapa('fondos-paralelas'), ['P triceps', 'P deltoides-anterior', 'S pecho']);
+ok('cada músculo del servidor tiene su definición en compartido/musculos.js, y al revés',
+  Object.keys(DEFINICION_MUSCULO).sort(), [...MUSCULOS].sort());
 // Revisión del 2026-12-07 (DECISIONS 0070).
 ok('dominadas y jalón: aducción, sin espalda alta (la escápula acompaña)', [mapa('dominadas'), mapa('jalon')], [['P dorsal', 'S biceps'], ['P dorsal', 'S biceps']]);
 ok('remo con codos pegados: el deltoides posterior asiste a la extensión', mapa('remo-mancuerna'), ['P dorsal', 'P espalda-alta', 'S deltoides-posterior', 'S biceps']);

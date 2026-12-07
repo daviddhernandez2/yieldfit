@@ -52,7 +52,8 @@ export const OPCIONES_MUSCULO = [
   { value: 'isquios', label: 'Isquiotibiales', zona: 'Pierna' },
   { value: 'gluteo', label: 'Glúteo', zona: 'Pierna' },
   { value: 'aductores', label: 'Aductores', zona: 'Pierna' },
-  { value: 'gemelos', label: 'Gemelos', zona: 'Pierna' },
+  // Etiqueta "Pantorrilla" desde el 2026-12-07: incluye el sóleo. El valor no cambia (hay datos).
+  { value: 'gemelos', label: 'Pantorrilla (gemelos y sóleo)', zona: 'Pierna' },
   { value: 'abdomen', label: 'Abdomen', zona: 'Abdomen' },
 ];
 export const MUSCULOS = OPCIONES_MUSCULO.map((o) => o.value);

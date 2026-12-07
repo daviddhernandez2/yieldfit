@@ -2524,3 +2524,22 @@ perfiles de resistencia. Había cuatro problemas:
   lectura).
 - La regla de los biarticulares quita la pantorrilla y los isquios enteros, aunque el sóleo y la
   cabeza corta del bíceps femoral sean monoarticulares. Hoy no cambia ningún mapa.
+
+## 0071 — El perfil de resistencia de los presets se aplica al clonar, no en camposDePreset
+
+Fecha: 2026-12-07 · Estado: vigente · Bloque: 13b · Desarrolla: 0070
+
+**Contexto:** la lista de perfiles de los presets (D11, `PERFIL_POR_PRESET`) tenía que llegar a las
+cuentas nuevas y a las existentes. `camposDePreset` ya reunía lo que sale de un preset (músculos y
+carga), pero también es lo que escribe `migrar:musculos` en producción.
+
+**Decisión:** el perfil se añade en `documentoDePreset` (el clonado) y en su propia migración,
+`migrar:perfiles`, y no dentro de `camposDePreset`. Así `migrar:musculos` nunca toca el perfil, y
+cada migración escribe un solo campo con su propio filtro de "pendiente".
+
+**Alternativas descartadas:** *meterlo en `camposDePreset`*: cualquier relanzamiento de
+`migrar:musculos` (p. ej., tras cambiar un mapa) escribiría también el perfil, aunque el usuario
+hubiera elegido otro.
+
+**Consecuencias:** quien añada un campo derivado del preset decide en cuál de los dos sitios va: en
+`camposDePreset` si debe migrarse junto con los músculos, o aparte con su propia migración.

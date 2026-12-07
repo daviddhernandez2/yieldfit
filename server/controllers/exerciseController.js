@@ -6,6 +6,9 @@ import Dashboard from '../models/Dashboard.js';
 import EmparejamientoImport from '../models/EmparejamientoImport.js';
 import { OPCIONES_ESFUERZO, RPE } from '../../compartido/esfuerzo.js';
 import { OPCIONES_TIPO_SERIE } from '../../compartido/series.js';
+// Músculos, carga, marca y perfil (bloque 13). Al quitar el perfil o vaciar los músculos guarda null
+// o [], nunca borra el campo: así ninguna migración pisa esa decisión (DECISIONS 0072).
+import { aplicarDetalles } from '../utils/detallesEjercicio.js';
 
 // GET /api/exercises
 // Lista los ejercicios del usuario autenticado.
@@ -90,19 +93,6 @@ const responderTipoNoDisponible = (res, tipo) =>
     error: 'Validation Error',
     message: `Los ejercicios de tipo «${tipo}» estarán disponibles próximamente.`,
   });
-
-// Los detalles del ejercicio del bloque 13 que el usuario puede editar: músculos, convención de
-// carga, marca y perfil de resistencia. Solo se tocan los que vienen en la petición; vacío (null,
-// '' o una lista vacía) quita el campo, para que el ejercicio vuelva a "sin detallar" o "sin
-// clasificar" en vez de guardar un valor vacío. Los valores los valida el schema.
-const aplicarDetalles = (exercise, body) => {
-  const { musculos, cargaPorLado, sumaPesoCorporal, marca, perfilResistencia } = body;
-  if (musculos !== undefined) exercise.musculos = Array.isArray(musculos) && musculos.length === 0 ? undefined : musculos ?? undefined;
-  if (cargaPorLado !== undefined) exercise.cargaPorLado = cargaPorLado;
-  if (sumaPesoCorporal !== undefined) exercise.sumaPesoCorporal = sumaPesoCorporal;
-  if (marca !== undefined) exercise.marca = marca || undefined;
-  if (perfilResistencia !== undefined) exercise.perfilResistencia = perfilResistencia || undefined;
-};
 
 // POST /api/exercises
 // Crea un nuevo ejercicio. El tracking se deriva en el middleware pre('save').

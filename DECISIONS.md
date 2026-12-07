@@ -2537,9 +2537,9 @@ carga), pero también es lo que escribe `migrar:musculos` en producción.
 `migrar:perfiles`, y no dentro de `camposDePreset`. Así `migrar:musculos` nunca toca el perfil, y
 cada migración escribe un solo campo con su propio filtro de "pendiente".
 
-**Alternativas descartadas:** *meterlo en `camposDePreset`*: cualquier relanzamiento de
-`migrar:musculos` (p. ej., tras cambiar un mapa) escribiría también el perfil, aunque el usuario
-hubiera elegido otro.
+**Alternativas descartadas:** *meterlo en `camposDePreset`*: al relanzar `migrar:musculos`, en los
+ejercicios sin músculos escribiría también el perfil y pisaría el que hubiera elegido el usuario
+(p. ej., quien quitó los músculos pero eligió un perfil).
 
 **Consecuencias:** quien añada un campo derivado del preset decide en cuál de los dos sitios va: en
 `camposDePreset` si debe migrarse junto con los músculos, o aparte con su propia migración.

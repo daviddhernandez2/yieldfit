@@ -1,0 +1,36 @@
+/* Cabecera del móvil: 56 px (más la zona del reloj en el iPhone), fija arriba. Va dentro de <main>
+   y anula su relleno con márgenes negativos para ocupar todo el ancho. */
+.cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  margin: calc(var(--space-lg) * -1) calc(var(--space-lg) * -1) var(--space-sm);
+  padding: env(safe-area-inset-top) var(--space-md) 0;
+  border-bottom: 1px solid transparent;
+  transition: var(--transition-control);
+}
+
+/* Con la página desplazada: el cristal de la barra de pestañas y una línea abajo. */
+.desplazado {
+  background-color: var(--color-bg-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom-color: var(--color-border);
+}
+
+/* El logo y la pastilla, juntos y centrados. */
+.centro {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+@media (min-width: 768px) {
+  .cabecera {
+    display: none;
+  }
+}

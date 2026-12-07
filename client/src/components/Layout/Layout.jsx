@@ -1,5 +1,6 @@
 import Sidebar from '@/components/Sidebar/Sidebar.jsx';
 import TabBar from '@/components/TabBar/TabBar.jsx';
+import CabeceraMovil from '@/components/CabeceraMovil/CabeceraMovil.jsx';
 import MiniSession from '@/components/MiniSession/MiniSession.jsx';
 import DarkVeil from '@/components/DarkVeil/DarkVeil.jsx';
 import ServerWakingUp from '@/components/ServerWakingUp/ServerWakingUp.jsx';
@@ -28,7 +29,11 @@ export default function Layout({ children }) {
         <DarkVeil />
       </div>
       <Sidebar />
-      <main className={`${styles.main} ${elevado ? styles.mainElevado : ''}`}>{children}</main>
+      <main className={`${styles.main} ${elevado ? styles.mainElevado : ''}`}>
+        {/* Logo y modo arriba, solo en el móvil (bloque 13b). */}
+        <CabeceraMovil />
+        {children}
+      </main>
       <TabBar />
       <MiniSession />
       <ServerWakingUp flotante />

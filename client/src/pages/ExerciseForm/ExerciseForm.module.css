@@ -1,6 +1,7 @@
-/* Los estilos comunes de las páginas de formulario (cabecera con botón de volver, título, aviso de error, botones de guardar y borrar)
+/* Los estilos comunes de las páginas de formulario (título y aviso de error)
    están en styles/paginaFormulario.module.css. Aquí, solo lo propio de esta página y de sus
-   secciones (FichaPreset, CampoMarca, SeccionMusculos, SeccionCarga, SeccionPerfil).
+   secciones (CabeceraEjercicio, FichaPreset, CampoMarca, SeccionMusculos, PorQueMusculos,
+   SeccionCarga, SeccionPerfil y BarraGuardar). Revisión del 2026-12-07 en el design system.
    Medidas del design system, tarjeta Ejercicio (bloque 13b). Donde el diseño pide 12 px y no hay
    token, se usa el más cercano (--space-sm o --space-md), nunca un valor suelto. */
 
@@ -123,48 +124,455 @@
   flex-wrap: wrap;
 }
 
-/* --- Identidad (solo al editar) --- */
+/* --- Cabecera (revisión del 2026-12-07) --- */
 
-.identidad {
+.cabecera {
   display: flex;
   align-items: center;
   gap: var(--space-md);
 }
 
-.identidad > div {
+/* Al editar, la cabecera y las cifras van pegadas al botón de volver. */
+.cabecera + .hero {
+  margin-top: calc(var(--space-sm) * -1);
+}
+
+.hero {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
   min-width: 0;
 }
 
-.identidadNombre {
+.heroTexto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.heroNombre {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+/* Grupo, tipo y marca en pastillas de contorno. */
+.etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.etiquetas li {
+  padding: 2px var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+/* Las cifras: una tarjeta partida en celdas iguales. */
+.cifras {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  background: var(--surface-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.cifra {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  min-width: 0;
+}
+
+.cifra + .cifra {
+  border-left: 1px solid var(--color-border);
+}
+
+.cifraEtiqueta {
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.cifraValor {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.cifraUnidad {
+  margin-left: 3px;
+  font-family: var(--font-family);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-muted);
+}
+
+.cifraPerfil {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 27px;
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
 }
 
-/* --- Ficha --- */
+.cifraPerfil svg {
+  flex: none;
+  width: 34px;
+  height: 20px;
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
 
-.ficha p,
-.ficha ul {
-  margin: 0 0 var(--space-md);
+/* El panel de la pestaña elegida: sus secciones, a 16 px. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+/* Solo para el lector de pantalla ("Primario: Pecho"). */
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.cabAcciones {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.pieDerecha {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* --- Ficha (revisión del 2026-12-07) --- */
+
+/* La variante, en un recuadro con una línea verde a la izquierda. */
+.variante {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  box-shadow: inset 2px 0 0 var(--color-accent);
+}
+
+.variante p {
+  margin: 0;
   font-size: var(--font-size-sm);
   line-height: 1.5;
 }
 
-.ficha ul {
-  padding-left: var(--space-md);
+.variante .micro {
+  margin-bottom: var(--space-xs);
 }
 
-.ficha li + li {
-  margin-top: var(--space-xs);
+/* Técnica (numerada) y errores (con ✕): una fila por punto con su marca de 22 px. */
+.pasos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.ficha > :last-child {
-  margin-bottom: 0;
+.pasos li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+.paso,
+.error {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: var(--radius-pill);
+}
+
+.paso {
+  background: var(--surface-3);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+}
+
+.error {
+  background: var(--color-danger-fill);
+  border: 1px solid var(--color-danger-border);
+  color: var(--color-error);
+}
+
+.perfilFicha {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.perfilFicha svg {
+  flex: none;
+  width: 48px;
+  height: 28px;
+  margin-top: 2px;
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.perfilFicha b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.perfilFicha p {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  color: var(--color-text-muted);
 }
 
 .referencias {
+  margin: 0;
+  padding-left: var(--space-md);
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
+}
+
+/* --- Mapa de músculos y "Por qué estos músculos" (revisión del 2026-12-07) --- */
+
+.mapa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.mapaFila {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: var(--space-sm);
+  align-items: start;
+}
+
+.mapaEtiqueta {
+  padding-top: 5px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.pastillas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+/* Las pastillas P/S: los colores de los chips, sin el borde discontinuo ni la zona táctil (no se
+   tocan). */
+.pastilla {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 30px;
+  padding: 0 var(--space-sm) 0 6px;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-sm);
+}
+
+.pastillaLetra {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: var(--font-weight-medium);
+}
+
+.pastillaP {
+  border: 1px solid var(--color-accent);
+  background: var(--color-accent-medium);
+}
+
+.pastillaP .pastillaLetra {
+  background: var(--color-accent);
+  color: var(--surface-0);
+}
+
+.pastillaS {
+  border: 1px solid var(--color-border-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.pastillaS .pastillaLetra {
+  border: 1px solid var(--color-accent);
+}
+
+.pastillaVacia {
+  padding: 0 var(--space-sm);
+  border: 1px dashed var(--color-border-strong);
+  color: var(--color-text-muted);
+}
+
+/* Los chips, bajo "Editar", separados del mapa por una línea. */
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border);
+}
+
+.acciones {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acciones li {
+  padding: var(--space-sm) 0;
+}
+
+.acciones li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.acciones li:first-child {
+  padding-top: 0;
+}
+
+.accionCab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: var(--space-xs);
+}
+
+.rol {
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.rolPrincipal {
+  color: var(--color-accent);
+}
+
+.plano {
+  padding: 1px var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.accionNombre {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: var(--font-weight-medium);
+}
+
+.accionDa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+/* --- Eliminar y guardar --- */
+
+.zonaPeligro {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border);
+}
+
+/* Barra de cristal pegada abajo. En el móvil, por encima de la TabBar y de "Reportar" (como
+   «Reemplazar»); con la MiniSession, por encima de ella. Sus alturas, en variables.css. */
+.barraGuardar {
+  position: sticky;
+  bottom: calc(var(--reportar-bottom-movil) + var(--reportar-alto-movil) + var(--space-sm));
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 6px 6px 6px var(--space-md);
+  border: 1px solid var(--color-glass-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-glass);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  box-shadow: var(--shadow-glass);
+}
+
+.barraElevada {
+  bottom: calc(var(--reportar-bottom-movil-elevado) + var(--reportar-alto-movil) + var(--space-sm));
+}
+
+.barraTexto {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.barraTexto b {
+  font-family: var(--font-mono);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+}
+
+.barraGuardar button {
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .barraGuardar,
+  .barraElevada {
+    bottom: var(--space-lg);
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+  }
 }
 
 /* --- Datos --- */
@@ -225,18 +633,6 @@
 }
 
 /* --- Músculos --- */
-
-.resumen {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-md);
-  padding: var(--space-sm) var(--space-md);
-  border-radius: var(--radius-md);
-  background: var(--surface-2);
-  font-size: var(--font-size-sm);
-  line-height: 1.45;
-}
 
 .letra {
   font-family: var(--font-mono);

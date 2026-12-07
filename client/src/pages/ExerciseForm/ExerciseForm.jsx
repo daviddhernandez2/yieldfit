@@ -11,10 +11,9 @@ import {
 import Input from "@/components/Input/Input.jsx";
 import Select from "@/components/Select/Select.jsx";
 import AreaTexto from "@/components/AreaTexto/AreaTexto.jsx";
-import Button from "@/components/Button/Button.jsx";
 import DeleteButton from "@/components/DeleteButton/DeleteButton.jsx";
 import ConfirmDialog from "@/components/ConfirmDialog/ConfirmDialog.jsx";
-import Miniatura from "@/components/Miniatura/Miniatura.jsx";
+import Segmentado from "@/components/Segmentado/Segmentado.jsx";
 import { useAvisoSalir } from "@/hooks/useAvisoSalir.js";
 import { useAuth } from "@/hooks/useAuth.js";
 import { camposCambiados, hayCambios } from "@compartido/cambios.js";
@@ -28,6 +27,9 @@ import CampoMarca from "@/pages/ExerciseForm/CampoMarca.jsx";
 import SeccionMusculos from "@/pages/ExerciseForm/SeccionMusculos.jsx";
 import SeccionCarga from "@/pages/ExerciseForm/SeccionCarga.jsx";
 import SeccionPerfil from "@/pages/ExerciseForm/SeccionPerfil.jsx";
+import CabeceraEjercicio from "@/pages/ExerciseForm/CabeceraEjercicio.jsx";
+import PorQueMusculos from "@/pages/ExerciseForm/PorQueMusculos.jsx";
+import BarraGuardar from "@/pages/ExerciseForm/BarraGuardar.jsx";
 import formulario from "@/styles/paginaFormulario.module.css";
 import styles from "@/pages/ExerciseForm/ExerciseForm.module.css";
 
@@ -61,10 +63,24 @@ const formDe = (ex) => ({
   fichaOculta: Boolean(ex.fichaOculta),
 });
 
+// Las pestañas al editar en Pro (revisión del 2026-12-07). El id de cada panel lo enlaza con su
+// pestaña (aria-controls).
+const PESTANAS = [
+  { value: "ficha", label: "Ficha" },
+  { value: "musculos", label: "Músculos" },
+  { value: "ajustes", label: "Ajustes" },
+];
+const idPanel = (pestana) => `ejercicio-panel-${pestana}`;
+
 // Formulario unificado para crear y editar ejercicios (bloque 13b; design system, tarjeta
-// Ejercicio). El modo se detecta por el :id de la URL. Secciones en tarjeta, en este orden:
-// identidad y "Cómo se hace" (solo al editar), notas, datos, músculos, cómo se apunta el peso y
-// perfil de resistencia. En Lite se ven los datos de Pro en texto, sin editar (D7).
+// Ejercicio, revisión del 2026-12-07). El modo se detecta por el :id de la URL.
+//   - Editar en Pro: cabecera con sus cifras y tres pestañas. Ficha (cómo se hace y tus notas),
+//     Músculos (el mapa y "Por qué estos músculos") y Ajustes (datos, cómo se apunta el peso,
+//     perfil de resistencia y Eliminar). Son UN formulario: cambiar de pestaña no pierde nada,
+//     porque lo editado vive en `form`, y se guarda desde la barra de abajo en cualquiera.
+//   - Editar en Lite: la misma cabecera y una sola columna corta, sin pestañas; lo de Pro, en
+//     texto (D7).
+//   - Crear: una sola columna (datos, músculos con los chips abiertos, peso, perfil y notas).
 // La lógica (ciclo de los chips, sugerencias de marca, qué se envía) está en compartido/: la app
 // hace lo mismo con las mismas funciones. Aquí se reparte en una sección por archivo.
 export default function ExerciseForm() {
@@ -83,6 +99,7 @@ export default function ExerciseForm() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [pestana, setPestana] = useState("ficha");
   // Grupos, tipos, músculos y perfiles vienen del servidor: sus values son los que acepta la API.
   const { opciones, error: errorOpciones } = useOpcionesEjercicio();
 
@@ -101,7 +118,14 @@ export default function ExerciseForm() {
         const cargado = formDe(ex);
         setForm(cargado);
         setInicial(cargado);
-        setDetalle({ presetId: ex.presetId, ficha: ex.ficha, preset: ex.preset, numSesiones: ex.numSesiones ?? 0 });
+        setDetalle({
+          presetId: ex.presetId,
+          ficha: ex.ficha,
+          preset: ex.preset,
+          numSesiones: ex.numSesiones ?? 0,
+          tracking: ex.tracking,
+          record1RM: ex.record1RM,
+        });
       } catch (err) {
         const message =
           err.response?.data?.message || "Error al cargar el ejercicio.";
@@ -176,6 +200,9 @@ export default function ExerciseForm() {
   const grupoLabel = etiqueta(opciones.gruposMusculares, form.grupoMuscular);
   const tipoLabel = etiqueta(opciones.tipos, form.tipo);
   const conMarca = ofreceMarca(form.tipo);
+  const conPerfil = !lite && preferencias.perfilResistencia;
+  const conPestanas = editMode && !lite;
+  const numCambios = editMode && inicial ? Object.keys(camposCambiados(inicial, form)).length : 0;
 
   const notas = (
     <section className={styles.seccion}>
@@ -192,113 +219,169 @@ export default function ExerciseForm() {
     </section>
   );
 
+  // Ficha del preset o, en los ejercicios propios e importados, la línea que dice que su única
+  // descripción son tus notas.
+  const ficha = detalle?.ficha ? (
+    <FichaPreset
+      ficha={detalle.ficha}
+      lite={lite}
+      oculta={form.fichaOculta}
+      // En vivo, con el tipo del formulario: si lo cambias, la ficha se oculta ya.
+      tipoDistinto={form.tipo !== detalle.preset?.tipo}
+      tipoPreset={etiqueta(opciones.tipos, detalle.preset?.tipo)}
+      tipoActual={tipoLabel}
+      perfilPreset={detalle.preset?.perfilResistencia ?? null}
+      onOcultar={(v) => cambiar("fichaOculta", v)}
+    />
+  ) : editMode ? (
+    <p className={styles.notaVacia}>Sin ficha de Yield Fit: es un ejercicio tuyo. Tus notas son su descripción.</p>
+  ) : null;
+
+  const datos = (
+    <section className={styles.seccion} aria-labelledby="datos-titulo">
+      <div className={styles.cabSeccion}><h2 id="datos-titulo" className={styles.tituloSeccion}>Datos</h2></div>
+      <Input
+        label="Nombre"
+        value={form.nombre}
+        onChange={handleChange("nombre")}
+        required
+        maxLength={40}
+        placeholder="p.ej. Press banca con barra"
+      />
+      <div className={styles.dosColumnas}>
+        <Select
+          label="Grupo muscular"
+          value={form.grupoMuscular}
+          onChange={handleChange("grupoMuscular")}
+          options={opciones.gruposMusculares}
+        />
+        <Select
+          label="Tipo"
+          value={form.tipo}
+          onChange={handleChange("tipo")}
+          options={opcionesTipo}
+        />
+      </div>
+      {editandoBloqueado && (
+        <p className={styles.aviso} role="note">
+          Los ejercicios de cardio estarán disponibles próximamente: todavía no se pueden
+          registrar en una sesión. Puedes renombrarlo o cambiarle el tipo.
+        </p>
+      )}
+      {/* La marca, solo con máquinas y poleas (D6). Si cambias a otro tipo se oculta, pero el
+          valor se conserva. En Lite se ve y no se edita. */}
+      {conMarca && !lite && (
+        <CampoMarca value={form.marca} onChange={(v) => cambiar("marca", v)} marcas={marcas} />
+      )}
+      {conMarca && lite && form.marca && (
+        <p className={styles.textoApagado}>Marca: {form.marca}</p>
+      )}
+    </section>
+  );
+
+  const musculos = (
+    <SeccionMusculos
+      musculos={form.musculos}
+      opciones={opciones.musculos}
+      onChange={(v) => cambiar("musculos", v)}
+      musculosPreset={detalle?.preset?.musculos ?? null}
+      grupo={grupoLabel}
+      lite={lite}
+      editarDeEntrada={!editMode}
+    />
+  );
+
+  const porQue = !lite && detalle?.preset?.acciones ? (
+    <PorQueMusculos
+      acciones={detalle.preset.acciones}
+      musculos={form.musculos}
+      musculosPreset={detalle.preset.musculos}
+      opciones={opciones.musculos}
+    />
+  ) : null;
+
+  const carga = (
+    <SeccionCarga
+      cargaPorLado={form.cargaPorLado}
+      sumaPesoCorporal={form.sumaPesoCorporal}
+      sumaInicial={inicial?.sumaPesoCorporal ?? false}
+      numSesiones={detalle?.numSesiones ?? 0}
+      sinPeso={user?.peso === undefined || user?.peso === null}
+      onChange={cambiar}
+      lite={lite}
+    />
+  );
+
+  const perfil = conPerfil ? (
+    <SeccionPerfil
+      valor={form.perfilResistencia}
+      opciones={opciones.perfilesResistencia}
+      onChange={(v) => cambiar("perfilResistencia", v)}
+    />
+  ) : null;
+
+  // Eliminar, al final (en Pro, al final de Ajustes), separado por una línea.
+  const eliminar = editMode ? (
+    <div className={styles.zonaPeligro}>
+      <span className={styles.textoApagado}>Tus sesiones lo conservan.</span>
+      <DeleteButton onClick={() => setConfirmDeleteOpen(true)} disabled={submitting}>
+        Eliminar ejercicio
+      </DeleteButton>
+    </div>
+  ) : null;
+
+  let contenido;
+  if (conPestanas) {
+    const paneles = {
+      ficha: <>{ficha}{notas}</>,
+      musculos: <>{musculos}{porQue}</>,
+      ajustes: <>{datos}{carga}{perfil}{eliminar}</>,
+    };
+    contenido = (
+      <>
+        <Segmentado
+          etiqueta="Secciones del ejercicio"
+          opciones={PESTANAS}
+          valor={pestana}
+          onCambiar={setPestana}
+          idPanel={idPanel}
+          anchoCompleto
+        />
+        {/* Solo el panel elegido: lo editado no se pierde al cambiar (vive en `form`). */}
+        <div id={idPanel(pestana)} role="tabpanel" className={styles.panel}>
+          {paneles[pestana]}
+        </div>
+      </>
+    );
+  } else if (editMode) {
+    contenido = <>{ficha}{musculos}{notas}{datos}{carga}{eliminar}</>;
+  } else {
+    contenido = <>{datos}{musculos}{carga}{perfil}{notas}</>;
+  }
+
   return (
     <div className={styles.page}>
-      {/* Header: botón atrás + título. Mismo patrón que SessionDetail y
-          otras vistas de detalle: la navegación queda pegada al inicio
-          de la línea de lectura. */}
-      <header className={formulario.header}>
+      {/* Cabecera: el botón de volver y, al editar, el ejercicio con sus cifras; al crear, el
+          título. */}
+      <header className={styles.cabecera}>
         <BotonIcono icono="atras" etiqueta="Volver al listado de ejercicios" onClick={() => navigate("/exercises")} />
-        <h1 className={formulario.title}>
-          {editMode ? "Editar ejercicio" : "Nuevo ejercicio"}
-        </h1>
+        {!editMode && <h1 className={formulario.title}>Nuevo ejercicio</h1>}
       </header>
+      {editMode && inicial && (
+        <CabeceraEjercicio
+          pictograma={elegirPictograma({ presetId: detalle?.presetId, grupoMuscular: form.grupoMuscular })}
+          nombre={form.nombre}
+          etiquetas={[grupoLabel, tipoLabel, conMarca && form.marca].filter(Boolean)}
+          tracking={detalle?.tracking}
+          record1RM={detalle?.record1RM}
+          numSesiones={detalle?.numSesiones ?? 0}
+          // El guardado, no el del formulario: las cifras son lo que hay en el servidor.
+          perfil={conPerfil ? inicial.perfilResistencia : null}
+        />
+      )}
 
       <form className={styles.form} onSubmit={handleSubmit}>
-        {editMode && (
-          <div className={styles.identidad}>
-            <Miniatura id={elegirPictograma({ presetId: detalle?.presetId, grupoMuscular: form.grupoMuscular })} tam={48} />
-            <div>
-              <b className={styles.identidadNombre}>{form.nombre || "Sin nombre"}</b>
-              <span className={styles.textoApagado}>
-                {[grupoLabel, tipoLabel, conMarca && form.marca].filter(Boolean).join(" · ")}
-              </span>
-            </div>
-          </div>
-        )}
-
-        {editMode && detalle?.ficha && (
-          <FichaPreset
-            ficha={detalle.ficha}
-            lite={lite}
-            oculta={form.fichaOculta}
-            // En vivo, con el tipo del formulario: si lo cambias, la ficha se oculta ya.
-            tipoDistinto={form.tipo !== detalle.preset?.tipo}
-            tipoPreset={etiqueta(opciones.tipos, detalle.preset?.tipo)}
-            tipoActual={tipoLabel}
-            onOcultar={(v) => cambiar("fichaOculta", v)}
-          />
-        )}
-        {editMode && notas}
-
-        <section className={styles.seccion} aria-labelledby="datos-titulo">
-          <div className={styles.cabSeccion}><h2 id="datos-titulo" className={styles.tituloSeccion}>Datos</h2></div>
-          <Input
-            label="Nombre"
-            value={form.nombre}
-            onChange={handleChange("nombre")}
-            required
-            maxLength={40}
-            placeholder="p.ej. Press banca con barra"
-          />
-          <div className={styles.dosColumnas}>
-            <Select
-              label="Grupo muscular"
-              value={form.grupoMuscular}
-              onChange={handleChange("grupoMuscular")}
-              options={opciones.gruposMusculares}
-            />
-            <Select
-              label="Tipo"
-              value={form.tipo}
-              onChange={handleChange("tipo")}
-              options={opcionesTipo}
-            />
-          </div>
-          {editandoBloqueado && (
-            <p className={styles.aviso} role="note">
-              Los ejercicios de cardio estarán disponibles próximamente: todavía no se pueden
-              registrar en una sesión. Puedes renombrarlo o cambiarle el tipo.
-            </p>
-          )}
-          {/* La marca, solo con máquinas y poleas (D6). Si cambias a otro tipo se oculta, pero el
-              valor se conserva. En Lite se ve y no se edita. */}
-          {conMarca && !lite && (
-            <CampoMarca value={form.marca} onChange={(v) => cambiar("marca", v)} marcas={marcas} />
-          )}
-          {conMarca && lite && form.marca && (
-            <p className={styles.textoApagado}>Marca: {form.marca}</p>
-          )}
-        </section>
-
-        {!editMode && notas}
-
-        <SeccionMusculos
-          musculos={form.musculos}
-          opciones={opciones.musculos}
-          onChange={(v) => cambiar("musculos", v)}
-          musculosPreset={detalle?.preset?.musculos ?? null}
-          grupo={grupoLabel}
-          lite={lite}
-        />
-
-        <SeccionCarga
-          cargaPorLado={form.cargaPorLado}
-          sumaPesoCorporal={form.sumaPesoCorporal}
-          sumaInicial={inicial?.sumaPesoCorporal ?? false}
-          numSesiones={detalle?.numSesiones ?? 0}
-          sinPeso={user?.peso === undefined || user?.peso === null}
-          onChange={cambiar}
-          lite={lite}
-        />
-
-        {!lite && preferencias.perfilResistencia && (
-          <SeccionPerfil
-            valor={form.perfilResistencia}
-            opciones={opciones.perfilesResistencia}
-            onChange={(v) => cambiar("perfilResistencia", v)}
-          />
-        )}
+        {contenido}
 
         {errorMessage && (
           <div className={formulario.errorBanner} role="alert">
@@ -306,31 +389,13 @@ export default function ExerciseForm() {
           </div>
         )}
 
-        {/* Botón principal centrado y con ancho contenido, coherente con
-            el resto de la app. Sin fullWidth para no dominar la pantalla. */}
-        <div className={formulario.submitWrapper}>
-          <Button variant="primary" type="submit" disabled={submitting}>
-            {submitting
-              ? "Guardando..."
-              : editMode
-                ? "Guardar cambios"
-                : "Crear ejercicio"}
-          </Button>
-        </div>
+        <BarraGuardar
+          editMode={editMode}
+          numCambios={numCambios}
+          submitting={submitting}
+          onDescartar={() => setForm(inicial)}
+        />
       </form>
-
-      {/* Zona de eliminación (solo en modo edición). DeleteButton estándar
-          discreto, alineado a la derecha. Estandarizado con SessionDetail. */}
-      {editMode && (
-        <div className={formulario.deleteWrapper}>
-          <DeleteButton
-            onClick={() => setConfirmDeleteOpen(true)}
-            disabled={submitting}
-          >
-            Eliminar ejercicio
-          </DeleteButton>
-        </div>
-      )}
 
       <ConfirmDialog {...aviso.dialogo} />
       <ConfirmDialog

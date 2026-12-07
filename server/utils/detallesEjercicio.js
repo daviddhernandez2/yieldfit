@@ -32,3 +32,15 @@ export const aplicarDetalles = (exercise, body) => {
   if (viene(datos, 'fichaOculta')) exercise.fichaOculta = datos.fichaOculta;
 };
 
+// Las marcas que el usuario ya ha escrito, para el autocompletado (D6). Sin repetir las que solo
+// cambian en mayúsculas ("Hammer" y "hammer" serían dos sugerencias para lo mismo): se queda la
+// primera. Ordenadas como las ve una persona (sin distinguir mayúsculas ni tildes).
+export const marcasParaSugerir = (marcas) => {
+  const vistas = new Map();
+  for (const marca of marcas) {
+    if (typeof marca !== 'string' || !marca.trim()) continue;
+    const clave = marca.trim().toLocaleLowerCase('es');
+    if (!vistas.has(clave)) vistas.set(clave, marca.trim());
+  }
+  return [...vistas.values()].sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+};

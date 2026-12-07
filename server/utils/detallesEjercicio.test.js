@@ -8,7 +8,7 @@
 // pisaría.
 
 import Exercise from '../models/Exercise.js';
-import { aplicarDetalles } from './detallesEjercicio.js';
+import { aplicarDetalles, marcasParaSugerir } from './detallesEjercicio.js';
 
 let fallos = 0;
 const ok = (desc, real, esperado) => {
@@ -76,6 +76,13 @@ ok('fichaOculta false: se aplica (viene, aunque sea falso)', tras({ fichaOculta:
   const error = await e.validate().then(() => null, (err) => err);
   ok('descripción de más de 1000 caracteres: no valida', error?.errors.descripcion?.message, 'La descripción no puede superar los 1000 caracteres');
 }
+
+// --- Marcas para el autocompletado (D6) ---
+ok('sin repetir las que solo cambian en mayúsculas (se queda la primera)',
+  marcasParaSugerir(['Hammer', 'hammer', 'Technogym']), ['Hammer', 'Technogym']);
+ok('orden sin distinguir mayúsculas ni tildes', marcasParaSugerir(['technogym', 'Életon', 'Hammer']), ['Életon', 'Hammer', 'technogym']);
+ok('sin vacíos ni valores raros', marcasParaSugerir(['', '  ', null, 'Gym80']), ['Gym80']);
+ok('sin ninguna', marcasParaSugerir([]), []);
 
 console.log(fallos === 0 ? '\nTODO CORRECTO' : `\n${fallos} FALLOS`);
 if (fallos > 0) process.exitCode = 1;

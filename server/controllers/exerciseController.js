@@ -9,7 +9,7 @@ import { OPCIONES_MODO } from '../../compartido/preferencias.js';
 import { OPCIONES_TIPO_SERIE } from '../../compartido/series.js';
 // Músculos, carga, marca y perfil (bloque 13). Al quitar el perfil o vaciar los músculos guarda null
 // o [], nunca borra el campo: así ninguna migración pisa esa decisión (DECISIONS 0072).
-import { aplicarDetalles } from '../utils/detallesEjercicio.js';
+import { aplicarDetalles, marcasParaSugerir } from '../utils/detallesEjercicio.js';
 import { fichaDe } from '../utils/fichaEjercicio.js';
 
 // GET /api/exercises
@@ -56,6 +56,19 @@ export const list = async (req, res, next) => {
     const exercises = await Exercise.find(filter).sort({ nombre: 1 });
 
     res.status(200).json({ exercises });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// GET /api/exercises/marcas
+// Las marcas de máquina que el usuario ya ha escrito (bloque 13, D6), para el autocompletado del
+// formulario. distinct usa el índice de userId y devuelve como mucho una por ejercicio del usuario:
+// no crece con el historial de sesiones.
+export const marcas = async (req, res, next) => {
+  try {
+    const escritas = await Exercise.distinct('marca', { userId: req.user._id });
+    res.status(200).json({ marcas: marcasParaSugerir(escritas) });
   } catch (error) {
     next(error);
   }

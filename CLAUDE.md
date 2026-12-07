@@ -218,7 +218,8 @@ ownership de los ids referenciados. Mantener siempre ese patrón.
   tipo(ámbito): descripción
   ```
 
-  - Tipos: `feat` | `fix` | `refactor` | `perf` | `style` | `docs` | `chore`.
+  - Tipos: `feat` | `fix` | `refactor` | `perf` | `style` | `docs` | `test` | `chore`.
+    `test` = solo pruebas, sin cambiar el código que prueban.
     `style` = solo formato de código; los cambios de CSS son `feat` o `fix`.
   - Ámbito opcional, en kebab-case: recurso o zona (`client`, `server`, `sessions`,
     `active-session`, `docs`…).

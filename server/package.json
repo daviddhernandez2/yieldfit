@@ -25,6 +25,7 @@
     "migrar:peso": "node scripts/migrar-peso.js",
     "migrar:presets-nuevos": "node scripts/migrar-presets-nuevos.js",
     "migrar:nombres-preset": "node scripts/migrar-nombres-preset.js",
+    "migrar:perfiles": "node scripts/migrar-perfiles.js",
     "admin": "node scripts/asignar-admin.js",
     "restablecer": "node scripts/restablecer-contrasena.js"
   },

@@ -18,7 +18,7 @@ import { DURACION_RECUPERACION_MS, emitirRecuperacion, gastarRecuperacion } from
 import { enviarEmail } from '../utils/email.js';
 import { emailContrasenaCambiada, emailRecuperacion } from '../utils/emailsCuenta.js';
 import PasswordReset from '../models/PasswordReset.js';
-import { VALORES_ESFUERZO } from '../../compartido/esfuerzo.js';
+import { CAMPOS_PREFERENCIAS, errorPreferencias } from '../../compartido/preferencias.js';
 import { entregarRenovacion, leerRenovacion, retirarRenovacion } from '../utils/transporteRenovacion.js';
 
 // ---------------------------------------------------------------------------
@@ -224,21 +224,22 @@ export const me = async (req, res, next) => {
   }
 };
 
-// PUT /api/auth/me/preferencias  { esfuerzo }
-// Cambia las preferencias del usuario (bloque 5c). Solo los campos que conoce: el resto del
-// cuerpo se ignora (el rol, el email o la contraseña nunca se cambian por aquí). Devuelve el
-// usuario actualizado.
+// PUT /api/auth/me/preferencias  { modo?, esfuerzo?, tipoSerie?, perfilResistencia? }
+// Cambia las preferencias del usuario (bloques 5c y 13, D7). Acepta cualquier subconjunto y solo
+// toca las que vienen (Object.hasOwn, no su valor: `false` es un valor). Una clave que no es una
+// preferencia se rechaza con 400 (compartido/preferencias.js): así el rol, el email o la
+// contraseña nunca se cambian por aquí, y una errata no parece guardada. Cambiar el modo no toca
+// las demás: lo de Pro se recupera al volver. Devuelve el usuario actualizado.
 export const updatePreferencias = async (req, res, next) => {
   try {
-    const { esfuerzo } = req.body ?? {};
-    if (!VALORES_ESFUERZO.includes(esfuerzo)) {
-      return res.status(400).json({
-        error: 'Validation Error',
-        message: `esfuerzo tiene que ser uno de: ${VALORES_ESFUERZO.join(', ')}`,
-      });
+    const cambios = req.body;
+    const error = errorPreferencias(cambios);
+    if (error) {
+      return res.status(400).json({ error: 'Validation Error', message: error });
     }
-    // Solo esa preferencia: si mañana hay más, las demás no se tocan.
-    req.user.set('preferencias.esfuerzo', esfuerzo);
+    for (const campo of CAMPOS_PREFERENCIAS) {
+      if (Object.hasOwn(cambios, campo)) req.user.set(`preferencias.${campo}`, cambios[campo]);
+    }
     await req.user.save();
     res.status(200).json({ user: req.user });
   } catch (error) {

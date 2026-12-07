@@ -5,6 +5,7 @@ import Chart from '../models/Chart.js';
 import Dashboard from '../models/Dashboard.js';
 import EmparejamientoImport from '../models/EmparejamientoImport.js';
 import { OPCIONES_ESFUERZO, RPE } from '../../compartido/esfuerzo.js';
+import { OPCIONES_MODO } from '../../compartido/preferencias.js';
 import { OPCIONES_TIPO_SERIE } from '../../compartido/series.js';
 // Músculos, carga, marca y perfil (bloque 13). Al quitar el perfil o vaciar los músculos guarda null
 // o [], nunca borra el campo: así ninguna migración pisa esa decisión (DECISIONS 0072).
@@ -29,6 +30,8 @@ export const opciones = (req, res) => {
       musculos: OPCIONES_MUSCULO,
       perfilesResistencia: OPCIONES_PERFIL_RESISTENCIA,
       tiposSerie: OPCIONES_TIPO_SERIE,
+      // Los modos de interfaz, Lite y Pro (D7), para las píldoras del perfil.
+      modos: OPCIONES_MODO,
     },
   });
 };

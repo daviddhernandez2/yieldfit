@@ -1,0 +1,27 @@
+// Pruebas de la ficha del detalle del ejercicio (bloque 13b, D12). Sin dependencias ni base de
+// datos: desde /server,
+//   node utils/fichaEjercicio.test.js
+
+import { fichaDe } from './fichaEjercicio.js';
+import { FICHAS_PRESETS } from '../data/fichasPresets.js';
+
+let fallos = 0;
+const ok = (desc, real, esperado) => {
+  const bien = JSON.stringify(real) === JSON.stringify(esperado);
+  if (!bien) fallos++;
+  console.log(`${bien ? 'OK   ' : 'FALLO'} ${desc}: ${JSON.stringify(real)}${bien ? '' : '  (esperado ' + JSON.stringify(esperado) + ')'}`);
+};
+
+// El press de banca con barra es un preset de pesas libres con ficha.
+const banca = { presetId: 'banca-barra', tipo: 'Pesas libres' };
+
+ok('un preset con ficha la devuelve entera', fichaDe(banca)?.variante, FICHAS_PRESETS['banca-barra'].variante);
+ok('con su mismo tipo, no está fuera de lugar', fichaDe(banca)?.tipoDistinto, false);
+ok('si el usuario le cambia el tipo, la ficha lo avisa (y el texto sigue viajando)',
+  [fichaDe({ ...banca, tipo: 'Maquinas' })?.tipoDistinto, typeof fichaDe({ ...banca, tipo: 'Maquinas' })?.variante], [true, 'string']);
+ok('un ejercicio propio o importado (sin presetId): sin ficha', fichaDe({ tipo: 'Pesas libres' }), null);
+ok('un preset sin ficha (cardio, se escriben en el 6b): sin ficha', fichaDe({ presetId: 'cinta', tipo: 'Cardio' }), null);
+ok('no modifica la ficha compartida', 'tipoDistinto' in FICHAS_PRESETS['banca-barra'], false);
+
+console.log(fallos === 0 ? '\nTODO CORRECTO' : `\n${fallos} FALLOS`);
+if (fallos > 0) process.exitCode = 1;

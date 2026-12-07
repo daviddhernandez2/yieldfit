@@ -195,6 +195,18 @@ const exerciseSchema = new mongoose.Schema(
         message: 'Perfil de resistencia no válido',
       },
     },
+    // Notas del usuario (bloque 13, D12): "agarre en V", "asiento en el agujero 4". Opcional; es la
+    // única descripción de los ejercicios propios e importados. La ficha de los presets NO se guarda
+    // aquí: vive en server/data/fichasPresets.js y se añade solo al detalle.
+    descripcion: {
+      type: String,
+      trim: true,
+      maxlength: [1000, 'La descripción no puede superar los 1000 caracteres'],
+    },
+    // "Ocultar ficha" (D12), a mano. Hace falta además del ocultado automático por cambio de tipo
+    // (utils/fichaEjercicio.js) porque otra técnica no siempre cambia el tipo: otro agarre, barra
+    // en lugar de mancuernas en un ejercicio que sigue siendo de pesas libres.
+    fichaOculta: { type: Boolean, default: false },
   },
   {
     // createdAt y updatedAt gestionados automáticamente por Mongoose.

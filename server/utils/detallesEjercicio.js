@@ -1,5 +1,5 @@
 // Los detalles del ejercicio del bloque 13 que el usuario puede editar: músculos, convención de
-// carga, marca y perfil de resistencia. Lo usan crear y editar (controllers/exerciseController.js);
+// carga, marca, perfil de resistencia, notas y "Ocultar ficha". Lo usan crear y editar (controllers/exerciseController.js);
 // está aquí, y no dentro del controlador, para poder probarlo sin base de datos.
 //
 // Tres estados para músculos y perfil (DECISIONS 0072):
@@ -13,8 +13,8 @@
 //
 // Que un campo "venga" en la petición se decide con Object.hasOwn, no con su valor: `false` en
 // cargaPorLado es un valor, y '' o null en el perfil es "quitarlo", no "no tocarlo".
-// La marca sí se borra al vaciarla: ninguna migración la rellena, así que no necesita el tercer
-// estado. Los valores los valida el schema.
+// La marca y la descripción sí se borran al vaciarlas: ninguna migración las rellena, así que no
+// necesitan el tercer estado. Los valores los valida el schema.
 
 const viene = (body, campo) => Object.hasOwn(body, campo);
 const esVacio = (valor) => valor === null || valor === undefined || valor === '' || (Array.isArray(valor) && valor.length === 0);
@@ -27,4 +27,8 @@ export const aplicarDetalles = (exercise, body) => {
   if (viene(datos, 'sumaPesoCorporal')) exercise.sumaPesoCorporal = datos.sumaPesoCorporal;
   if (viene(datos, 'marca')) exercise.marca = esVacio(datos.marca) ? undefined : datos.marca;
   if (viene(datos, 'perfilResistencia')) exercise.perfilResistencia = esVacio(datos.perfilResistencia) ? null : datos.perfilResistencia;
+  // Notas y "Ocultar ficha" (D12).
+  if (viene(datos, 'descripcion')) exercise.descripcion = esVacio(datos.descripcion) ? undefined : datos.descripcion;
+  if (viene(datos, 'fichaOculta')) exercise.fichaOculta = datos.fichaOculta;
 };
+

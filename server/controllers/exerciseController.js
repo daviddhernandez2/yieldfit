@@ -10,6 +10,7 @@ import { OPCIONES_TIPO_SERIE } from '../../compartido/series.js';
 // Músculos, carga, marca y perfil (bloque 13). Al quitar el perfil o vaciar los músculos guarda null
 // o [], nunca borra el campo: así ninguna migración pisa esa decisión (DECISIONS 0072).
 import { aplicarDetalles } from '../utils/detallesEjercicio.js';
+import { fichaDe } from '../utils/fichaEjercicio.js';
 
 // GET /api/exercises
 // Lista los ejercicios del usuario autenticado.
@@ -63,6 +64,8 @@ export const list = async (req, res, next) => {
 // GET /api/exercises/:id
 // Devuelve un ejercicio concreto del usuario autenticado.
 // 404 (en lugar de 403) para no revelar la existencia de IDs ajenos.
+// Solo aquí, y no en la lista, lleva la ficha del preset (D12): la lista se pide en muchas
+// pantallas y con las fichas pesaría varias veces más.
 export const getOne = async (req, res, next) => {
   try {
     const exercise = await Exercise.findOne({
@@ -77,7 +80,7 @@ export const getOne = async (req, res, next) => {
       });
     }
 
-    res.status(200).json({ exercise });
+    res.status(200).json({ exercise: { ...exercise.toJSON(), ficha: fichaDe(exercise) } });
   } catch (error) {
     if (error.name === 'CastError') {
       return res.status(404).json({

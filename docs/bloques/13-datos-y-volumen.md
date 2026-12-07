@@ -656,17 +656,22 @@ Cambian 7 mapas:
 - dominadas y jalón pierden la espalda alta;
 - los remos de codos pegados, el pullover y la rueda suman el deltoides posterior.
 
-**En producción, con David:**
-
-1. Backup, prueba de restauración y copia al NAS.
-2. Merge a `main` y despliegue, para que las cuentas nuevas ya reciban los mapas y el nombre nuevos.
-3. Cada script en simulación y luego con `--aplicar`: `migrar:musculos` (actualiza los mapas iguales
-   a la versión anterior de su preset) → `migrar:nombres-preset` (11 ejercicios con el nombre
-   anterior exacto, contados en solo lectura el 2026-12-07).
-4. Segunda pasada con `--aplicar`: 0 cambios en los dos.
-
 Comprobado antes, en solo lectura: ningún ejercicio de producción tenía `perfilResistencia`, así que
 renombrar sus valores no necesita migración.
+
+### 13b, fichas y perfiles de los presets (2026-12-07)
+
+- **Fichas (D12):** 53 en `server/data/fichasPresets.js`, revisadas por David por grupo muscular.
+  Las 6 de cardio se escriben en el [6b](6b-cardio-sesion-activa.md).
+- **Perfiles (D11):** `PERFIL_POR_PRESET` en `exercisePresets.js`, con la lista aprobada (el press
+  militar pasó a medio al revisar su ficha). Las cuentas nuevas lo reciben al clonar; las que ya
+  existen, con `npm run migrar:perfiles`, que solo rellena los ejercicios sin perfil.
+
+**En producción, con David:** una sola sesión con todo junto (diagnóstico de perfiles en solo
+lectura → backup → merge y despliegue → `migrar:musculos` → `migrar:nombres-preset` →
+`migrar:perfiles` → segunda pasada → limpieza), descrita en
+[operaciones.md](../operaciones.md#sesión-de-producción-del-13b-una-sola-todo-junto). Va antes de que
+la interfaz del 13b llegue a `main`.
 
 ## Fuera de este bloque
 

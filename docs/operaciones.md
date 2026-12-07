@@ -117,6 +117,8 @@ Para corregir o migrar datos de producción con un script:
 | `npm run migrar:peso` | Convierte el `User.peso` de cada usuario en su primer registro de `PesoCorporal`, fechado en su `createdAt`. Bloque 13. Necesita el índice único de `PesoCorporal`, que crea la API al arrancar: después del despliegue | la propia salida: "Comprobación: pendientes 0" |
 | `npm run migrar:presets-nuevos` | Añade a los usuarios que ya existen los presets creados después de su registro (lista `PRESETS_NUEVOS`; hoy, la extensión lumbar). Nunca devuelve un preset borrado | la propia salida: "Comprobación: pendientes 0" |
 | `npm run migrar:nombres-preset` | Cambia el nombre de un preset renombrado en los ejercicios que conservan el nombre anterior exacto (lista `RENOMBRADOS`; hoy, "Elevación de piernas colgado" → "Crunch inverso colgado", 0070). No toca las sesiones | la propia salida: "Comprobación: pendientes 0" |
+| `npm run diagnostico:perfiles` | Solo lectura (usuario de backup): cuántos ejercicios tienen perfil de resistencia, por valor, y cuántos con un valor que no está en el enum actual (el antiguo ascendente/descendente/campana/plano). Bloque 13b: **antes del merge** | "Con un valor fuera del enum actual: 0" |
+| `npm run migrar:perfiles` | Pone a los ejercicios de preset sin perfil el de su preset (`PERFIL_POR_PRESET`, D11). Nunca pisa un perfil existente; para sin escribir si alguno tiene un valor fuera del enum. Se lanza una vez, **antes de que la interfaz deje editar el perfil**: después, "sin perfil" puede ser una decisión del usuario. Bloque 13b | la propia salida: "Comprobación: pendientes 0" |
 | `npm run diagnostico:lastre` | Solo lectura (usuario de backup): usuarios con series de 40 kg o más en dominadas o fondos. Bloque 13: después del backup y **antes del merge**, con el código antiguo aún desplegado, para que luego las migraciones vayan seguidas ([bloque 13](bloques/13-datos-y-volumen.md)). **Imprime emails**: la salida no se copia en el repo | — |
 | `npm run migrar:pr` | Marca los récords personales (`esPR`, `prAnterior`) en las sesiones y rellena `record1RM` en los ejercicios (bloque 4b). Solo escribe lo que cambia: se puede repetir, y sirve para reconstruir los récords si no cuadran | la propia salida: "Comprobación: sesiones pendientes 0 · record1RM pendientes 0". "record1RM cambiados" son los que cambiaron de verdad (`modifiedCount`), no los revisados |
 | `npm run migrar:preset` | Pone `presetId` a los ejercicios clonados de los presets antes del bloque 10, por nombre y grupo exactos, para que muestren su pictograma. Los renombrados se quedan con la figura de su grupo. Solo escribe en ejercicios sin `presetId`: se puede repetir | la propia salida: "Comprobación: pendientes 0" |
@@ -173,6 +175,62 @@ flowchart TD
 ```
 
 Antes de producción, el script se prueba en desarrollo con `-- --desarrollo` (usa el `.env`).
+
+### Sesión de producción del 13b (una sola, todo junto)
+
+La revisión biomecánica (0070) y los perfiles de resistencia (D11) van a producción en una única
+sesión, con David, con los mismos requisitos que arriba (usuario temporal, Llavero, backup de menos
+de 60 minutos para cada `--aplicar`). Va **antes de que la interfaz del 13b llegue a `main`**: la
+migración de perfiles solo es segura mientras nadie pueda dejar un ejercicio "sin clasificar" a
+propósito. Todos los comandos, desde `server/` en la rama `app-movil` (los scripts nuevos solo están
+ahí hasta el merge).
+
+1. **Diagnóstico en solo lectura, antes del merge** (usuario de backup, código antiguo desplegado):
+   ```bash
+   npm run diagnostico:perfiles
+   ```
+   Tiene que dar "Con un valor fuera del enum actual: 0" (el 2026-12-07 nadie tenía el campo). Si
+   sale otra cosa, **se para aquí**: con el enum nuevo desplegado, esos ejercicios no se podrían
+   guardar. No hace falta backup para este paso porque no escribe.
+2. **Backup**, prueba de restauración y copia al NAS. Este backup se queda en el NAS al menos una
+   semana, aunque la rotación lo quite del portátil.
+   ```bash
+   npm run backup
+   npm run backup:restore-test
+   ```
+3. **Merge de `app-movil` a `main`** (confirmado aparte) **y esperar al despliegue de Render.** Va
+   antes de las migraciones para que una cuenta que se registre durante la sesión ya reciba los
+   mapas, el nombre y el perfil nuevos: las migraciones solo arreglan las cuentas que existen cuando
+   se lanzan.
+4. **Migraciones**, seguidas y dentro de los 60 minutos del backup, cada una primero en simulación
+   (comprobar que los números cuadran) y luego con `-- --aplicar`:
+   1. `npm run migrar:musculos`: los mapas que siguen iguales a la versión anterior de su preset
+      (dominadas, jalón, remos de codos pegados, pullover y rueda). "Se les ponen los músculos" debería
+      ser 0: las cuentas creadas desde el 13a ya los reciben al registrarse.
+   2. `npm run migrar:nombres-preset`: "Elevación de piernas colgado" → "Crunch inverso colgado"
+      (11 ejercicios en el recuento de solo lectura del 2026-12-07).
+   3. `npm run migrar:perfiles`: el perfil de su preset en los ejercicios sin él.
+5. **Segunda pasada:** los tres otra vez con `-- --aplicar`. Tienen que salir 0 cambios y
+   "Comprobación: pendientes 0" (en `migrar:musculos`, también "con el mapa anterior 0").
+6. **Limpieza:**
+   - el usuario temporal en Atlas (Database Access → Delete) y su URI del Llavero:
+     ```bash
+     security delete-generic-password -s yieldfit-reparacion
+     ```
+   - la base `yieldfit-restore-test` que deja la prueba de restauración, si David decide borrarla;
+   - el backup del 2026-12-04 (16:04) se puede borrar del NAS desde el 11 de diciembre.
+
+```mermaid
+flowchart TD
+    A["diagnostico:perfiles<br/>(solo lectura, código antiguo)"] -->|"fuera del enum = 0"| B["backup + restore-test<br/>(NAS, 1 semana)"]
+    A -->|"> 0"| X["parar: decidir qué hacer<br/>con esos valores"]
+    B --> C["merge a main<br/>+ despliegue de Render"]
+    C --> D["migrar:musculos"]
+    D --> E["migrar:nombres-preset"]
+    E --> F["migrar:perfiles"]
+    F --> G["segunda pasada<br/>(0 cambios)"]
+    G --> H["limpieza<br/>(usuario temporal, Llavero)"]
+```
 
 ## Dónde se guardan
 

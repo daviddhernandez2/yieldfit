@@ -47,6 +47,8 @@ docs/.obsidian/
 
 # Herramientas y notas propias de David en docs (Obsidian, mapas): solo en su ordenador
 docs/Decisiones.base
+docs/Bloques.base
+docs/00-control.md
 docs/_herramientas/
 docs/decisiones/
 docs/mapas/

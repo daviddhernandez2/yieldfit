@@ -1,8 +1,15 @@
+---
+id: "3"
+titulo: "Loader de arranque (cold start de Render)"
+estado: cerrado
+orden:
+inicio:
+cierre: 2026-11-22
+tags: [bloque]
+---
 # Bloque 3 — Loader de arranque (cold start de Render)
 
 [← Índice](../README.md)
-
-Estado: cerrado (2026-11-22)
 
 ## Objetivo
 

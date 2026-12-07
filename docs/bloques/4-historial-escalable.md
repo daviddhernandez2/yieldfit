@@ -1,8 +1,15 @@
+---
+id: "4"
+titulo: "Historial escalable"
+estado: cerrado
+orden:
+inicio:
+cierre: 2026-11-23
+tags: [bloque]
+---
 # Bloque 4 — Historial escalable
 
 [← Índice](../README.md)
-
-Estado: cerrado (2026-11-23)
 
 ## Objetivo
 

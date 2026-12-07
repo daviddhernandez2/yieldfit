@@ -1,8 +1,15 @@
+---
+id: "11b"
+titulo: "Beta cerrada"
+estado: cerrado
+orden:
+inicio:
+cierre: 2026-11-24
+tags: [bloque]
+---
 # Bloque 11b — Beta cerrada
 
 [← Índice](../README.md)
-
-Estado: cerrado (2026-11-24)
 
 ## Objetivo
 

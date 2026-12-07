@@ -1,8 +1,15 @@
+---
+id: "5c"
+titulo: "Esfuerzo por serie (RPE/RIR)"
+estado: cerrado
+orden:
+inicio:
+cierre: 2026-11-26
+tags: [bloque]
+---
 # Bloque 5c — Esfuerzo por serie (RPE/RIR)
 
 [← Índice](../README.md)
-
-Estado: cerrado (2026-11-26)
 
 ## Objetivo
 

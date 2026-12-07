@@ -1,8 +1,15 @@
+---
+id: "9b"
+titulo: "Mejoras de uso"
+estado: cerrado
+orden:
+inicio:
+cierre: 2026-11-23
+tags: [bloque]
+---
 # Bloque 9b — Mejoras de uso
 
 [← Índice](../README.md)
-
-Estado: cerrado (2026-11-23)
 
 ## Objetivo
 

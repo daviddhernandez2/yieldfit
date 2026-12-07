@@ -1,8 +1,15 @@
+---
+id: "9c"
+titulo: "Design system Premium"
+estado: cerrado
+orden:
+inicio:
+cierre: 2026-11-24
+tags: [bloque]
+---
 # Bloque 9c — Design system Premium
 
 [← Índice](../README.md)
-
-Estado: cerrado (2026-11-24)
 
 ## Objetivo
 

@@ -33,12 +33,14 @@ const aplicar = process.argv.includes('--aplicar');
 const recorrer = async (db, pares, escribir) => {
   let sesionesCambiadas = 0;
   let conRecord = 0;
+  let recordsCambiados = 0;
   for (const { _id: userId, exerciseIds } of pares) {
     const r = await recalcularRecords({ db, userId, exerciseIds, escribir });
     sesionesCambiadas += r.sesionesCambiadas;
+    recordsCambiados += r.recordsCambiados;
     conRecord += [...r.records.values()].filter((v) => v !== null).length;
   }
-  return { sesionesCambiadas, conRecord };
+  return { sesionesCambiadas, conRecord, recordsCambiados };
 };
 
 const main = async () => {
@@ -68,6 +70,12 @@ const main = async () => {
     `Sesiones ${aplicar ? 'actualizadas' : 'que cambiarían'}: ${resultado.sesionesCambiadas} · ` +
       `ejercicios con marca: ${resultado.conRecord}`
   );
+  // record1RM se envía a todos los ejercicios revisados, pero solo cambia en algunos: este es el
+  // número real (modifiedCount al aplicar; comparado con lo guardado en la simulación).
+  console.log(
+    `Ejercicios revisados: ${numEjercicios} · record1RM ${aplicar ? 'cambiados' : 'que cambiarían'}: ` +
+      `${resultado.recordsCambiados}`
+  );
 
   if (!aplicar) {
     console.log('\nPara aplicarlo, repite con --aplicar.');
@@ -76,9 +84,12 @@ const main = async () => {
 
   // Comprobación: el mismo cálculo sobre lo ya escrito no debe encontrar nada que cambiar.
   const comprobacion = await recorrer(db, pares, false);
-  console.log(`Comprobación: sesiones pendientes ${comprobacion.sesionesCambiadas}`);
-  if (comprobacion.sesionesCambiadas > 0) {
-    throw new Error(`Quedan ${comprobacion.sesionesCambiadas} sesiones sin cuadrar. Vuelve a ejecutarlo.`);
+  console.log(
+    `Comprobación: sesiones pendientes ${comprobacion.sesionesCambiadas} · ` +
+      `record1RM pendientes ${comprobacion.recordsCambiados}`
+  );
+  if (comprobacion.sesionesCambiadas > 0 || comprobacion.recordsCambiados > 0) {
+    throw new Error('Quedan sesiones o récords sin cuadrar. Vuelve a ejecutarlo.');
   }
 };
 

@@ -40,3 +40,32 @@ export const errorMusculos = (musculos, validos) => {
   if (primarios < primariosMin) return 'Hace falta al menos un músculo primario';
   return null;
 };
+
+// Qué músculos reales incluye cada uno de los 16 de la app (bloque 13, D2; revisión del 2026-12-07).
+// La lista de valores y sus etiquetas la da el servidor (OPCIONES_MUSCULO); aquí está la definición
+// para que la web, la app y las fichas digan lo mismo. Una prueba del servidor comprueba que las dos
+// listas tienen los mismos valores.
+//
+// Fuera de los 16: manguito rotador, iliopsoas, serrato anterior, pectoral menor y tibial anterior.
+// Simplificación aceptada: la regla de los biarticulares (compartido/acciones.js) quita "gemelos" e
+// "isquios" enteros, aunque el sóleo y la cabeza corta del bíceps femoral cruzan una sola
+// articulación. Hoy no cambia nada: ningún preset declara a la vez flexión plantar y extensión de
+// rodilla, y en la sentadilla el estudio de Kubo et al. (2019) respalda quitar los isquios.
+export const DEFINICION_MUSCULO = {
+  pecho: 'Pectoral mayor (porciones clavicular y esternocostal)',
+  dorsal: 'Dorsal ancho y redondo mayor',
+  'espalda-alta': 'Trapecio (superior, medio e inferior) y romboides',
+  erectores: 'Erector de la columna (iliocostal, longísimo y espinoso), multífidos y cuadrado lumbar',
+  'deltoides-anterior': 'Porción anterior (clavicular) del deltoides',
+  'deltoides-lateral': 'Porción lateral (acromial) del deltoides',
+  'deltoides-posterior': 'Porción posterior (espinal) del deltoides',
+  biceps: 'Bíceps braquial y braquial',
+  triceps: 'Tríceps braquial (cabezas larga, lateral y medial) y ancóneo',
+  antebrazo: 'Braquiorradial y los flexores y extensores de la muñeca y los dedos',
+  cuadriceps: 'Recto femoral y vastos lateral, medial e intermedio',
+  isquios: 'Bíceps femoral (cabezas larga y corta), semitendinoso y semimembranoso',
+  gluteo: 'Glúteo mayor, medio y menor',
+  aductores: 'Aductor mayor, largo y corto, pectíneo y grácil',
+  gemelos: 'Gastrocnemio (gemelos) y sóleo',
+  abdomen: 'Recto abdominal y oblicuos externo e interno',
+};

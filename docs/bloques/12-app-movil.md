@@ -1,3 +1,12 @@
+---
+id: "12"
+titulo: "La app móvil (iOS)"
+estado: cerrado
+orden:
+inicio:
+cierre: 2026-12-01
+tags: [bloque]
+---
 # Bloque 12 — La app móvil (iOS)
 
 [← Índice](../README.md)

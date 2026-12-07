@@ -1,8 +1,15 @@
+---
+id: "6"
+titulo: "Reemplazar ejercicio en la sesión activa"
+estado: cerrado
+orden:
+inicio:
+cierre: 2026-11-23
+tags: [bloque]
+---
 # Bloque 6 — Reemplazar ejercicio en la sesión activa
 
 [← Índice](../README.md)
-
-Estado: cerrado (2026-11-23)
 
 ## Objetivo
 

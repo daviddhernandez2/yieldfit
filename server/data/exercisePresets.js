@@ -76,7 +76,7 @@ export const exercisePresets = [
   { presetId: 'plancha-lateral', nombre: 'Plancha lateral', grupoMuscular: 'Core', tipo: 'Peso corporal' },
   { presetId: 'crunch', nombre: 'Crunch abdominal', grupoMuscular: 'Core', tipo: 'Peso corporal' },
   { presetId: 'crunch-polea', nombre: 'Crunch en polea', grupoMuscular: 'Core', tipo: 'Poleas' },
-  { presetId: 'elevacion-piernas', nombre: 'Elevación de piernas colgado', grupoMuscular: 'Core', tipo: 'Peso corporal' },
+  { presetId: 'elevacion-piernas', nombre: 'Crunch inverso colgado', grupoMuscular: 'Core', tipo: 'Peso corporal' },
   { presetId: 'rueda', nombre: 'Rueda abdominal', grupoMuscular: 'Core', tipo: 'Peso corporal' },
   { presetId: 'russian-twist', nombre: 'Russian twist con peso', grupoMuscular: 'Core', tipo: 'Pesas libres' },
 
@@ -100,22 +100,25 @@ export const exercisePresets = [
 //     fondos). Las flexiones y los fondos en banco no: solo mueven una parte del peso corporal.
 // Los de cardio no llevan acciones: no cuentan en el volumen. Plancha y plancha lateral tampoco: son
 // isométricas, así que se quedan sin mapa y cuentan en su grupo (Core). El perfil de resistencia
-// (D11) no está aquí: se rellena en el 13b con una lista que revisa David.
-const FHH = 'flexion-horizontal-hombro';
+// (D11) va aparte, en PERFIL_POR_PRESET (al final del archivo).
+const ADHH = 'aduccion-horizontal-hombro';
 const FH = 'flexion-hombro';
 const AB = 'abduccion-hombro';
 const AH = 'abduccion-horizontal-hombro';
 const EH = 'extension-hombro';
+const ADH = 'aduccion-hombro';
+const REH = 'rotacion-externa-hombro';
 const RE = 'retraccion-escapular';
 const EC = 'extension-codo';
 const FC = 'flexion-codo';
 const ER = 'extension-rodilla';
 const FR = 'flexion-rodilla';
 const ECA = 'extension-cadera';
+const FCA = 'flexion-cadera';
 const FP = 'flexion-plantar';
-const FT = 'flexion-tronco';
-const ET = 'extension-tronco';
-const RT = 'rotacion-tronco';
+const FCO = 'flexion-columna';
+const ECO = 'extension-columna';
+const RCO = 'rotacion-columna';
 
 // Bourne et al. (2017, Br J Sports Med 51:469-477): 10 semanas de extensión de cadera con la rodilla
 // estirada (45°) hicieron crecer los isquios, más el bíceps femoral largo que el ejercicio nórdico.
@@ -124,21 +127,24 @@ const ISQUIOS_CON_RODILLA_ESTIRADA = { musculo: 'isquios', factor: 1, ref: 'Bour
 
 export const DETALLES_POR_PRESET = {
   // Pecho
-  'banca-barra': { principales: [FHH], secundarias: [EC] },
-  'banca-mancuernas': { principales: [FHH], secundarias: [EC], porLado: true },
-  'inclinado-barra': { principales: [FHH], secundarias: [FH, EC] },
-  'inclinado-mancuernas': { principales: [FHH], secundarias: [FH, EC], porLado: true },
-  aperturas: { principales: [FHH], porLado: true },
-  'cruces-polea': { principales: [FHH], porLado: true },
-  'press-maquina-pecho': { principales: [FHH], secundarias: [EC] },
+  'banca-barra': { principales: [ADHH], secundarias: [EC] },
+  'banca-mancuernas': { principales: [ADHH], secundarias: [EC], porLado: true },
+  'inclinado-barra': { principales: [ADHH], secundarias: [FH, EC] },
+  'inclinado-mancuernas': { principales: [ADHH], secundarias: [FH, EC], porLado: true },
+  aperturas: { principales: [ADHH], porLado: true },
+  'cruces-polea': { principales: [ADHH], porLado: true },
+  'press-maquina-pecho': { principales: [ADHH], secundarias: [EC] },
   // El hombro pasa de extensión a neutro: es flexión del hombro, cuyo motor en la tabla es el
   // deltoides anterior, y el pecho queda de asistente (la limitación de un motor por acción).
   'fondos-paralelas': { principales: [EC, FH], pesoCorporal: true },
-  flexiones: { principales: [FHH], secundarias: [EC] },
+  flexiones: { principales: [ADHH], secundarias: [EC] },
   // Espalda
-  dominadas: { principales: [EH], secundarias: [FC, RE], pesoCorporal: true },
-  jalon: { principales: [EH], secundarias: [FC, RE] },
-  // Con barra, los codos van abiertos (abducción horizontal); con mancuerna, máquina o polea, pegados.
+  // Agarre ancho: el hombro baja en el plano frontal (aducción). La retracción de la escápula que
+  // acompaña no cuenta (DECISIONS 0070), así que la espalda alta no sale.
+  dominadas: { principales: [ADH], secundarias: [FC], pesoCorporal: true },
+  jalon: { principales: [ADH], secundarias: [FC] },
+  // Remos: la retracción es la acción buscada, así que cuenta. Con barra, los codos van abiertos
+  // (abducción horizontal); con mancuerna, máquina o polea, pegados (extensión del hombro).
   'remo-barra': { principales: [EH, RE], secundarias: [FC, AH] },
   'remo-mancuerna': { principales: [EH, RE], secundarias: [FC], porLado: true },
   'remo-maquina': { principales: [EH, RE], secundarias: [FC] },
@@ -149,7 +155,7 @@ export const DETALLES_POR_PRESET = {
   'peso-muerto': { principales: [ECA], secundarias: [ER] },
   // Variante con la columna en movimiento (ver el preset). La cadera también se extiende, y con la
   // rodilla estirada los isquios son primarios, como en el rumano (Bourne et al. 2017).
-  'extension-lumbar': { principales: [ET, ECA], excepciones: [ISQUIOS_CON_RODILLA_ESTIRADA] },
+  'extension-lumbar': { principales: [ECO, ECA], excepciones: [ISQUIOS_CON_RODILLA_ESTIRADA] },
   // Hombros
   'militar-barra': { principales: [FH], secundarias: [EC, AB] },
   'militar-mancuernas': { principales: [FH], secundarias: [EC, AB], porLado: true },
@@ -158,7 +164,8 @@ export const DETALLES_POR_PRESET = {
   'laterales-polea': { principales: [AB], porLado: true },
   frontales: { principales: [FH], porLado: true },
   pajaros: { principales: [AH], secundarias: [RE], porLado: true },
-  'face-pull': { principales: [AH], secundarias: [RE, FC] },
+  // La rotación externa la hace el manguito (fuera de los 16): se declara, pero no suma músculos.
+  'face-pull': { principales: [AH], secundarias: [RE, FC, REH] },
   // Brazos
   'curl-barra': { principales: [FC] },
   'curl-mancuernas': { principales: [FC], porLado: true },
@@ -184,12 +191,59 @@ export const DETALLES_POR_PRESET = {
   talones: { principales: [FP] },
   // Core. Plancha y plancha lateral: isométricas, sin mapa. En la rueda el abdomen sujeta
   // (isométrico) y lo que se mueve es el hombro.
-  crunch: { principales: [FT] },
-  'crunch-polea': { principales: [FT] },
-  'elevacion-piernas': { principales: [FT] },
+  crunch: { principales: [FCO] },
+  'crunch-polea': { principales: [FCO] },
+  // Variante con retroversión pélvica (de ahí el nombre, "Crunch inverso colgado"): la columna se
+  // flexiona y el abdomen es el motor. Sin retroversión solo se flexiona la cadera, cuyo motor, el
+  // iliopsoas, no está entre los 16; por eso la flexión de cadera es secundaria y no suma músculos.
+  'elevacion-piernas': { principales: [FCO], secundarias: [FCA] },
   rueda: { principales: [EH] },
-  'russian-twist': { principales: [RT] },
+  'russian-twist': { principales: [RCO] },
 };
+
+// Perfil de resistencia de cada preset (D11): la lista que aprobó David el 2026-12-07, con el press
+// militar en medio (lo cambió al revisar su ficha). Agrupada por perfil, como la tabla de la D11,
+// para compararlas de un vistazo. Los que allí llevan ⚠ tienen aquí el valor más común; su ficha
+// (data/fichasPresets.js) dice cuándo cambiarlo. Sin perfil: los de cardio, las dos planchas
+// (isométricas) y el russian twist.
+// Se aplica al clonar (utils/presets.js) y, a los ejercicios que ya existen, con
+// `npm run migrar:perfiles`. No va en camposDePreset: así migrar:musculos no toca el perfil.
+const PRESETS_POR_PERFIL = {
+  alargado: [
+    'banca-barra', 'sentadilla', 'banca-mancuernas', 'inclinado-barra', 'inclinado-mancuernas',
+    'aperturas', 'fondos-paralelas', 'flexiones', 'peso-muerto', 'curl-predicador', 'triceps-polea',
+    'press-frances', 'fondos-banco', 'sentadilla-frontal', 'bulgara', 'prensa',
+    'femoral-tumbado', 'femoral-sentado', 'rumano', 'zancadas', 'crunch', 'rueda',
+  ],
+  medio: [
+    'curl-barra', 'dominadas', 'jalon', 'pullover-polea', 'extension-lumbar', 'militar-barra',
+    'militar-mancuernas', 'curl-mancuernas', 'curl-martillo', 'triceps-mancuerna',
+  ],
+  acortado: [
+    'hip-thrust', 'laterales-mancuernas', 'remo-barra', 'remo-mancuerna', 'frontales', 'pajaros',
+    'extension-cuadriceps', 'elevacion-piernas',
+  ],
+  constante: [
+    'remo-polea-baja', 'face-pull', 'cruces-polea', 'press-maquina-pecho', 'press-maquina-hombros',
+    'remo-maquina', 'laterales-polea', 'curl-polea', 'talones', 'crunch-polea',
+  ],
+};
+// La misma lista vista por preset: { 'banca-barra': 'alargado', ... }.
+export const PERFIL_POR_PRESET = Object.fromEntries(
+  Object.entries(PRESETS_POR_PERFIL).flatMap(([perfil, ids]) => ids.map((id) => [id, perfil]))
+);
+// Los ejemplos de la ayuda de cada perfil (models/Exercise.js → OPCIONES_PERFIL_RESISTENCIA) son
+// los DOS PRIMEROS de su lista, por eso van delante y son de los que no llevan ⚠ en la D11. Salen de
+// aquí para que la ayuda no pueda contradecir la lista (como pasó con "press" cuando el press
+// militar pasó a medio).
+const nombreDePreset = (presetId) => exercisePresets.find((p) => p.presetId === presetId).nombre;
+export const EJEMPLOS_PERFIL = Object.fromEntries(
+  Object.entries(PRESETS_POR_PERFIL).map(([perfil, ids]) => [perfil, ids.slice(0, 2).map((id) => nombreDePreset(id).toLowerCase())])
+);
+// Para las pruebas: cuántos presets hay en cada lista (un preset repetido no se vería en el objeto).
+export const TAMANO_LISTAS_PERFIL = Object.fromEntries(
+  Object.entries(PRESETS_POR_PERFIL).map(([perfil, ids]) => [perfil, ids.length])
+);
 
 // Los campos del ejercicio que salen de los detalles de un preset (vacío si no tiene).
 export const camposDePreset = (presetId) => {

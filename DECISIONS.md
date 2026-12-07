@@ -2437,3 +2437,146 @@ campos en las páginas públicas del bloque 17).
 **Consecuencias:** las fichas son contenido mantenido en el repo, con su prueba (todos los presets
 con ficha válida). Queda para el 13b qué hacer si el usuario cambia el tipo de un ejercicio de
 preset.
+
+## 0069 — El estado de los bloques vive en el frontmatter de su página; se deja GitHub Projects
+
+Fecha: 2026-12-06 · Estado: vigente · Bloque: 0 · Desarrolla: 0016
+
+**Contexto:** el estado de los bloques estaba en un tablero privado de GitHub Projects y, a la
+vez, en una línea `Estado:` de texto en cada página de `docs/bloques/`. Eran dos fuentes que se
+contradecían (bloques pendientes sin página, títulos viejos en el tablero), y Obsidian, donde David
+lee `docs/`, no podía mostrar el estado como un tablero porque las páginas no tenían propiedades.
+
+**Decisión** (de David):
+- **El estado de cada bloque vive en el frontmatter de su página**, con siete claves siempre
+  presentes, aunque estén vacías: `id` (texto), `titulo`, `estado` (`pendiente` | `en curso` |
+  `cerrado` | `aplazado`), `orden` (posición en el roadmap, solo en pendientes y en curso),
+  `inicio`, `cierre` (fechas) y `tags: [bloque]`.
+- **Se deja GitHub Projects.** David lo archiva a mano cuando el tablero de Obsidian esté
+  comprobado.
+- **La página de un bloque se crea al planificarlo, no al cerrarlo.** Los bloques pendientes o
+  aplazados sin plan tienen una ficha mínima que enlaza al roadmap o a la visión.
+- **Los pasos del bloque van en su página como lista de tareas** (`- [ ]`) y se marcan al
+  terminarlos: el estado por paso que llevaba el tablero no se pierde.
+- **Las vistas de Obsidian son locales:** `docs/*.base`, los Canvas y las notas generadas están en
+  `.gitignore`. Al repo solo va el contenido: las páginas y su frontmatter.
+
+**Alternativas descartadas:**
+- *Seguir con GitHub Projects:* dos fuentes de estado que hay que mantener a la vez, y no se ve
+  en Obsidian.
+- *Una web propia para el tablero:* otro proyecto que mantener y más gasto de uso.
+
+**Consecuencias:** el estado cambia en el mismo commit que la página del bloque, y en GitHub se
+ve como una tabla encima del título. Arrastrar una tarjeta en el kanban de Obsidian solo cambia
+`estado`: `inicio`, `cierre` y `orden` se rellenan a mano (o con `/wrap-up`, bloque D). La regla
+del tablero de `CLAUDE.md` pasa a referirse al frontmatter.
+
+## 0070 — Revisión biomecánica: planos, regla de la escápula y perfiles por longitud del músculo
+
+Fecha: 2026-12-07 · Estado: vigente · Bloque: 13b · Desarrolla: 0067
+
+**Contexto:** antes de escribir las fichas (D12), David revisó el método de 0067 y la lista de
+perfiles de resistencia. Había cuatro problemas:
+- la tabla juntaba extensión y aducción del hombro, que van en planos distintos;
+- la retracción de la escápula contaba cuando solo acompañaba a una acción del hombro;
+- la "elevación de piernas colgado" asumía una técnica que su nombre no decía;
+- los nombres de los perfiles se confundían con los de la curva de fuerza.
+
+**Decisión:**
+- **Tabla de acciones con su plano** (sagital, frontal, transversal) y un grupo escapulotorácico.
+  - Extensión del hombro (sagital) y aducción (frontal) van por separado, las dos con el dorsal de
+    motor. La extensión suma el deltoides posterior de asistente.
+  - Nombres: aducción horizontal (sinónimo, flexión horizontal) y abducción horizontal. El tronco
+    pasa a columna: flexión, extensión, rotación y flexión lateral.
+  - Acciones nuevas que hoy no usa ningún preset: elevación escapular, flexión y abducción de
+    cadera, y rotaciones externa e interna del hombro. Las que hace un músculo fuera de los 16
+    (manguito, iliopsoas) tienen el motor vacío: describen el ejercicio pero no dan primario.
+- **Regla de la escápula:** el movimiento de la escápula que acompaña a una acción del hombro no
+  cuenta. Solo cuenta cuando es la acción buscada: la retracción en remos, pájaros y face pull; la
+  elevación en encogimientos. Las dominadas y el jalón, con agarre ancho y en aducción, dejan de
+  sumar espalda alta.
+- **Variante en el nombre:** el preset `elevacion-piernas` asume la retroversión pélvica (flexión de
+  la columna, abdomen primario) y pasa a llamarse **"Crunch inverso colgado"**. Sin retroversión
+  solo se flexiona la cadera, y su motor, el iliopsoas, no está entre los 16.
+- **Definición de los 16 músculos** (qué músculos reales incluye cada uno), en
+  `compartido/musculos.js` y en D2. "Gemelos" se muestra como "Pantorrilla (gemelos y sóleo)", con
+  el mismo valor interno.
+- **Perfiles por la longitud del músculo:** `alargado`, `medio`, `acortado` y `constante`.
+  - "Ascendente", "descendente" y "campana" significan curva de fuerza en la literatura, y con ese
+    sentido salían al revés: la sentadilla es "ascendente".
+  - El perfil (dónde hace más palanca la carga) no es la longitud a la que trabaja el músculo. Por
+    eso la extensión de tríceps sobre la cabeza es "medio".
+
+**Alternativas descartadas:**
+- **Contar la retracción en todos los tirones:** infla la espalda alta en cada dominada y cada
+  jalón.
+- **Mantener los nombres de los perfiles y explicarlos:** chocan con el uso de la literatura.
+- **Cambiar el `presetId` de la elevación:** rompe las sesiones, los pictogramas y las
+  equivalencias. Basta con el nombre.
+
+**Consecuencias:**
+- Cambian 7 mapas: dominadas y jalón (sin espalda alta); los remos con mancuerna, en máquina y en
+  polea baja, el pullover y la rueda (más el deltoides posterior).
+- `migrar:musculos` actualiza en producción los ejercicios cuyo mapa es exactamente el anterior de
+  su preset. Hoy son todos, porque aún no hay interfaz para editarlos.
+- `migrar:nombres-preset` renombra solo los que conservan el nombre anterior exacto.
+- No hace falta migrar los perfiles: en producción nadie tenía el campo (comprobado en solo
+  lectura).
+- La regla de los biarticulares quita la pantorrilla y los isquios enteros, aunque el sóleo y la
+  cabeza corta del bíceps femoral sean monoarticulares. Hoy no cambia ningún mapa.
+
+## 0071 — El perfil de resistencia de los presets se aplica al clonar, no en camposDePreset
+
+Fecha: 2026-12-07 · Estado: vigente · Bloque: 13b · Desarrolla: 0070
+
+**Contexto:** la lista de perfiles de los presets (D11, `PERFIL_POR_PRESET`) tenía que llegar a las
+cuentas nuevas y a las existentes. `camposDePreset` ya reunía lo que sale de un preset (músculos y
+carga), pero también es lo que escribe `migrar:musculos` en producción.
+
+**Decisión:** el perfil se añade en `documentoDePreset` (el clonado) y en su propia migración,
+`migrar:perfiles`, y no dentro de `camposDePreset`. Así `migrar:musculos` nunca toca el perfil, y
+cada migración escribe un solo campo con su propio filtro de "pendiente".
+
+**Alternativas descartadas:** *meterlo en `camposDePreset`*: al relanzar `migrar:musculos`, en los
+ejercicios sin músculos escribiría también el perfil y pisaría el que hubiera elegido el usuario
+(p. ej., quien quitó los músculos pero eligió un perfil).
+
+**Consecuencias:** quien añada un campo derivado del preset decide en cuál de los dos sitios va: en
+`camposDePreset` si debe migrarse junto con los músculos, o aparte con su propia migración.
+
+## 0072 — Campo ausente = nunca se rellenó; null o [] = sin clasificar a propósito
+
+Fecha: 2026-12-07 · Estado: vigente · Bloque: 13b · Desarrolla: 0071
+
+**Contexto:** `migrar:musculos` y `migrar:perfiles` rellenan los ejercicios de preset cuyo campo no
+existe. Pero la API, al quitar el perfil o vaciar los músculos, también borraba el campo
+(`|| undefined`), así que "lo quitó el usuario" y "nunca se rellenó" quedaban iguales en la base.
+Relanzar una migración con la interfaz del 13b ya publicada pisaría la decisión del usuario, y la
+sesión de producción dependía de hacerse antes de esa interfaz.
+
+**Decisión** (de David):
+- **Campo ausente:** nunca se rellenó. Es lo único que rellenan las migraciones.
+- **`perfilResistencia: null` o `musculos: []`:** sin clasificar o sin detallar a propósito. La API
+  guarda eso al quitar el valor, y ninguna migración lo toca.
+- Se hace en el paso de interfaz del 13b, que es el que añade la acción de quitar.
+- `musculos` conserva `default: undefined` (sin eso, Mongoose crea `[]` y cada ejercicio nuevo
+  nacería "vaciado a propósito"); lo vigila `models/Exercise.test.js`.
+
+**Alternativas descartadas:**
+- *Un aviso en el frontmatter del bloque y un check antes del merge:* depende de que alguien lo lea,
+  no protege los relanzamientos futuros (un preset nuevo, un mapa cambiado) y rompe las 7 claves
+  fijas del frontmatter (0069).
+- *Un valor `'sin-clasificar'` en el enum:* más visible, pero mezcla "sin valor" con los perfiles:
+  habría que quitarlo del selector, de `/api/exercises/opciones` y de los gráficos del 13d, y no
+  sirve para los músculos.
+
+**Consecuencias:**
+- **Riesgo:** la diferencia entre ausente y `null`/`[]` es sutil. Si vuelve un `|| undefined` (o un
+  `$unset`) al quitar un valor, la protección se rompe sin avisar. Lo vigilan las pruebas del
+  controlador y del modelo.
+- La web y la app tratan `null` y `[]` igual que la ausencia: "sin clasificar" y "sin detallar".
+- **Lo anterior no se distingue:** desde el 13a (2026-12-04), la API de producción acepta quitar el
+  perfil y vaciar los músculos borrando el campo. Ninguna interfaz los envía (ni la web ni la app),
+  así que solo pudo pasar con una llamada directa a la API. Si ocurrió, esos ejercicios cuentan como
+  "nunca se rellenó". No se corrige.
+- La sesión de producción del 13b deja de depender del orden frente a la interfaz.

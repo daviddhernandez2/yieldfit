@@ -1,8 +1,15 @@
+---
+id: "11c"
+titulo: "Registro en iOS"
+estado: cerrado
+orden:
+inicio:
+cierre: 2026-11-24
+tags: [bloque]
+---
 # Bloque 11c — Registro en iOS
 
 [← Índice](../README.md)
-
-Estado: cerrado (2026-11-24)
 
 ## Objetivo
 

@@ -1,5 +1,5 @@
 import Exercise, { derivarTracking } from '../models/Exercise.js';
-import { camposDePreset, exercisePresets } from '../data/exercisePresets.js';
+import { PERFIL_POR_PRESET, camposDePreset, exercisePresets } from '../data/exercisePresets.js';
 
 // Clona el catálogo de ejercicios preset a un usuario en una única operación bulk.
 // Más eficiente que recorrer la lista con save() individuales.
@@ -26,6 +26,8 @@ export const documentoDePreset = (preset, userId) => ({
   tracking: derivarTracking(preset.grupoMuscular, preset.tipo),
   // Músculos y convención de carga (bloque 13). insertMany sí valida con el schema.
   ...camposDePreset(preset.presetId),
+  // Perfil de resistencia (D11); los que no tienen se quedan sin el campo (sin clasificar).
+  ...(PERFIL_POR_PRESET[preset.presetId] && { perfilResistencia: PERFIL_POR_PRESET[preset.presetId] }),
 });
 
 // presetId de un ejercicio que se clonó ANTES del bloque 10 (sin el campo), por su nombre y

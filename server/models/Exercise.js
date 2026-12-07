@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { PICTOGRAMA_POR_PRESET } from '../../compartido/pictogramas.js';
 import { FACTORES, errorMusculos } from '../../compartido/musculos.js';
+import { EJEMPLOS_PERFIL } from '../data/exercisePresets.js';
 
 // Valores permitidos de grupoMuscular y tipo, con el texto que ve el usuario.
 // Son la ÚNICA fuente de verdad: el schema los usa como enum y el cliente los recibe
@@ -52,18 +53,28 @@ export const OPCIONES_MUSCULO = [
   { value: 'isquios', label: 'Isquiotibiales', zona: 'Pierna' },
   { value: 'gluteo', label: 'Glúteo', zona: 'Pierna' },
   { value: 'aductores', label: 'Aductores', zona: 'Pierna' },
-  { value: 'gemelos', label: 'Gemelos', zona: 'Pierna' },
+  // Etiqueta "Pantorrilla" desde el 2026-12-07: incluye el sóleo. El valor no cambia (hay datos).
+  { value: 'gemelos', label: 'Pantorrilla (gemelos y sóleo)', zona: 'Pierna' },
   { value: 'abdomen', label: 'Abdomen', zona: 'Abdomen' },
 ];
 export const MUSCULOS = OPCIONES_MUSCULO.map((o) => o.value);
 
-// Perfil de resistencia (bloque 13, D11): en qué parte del recorrido cuesta más. Describe al
-// músculo primario. Opcional: sin el campo, el ejercicio queda sin clasificar.
+// Perfil de resistencia (bloque 13, D11): con qué longitud del músculo primario la carga hace más
+// palanca. Opcional: sin el campo, el ejercicio queda sin clasificar.
+// Desde el 2026-12-07 los valores dicen la longitud del músculo y no "ascendente/descendente/
+// campana/plano": en la literatura esas palabras describen la curva de FUERZA, y con ese sentido
+// salían al revés (la sentadilla es "ascendente" como curva de fuerza y aquí era "descendente").
+// Se cambió sin migrar: nadie tenía el campo (comprobado en producción, solo lectura).
+// No es la longitud a la que trabaja el músculo: la extensión de tríceps sobre la cabeza tiene la
+// palanca máxima a mitad del recorrido (medio), aunque la cabeza larga trabaja estirada todo el rato.
+// Los ejemplos entre paréntesis salen de la lista de los presets (EJEMPLOS_PERFIL), no se escriben
+// aquí: así no pueden contradecirla.
+const ejemplos = (perfil) => EJEMPLOS_PERFIL[perfil].join(', ');
 export const OPCIONES_PERFIL_RESISTENCIA = [
-  { value: 'ascendente', label: 'Ascendente', ayuda: 'Más duro con el músculo acortado, al final del movimiento' },
-  { value: 'descendente', label: 'Descendente', ayuda: 'Más duro con el músculo estirado, al inicio' },
-  { value: 'campana', label: 'En campana', ayuda: 'Más duro a mitad del recorrido' },
-  { value: 'plano', label: 'Plano', ayuda: 'Parecido en todo el recorrido' },
+  { value: 'alargado', label: 'Más duro con el músculo estirado', ayuda: `La carga pesa más al inicio, con el músculo alargado (${ejemplos('alargado')})` },
+  { value: 'medio', label: 'Más duro a mitad del recorrido', ayuda: `La carga pesa más en el centro (${ejemplos('medio')})` },
+  { value: 'acortado', label: 'Más duro con el músculo contraído', ayuda: `La carga pesa más al final, con el músculo acortado (${ejemplos('acortado')})` },
+  { value: 'constante', label: 'Parecido en todo el recorrido', ayuda: `Poleas y máquinas con leva (${ejemplos('constante')})` },
 ];
 
 // ¿Se puede elegir este tipo al crear un ejercicio o al cambiarle el tipo? Un valor que no

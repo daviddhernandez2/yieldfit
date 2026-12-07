@@ -2,26 +2,57 @@
 // el mapa de cada ejercicio a ojo, cada preset declara qué acciones hace y el mapa se deriva con
 // derivarMusculos. Así dos ejercicios que mueven las mismas articulaciones tienen el mismo mapa.
 //
-// Para cada acción, su motor principal y sus asistentes. Un solo motor por acción es una
-// simplificación consciente (DECISIONS 0067): el papel de un músculo puede cambiar con el ángulo de
-// la articulación (el pecho en los fondos, por ejemplo), y la tabla no lo recoge.
+// Para cada acción, su plano (o "escapulotorácica" si es de la escápula), su motor principal y sus
+// asistentes. Un solo motor por acción es una simplificación consciente (DECISIONS 0067): el papel
+// de un músculo puede cambiar con el ángulo de la articulación (el pecho en los fondos, por
+// ejemplo), y la tabla no lo recoge.
+//
+// motor null: el músculo que la hace no está entre los 16 de la app (el manguito rotador en las
+// rotaciones del hombro, el iliopsoas en la flexión de cadera). La acción existe para describir bien
+// el ejercicio, pero no da ningún primario; sus asistentes sí cuentan si es principal.
+//
+// Revisión biomecánica del 2026-12-07 (DECISIONS 0070): extensión y aducción del hombro separadas,
+// el grupo escapulotorácico y su regla (abajo), el tronco pasa a columna, y acciones nuevas que hoy
+// no usa ningún preset (flexión y abducción de cadera, rotaciones del hombro, flexión lateral).
 export const ACCIONES = {
-  'flexion-horizontal-hombro': { nombre: 'Flexión horizontal del hombro', motor: 'pecho', asistentes: ['deltoides-anterior'] },
-  'flexion-hombro': { nombre: 'Flexión del hombro', motor: 'deltoides-anterior', asistentes: ['pecho'] },
-  'abduccion-hombro': { nombre: 'Abducción del hombro', motor: 'deltoides-lateral', asistentes: [] },
-  'abduccion-horizontal-hombro': { nombre: 'Abducción horizontal del hombro', motor: 'deltoides-posterior', asistentes: ['espalda-alta'] },
-  'extension-hombro': { nombre: 'Extensión/aducción del hombro', motor: 'dorsal', asistentes: [] },
-  'retraccion-escapular': { nombre: 'Retracción escapular', motor: 'espalda-alta', asistentes: [] },
-  'extension-codo': { nombre: 'Extensión del codo', motor: 'triceps', asistentes: [] },
-  'flexion-codo': { nombre: 'Flexión del codo', motor: 'biceps', asistentes: ['antebrazo'] },
-  'extension-rodilla': { nombre: 'Extensión de rodilla', motor: 'cuadriceps', asistentes: [] },
-  'flexion-rodilla': { nombre: 'Flexión de rodilla', motor: 'isquios', asistentes: ['gemelos'] },
-  'extension-cadera': { nombre: 'Extensión de cadera', motor: 'gluteo', asistentes: ['isquios', 'aductores'] },
-  'flexion-plantar': { nombre: 'Flexión plantar', motor: 'gemelos', asistentes: [] },
-  'flexion-tronco': { nombre: 'Flexión del tronco', motor: 'abdomen', asistentes: [] },
-  'extension-tronco': { nombre: 'Extensión del tronco', motor: 'erectores', asistentes: [] },
-  'rotacion-tronco': { nombre: 'Rotación del tronco', motor: 'abdomen', asistentes: [] },
+  // Hombro (glenohumeral)
+  'flexion-hombro': { nombre: 'Flexión del hombro', plano: 'sagital', motor: 'deltoides-anterior', asistentes: ['pecho'] },
+  // Deltoides posterior de asistente: es extensor de verdad, y así cuenta en los remos de codos
+  // pegados, el pullover y la rueda (decisión de David, 2026-12-07).
+  'extension-hombro': { nombre: 'Extensión del hombro', plano: 'sagital', motor: 'dorsal', asistentes: ['deltoides-posterior'] },
+  'aduccion-hombro': { nombre: 'Aducción del hombro', plano: 'frontal', motor: 'dorsal', asistentes: [] },
+  'abduccion-hombro': { nombre: 'Abducción del hombro', plano: 'frontal', motor: 'deltoides-lateral', asistentes: [] },
+  'aduccion-horizontal-hombro': { nombre: 'Aducción horizontal del hombro (flexión horizontal)', plano: 'transversal', motor: 'pecho', asistentes: ['deltoides-anterior'] },
+  // Sin la espalda alta de asistente: la retracción que la acompaña es de la escápula (regla de abajo).
+  'abduccion-horizontal-hombro': { nombre: 'Abducción horizontal del hombro', plano: 'transversal', motor: 'deltoides-posterior', asistentes: [] },
+  'rotacion-externa-hombro': { nombre: 'Rotación externa del hombro', plano: 'transversal', motor: null, asistentes: ['deltoides-posterior'] },
+  'rotacion-interna-hombro': { nombre: 'Rotación interna del hombro', plano: 'transversal', motor: null, asistentes: ['pecho', 'dorsal', 'deltoides-anterior'] },
+  // Escápula. Regla (DECISIONS 0070): el movimiento de la escápula que ACOMPAÑA a una acción del
+  // hombro no se declara (la retracción al bajar en una dominada, la rotación al subir en un press
+  // militar). Solo se declara cuando es la acción buscada: la retracción en remos, pájaros y face
+  // pull; la elevación en encogimientos.
+  'retraccion-escapular': { nombre: 'Retracción escapular', plano: 'escapulotorácica', motor: 'espalda-alta', asistentes: [] },
+  'elevacion-escapular': { nombre: 'Elevación escapular', plano: 'escapulotorácica', motor: 'espalda-alta', asistentes: [] },
+  // Codo
+  'flexion-codo': { nombre: 'Flexión del codo', plano: 'sagital', motor: 'biceps', asistentes: ['antebrazo'] },
+  'extension-codo': { nombre: 'Extensión del codo', plano: 'sagital', motor: 'triceps', asistentes: [] },
+  // Cadera. En la flexión, el recto femoral (parte del cuádriceps) ayuda al iliopsoas.
+  'flexion-cadera': { nombre: 'Flexión de cadera', plano: 'sagital', motor: null, asistentes: ['cuadriceps'] },
+  'extension-cadera': { nombre: 'Extensión de cadera', plano: 'sagital', motor: 'gluteo', asistentes: ['isquios', 'aductores'] },
+  'abduccion-cadera': { nombre: 'Abducción de cadera', plano: 'frontal', motor: 'gluteo', asistentes: [] },
+  // Rodilla y tobillo
+  'extension-rodilla': { nombre: 'Extensión de rodilla', plano: 'sagital', motor: 'cuadriceps', asistentes: [] },
+  'flexion-rodilla': { nombre: 'Flexión de rodilla', plano: 'sagital', motor: 'isquios', asistentes: ['gemelos'] },
+  'flexion-plantar': { nombre: 'Flexión plantar', plano: 'sagital', motor: 'gemelos', asistentes: [] },
+  // Columna (antes "tronco")
+  'flexion-columna': { nombre: 'Flexión de la columna', plano: 'sagital', motor: 'abdomen', asistentes: [] },
+  'extension-columna': { nombre: 'Extensión de la columna', plano: 'sagital', motor: 'erectores', asistentes: [] },
+  'rotacion-columna': { nombre: 'Rotación de la columna', plano: 'transversal', motor: 'abdomen', asistentes: [] },
+  // El cuadrado lumbar va dentro de "erectores" (compartido/musculos.js).
+  'flexion-lateral-columna': { nombre: 'Flexión lateral de la columna', plano: 'frontal', motor: 'abdomen', asistentes: ['erectores'] },
 };
+
+export const PLANOS = ['sagital', 'frontal', 'transversal', 'escapulotorácica'];
 
 // Regla de los biarticulares: un músculo que se acorta en una articulación mientras se alarga en la
 // otra apenas cambia de longitud y no cuenta. Cada par es [la acción que lo acorta, la que lo
@@ -51,9 +82,10 @@ export const derivarMusculos = ({ principales = [], secundarias = [], excepcione
     // Si un músculo sale como primario y como secundario, se queda con el mayor.
     if ((factores.get(musculo) ?? 0) < factor) factores.set(musculo, factor);
   };
-  for (const id of principales) poner(ACCIONES[id].motor, 1);
+  // motor null (manguito, iliopsoas): no da ningún músculo.
+  for (const id of principales) if (ACCIONES[id].motor) poner(ACCIONES[id].motor, 1);
   for (const id of principales) for (const m of ACCIONES[id].asistentes) poner(m, 0.5);
-  for (const id of secundarias) poner(ACCIONES[id].motor, 0.5);
+  for (const id of secundarias) if (ACCIONES[id].motor) poner(ACCIONES[id].motor, 0.5);
 
   for (const [musculo, pares] of Object.entries(BIARTICULARES)) {
     if (pares.some(([acorta, alarga]) => declaradas.has(acorta) && declaradas.has(alarga))) {
@@ -76,5 +108,6 @@ export const errorAcciones = ({ principales, secundarias = [], excepciones = [] 
   if (desconocida) return `Acción desconocida: ${desconocida}`;
   if (new Set(todas).size !== todas.length) return 'Una acción no puede estar dos veces';
   if (excepciones.some((e) => !e.ref)) return 'Cada excepción necesita su referencia';
+  if (!principales.some((id) => ACCIONES[id].motor)) return 'Hace falta una principal con motor (si no, no hay primario)';
   return null;
 };

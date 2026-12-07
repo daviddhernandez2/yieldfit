@@ -1,3 +1,12 @@
+---
+id: "12c"
+titulo: "La app con todo lo que tiene la web"
+estado: cerrado
+orden:
+inicio:
+cierre: 2026-12-02
+tags: [bloque]
+---
 # Bloque 12c — La app con todo lo que tiene la web
 
 [← Índice](../README.md)
@@ -5,6 +14,8 @@
 Estado: **cerrado** (2026-12-02): la app tiene lo que tiene la web (salvo `/developer` e importar
 de Strong, que se abren en la web) y va a TestFlight en la compilación 3. Viene del
 [12](12-app-movil.md), que dejó la app en TestFlight con lo necesario para entrenar.
+
+Decisión: [0064](../../DECISIONS.md).
 
 ## Qué se quiere (David, 2026-12-01)
 

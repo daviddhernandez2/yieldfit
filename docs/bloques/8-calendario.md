@@ -1,8 +1,15 @@
+---
+id: "8"
+titulo: "Calendario de días entrenados"
+estado: cerrado
+orden:
+inicio:
+cierre: 2026-11-23
+tags: [bloque]
+---
 # Bloque 8 — Calendario de días entrenados
 
 [← Índice](../README.md)
-
-Estado: cerrado (2026-11-23)
 
 ## Objetivo
 

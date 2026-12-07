@@ -1,3 +1,12 @@
+---
+id: "12e"
+titulo: "Espaciados de la app como la web"
+estado: cerrado
+orden:
+inicio:
+cierre: 2026-12-04
+tags: [bloque]
+---
 # Bloque 12e — Espaciados de la app como la web
 
 [← Índice](../README.md)

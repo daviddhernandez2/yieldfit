@@ -76,6 +76,12 @@ menos una semana**, aunque la rotación ya lo haya quitado del portátil. Así, 
 un dato mal migrado, todavía hay una copia de cómo estaba antes. Pasada la semana, se borra como
 los demás.
 
+- **Bloque 13 (2026-12-04):** backup `2026-12-04_1604`. La comparación de su restauración
+  (`yieldfit-restore-test`) con producción tras migrar dio, de 50 `record1RM`, **2 cambiados**, los
+  dos de dominadas por sumar el peso corporal (D3): uno subió y otro no tenía marca porque sus
+  series eran sin lastre. Los otros 48, iguales en valor y en tipo. **Se puede borrar del NAS a
+  partir del 11 de diciembre de 2026.**
+
 ## Probar la restauración
 
 ```bash
@@ -107,11 +113,14 @@ Para corregir o migrar datos de producción con un script:
 |---|---|---|
 | `npm run reparar:borrados` | Borra las sesiones vacías y limpia las rutinas que apuntan a ejercicios inexistentes (bloque 1) | `npm run diagnostico:borrados`: apartados 1 y 2 a 0 |
 | `npm run migrar:1rm` | Rellena `mejor1RM` en las sesiones guardadas antes del bloque 4 y, desde el 13, marca las de dominadas y fondos (`sumaPesoCorporalSnapshot`) y les recalcula el 1RM con peso corporal + lastre. Se puede repetir sin efecto | la propia salida: "quedan pendientes: 0" en las dos partes |
-| `npm run migrar:musculos` | Pone a los ejercicios de preset sin mapa sus músculos (por acciones articulares, 0067), `cargaPorLado` y `sumaPesoCorporal`. Bloque 13 | la propia salida: "Comprobación: pendientes 0" |
+| `npm run migrar:musculos` | Pone a los ejercicios de preset sin mapa sus músculos (por acciones articulares, 0067), `cargaPorLado` y `sumaPesoCorporal`. Desde 0070, también actualiza los mapas que siguen siendo exactamente los de la versión anterior de su preset (lista `MAPAS_ANTERIORES`); uno editado por el usuario no se toca. Bloque 13 | la propia salida: "Comprobación: pendientes 0 · con el mapa anterior 0" |
 | `npm run migrar:peso` | Convierte el `User.peso` de cada usuario en su primer registro de `PesoCorporal`, fechado en su `createdAt`. Bloque 13. Necesita el índice único de `PesoCorporal`, que crea la API al arrancar: después del despliegue | la propia salida: "Comprobación: pendientes 0" |
 | `npm run migrar:presets-nuevos` | Añade a los usuarios que ya existen los presets creados después de su registro (lista `PRESETS_NUEVOS`; hoy, la extensión lumbar). Nunca devuelve un preset borrado | la propia salida: "Comprobación: pendientes 0" |
+| `npm run migrar:nombres-preset` | Cambia el nombre de un preset renombrado en los ejercicios que conservan el nombre anterior exacto (lista `RENOMBRADOS`; hoy, "Elevación de piernas colgado" → "Crunch inverso colgado", 0070). No toca las sesiones | la propia salida: "Comprobación: pendientes 0" |
+| `npm run diagnostico:perfiles` | Solo lectura (usuario de backup): cuántos ejercicios tienen perfil de resistencia, por valor, y cuántos con un valor que no está en el enum actual (el antiguo ascendente/descendente/campana/plano). Bloque 13b: **antes del merge** | "Con un valor fuera del enum actual: 0" |
+| `npm run migrar:perfiles` | Pone a los ejercicios de preset sin perfil el de su preset (`PERFIL_POR_PRESET`, D11). Nunca pisa un perfil existente ni un `null` ("sin clasificar a propósito", 0072); para sin escribir si alguno tiene un valor fuera del enum. Se puede repetir en cualquier momento, siempre que el controlador que guarda `null` al quitar el perfil llegue a `main` con la interfaz que lo permite, o antes. Bloque 13b | la propia salida: "Comprobación: pendientes 0" |
 | `npm run diagnostico:lastre` | Solo lectura (usuario de backup): usuarios con series de 40 kg o más en dominadas o fondos. Bloque 13: después del backup y **antes del merge**, con el código antiguo aún desplegado, para que luego las migraciones vayan seguidas ([bloque 13](bloques/13-datos-y-volumen.md)). **Imprime emails**: la salida no se copia en el repo | — |
-| `npm run migrar:pr` | Marca los récords personales (`esPR`, `prAnterior`) en las sesiones y rellena `record1RM` en los ejercicios (bloque 4b). Solo escribe lo que cambia: se puede repetir, y sirve para reconstruir los récords si no cuadran | la propia salida: "Comprobación: sesiones pendientes 0" |
+| `npm run migrar:pr` | Marca los récords personales (`esPR`, `prAnterior`) en las sesiones y rellena `record1RM` en los ejercicios (bloque 4b). Solo escribe lo que cambia: se puede repetir, y sirve para reconstruir los récords si no cuadran | la propia salida: "Comprobación: sesiones pendientes 0 · record1RM pendientes 0". "record1RM cambiados" son los que cambiaron de verdad (`modifiedCount`), no los revisados |
 | `npm run migrar:preset` | Pone `presetId` a los ejercicios clonados de los presets antes del bloque 10, por nombre y grupo exactos, para que muestren su pictograma. Los renombrados se quedan con la figura de su grupo. Solo escribe en ejercicios sin `presetId`: se puede repetir | la propia salida: "Comprobación: pendientes 0" |
 | `npm run admin -- correo` | Da el rol de admin a ese usuario (`--quitar` lo devuelve a `usuario`). Bloque 11b | la propia salida: rol nuevo y "Admins en esta base: 1" |
 | `npm run reparar:huerfanos` | Borra los datos de usuarios que ya no existen (los 4 borrados a mano), en todas las colecciones con `userId`. Para si encuentra más de 10 usuarios huérfanos. Bloque 1c | `npm run diagnostico:huerfanos`: "Usuarios inexistentes con datos: 0" |
@@ -166,6 +175,69 @@ flowchart TD
 ```
 
 Antes de producción, el script se prueba en desarrollo con `-- --desarrollo` (usa el `.env`).
+
+### Sesión de producción del 13b (una sola, todo junto)
+
+La revisión biomecánica (0070) y los perfiles de resistencia (D11) van a producción en una única
+sesión, con David, con los mismos requisitos que arriba (usuario temporal, Llavero, backup de menos
+de 60 minutos para cada `--aplicar`).
+
+**El orden frente a la interfaz del 13b deja de importar** porque el cambio del controlador (quitar el
+perfil guarda `null` y vaciar los músculos guarda `[]`, sin borrar el campo; 0072) llega a `main` en
+el mismo paso que la interfaz que permite quitarlos, o antes: está en `app-movil` desde antes de esa
+interfaz, así que cualquier merge que la lleve lo lleva también. Con eso, "sin clasificar a
+propósito" nunca se confunde con "nunca se rellenó", y las migraciones no lo pisan. Si algún día la
+interfaz llegara a `main` sin ese cambio, la condición vuelve: la sesión tendría que ir antes.
+
+Todos los comandos, desde `server/` en la rama `app-movil` (los scripts nuevos solo están
+ahí hasta el merge).
+
+1. **Diagnóstico en solo lectura, antes del merge** (usuario de backup, código antiguo desplegado):
+   ```bash
+   npm run diagnostico:perfiles
+   ```
+   Tiene que dar "Con un valor fuera del enum actual: 0" (el 2026-12-07 nadie tenía el campo). Si
+   sale otra cosa, **se para aquí**: con el enum nuevo desplegado, esos ejercicios no se podrían
+   guardar. No hace falta backup para este paso porque no escribe.
+2. **Backup**, prueba de restauración y copia al NAS. Este backup se queda en el NAS al menos una
+   semana, aunque la rotación lo quite del portátil.
+   ```bash
+   npm run backup
+   npm run backup:restore-test
+   ```
+3. **Merge de `app-movil` a `main`** (confirmado aparte) **y esperar al despliegue de Render.** Va
+   antes de las migraciones para que una cuenta que se registre durante la sesión ya reciba los
+   mapas, el nombre y el perfil nuevos: las migraciones solo arreglan las cuentas que existen cuando
+   se lanzan.
+4. **Migraciones**, seguidas y dentro de los 60 minutos del backup, cada una primero en simulación
+   (comprobar que los números cuadran) y luego con `-- --aplicar`:
+   1. `npm run migrar:musculos`: los mapas que siguen iguales a la versión anterior de su preset
+      (dominadas, jalón, remos de codos pegados, pullover y rueda). "Se les ponen los músculos" debería
+      ser 0: las cuentas creadas desde el 13a ya los reciben al registrarse.
+   2. `npm run migrar:nombres-preset`: "Elevación de piernas colgado" → "Crunch inverso colgado"
+      (11 ejercicios en el recuento de solo lectura del 2026-12-07).
+   3. `npm run migrar:perfiles`: el perfil de su preset en los ejercicios sin él.
+5. **Segunda pasada:** los tres otra vez con `-- --aplicar`. Tienen que salir 0 cambios y
+   "Comprobación: pendientes 0" (en `migrar:musculos`, también "con el mapa anterior 0").
+6. **Limpieza:**
+   - el usuario temporal en Atlas (Database Access → Delete) y su URI del Llavero:
+     ```bash
+     security delete-generic-password -s yieldfit-reparacion
+     ```
+   - la base `yieldfit-restore-test` que deja la prueba de restauración, si David decide borrarla;
+   - el backup del 2026-12-04 (16:04) se puede borrar del NAS desde el 11 de diciembre.
+
+```mermaid
+flowchart TD
+    A["diagnostico:perfiles<br/>(solo lectura, código antiguo)"] -->|"fuera del enum = 0"| B["backup + restore-test<br/>(NAS, 1 semana)"]
+    A -->|"> 0"| X["parar: decidir qué hacer<br/>con esos valores"]
+    B --> C["merge a main<br/>+ despliegue de Render"]
+    C --> D["migrar:musculos"]
+    D --> E["migrar:nombres-preset"]
+    E --> F["migrar:perfiles"]
+    F --> G["segunda pasada<br/>(0 cambios)"]
+    G --> H["limpieza<br/>(usuario temporal, Llavero)"]
+```
 
 ## Dónde se guardan
 

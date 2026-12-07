@@ -1,8 +1,15 @@
+---
+id: "9"
+titulo: "Grupos de progreso"
+estado: cerrado
+orden:
+inicio:
+cierre: 2026-11-23
+tags: [bloque]
+---
 # Bloque 9 — Grupos de progreso
 
 [← Índice](../README.md)
-
-Estado: cerrado (2026-11-23)
 
 ## Objetivo
 

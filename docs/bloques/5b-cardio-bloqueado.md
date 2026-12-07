@@ -1,8 +1,15 @@
+---
+id: "5b"
+titulo: "Cardio bloqueado"
+estado: cerrado
+orden:
+inicio:
+cierre: 2026-11-23
+tags: [bloque]
+---
 # Bloque 5b — Cardio bloqueado
 
 [← Índice](../README.md)
-
-Estado: cerrado (2026-11-23)
 
 ## Objetivo
 

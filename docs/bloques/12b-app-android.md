@@ -1,3 +1,12 @@
+---
+id: "12b"
+titulo: "App móvil en Android"
+estado: pendiente
+orden: 4
+inicio:
+cierre:
+tags: [bloque]
+---
 # Bloque 12b — App móvil en Android
 
 [← Índice](../README.md)

@@ -32,5 +32,20 @@ const plancha = documentoDePreset(exercisePresets.find((p) => p.presetId === 'pl
 ok('el clon de un preset sin mapa no tiene el campo musculos', claves(plancha).includes('musculos'), false);
 ok('ni perfil de resistencia', claves(plancha).includes('perfilResistencia'), false);
 
+// Los dos estados "a propósito" (DECISIONS 0072): al quitar, la API guarda null o [] en vez de
+// borrar el campo, y el modelo tiene que aceptarlos.
+const errorValidacion = async (datos) => {
+  const e = new Exercise({ ...propio, ...datos });
+  try {
+    await e.validate();
+    return null;
+  } catch (error) {
+    return Object.keys(error.errors);
+  }
+};
+ok('perfilResistencia: null es válido', await errorValidacion({ perfilResistencia: null }), null);
+ok('musculos: [] es válido', await errorValidacion({ musculos: [] }), null);
+ok('y se guardan tal cual, con la clave presente', (({ perfilResistencia, musculos }) => [perfilResistencia, musculos])(new Exercise({ ...propio, perfilResistencia: null, musculos: [] }).toObject()), [null, []]);
+
 console.log(fallos === 0 ? '\nTODO CORRECTO' : `\n${fallos} FALLOS`);
 if (fallos > 0) process.exitCode = 1;

@@ -1,7 +1,7 @@
 // Pruebas de compartido/musculos.js. Sin dependencias: desde la raíz,
 //   node compartido/musculos.test.js
 import assert from 'node:assert/strict';
-import { errorMusculos } from './musculos.js';
+import { alternarMusculo, errorMusculos, estadoMusculo, mapaLleno } from './musculos.js';
 
 const p = (musculo) => ({ musculo, factor: 1 });
 const s = (musculo) => ({ musculo, factor: 0.5 });
@@ -33,5 +33,36 @@ assert.equal(errorMusculos([p('pecho'), s('pecho')]), 'Un músculo no puede esta
 // Con la lista de válidos.
 assert.equal(errorMusculos([p('pecho')], ['pecho', 'triceps']), null);
 assert.equal(errorMusculos([p('pectoral')], ['pecho', 'triceps']), 'Músculo no válido: pectoral');
+
+// Chips: sin marcar → primario → secundario → sin marcar.
+let mapa = alternarMusculo(undefined, 'pecho');
+assert.deepEqual(mapa, [p('pecho')], 'un ejercicio sin mapa: el primer toque lo hace primario');
+assert.equal(estadoMusculo(mapa, 'pecho'), 'primario');
+mapa = alternarMusculo(mapa, 'triceps');
+assert.deepEqual(mapa, [p('pecho'), p('triceps')], 'el nuevo va al final');
+mapa = alternarMusculo(mapa, 'triceps');
+assert.deepEqual(mapa, [p('pecho'), s('triceps')], 'segundo toque: secundario, en su sitio');
+assert.equal(estadoMusculo(mapa, 'triceps'), 'secundario');
+mapa = alternarMusculo(mapa, 'triceps');
+assert.deepEqual(mapa, [p('pecho')], 'tercer toque: sin marcar');
+assert.equal(estadoMusculo(mapa, 'triceps'), null);
+
+// No modifica la lista recibida (React compara por referencia).
+const original = [p('pecho')];
+alternarMusculo(original, 'pecho');
+assert.deepEqual(original, [p('pecho')]);
+
+// El único primario se puede pasar a secundario y quitar; el aviso lo da errorMusculos.
+mapa = alternarMusculo([p('pecho')], 'pecho');
+assert.deepEqual(mapa, [s('pecho')]);
+assert.equal(errorMusculos(mapa), 'Hace falta al menos un músculo primario');
+assert.deepEqual(alternarMusculo(mapa, 'pecho'), [], 'y al quitarlo queda sin detallar, que es válido');
+
+// Con 5, uno sin marcar no entra; los marcados siguen cambiando.
+const lleno = [p('pecho'), s('triceps'), s('deltoides-anterior'), s('biceps'), s('antebrazo')];
+assert.equal(mapaLleno(lleno), true);
+assert.equal(mapaLleno([p('pecho')]), false);
+assert.deepEqual(alternarMusculo(lleno, 'dorsal'), lleno, 'lleno: no entra');
+assert.equal(alternarMusculo(lleno, 'triceps').length, 4, 'lleno: quitar sí');
 
 console.log('musculos.test.js: todo bien');

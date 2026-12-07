@@ -41,6 +41,40 @@ export const errorMusculos = (musculos, validos) => {
   return null;
 };
 
+// --- Los chips del formulario (bloque 13b) ---
+// Cada músculo es un chip, y tocarlo lo hace avanzar: sin marcar → primario → secundario → sin
+// marcar. Un solo gesto para las tres opciones, que en el móvil cabe mejor que un selector por
+// músculo. La web y la app usan estas mismas funciones; la interfaz solo pinta.
+
+// Cómo está un músculo en el mapa: 'primario', 'secundario' o null (sin marcar).
+export const estadoMusculo = (musculos, musculo) => {
+  const m = (musculos ?? []).find((x) => x.musculo === musculo);
+  if (!m) return null;
+  return m.factor === FACTOR_PRIMARIO ? 'primario' : 'secundario';
+};
+
+// ¿Se pueden marcar más? Con el máximo, los chips sin marcar se desactivan.
+export const mapaLleno = (musculos) => (musculos ?? []).length >= LIMITES_MUSCULOS.totalMax;
+
+// El mapa tras tocar el chip de `musculo`. Devuelve una lista nueva (no modifica la recibida).
+// - Con el mapa lleno, tocar uno sin marcar no hace nada (la interfaz ya lo muestra desactivado).
+// - Pasar el único primario a secundario SÍ se permite, aunque deje el mapa sin primario: si se
+//   bloqueara, el último músculo no se podría quitar nunca (primario → secundario → sin marcar).
+//   El aviso "Hace falta al menos un músculo primario" lo da errorMusculos, y el formulario no
+//   guarda hasta que se corrige.
+// - Un músculo nuevo va al final: el orden es el que eligió el usuario.
+export const alternarMusculo = (musculos, musculo) => {
+  const lista = musculos ?? [];
+  const estado = estadoMusculo(lista, musculo);
+  if (estado === null) {
+    return mapaLleno(lista) ? [...lista] : [...lista, { musculo, factor: FACTOR_PRIMARIO }];
+  }
+  if (estado === 'primario') {
+    return lista.map((m) => (m.musculo === musculo ? { musculo, factor: FACTOR_SECUNDARIO } : m));
+  }
+  return lista.filter((m) => m.musculo !== musculo);
+};
+
 // Qué músculos reales incluye cada uno de los 16 de la app (bloque 13, D2; revisión del 2026-12-07).
 // La lista de valores y sus etiquetas la da el servidor (OPCIONES_MUSCULO); aquí está la definición
 // para que la web, la app y las fichas digan lo mismo. Una prueba del servidor comprueba que las dos

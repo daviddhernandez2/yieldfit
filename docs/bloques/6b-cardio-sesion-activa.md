@@ -21,6 +21,9 @@ distancia reales. Alcance:
   distancia (km), que envían `tiempoSegundos` y `distanciaMetros`;
 - serie anterior y atajo de repetir, también para cardio;
 - Historial y detalle muestran tiempo y distancia, en la web y en la app;
-- quitar el bloqueo (una línea en `OPCIONES_TIPO`).
+- quitar el bloqueo (una línea en `OPCIONES_TIPO`);
+- las fichas (D12 del [bloque 13](13-datos-y-volumen.md)) de los 6 presets de cardio, en
+  `server/data/fichasPresets.js`, con la misma estructura y sin perfil de resistencia. David las
+  revisa antes del commit, y la prueba de `presets.test.js` pasa a exigir ficha también al cardio.
 
 Las sesiones de cardio guardadas con peso y reps a 0 no se pueden recuperar.

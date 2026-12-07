@@ -2543,3 +2543,40 @@ ejercicios sin músculos escribiría también el perfil y pisaría el que hubier
 
 **Consecuencias:** quien añada un campo derivado del preset decide en cuál de los dos sitios va: en
 `camposDePreset` si debe migrarse junto con los músculos, o aparte con su propia migración.
+
+## 0072 — Campo ausente = nunca se rellenó; null o [] = sin clasificar a propósito
+
+Fecha: 2026-12-07 · Estado: vigente · Bloque: 13b · Desarrolla: 0071
+
+**Contexto:** `migrar:musculos` y `migrar:perfiles` rellenan los ejercicios de preset cuyo campo no
+existe. Pero la API, al quitar el perfil o vaciar los músculos, también borraba el campo
+(`|| undefined`), así que "lo quitó el usuario" y "nunca se rellenó" quedaban iguales en la base.
+Relanzar una migración con la interfaz del 13b ya publicada pisaría la decisión del usuario, y la
+sesión de producción dependía de hacerse antes de esa interfaz.
+
+**Decisión** (de David):
+- **Campo ausente:** nunca se rellenó. Es lo único que rellenan las migraciones.
+- **`perfilResistencia: null` o `musculos: []`:** sin clasificar o sin detallar a propósito. La API
+  guarda eso al quitar el valor, y ninguna migración lo toca.
+- Se hace en el paso de interfaz del 13b, que es el que añade la acción de quitar.
+- `musculos` conserva `default: undefined` (sin eso, Mongoose crea `[]` y cada ejercicio nuevo
+  nacería "vaciado a propósito"); lo vigila `models/Exercise.test.js`.
+
+**Alternativas descartadas:**
+- *Un aviso en el frontmatter del bloque y un check antes del merge:* depende de que alguien lo lea,
+  no protege los relanzamientos futuros (un preset nuevo, un mapa cambiado) y rompe las 7 claves
+  fijas del frontmatter (0069).
+- *Un valor `'sin-clasificar'` en el enum:* más visible, pero mezcla "sin valor" con los perfiles:
+  habría que quitarlo del selector, de `/api/exercises/opciones` y de los gráficos del 13d, y no
+  sirve para los músculos.
+
+**Consecuencias:**
+- **Riesgo:** la diferencia entre ausente y `null`/`[]` es sutil. Si vuelve un `|| undefined` (o un
+  `$unset`) al quitar un valor, la protección se rompe sin avisar. Lo vigilan las pruebas del
+  controlador y del modelo.
+- La web y la app tratan `null` y `[]` igual que la ausencia: "sin clasificar" y "sin detallar".
+- **Lo anterior no se distingue:** desde el 13a (2026-12-04), la API de producción acepta quitar el
+  perfil y vaciar los músculos borrando el campo. Ninguna interfaz los envía (ni la web ni la app),
+  así que solo pudo pasar con una llamada directa a la API. Si ocurrió, esos ejercicios cuentan como
+  "nunca se rellenó". No se corrige.
+- La sesión de producción del 13b deja de depender del orden frente a la interfaz.

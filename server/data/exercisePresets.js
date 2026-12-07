@@ -100,7 +100,7 @@ export const exercisePresets = [
 //     fondos). Las flexiones y los fondos en banco no: solo mueven una parte del peso corporal.
 // Los de cardio no llevan acciones: no cuentan en el volumen. Plancha y plancha lateral tampoco: son
 // isométricas, así que se quedan sin mapa y cuentan en su grupo (Core). El perfil de resistencia
-// (D11) no está aquí: se rellena en el 13b con una lista que revisa David.
+// (D11) va aparte, en PERFIL_POR_PRESET (al final del archivo).
 const ADHH = 'aduccion-horizontal-hombro';
 const FH = 'flexion-hombro';
 const AB = 'abduccion-hombro';
@@ -200,6 +200,42 @@ export const DETALLES_POR_PRESET = {
   rueda: { principales: [EH] },
   'russian-twist': { principales: [RCO] },
 };
+
+// Perfil de resistencia de cada preset (D11): la lista que aprobó David el 2026-12-07, con el press
+// militar en medio (lo cambió al revisar su ficha). Agrupada por perfil, como la tabla de la D11,
+// para compararlas de un vistazo. Los que allí llevan ⚠ tienen aquí el valor más común; su ficha
+// (data/fichasPresets.js) dice cuándo cambiarlo. Sin perfil: los de cardio, las dos planchas
+// (isométricas) y el russian twist.
+// Se aplica al clonar (utils/presets.js) y, a los ejercicios que ya existen, con
+// `npm run migrar:perfiles`. No va en camposDePreset: así migrar:musculos no toca el perfil.
+const PRESETS_POR_PERFIL = {
+  alargado: [
+    'banca-barra', 'banca-mancuernas', 'inclinado-barra', 'inclinado-mancuernas', 'aperturas',
+    'fondos-paralelas', 'flexiones', 'peso-muerto', 'curl-predicador', 'triceps-polea',
+    'press-frances', 'fondos-banco', 'sentadilla', 'sentadilla-frontal', 'bulgara', 'prensa',
+    'femoral-tumbado', 'femoral-sentado', 'rumano', 'zancadas', 'crunch', 'rueda',
+  ],
+  medio: [
+    'dominadas', 'jalon', 'pullover-polea', 'extension-lumbar', 'militar-barra', 'militar-mancuernas',
+    'curl-barra', 'curl-mancuernas', 'curl-martillo', 'triceps-mancuerna',
+  ],
+  acortado: [
+    'remo-barra', 'remo-mancuerna', 'laterales-mancuernas', 'frontales', 'pajaros',
+    'extension-cuadriceps', 'hip-thrust', 'elevacion-piernas',
+  ],
+  constante: [
+    'cruces-polea', 'press-maquina-pecho', 'press-maquina-hombros', 'remo-maquina', 'remo-polea-baja',
+    'laterales-polea', 'face-pull', 'curl-polea', 'talones', 'crunch-polea',
+  ],
+};
+// La misma lista vista por preset: { 'banca-barra': 'alargado', ... }.
+export const PERFIL_POR_PRESET = Object.fromEntries(
+  Object.entries(PRESETS_POR_PERFIL).flatMap(([perfil, ids]) => ids.map((id) => [id, perfil]))
+);
+// Para las pruebas: cuántos presets hay en cada lista (un preset repetido no se vería en el objeto).
+export const TAMANO_LISTAS_PERFIL = Object.fromEntries(
+  Object.entries(PRESETS_POR_PERFIL).map(([perfil, ids]) => [perfil, ids.length])
+);
 
 // Los campos del ejercicio que salen de los detalles de un preset (vacío si no tiene).
 export const camposDePreset = (presetId) => {

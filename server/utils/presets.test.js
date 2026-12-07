@@ -3,13 +3,13 @@
 // Repetirlas siempre que se añada o cambie un preset: un preset sin figura no debe llegar a
 // producción.
 
-import { DETALLES_POR_PRESET, camposDePreset, exercisePresets } from '../data/exercisePresets.js';
+import { DETALLES_POR_PRESET, PERFIL_POR_PRESET, TAMANO_LISTAS_PERFIL, camposDePreset, exercisePresets } from '../data/exercisePresets.js';
 import { FICHAS_PRESETS } from '../data/fichasPresets.js';
 import { DEFINICION_MUSCULO, errorMusculos } from '../../compartido/musculos.js';
 import { errorAcciones } from '../../compartido/acciones.js';
 import { PICTOGRAMAS, PICTOGRAMA_POR_PRESET } from '../../compartido/pictogramas.js';
-import Exercise, { MUSCULOS } from '../models/Exercise.js';
-import { presetIdDe } from './presets.js';
+import Exercise, { MUSCULOS, OPCIONES_PERFIL_RESISTENCIA } from '../models/Exercise.js';
+import { documentoDePreset, presetIdDe } from './presets.js';
 
 let fallos = 0;
 const ok = (desc, real, esperado) => {
@@ -60,8 +60,27 @@ ok('camposDePreset de un preset con carga por lado',
   camposDePreset('curl-mancuernas'), { musculos: [{ musculo: 'biceps', factor: 1 }, { musculo: 'antebrazo', factor: 0.5 }], cargaPorLado: true, sumaPesoCorporal: false });
 ok('camposDePreset de cardio y de la plancha: nada', [camposDePreset('cinta'), camposDePreset('plancha')], [{}, {}]);
 
+// --- Perfil de resistencia de los presets (13b, D11) ---
+const SIN_PERFIL = ['plancha', 'plancha-lateral', 'russian-twist', ...exercisePresets.filter((p) => p.grupoMuscular === 'Cardio').map((p) => p.presetId)];
+ok('las listas de la D11: 22 alargado, 10 medio, 8 acortado y 10 constante',
+  TAMANO_LISTAS_PERFIL, { alargado: 22, medio: 10, acortado: 8, constante: 10 });
+ok('ningún preset está en dos listas', Object.keys(PERFIL_POR_PRESET).length, 50);
+ok('la lista no tiene presets que no existen', Object.keys(PERFIL_POR_PRESET).filter((id) => !ids.includes(id)), []);
+ok('sin perfil: cardio, las planchas y el russian twist; el resto, con perfil',
+  ids.filter((id) => !PERFIL_POR_PRESET[id]).sort(), [...SIN_PERFIL].sort());
+ok('todos los valores están en el enum del modelo',
+  Object.values(PERFIL_POR_PRESET).filter((v) => !OPCIONES_PERFIL_RESISTENCIA.some((o) => o.value === v)), []);
+ok('ficha sin perfil (null) ⇔ preset sin perfil',
+  Object.entries(FICHAS_PRESETS).filter(([id, f]) => (f.perfil === null) !== !PERFIL_POR_PRESET[id]).map(([id]) => id), []);
+ok('el press militar, medio (cambiado al revisar su ficha)',
+  [PERFIL_POR_PRESET['militar-barra'], PERFIL_POR_PRESET['militar-mancuernas']], ['medio', 'medio']);
+ok('el clonado pone el perfil, y no lo pone si no tiene',
+  [documentoDePreset(exercisePresets.find((p) => p.presetId === 'hip-thrust'), 'u').perfilResistencia,
+    'perfilResistencia' in documentoDePreset(exercisePresets.find((p) => p.presetId === 'plancha'), 'u')],
+  ['acortado', false]);
+
 // --- Fichas de los presets (13b, D12) ---
-// Cardio queda pendiente: sus fichas se escribirán aparte.
+// Las de cardio se escriben en el bloque 6b.
 const fichas = Object.entries(FICHAS_PRESETS);
 const CAMPOS_FICHA = ['variante', 'tecnica', 'errores', 'perfil', 'referencias'];
 ok('cada preset que no es de cardio tiene su ficha',

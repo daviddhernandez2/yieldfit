@@ -118,7 +118,7 @@ Para corregir o migrar datos de producción con un script:
 | `npm run migrar:presets-nuevos` | Añade a los usuarios que ya existen los presets creados después de su registro (lista `PRESETS_NUEVOS`; hoy, la extensión lumbar). Nunca devuelve un preset borrado | la propia salida: "Comprobación: pendientes 0" |
 | `npm run migrar:nombres-preset` | Cambia el nombre de un preset renombrado en los ejercicios que conservan el nombre anterior exacto (lista `RENOMBRADOS`; hoy, "Elevación de piernas colgado" → "Crunch inverso colgado", 0070). No toca las sesiones | la propia salida: "Comprobación: pendientes 0" |
 | `npm run diagnostico:perfiles` | Solo lectura (usuario de backup): cuántos ejercicios tienen perfil de resistencia, por valor, y cuántos con un valor que no está en el enum actual (el antiguo ascendente/descendente/campana/plano). Bloque 13b: **antes del merge** | "Con un valor fuera del enum actual: 0" |
-| `npm run migrar:perfiles` | Pone a los ejercicios de preset sin perfil el de su preset (`PERFIL_POR_PRESET`, D11). Nunca pisa un perfil existente; para sin escribir si alguno tiene un valor fuera del enum. Se lanza una vez, **antes de que la interfaz deje editar el perfil**: después, "sin perfil" puede ser una decisión del usuario. Bloque 13b | la propia salida: "Comprobación: pendientes 0" |
+| `npm run migrar:perfiles` | Pone a los ejercicios de preset sin perfil el de su preset (`PERFIL_POR_PRESET`, D11). Nunca pisa un perfil existente ni un `null` ("sin clasificar a propósito", 0072); para sin escribir si alguno tiene un valor fuera del enum. Se puede repetir en cualquier momento, siempre que el controlador que guarda `null` al quitar el perfil llegue a `main` con la interfaz que lo permite, o antes. Bloque 13b | la propia salida: "Comprobación: pendientes 0" |
 | `npm run diagnostico:lastre` | Solo lectura (usuario de backup): usuarios con series de 40 kg o más en dominadas o fondos. Bloque 13: después del backup y **antes del merge**, con el código antiguo aún desplegado, para que luego las migraciones vayan seguidas ([bloque 13](bloques/13-datos-y-volumen.md)). **Imprime emails**: la salida no se copia en el repo | — |
 | `npm run migrar:pr` | Marca los récords personales (`esPR`, `prAnterior`) en las sesiones y rellena `record1RM` en los ejercicios (bloque 4b). Solo escribe lo que cambia: se puede repetir, y sirve para reconstruir los récords si no cuadran | la propia salida: "Comprobación: sesiones pendientes 0 · record1RM pendientes 0". "record1RM cambiados" son los que cambiaron de verdad (`modifiedCount`), no los revisados |
 | `npm run migrar:preset` | Pone `presetId` a los ejercicios clonados de los presets antes del bloque 10, por nombre y grupo exactos, para que muestren su pictograma. Los renombrados se quedan con la figura de su grupo. Solo escribe en ejercicios sin `presetId`: se puede repetir | la propia salida: "Comprobación: pendientes 0" |
@@ -180,9 +180,16 @@ Antes de producción, el script se prueba en desarrollo con `-- --desarrollo` (u
 
 La revisión biomecánica (0070) y los perfiles de resistencia (D11) van a producción en una única
 sesión, con David, con los mismos requisitos que arriba (usuario temporal, Llavero, backup de menos
-de 60 minutos para cada `--aplicar`). Va **antes de que la interfaz del 13b llegue a `main`**: la
-migración de perfiles solo es segura mientras nadie pueda dejar un ejercicio "sin clasificar" a
-propósito. Todos los comandos, desde `server/` en la rama `app-movil` (los scripts nuevos solo están
+de 60 minutos para cada `--aplicar`).
+
+**El orden frente a la interfaz del 13b deja de importar** porque el cambio del controlador (quitar el
+perfil guarda `null` y vaciar los músculos guarda `[]`, sin borrar el campo; 0072) llega a `main` en
+el mismo paso que la interfaz que permite quitarlos, o antes: está en `app-movil` desde antes de esa
+interfaz, así que cualquier merge que la lleve lo lleva también. Con eso, "sin clasificar a
+propósito" nunca se confunde con "nunca se rellenó", y las migraciones no lo pisan. Si algún día la
+interfaz llegara a `main` sin ese cambio, la condición vuelve: la sesión tendría que ir antes.
+
+Todos los comandos, desde `server/` en la rama `app-movil` (los scripts nuevos solo están
 ahí hasta el merge).
 
 1. **Diagnóstico en solo lectura, antes del merge** (usuario de backup, código antiguo desplegado):

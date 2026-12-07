@@ -671,8 +671,9 @@ renombrar sus valores no necesita migración.
 **En producción, con David:** una sola sesión con todo junto (diagnóstico de perfiles en solo
 lectura → backup → merge y despliegue → `migrar:musculos` → `migrar:nombres-preset` →
 `migrar:perfiles` → segunda pasada → limpieza), descrita en
-[operaciones.md](../operaciones.md#sesión-de-producción-del-13b-una-sola-todo-junto). Va antes de que
-la interfaz del 13b llegue a `main`.
+[operaciones.md](../operaciones.md#sesión-de-producción-del-13b-una-sola-todo-junto). No depende de
+ir antes de la interfaz del 13b: el controlador que guarda `null` o `[]` al quitar (0072) llega a
+`main` con esa interfaz o antes, así que las migraciones no pisan lo quitado a propósito.
 
 ## Fuera de este bloque
 

@@ -13,6 +13,13 @@
   border-radius: var(--radius-pill);
 }
 
+/* Pestañas del ejercicio en el móvil: toda la fila. */
+.anchoCompleto {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+}
+
 .opcion {
   min-height: 40px;
   padding: 0 var(--space-md);

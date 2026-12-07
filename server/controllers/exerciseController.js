@@ -11,6 +11,8 @@ import { OPCIONES_TIPO_SERIE } from '../../compartido/series.js';
 // o [], nunca borra el campo: así ninguna migración pisa esa decisión (DECISIONS 0072).
 import { aplicarDetalles, marcasParaSugerir } from '../utils/detallesEjercicio.js';
 import { fichaDe } from '../utils/fichaEjercicio.js';
+import { recalcularPorSumaPeso } from '../utils/pesoCorporal.js';
+import Session from '../models/Session.js';
 
 // GET /api/exercises
 // Lista los ejercicios del usuario autenticado.
@@ -78,7 +80,9 @@ export const marcas = async (req, res, next) => {
 // Devuelve un ejercicio concreto del usuario autenticado.
 // 404 (en lugar de 403) para no revelar la existencia de IDs ajenos.
 // Solo aquí, y no en la lista, lleva la ficha del preset (D12): la lista se pide en muchas
-// pantallas y con las fichas pesaría varias veces más.
+// pantallas y con las fichas pesaría varias veces más. Y `numSesiones`, para el aviso de cambiar
+// sumaPesoCorporal ("se recalcularán N sesiones"): un recuento con el índice
+// { userId, ejercicios.exerciseId, fecha }, sin leer las sesiones.
 export const getOne = async (req, res, next) => {
   try {
     const exercise = await Exercise.findOne({
@@ -93,7 +97,8 @@ export const getOne = async (req, res, next) => {
       });
     }
 
-    res.status(200).json({ exercise: { ...exercise.toJSON(), ficha: fichaDe(exercise) } });
+    const numSesiones = await Session.countDocuments({ userId: req.user._id, 'ejercicios.exerciseId': exercise._id });
+    res.status(200).json({ exercise: { ...exercise.toJSON(), ficha: fichaDe(exercise), numSesiones } });
   } catch (error) {
     if (error.name === 'CastError') {
       return res.status(404).json({
@@ -172,7 +177,19 @@ export const update = async (req, res, next) => {
     if (tipo !== undefined) exercise.tipo = tipo;
     aplicarDetalles(exercise, req.body);
 
-    await exercise.save();
+    // Activar o desactivar sumaPesoCorporal (D3) corrige también el historial: el snapshot y el 1RM
+    // de sus sesiones y sus récords (utils/pesoCorporal.js). Todo o nada, en una transacción.
+    // Aquí connection.transaction y no session.withTransaction, como en el resto: si MongoDB repite
+    // la transacción, Mongoose devuelve el documento a como estaba y save() lo vuelve a escribir;
+    // con withTransaction, el segundo intento creería que no hay nada que guardar.
+    if (exercise.isModified('sumaPesoCorporal')) {
+      await mongoose.connection.transaction(async (session) => {
+        await exercise.save({ session });
+        await recalcularPorSumaPeso({ userId: req.user._id, exerciseId: exercise._id, suma: exercise.sumaPesoCorporal, session });
+      });
+    } else {
+      await exercise.save();
+    }
 
     res.status(200).json({ exercise });
   } catch (error) {

@@ -434,14 +434,19 @@ trabajo de clasificar sin un uso claro.
 
 | Perfil | Presets |
 |---|---|
-| Alargado (24) | Press banca e inclinado (barra y mancuernas), aperturas, fondos en paralelas, flexiones, peso muerto, press militar (barra y mancuernas), curl predicador ⚠, extensión de tríceps en polea, press francés, fondos en banco, sentadilla, sentadilla frontal, búlgara, prensa, curl femoral tumbado ⚠ y sentado ⚠, rumano, zancadas, crunch abdominal, rueda abdominal |
-| Medio (8) | Dominadas, jalón al pecho, pullover en polea ⚠, extensión lumbar en banco 45°, curl con barra, con mancuernas y martillo, extensión de tríceps con mancuerna |
+| Alargado (22) | Press banca e inclinado (barra y mancuernas), aperturas, fondos en paralelas, flexiones, peso muerto, curl predicador ⚠, extensión de tríceps en polea, press francés, fondos en banco, sentadilla, sentadilla frontal, búlgara, prensa, curl femoral tumbado ⚠ y sentado ⚠, rumano, zancadas, crunch abdominal, rueda abdominal |
+| Medio (10) | Dominadas, jalón al pecho, pullover en polea ⚠, extensión lumbar en banco 45°, press militar con barra y con mancuernas ⚠, curl con barra, con mancuernas y martillo, extensión de tríceps con mancuerna |
 | Acortado (8) | Remo con barra y con mancuerna, elevaciones laterales con mancuernas, frontales, pájaros, extensión de cuádriceps ⚠, hip thrust, crunch inverso colgado |
 | Constante (10) | Cruces en polea ⚠, press en máquina de pecho ⚠ y de hombros ⚠, remo en máquina ⚠, remo en polea baja, elevaciones laterales en polea ⚠, face pull, curl en polea ⚠, elevación de talones, crunch en polea |
 | Sin perfil (9) | Los 6 de cardio, plancha frontal y lateral (isométricas) y russian twist (la gravedad apenas se opone al giro) |
 
 El perfil es la palanca sobre el primario, no dónde te atascas: en el press banca cuesta más un poco
 por encima del pecho, pero la palanca sobre el hombro es máxima abajo.
+
+**Press militar, de alargado a medio** (David, 2026-12-07, al revisar su ficha): el pico de palanca
+llega cuando la barra pasa por delante de la cara, que es cuando más lejos queda del hombro. Que el
+deltoides esté más estirado abajo es longitud de trabajo, no perfil, igual que en la extensión de
+tríceps sobre la cabeza. Con mancuernas lleva ⚠: con los codos muy abiertos se acerca a alargado.
 
 **Qué se muestra (13d):**
 

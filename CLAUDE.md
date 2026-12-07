@@ -79,8 +79,8 @@ activo, cada sesión una operación, y el progreso se lee como rendimiento de ca
     Canvas, `docs/decisiones/`) son locales e ignoradas por git: no se editan a mano.
     El repo es público: los reportes de usuarios (0041) y el feedback de la beta nunca van a las
     páginas de bloque ni a Issues, solo se resume lo técnico, sin datos de nadie.
-    `docs/bloques` y `DECISIONS.md` llevan el porqué; `docs/roadmap.md`, el orden y qué es cada
-    bloque, sin estados.
+    `docs/bloques` y `DECISIONS.md` llevan el porqué; `docs/roadmap.md`, el orden y la deuda
+    técnica; `docs/NOW.md`, dónde estamos (se actualiza en el commit de cada paso).
 
 ## Stack
 
@@ -284,8 +284,9 @@ Aplicar en cada cambio y avisar cuando algo existente no los cumpla:
 
 ## Roadmap, estado y deuda técnica
 
+- **Dónde estamos:** [docs/NOW.md](docs/NOW.md): bloque en curso, siguiente y lo pendiente en producción.
 - **Estado** de los bloques: frontmatter de su página en `docs/bloques/` (regla 16 del protocolo; 0069).
-- **Orden de trabajo, qué es cada bloque y deuda técnica:** [docs/roadmap.md](docs/roadmap.md).
+- **Orden de trabajo y deuda técnica:** [docs/roadmap.md](docs/roadmap.md); qué es cada bloque, en su página.
 - **Porqué:** `DECISIONS.md` y `docs/bloques/`.
 
 ## Informe de corrección del curso (CEI)

@@ -1,7 +1,7 @@
 // Pruebas de compartido/pesoCorporal.js. Sin dependencias: desde la raíz,
 //   node compartido/pesoCorporal.test.js
 import assert from 'node:assert/strict';
-import { diaUTC, diaUTCDe, hoyLocal, pesoEnFecha, registroDelDia, registrosDeSemanas, textoDia, ultimosConVariacion, ayerLocal, diaRelativo, tendenciaPeso, pasoPeso, mesesDeRegistros } from './pesoCorporal.js';
+import { diaUTC, diaUTCDe, hoyLocal, pesoEnFecha, registroDelDia, registrosDeSemanas, textoDia, ultimosConVariacion, ayerLocal, diaRelativo, tendenciaPeso, pasoPeso, mesesDeRegistros, fechaRegistro, diaSemanaRegistro, cuandoRegistro } from './pesoCorporal.js';
 
 // diaUTC
 assert.equal(diaUTC('2026-12-04').toISOString(), '2026-12-04T00:00:00.000Z');
@@ -69,3 +69,11 @@ assert.deepEqual(mesesDeRegistros([reg[1], { ...reg[1], fecha: '2026-11-27T00:00
 assert.equal(mesesDeRegistros(reg)[0].mes.includes('.'), false, 'sin el punto de la abreviatura');
 
 console.log('pesoCorporal.test.js: todo bien');
+
+// fechaRegistro, diaSemanaRegistro y cuandoRegistro (los textos de las filas, en UTC)
+const ahoraTextos = new Date('2026-12-07T10:00:00');
+assert.equal(fechaRegistro('2026-11-27T00:00:00.000Z', ahoraTextos), '27 nov');
+assert.equal(fechaRegistro('2025-11-27T00:00:00.000Z', ahoraTextos), '27 nov 2025', 'otro año, con el año');
+assert.equal(diaSemanaRegistro('2026-11-27T00:00:00.000Z'), 'vie');
+assert.equal(cuandoRegistro('2026-12-07T00:00:00.000Z', ahoraTextos), 'Hoy');
+assert.equal(cuandoRegistro('2026-11-27T00:00:00.000Z', ahoraTextos), '27 nov');

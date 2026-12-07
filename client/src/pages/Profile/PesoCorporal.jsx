@@ -10,21 +10,15 @@ import ConfirmDialog from '@/components/ConfirmDialog/ConfirmDialog.jsx';
 import { formatKg } from '@compartido/formato.js';
 import {
   LIMITES_PESO, ayerLocal, diaRelativo, hoyLocal, mesesDeRegistros, pasoPeso, registroDelDia,
-  registrosDeSemanas, tendenciaPeso, textoDia, ultimosConVariacion,
+  registrosDeSemanas, tendenciaPeso, textoDia, ultimosConVariacion, fechaRegistro, diaSemanaRegistro, cuandoRegistro,
 } from '@compartido/pesoCorporal.js';
 import { preferenciasEfectivas } from '@compartido/preferencias.js';
 import styles from '@/pages/Profile/Profile.module.css';
 
-// "27 nov" (y el año si no es el actual). En UTC: el registro es un día, no un instante.
-const fechaCorta = (fecha) => {
-  const d = new Date(fecha);
-  const otroAnio = d.getUTCFullYear() !== new Date().getFullYear();
-  return d.toLocaleDateString('es-ES', { timeZone: 'UTC', day: 'numeric', month: 'short', ...(otroAnio && { year: 'numeric' }) }).replace('.', '');
-};
-// "vie", el día de la semana en gris de cada fila.
-const diaSemana = (fecha) => new Date(fecha).toLocaleDateString('es-ES', { timeZone: 'UTC', weekday: 'short' }).replace('.', '');
-// "Hoy", "Ayer" o "27 nov": lo que se lee en la fila.
-const cuando = (fecha) => diaRelativo(fecha) ?? fechaCorta(fecha);
+// Los textos de las fechas ("27 nov", "vie", "Hoy"), en compartido/: los mismos en la app.
+const fechaCorta = (fecha) => fechaRegistro(fecha);
+const diaSemana = diaSemanaRegistro;
+const cuando = (fecha) => cuandoRegistro(fecha);
 
 const POR_PAGINA = 20;
 const SEMANAS = 12;

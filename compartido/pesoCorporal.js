@@ -103,7 +103,7 @@ export const diaRelativo = (fecha, ahora = new Date()) => {
   return null;
 };
 
-// La tendencia de la pastilla ("↓ 1,2 kg · 12 sem"): lo que ha cambiado el peso entre el primer y el
+// La tendencia junto a la fecha ("↘ 1,2 kg en 12 semanas"): lo que ha cambiado el peso entre el primer y el
 // último registro de las últimas `semanas`, redondeado a 0,1. null con menos de dos registros en
 // ese tiempo (no hay tendencia que enseñar). Es neutra a propósito: subir o bajar de peso no es ni
 // bueno ni malo (la interfaz no la pinta en verde ni en rojo).
@@ -135,3 +135,20 @@ export const mesesDeRegistros = (registros) => {
   });
   return marcas;
 };
+
+// --- Textos de las fechas de los registros (web y app, 13b) ---
+// El registro es un día, no un instante: se lee en UTC (textoDia), nunca en la zona del móvil.
+
+// "27 nov" (y el año si no es el de `ahora`): la fecha corta de un registro.
+export const fechaRegistro = (fecha, ahora = new Date()) => {
+  const d = new Date(fecha);
+  const otroAnio = d.getUTCFullYear() !== ahora.getFullYear();
+  return d.toLocaleDateString('es-ES', { timeZone: 'UTC', day: 'numeric', month: 'short', ...(otroAnio && { year: 'numeric' }) }).replace('.', '');
+};
+
+// "vie": el día de la semana, en gris junto a la fecha de cada fila.
+export const diaSemanaRegistro = (fecha) =>
+  new Date(fecha).toLocaleDateString('es-ES', { timeZone: 'UTC', weekday: 'short' }).replace('.', '');
+
+// "Hoy", "Ayer" o "27 nov": lo que se lee en la fila.
+export const cuandoRegistro = (fecha, ahora = new Date()) => diaRelativo(fecha, ahora) ?? fechaRegistro(fecha, ahora);

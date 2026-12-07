@@ -438,9 +438,8 @@
   margin-top: var(--space-xs);
 }
 
+/* Cancelar y Guardar (en GrupoBotones), a la derecha. */
 .pesoPanelBotones {
-  display: flex;
-  gap: var(--space-sm);
   margin-left: auto;
 }
 

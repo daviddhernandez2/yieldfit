@@ -6,6 +6,7 @@ import Button from '@/components/Button/Button.jsx';
 import Input from '@/components/Input/Input.jsx';
 import Icono from '@/components/Icono/Icono.jsx';
 import Segmentado from '@/components/Segmentado/Segmentado.jsx';
+import GrupoBotones from '@/components/GrupoBotones/GrupoBotones.jsx';
 import ConfirmDialog from '@/components/ConfirmDialog/ConfirmDialog.jsx';
 import { formatKg } from '@compartido/formato.js';
 import {
@@ -281,8 +282,10 @@ export default function PesoCorporal() {
           <button type="button" className={styles.pesoQuitar} onClick={() => setAQuitar(form.registro)} disabled={guardando}>Quitar</button>
         )}
         <div className={styles.pesoPanelBotones}>
-          <Button type="button" variant="ghost" size="sm" onClick={() => setForm(null)} disabled={guardando}>Cancelar</Button>
-          <Button variant="primary" size="sm" type="submit" disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar'}</Button>
+          <GrupoBotones>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setForm(null)} disabled={guardando}>Cancelar</Button>
+            <Button variant="primary" size="sm" type="submit" disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar'}</Button>
+          </GrupoBotones>
         </div>
       </div>
     </form>

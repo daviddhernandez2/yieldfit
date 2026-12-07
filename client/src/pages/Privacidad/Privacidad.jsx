@@ -11,7 +11,7 @@ import styles from '@/pages/Privacidad/Privacidad.module.css';
 // ESTA PÁGINA TIENE QUE DECIR LA VERDAD. Si cambia qué datos guarda la app, quién los ve o
 // qué servicio los procesa, se actualiza aquí y la fecha de abajo (lista de comprobación en
 // docs/privacidad.md).
-const ACTUALIZADA = '4 de diciembre de 2026';
+const ACTUALIZADA = '7 de diciembre de 2026';
 
 export default function Privacidad() {
   const navigate = useNavigate();
@@ -42,7 +42,7 @@ export default function Privacidad() {
         <ul className={styles.resumen}>
           <li>Solo se guarda lo necesario para que la app funcione.</li>
           <li>Sin publicidad, sin analítica y sin vender ni compartir tus datos.</li>
-          <li>Puedes borrar tu cuenta y todos tus datos desde Perfil (o Cuenta, en la app) cuando quieras.</li>
+          <li>Puedes borrar tu cuenta y todos tus datos desde Perfil, en la web o en la app, cuando quieras.</li>
         </ul>
 
         <section>
@@ -53,14 +53,16 @@ export default function Privacidad() {
               Nombre, email y fecha de nacimiento; y, solo si los das, altura, género y peso. Sirven
               para identificarte y mostrar tu perfil. El peso se guarda con su historial (como mucho
               un registro al día): sirve para ver cómo cambia y para calcular la fuerza en los
-              ejercicios que mueven tu propio peso, como las dominadas. También tus preferencias de la app (por
-              ahora, cómo ver el esfuerzo por serie). La contraseña no se guarda: solo una huella
+              ejercicios que mueven tu propio peso, como las dominadas. También tus preferencias de la app (el
+              modo Lite o Pro, cómo ver el esfuerzo por serie, si marcas calentamientos y si clasificas
+              el perfil de resistencia de tus ejercicios). La contraseña no se guarda: solo una huella
               cifrada (bcrypt) a partir de la que nadie puede leerla, tampoco el desarrollador.
             </dd>
 
             <dt>Tus entrenamientos</dt>
             <dd>
-              Ejercicios (con los músculos que trabajan y la marca de la máquina, si la pones), rutinas,
+              Ejercicios (con los músculos que trabajan, cómo apuntas su peso, su perfil de resistencia y la
+              marca de la máquina si los pones, y tus notas de cada uno), rutinas,
               sesiones (series, pesos, repeticiones, qué series son de calentamiento, la hora a la que
               completas cada una, el esfuerzo de cada serie si lo anotas, las notas que escribas, fecha
               y duración) y grupos de progreso. Sirven para tu historial y para calcular tu progreso.
@@ -164,8 +166,8 @@ export default function Privacidad() {
               dispositivos.
             </li>
             <li>
-              <strong>Borrar tu cuenta</strong> en Perfil (o en Cuenta, en la app del iPhone): se borran al momento tu cuenta y todos
-              tus datos (entrenamientos, grupos y reportes). En las copias de seguridad pueden
+              <strong>Borrar tu cuenta</strong> en Perfil, en la web o en la app del iPhone: se borran al momento tu cuenta y todos
+              tus datos (entrenamientos, historial de peso, grupos y reportes). En las copias de seguridad pueden
               seguir como mucho unos 3 meses, hasta que esas copias se sustituyen por otras
               nuevas.
             </li>

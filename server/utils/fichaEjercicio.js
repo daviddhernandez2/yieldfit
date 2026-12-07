@@ -10,7 +10,7 @@
 // la interfaz con los dos. Lo que se ve en Lite (variante y técnica) también lo decide la interfaz:
 // el servidor no sabe en qué modo está la pantalla.
 
-import { DETALLES_POR_PRESET, camposDePreset, exercisePresets } from '../data/exercisePresets.js';
+import { DETALLES_POR_PRESET, PERFIL_POR_PRESET, camposDePreset, exercisePresets } from '../data/exercisePresets.js';
 import { FICHAS_PRESETS } from '../data/fichasPresets.js';
 
 const TIPO_DEL_PRESET = new Map(exercisePresets.map((p) => [p.presetId, p.tipo]));
@@ -24,6 +24,10 @@ export const fichaDe = (exercise) => {
 // Lo del preset con lo que el formulario compara el ejercicio (13b): el tipo, para decir de qué
 // versión es la ficha cuando se oculta sola ("La ficha es de «Pesas libres»…"), y los músculos,
 // para "Volver a los del preset". null en los ejercicios propios e importados.
+//
+// `perfilResistencia`: el del preset, el que explica el texto `perfil` de la ficha. La ficha dibuja
+// su curva con este y no con el del ejercicio: si el usuario lo ha cambiado, el texto seguiría
+// hablando del preset y la curva lo contradiría. null si el preset no tiene perfil.
 //
 // `acciones` (revisión del 2026-12-07): las acciones articulares de las que sale el mapa, para
 // "Por qué estos músculos". Solo los ids y las excepciones; los nombres, planos y músculos de cada
@@ -42,6 +46,7 @@ export const presetDe = (exercise) => {
   return {
     tipo,
     musculos: camposDePreset(exercise.presetId).musculos ?? [],
+    perfilResistencia: PERFIL_POR_PRESET[exercise.presetId] ?? null,
     acciones: accionesDe(exercise.presetId),
   };
 };

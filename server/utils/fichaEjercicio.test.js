@@ -33,6 +33,9 @@ ok('las planchas (sin mapa): lista vacía', presetDe({ presetId: 'plancha', tipo
 ok('un ejercicio propio: null', presetDe({ tipo: 'Poleas' }), null);
 
 
+ok('el perfil del preset, aunque el usuario cambie el suyo', presetDe({ ...banca, perfilResistencia: 'medio' }).perfilResistencia, 'alargado');
+ok('un preset sin perfil (plancha): null', presetDe({ presetId: 'plancha', tipo: 'Peso corporal' }).perfilResistencia, null);
+
 // --- Las acciones del preset ("Por qué estos músculos") ---
 ok('el preset manda sus acciones (ids)', presetDe(banca).acciones,
   { principales: ['aduccion-horizontal-hombro'], secundarias: ['extension-codo'], excepciones: [] });

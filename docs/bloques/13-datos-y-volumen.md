@@ -429,8 +429,9 @@ Un panel plegable por ejercicio, debajo de la serie anterior (bloque 5):
 multiarticular cada músculo puede tener un perfil distinto, pero modelarlo así multiplica el
 trabajo de clasificar sin un uso claro.
 
-**Presets:** la lista, aprobada por David el 2026-12-07, se aplica a los presets con la interfaz del
-13b. ⚠ marca los que dependen de la máquina o de cómo se coloca la polea: el valor es el más común.
+**Presets:** la lista, aprobada por David el 2026-12-07, está en `PERFIL_POR_PRESET`
+(`server/data/exercisePresets.js`): se aplica al clonar y, a los ejercicios existentes, con
+`npm run migrar:perfiles`. ⚠ marca los que dependen de la máquina o de cómo se coloca la polea: el valor es el más común.
 
 | Perfil | Presets |
 |---|---|

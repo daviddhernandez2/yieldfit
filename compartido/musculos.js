@@ -56,6 +56,25 @@ export const estadoMusculo = (musculos, musculo) => {
 // ¿Se pueden marcar más? Con el máximo, los chips sin marcar se desactivan.
 export const mapaLleno = (musculos) => (musculos ?? []).length >= LIMITES_MUSCULOS.totalMax;
 
+// El texto del chip: la etiqueta sin lo que va entre paréntesis ("Espalda alta (trapecio y
+// romboides)" → "Espalda alta"; "Pantorrilla (gemelos y sóleo)" → "Pantorrilla"). La etiqueta
+// completa queda para el lector de pantalla y la definición.
+export const etiquetaCorta = (label) => label.replace(/\s*\(.*\)\s*$/, '');
+
+// La línea de resumen: "P Pecho · S Deltoides anterior, Tríceps". Devuelve los nombres cortos de
+// primarios y secundarios en el orden del mapa. `opciones`: OPCIONES_MUSCULO (del servidor).
+export const resumenMusculos = (musculos, opciones) => {
+  const nombre = new Map(opciones.map((o) => [o.value, etiquetaCorta(o.label)]));
+  const de = (factor) => (musculos ?? []).filter((m) => m.factor === factor).map((m) => nombre.get(m.musculo) ?? m.musculo);
+  return { primarios: de(FACTOR_PRIMARIO), secundarios: de(FACTOR_SECUNDARIO) };
+};
+
+// ¿Son el mismo mapa, sin importar el orden? Para "Volver a los del preset" (solo si difieren).
+export const mismosMusculos = (a, b) => {
+  const clave = (lista) => (lista ?? []).map((m) => `${m.musculo}:${m.factor}`).sort().join(',');
+  return clave(a) === clave(b);
+};
+
 // Avisos de los chips, en el momento (design system, tarjeta Ejercicio).
 export const AVISO_MAPA_LLENO = `Máximo ${LIMITES_MUSCULOS.totalMax} músculos: quita uno para añadir otro`;
 export const AVISO_ULTIMO_PRIMARIO = 'Hace falta al menos un primario: marca otro como P antes';

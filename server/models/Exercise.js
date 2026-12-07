@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import { PICTOGRAMA_POR_PRESET } from '../../compartido/pictogramas.js';
 import { FACTORES, errorMusculos } from '../../compartido/musculos.js';
 import { EJEMPLOS_PERFIL } from '../data/exercisePresets.js';
+import { LARGO_DESCRIPCION, LARGO_MARCA } from '../../compartido/ejercicios.js';
 
 // Valores permitidos de grupoMuscular y tipo, con el texto que ve el usuario.
 // Son la ÚNICA fuente de verdad: el schema los usa como enum y el cliente los recibe
@@ -185,7 +186,7 @@ const exerciseSchema = new mongoose.Schema(
     marca: {
       type: String,
       trim: true,
-      maxlength: [40, 'La marca no puede superar los 40 caracteres'],
+      maxlength: [LARGO_MARCA, `La marca no puede superar los ${LARGO_MARCA} caracteres`],
     },
     // Perfil de resistencia (bloque 13, D11). Opcional: sin el campo, sin clasificar.
     perfilResistencia: {
@@ -201,7 +202,7 @@ const exerciseSchema = new mongoose.Schema(
     descripcion: {
       type: String,
       trim: true,
-      maxlength: [1000, 'La descripción no puede superar los 1000 caracteres'],
+      maxlength: [LARGO_DESCRIPCION, `La descripción no puede superar los ${LARGO_DESCRIPCION} caracteres`],
     },
     // "Ocultar ficha" (D12), a mano. Hace falta además del ocultado automático por cambio de tipo
     // (utils/fichaEjercicio.js) porque otra técnica no siempre cambia el tipo: otro agarre, barra

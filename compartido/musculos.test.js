@@ -1,7 +1,7 @@
 // Pruebas de compartido/musculos.js. Sin dependencias: desde la raíz,
 //   node compartido/musculos.test.js
 import assert from 'node:assert/strict';
-import { AVISO_MAPA_LLENO, AVISO_ULTIMO_PRIMARIO, alternarMusculo, errorMusculos, estadoMusculo, mapaLleno } from './musculos.js';
+import { AVISO_MAPA_LLENO, AVISO_ULTIMO_PRIMARIO, alternarMusculo, errorMusculos, estadoMusculo, etiquetaCorta, mapaLleno, mismosMusculos, resumenMusculos } from './musculos.js';
 
 const p = (musculo) => ({ musculo, factor: 1 });
 const s = (musculo) => ({ musculo, factor: 0.5 });
@@ -73,5 +73,16 @@ assert.equal(mapaLleno([p('pecho')]), false);
 assert.deepEqual(toque(lleno, 'dorsal'), { musculos: lleno, aviso: AVISO_MAPA_LLENO });
 assert.equal(AVISO_MAPA_LLENO, 'Máximo 5 músculos: quita uno para añadir otro');
 assert.equal(toque(lleno, 'triceps').musculos.length, 4, 'lleno: quitar sí');
+
+// Textos de los chips y del resumen.
+assert.equal(etiquetaCorta('Espalda alta (trapecio y romboides)'), 'Espalda alta');
+assert.equal(etiquetaCorta('Pantorrilla (gemelos y sóleo)'), 'Pantorrilla');
+assert.equal(etiquetaCorta('Tríceps'), 'Tríceps');
+const OPC = [{ value: 'pecho', label: 'Pecho' }, { value: 'triceps', label: 'Tríceps' }, { value: 'gemelos', label: 'Pantorrilla (gemelos y sóleo)' }];
+assert.deepEqual(resumenMusculos([s('triceps'), p('pecho'), s('gemelos')], OPC), { primarios: ['Pecho'], secundarios: ['Tríceps', 'Pantorrilla'] });
+assert.deepEqual(resumenMusculos(undefined, OPC), { primarios: [], secundarios: [] });
+assert.equal(mismosMusculos([p('pecho'), s('triceps')], [s('triceps'), p('pecho')]), true, 'el orden no importa');
+assert.equal(mismosMusculos([p('pecho'), s('triceps')], [p('pecho'), p('triceps')]), false, 'el factor sí');
+assert.equal(mismosMusculos(undefined, []), true);
 
 console.log('musculos.test.js: todo bien');

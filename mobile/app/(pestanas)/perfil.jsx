@@ -16,13 +16,15 @@ import { preguntar } from '@/componentes/Dialogo.jsx';
 import { formatFechaNacimiento, handleDe, inicialesDe, textoGenero } from '@compartido/perfil.js';
 import CambiarContrasena from '@/perfil/CambiarContrasena.jsx';
 import PreferenciaEsfuerzo from '@/perfil/PreferenciaEsfuerzo.jsx';
+import PreferenciaModo from '@/perfil/PreferenciaModo.jsx';
+import PesoCorporal from '@/perfil/PesoCorporal.jsx';
 import { p } from '@/perfil/estilos.js';
 import { tokens, MAQUETA, fuente } from '@/tema/index.js';
 import { ContornoCristal } from '@/componentes/Cristal.jsx';
 
 // Perfil (bloque 12, "Cuenta"; desde el 12c, la página Profile de la web): arriba, el avatar con las
-// iniciales, el nombre y el @usuario; los datos personales con "Cerrar sesión"; el esfuerzo por
-// serie; cambiar la contraseña; ayuda, reportar un fallo y privacidad; y, al final, eliminar la
+// iniciales, el nombre, el @usuario y el modo, Lite o Pro (13b); los datos personales con "Cerrar
+// sesión"; el peso corporal con su historial (13b, D4); el entrenamiento; cambiar la contraseña; ayuda, reportar un fallo y privacidad; y, al final, eliminar la
 // cuenta. Las cuentas del avatar y los datos, en compartido/perfil.js.
 //
 // Reportar un fallo: en la cabecera de la app (CabeceraApp), en todas las pestañas.
@@ -113,17 +115,19 @@ export default function Perfil() {
             </View>
             <Text style={estilos.nombre} accessibilityRole="header">{usuario?.nombreCompleto}</Text>
             <Text style={estilos.handle}>{handleDe(usuario?.email)}</Text>
+            <PreferenciaModo />
           </View>
 
           <View style={p.seccion}>
             <ContornoCristal radio={tokens.radio.lg} />
-            <Text style={p.titulo} accessibilityRole="header">Datos personales</Text>
+            <View style={p.cabecera}>
+              <Text style={p.titulo} accessibilityRole="header">Datos personales</Text>
+            </View>
             <View style={estilos.datos}>
               {[
                 ['Email', usuario?.email ?? '—'],
                 ['Fecha de nacimiento', formatFechaNacimiento(usuario?.fechaNacimiento)],
                 ['Género', textoGenero(usuario?.genero)],
-                ['Peso', usuario?.peso ? `${usuario.peso} kg` : '—'],
                 ['Altura', usuario?.altura ? `${usuario.altura} cm` : '—'],
               ].map(([clave, valor], i, filas) => (
                 <View key={clave} style={[estilos.dato, i === filas.length - 1 && estilos.ultimo]}>
@@ -137,6 +141,8 @@ export default function Perfil() {
             </View>
           </View>
 
+          {/* El peso sale de "Datos personales" y tiene su tarjeta (13b). */}
+          <PesoCorporal />
           <PreferenciaEsfuerzo />
           <CambiarContrasena />
 

@@ -1,7 +1,7 @@
 // Pruebas de compartido/musculos.js. Sin dependencias: desde la raíz,
 //   node compartido/musculos.test.js
 import assert from 'node:assert/strict';
-import { alternarMusculo, errorMusculos, estadoMusculo, mapaLleno } from './musculos.js';
+import { AVISO_MAPA_LLENO, AVISO_ULTIMO_PRIMARIO, alternarMusculo, errorMusculos, estadoMusculo, mapaLleno } from './musculos.js';
 
 const p = (musculo) => ({ musculo, factor: 1 });
 const s = (musculo) => ({ musculo, factor: 0.5 });
@@ -35,34 +35,43 @@ assert.equal(errorMusculos([p('pecho')], ['pecho', 'triceps']), null);
 assert.equal(errorMusculos([p('pectoral')], ['pecho', 'triceps']), 'Músculo no válido: pectoral');
 
 // Chips: sin marcar → primario → secundario → sin marcar.
-let mapa = alternarMusculo(undefined, 'pecho');
-assert.deepEqual(mapa, [p('pecho')], 'un ejercicio sin mapa: el primer toque lo hace primario');
-assert.equal(estadoMusculo(mapa, 'pecho'), 'primario');
-mapa = alternarMusculo(mapa, 'triceps');
-assert.deepEqual(mapa, [p('pecho'), p('triceps')], 'el nuevo va al final');
-mapa = alternarMusculo(mapa, 'triceps');
-assert.deepEqual(mapa, [p('pecho'), s('triceps')], 'segundo toque: secundario, en su sitio');
-assert.equal(estadoMusculo(mapa, 'triceps'), 'secundario');
-mapa = alternarMusculo(mapa, 'triceps');
-assert.deepEqual(mapa, [p('pecho')], 'tercer toque: sin marcar');
-assert.equal(estadoMusculo(mapa, 'triceps'), null);
+const toque = (mapa, musculo) => alternarMusculo(mapa, musculo);
+let r = toque(undefined, 'pecho');
+assert.deepEqual(r, { musculos: [p('pecho')], aviso: null }, 'un ejercicio sin mapa: el primer toque lo hace primario');
+assert.equal(estadoMusculo(r.musculos, 'pecho'), 'primario');
+r = toque(r.musculos, 'triceps');
+assert.deepEqual(r.musculos, [p('pecho'), p('triceps')], 'el nuevo va al final');
+r = toque(r.musculos, 'triceps');
+assert.deepEqual(r.musculos, [p('pecho'), s('triceps')], 'segundo toque: secundario, en su sitio');
+assert.equal(estadoMusculo(r.musculos, 'triceps'), 'secundario');
+r = toque(r.musculos, 'triceps');
+assert.deepEqual(r.musculos, [p('pecho')], 'tercer toque: sin marcar');
+assert.equal(estadoMusculo(r.musculos, 'triceps'), null);
 
 // No modifica la lista recibida (React compara por referencia).
-const original = [p('pecho')];
-alternarMusculo(original, 'pecho');
-assert.deepEqual(original, [p('pecho')]);
+const original = [p('pecho'), s('triceps')];
+toque(original, 'triceps');
+toque(original, 'pecho');
+assert.deepEqual(original, [p('pecho'), s('triceps')]);
 
-// El único primario se puede pasar a secundario y quitar; el aviso lo da errorMusculos.
-mapa = alternarMusculo([p('pecho')], 'pecho');
-assert.deepEqual(mapa, [s('pecho')]);
-assert.equal(errorMusculos(mapa), 'Hace falta al menos un músculo primario');
-assert.deepEqual(alternarMusculo(mapa, 'pecho'), [], 'y al quitarlo queda sin detallar, que es válido');
+// El único primario: si es el único músculo, el toque lo quita; si hay más, no cambia y avisa.
+assert.deepEqual(toque([p('pecho')], 'pecho'), { musculos: [], aviso: null });
+assert.deepEqual(toque([p('pecho'), s('triceps')], 'pecho'),
+  { musculos: [p('pecho'), s('triceps')], aviso: AVISO_ULTIMO_PRIMARIO });
+assert.equal(AVISO_ULTIMO_PRIMARIO, 'Hace falta al menos un primario: marca otro como P antes');
+// Con dos primarios, cualquiera de los dos sí pasa a secundario.
+assert.deepEqual(toque([p('pecho'), p('triceps')], 'pecho').musculos, [s('pecho'), p('triceps')]);
+// Ningún toque deja un mapa no válido.
+for (const mapa of [[p('pecho')], [p('pecho'), s('triceps')], [p('pecho'), p('triceps')], [s('triceps'), p('pecho')]]) {
+  for (const m of ['pecho', 'triceps', 'dorsal']) assert.equal(errorMusculos(toque(mapa, m).musculos), null, `${JSON.stringify(mapa)} + ${m}`);
+}
 
-// Con 5, uno sin marcar no entra; los marcados siguen cambiando.
+// Con 5, uno sin marcar no entra y avisa; los marcados siguen cambiando.
 const lleno = [p('pecho'), s('triceps'), s('deltoides-anterior'), s('biceps'), s('antebrazo')];
 assert.equal(mapaLleno(lleno), true);
 assert.equal(mapaLleno([p('pecho')]), false);
-assert.deepEqual(alternarMusculo(lleno, 'dorsal'), lleno, 'lleno: no entra');
-assert.equal(alternarMusculo(lleno, 'triceps').length, 4, 'lleno: quitar sí');
+assert.deepEqual(toque(lleno, 'dorsal'), { musculos: lleno, aviso: AVISO_MAPA_LLENO });
+assert.equal(AVISO_MAPA_LLENO, 'Máximo 5 músculos: quita uno para añadir otro');
+assert.equal(toque(lleno, 'triceps').musculos.length, 4, 'lleno: quitar sí');
 
 console.log('musculos.test.js: todo bien');

@@ -56,23 +56,33 @@ export const estadoMusculo = (musculos, musculo) => {
 // ¿Se pueden marcar más? Con el máximo, los chips sin marcar se desactivan.
 export const mapaLleno = (musculos) => (musculos ?? []).length >= LIMITES_MUSCULOS.totalMax;
 
-// El mapa tras tocar el chip de `musculo`. Devuelve una lista nueva (no modifica la recibida).
-// - Con el mapa lleno, tocar uno sin marcar no hace nada (la interfaz ya lo muestra desactivado).
-// - Pasar el único primario a secundario SÍ se permite, aunque deje el mapa sin primario: si se
-//   bloqueara, el último músculo no se podría quitar nunca (primario → secundario → sin marcar).
-//   El aviso "Hace falta al menos un músculo primario" lo da errorMusculos, y el formulario no
-//   guarda hasta que se corrige.
+// Avisos de los chips, en el momento (design system, tarjeta Ejercicio).
+export const AVISO_MAPA_LLENO = `Máximo ${LIMITES_MUSCULOS.totalMax} músculos: quita uno para añadir otro`;
+export const AVISO_ULTIMO_PRIMARIO = 'Hace falta al menos un primario: marca otro como P antes';
+
+// El mapa tras tocar el chip de `musculo`: { musculos, aviso }. `musculos` es siempre una lista
+// nueva (no modifica la recibida); `aviso`, el texto si el toque no se aplica, o null.
+// - Sin marcar → primario, salvo con el mapa lleno (aviso).
+// - Primario → secundario, salvo que sea el único primario:
+//     · si es el único músculo, el toque lo quita (queda "sin detallar", que es válido);
+//     · si hay más músculos, no cambia (aviso): así el mapa nunca se queda sin primario mientras
+//       se edita, y el formulario nunca está en un estado que no se pueda guardar.
+// - Secundario → sin marcar.
 // - Un músculo nuevo va al final: el orden es el que eligió el usuario.
 export const alternarMusculo = (musculos, musculo) => {
   const lista = musculos ?? [];
   const estado = estadoMusculo(lista, musculo);
   if (estado === null) {
-    return mapaLleno(lista) ? [...lista] : [...lista, { musculo, factor: FACTOR_PRIMARIO }];
+    if (mapaLleno(lista)) return { musculos: [...lista], aviso: AVISO_MAPA_LLENO };
+    return { musculos: [...lista, { musculo, factor: FACTOR_PRIMARIO }], aviso: null };
   }
   if (estado === 'primario') {
-    return lista.map((m) => (m.musculo === musculo ? { musculo, factor: FACTOR_SECUNDARIO } : m));
+    const primarios = lista.filter((m) => m.factor === FACTOR_PRIMARIO).length;
+    if (primarios === 1 && lista.length === 1) return { musculos: [], aviso: null };
+    if (primarios === 1) return { musculos: [...lista], aviso: AVISO_ULTIMO_PRIMARIO };
+    return { musculos: lista.map((m) => (m.musculo === musculo ? { musculo, factor: FACTOR_SECUNDARIO } : m)), aviso: null };
   }
-  return lista.filter((m) => m.musculo !== musculo);
+  return { musculos: lista.filter((m) => m.musculo !== musculo), aviso: null };
 };
 
 // Qué músculos reales incluye cada uno de los 16 de la app (bloque 13, D2; revisión del 2026-12-07).

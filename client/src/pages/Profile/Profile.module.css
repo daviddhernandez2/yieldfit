@@ -272,60 +272,192 @@
   color: var(--color-error);
 }
 
-/* --- Peso corporal (bloque 13b) --- */
+/* --- Peso corporal (bloque 13b; revisión del 2026-12-07 en el design system, tarjeta Perfil) --- */
 
-.pesoCabecera {
+.pesoCab {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: var(--space-md);
-  flex-wrap: wrap;
+  gap: var(--space-sm);
 }
 
-.pesoCabecera > div {
+.pesoHero {
   display: flex;
-  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-sm);
 }
 
-/* El último peso en grande: 32 px y cifras tabulares. */
+/* El último peso: 32 px, Geist con cifras tabulares, y "kg" en 14 px. */
 .pesoCifra {
-  font-family: var(--font-mono);
   font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-medium);
   font-variant-numeric: tabular-nums;
-  line-height: 1.1;
+  letter-spacing: -0.02em;
+  line-height: 1;
 }
 
 .pesoCifra small {
-  font-size: var(--font-size-base);
+  margin-left: 6px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: 0;
   color: var(--color-text-muted);
 }
 
-.pesoForm {
+.pesoCuando {
+  display: block;
+  margin-top: var(--space-sm);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* Tendencia de 12 semanas: pastilla neutra, ni verde ni roja. */
+.pesoTendencia {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 24px;
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pesoTendencia > span {
+  color: var(--color-text-muted);
+}
+
+/* 96 px de gráfica (120 en escritorio) más los 18 de los meses. */
+.pesoGrafica {
+  height: 114px;
+}
+
+@media (min-width: 768px) {
+  .pesoGrafica {
+    height: 138px;
+  }
+}
+
+/* Registro rápido: un panel dentro de la tarjeta. */
+.pesoPanel {
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
 }
 
-.pesoCampos {
+.pesoPanelTitulo {
+  margin: 0 0 var(--space-xs);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+}
+
+/* El peso entre − y +: botones redondos de 48 px. */
+.pesoPaso {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
   gap: var(--space-sm);
 }
 
-.pesoAcciones {
+.pesoBotonPaso {
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-1);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-xl);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pesoBotonPaso:hover {
+  background: var(--color-hover);
+}
+
+.pesoValor {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  min-height: 56px;
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  cursor: text;
+}
+
+.pesoValor:focus-within {
+  border-color: var(--color-field-focus);
+  box-shadow: var(--field-focus-ring);
+}
+
+/* La cifra se escribe en un input sin borde: el marco es el de .pesoValor. */
+.pesoValor input {
+  width: 5ch;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 54px;
+  text-align: right;
+  outline: none;
+}
+
+.pesoValor > span:last-child {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.pesoDias {
+  margin-top: var(--space-xs);
+}
+
+.pesoPanelPie {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: var(--space-sm);
-  flex-wrap: wrap;
+  margin-top: var(--space-xs);
 }
 
-.pesoAcciones > :last-child {
+.pesoPanelBotones {
+  display: flex;
+  gap: var(--space-sm);
   margin-left: auto;
 }
 
-.pesoGrafica {
-  height: 120px;
+.pesoQuitar {
+  min-height: 36px;
+  padding: 0 var(--space-xs);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-error);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.pesoQuitar:hover {
+  background: var(--color-danger-fill);
 }
 
 .pesoLista {
@@ -334,20 +466,19 @@
   list-style: none;
 }
 
-.pesoLista li + li {
-  border-top: 1px solid var(--color-border);
-}
-
-/* Cada registro, una fila de 48 px que se puede tocar: fecha, kilos y variación. */
+/* Cada registro, una fila de 52 px que se puede tocar: fecha (con el día de la semana), kilos y
+   la variación con el anterior, en gris. */
 .pesoFila {
   display: grid;
-  grid-template-columns: 1fr auto 4.5rem;
+  grid-template-columns: 1fr auto 4rem;
   align-items: center;
   gap: var(--space-sm);
   width: 100%;
-  min-height: 48px;
-  padding: 0;
+  min-height: 52px;
+  padding: 0 var(--space-xs);
   border: none;
+  border-top: 1px solid var(--color-border);
+  border-radius: 0;
   background: none;
   color: var(--color-text);
   font: inherit;
@@ -356,18 +487,68 @@
   cursor: pointer;
 }
 
-.pesoFila:hover {
+.pesoFila:hover,
+.pesoFilaEditando {
   background: var(--color-hover);
 }
 
+.pesoFecha {
+  font-weight: var(--font-weight-medium);
+}
+
+.pesoDiaSemana {
+  margin-left: 6px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
 .pesoKg {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
-.pesoVariacion {
-  font-family: var(--font-mono);
+.pesoKg small {
+  margin-left: 3px;
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
-  text-align: right;
+}
+
+.pesoVariacion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+/* "Ver todo · 32 registros ›", "Ver más" y "Ver menos": filas de 48 px en verde. */
+.pesoVerTodo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-xs);
+  border: none;
+  border-top: 1px solid var(--color-border);
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.pesoMasMenos {
+  display: flex;
+}
+
+/* Solo para el lector de pantalla. */
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

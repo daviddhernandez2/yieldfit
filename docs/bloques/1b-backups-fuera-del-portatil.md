@@ -11,6 +11,5 @@ tags: [bloque]
 
 [← Índice](../README.md)
 
-Copia manual de los backups de producción al NAS de David: decisión [0061](../../DECISIONS.md) y
-resumen en el [roadmap](../roadmap.md). El procedimiento está en
-[operaciones.md](../operaciones.md).
+Copia manual de los backups de producción al NAS de David: decisión [0061](../../DECISIONS.md). El
+procedimiento está en [operaciones.md](../operaciones.md).

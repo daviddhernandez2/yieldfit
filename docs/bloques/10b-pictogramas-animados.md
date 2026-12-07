@@ -11,4 +11,6 @@ tags: [bloque]
 
 [← Índice](../README.md)
 
-Fase 2 del 10: una segunda postura por figura e interpolar entre las dos en la vista ampliada. Detalle en [el roadmap](../roadmap.md).
+Fase 2 del [10](10-pictogramas.md): una segunda postura por figura e interpolar entre las dos en
+la vista ampliada. Depende de rediseñar antes los pictogramas, hoy apagados (ver la
+[deuda técnica](../roadmap.md#deuda-técnica)).

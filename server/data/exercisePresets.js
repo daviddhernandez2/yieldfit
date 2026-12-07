@@ -210,27 +210,35 @@ export const DETALLES_POR_PRESET = {
 // `npm run migrar:perfiles`. No va en camposDePreset: así migrar:musculos no toca el perfil.
 const PRESETS_POR_PERFIL = {
   alargado: [
-    'banca-barra', 'banca-mancuernas', 'inclinado-barra', 'inclinado-mancuernas', 'aperturas',
-    'fondos-paralelas', 'flexiones', 'peso-muerto', 'curl-predicador', 'triceps-polea',
-    'press-frances', 'fondos-banco', 'sentadilla', 'sentadilla-frontal', 'bulgara', 'prensa',
+    'banca-barra', 'sentadilla', 'banca-mancuernas', 'inclinado-barra', 'inclinado-mancuernas',
+    'aperturas', 'fondos-paralelas', 'flexiones', 'peso-muerto', 'curl-predicador', 'triceps-polea',
+    'press-frances', 'fondos-banco', 'sentadilla-frontal', 'bulgara', 'prensa',
     'femoral-tumbado', 'femoral-sentado', 'rumano', 'zancadas', 'crunch', 'rueda',
   ],
   medio: [
-    'dominadas', 'jalon', 'pullover-polea', 'extension-lumbar', 'militar-barra', 'militar-mancuernas',
-    'curl-barra', 'curl-mancuernas', 'curl-martillo', 'triceps-mancuerna',
+    'curl-barra', 'dominadas', 'jalon', 'pullover-polea', 'extension-lumbar', 'militar-barra',
+    'militar-mancuernas', 'curl-mancuernas', 'curl-martillo', 'triceps-mancuerna',
   ],
   acortado: [
-    'remo-barra', 'remo-mancuerna', 'laterales-mancuernas', 'frontales', 'pajaros',
-    'extension-cuadriceps', 'hip-thrust', 'elevacion-piernas',
+    'hip-thrust', 'laterales-mancuernas', 'remo-barra', 'remo-mancuerna', 'frontales', 'pajaros',
+    'extension-cuadriceps', 'elevacion-piernas',
   ],
   constante: [
-    'cruces-polea', 'press-maquina-pecho', 'press-maquina-hombros', 'remo-maquina', 'remo-polea-baja',
-    'laterales-polea', 'face-pull', 'curl-polea', 'talones', 'crunch-polea',
+    'remo-polea-baja', 'face-pull', 'cruces-polea', 'press-maquina-pecho', 'press-maquina-hombros',
+    'remo-maquina', 'laterales-polea', 'curl-polea', 'talones', 'crunch-polea',
   ],
 };
 // La misma lista vista por preset: { 'banca-barra': 'alargado', ... }.
 export const PERFIL_POR_PRESET = Object.fromEntries(
   Object.entries(PRESETS_POR_PERFIL).flatMap(([perfil, ids]) => ids.map((id) => [id, perfil]))
+);
+// Los ejemplos de la ayuda de cada perfil (models/Exercise.js → OPCIONES_PERFIL_RESISTENCIA) son
+// los DOS PRIMEROS de su lista, por eso van delante y son de los que no llevan ⚠ en la D11. Salen de
+// aquí para que la ayuda no pueda contradecir la lista (como pasó con "press" cuando el press
+// militar pasó a medio).
+const nombreDePreset = (presetId) => exercisePresets.find((p) => p.presetId === presetId).nombre;
+export const EJEMPLOS_PERFIL = Object.fromEntries(
+  Object.entries(PRESETS_POR_PERFIL).map(([perfil, ids]) => [perfil, ids.slice(0, 2).map((id) => nombreDePreset(id).toLowerCase())])
 );
 // Para las pruebas: cuántos presets hay en cada lista (un preset repetido no se vería en el objeto).
 export const TAMANO_LISTAS_PERFIL = Object.fromEntries(

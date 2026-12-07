@@ -3,7 +3,7 @@
 // Repetirlas siempre que se añada o cambie un preset: un preset sin figura no debe llegar a
 // producción.
 
-import { DETALLES_POR_PRESET, PERFIL_POR_PRESET, TAMANO_LISTAS_PERFIL, camposDePreset, exercisePresets } from '../data/exercisePresets.js';
+import { DETALLES_POR_PRESET, EJEMPLOS_PERFIL, PERFIL_POR_PRESET, TAMANO_LISTAS_PERFIL, camposDePreset, exercisePresets } from '../data/exercisePresets.js';
 import { FICHAS_PRESETS } from '../data/fichasPresets.js';
 import { DEFINICION_MUSCULO, errorMusculos } from '../../compartido/musculos.js';
 import { errorAcciones } from '../../compartido/acciones.js';
@@ -72,6 +72,12 @@ ok('todos los valores están en el enum del modelo',
   Object.values(PERFIL_POR_PRESET).filter((v) => !OPCIONES_PERFIL_RESISTENCIA.some((o) => o.value === v)), []);
 ok('ficha sin perfil (null) ⇔ preset sin perfil',
   Object.entries(FICHAS_PRESETS).filter(([id, f]) => (f.perfil === null) !== !PERFIL_POR_PRESET[id]).map(([id]) => id), []);
+ok('el press banca, alargado', PERFIL_POR_PRESET['banca-barra'], 'alargado');
+ok('la ayuda de cada perfil lleva sus dos ejemplos, y son presets de ese perfil',
+  OPCIONES_PERFIL_RESISTENCIA.filter((o) => {
+    const deEsePerfil = exercisePresets.filter((p) => PERFIL_POR_PRESET[p.presetId] === o.value).map((p) => p.nombre.toLowerCase());
+    return EJEMPLOS_PERFIL[o.value].length !== 2 || EJEMPLOS_PERFIL[o.value].some((e) => !o.ayuda.includes(e) || !deEsePerfil.includes(e));
+  }).map((o) => o.value), []);
 ok('el press militar, medio (cambiado al revisar su ficha)',
   [PERFIL_POR_PRESET['militar-barra'], PERFIL_POR_PRESET['militar-mancuernas']], ['medio', 'medio']);
 ok('el clonado pone el perfil, y no lo pone si no tiene',

@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { PICTOGRAMA_POR_PRESET } from '../../compartido/pictogramas.js';
 import { FACTORES, errorMusculos } from '../../compartido/musculos.js';
+import { EJEMPLOS_PERFIL } from '../data/exercisePresets.js';
 
 // Valores permitidos de grupoMuscular y tipo, con el texto que ve el usuario.
 // Son la ÚNICA fuente de verdad: el schema los usa como enum y el cliente los recibe
@@ -66,11 +67,14 @@ export const MUSCULOS = OPCIONES_MUSCULO.map((o) => o.value);
 // Se cambió sin migrar: nadie tenía el campo (comprobado en producción, solo lectura).
 // No es la longitud a la que trabaja el músculo: la extensión de tríceps sobre la cabeza tiene la
 // palanca máxima a mitad del recorrido (medio), aunque la cabeza larga trabaja estirada todo el rato.
+// Los ejemplos entre paréntesis salen de la lista de los presets (EJEMPLOS_PERFIL), no se escriben
+// aquí: así no pueden contradecirla.
+const ejemplos = (perfil) => EJEMPLOS_PERFIL[perfil].join(', ');
 export const OPCIONES_PERFIL_RESISTENCIA = [
-  { value: 'alargado', label: 'Más duro con el músculo estirado', ayuda: 'La carga pesa más al inicio, con el músculo alargado (press, sentadilla, aperturas)' },
-  { value: 'medio', label: 'Más duro a mitad del recorrido', ayuda: 'La carga pesa más en el centro (curl de pie, dominadas)' },
-  { value: 'acortado', label: 'Más duro con el músculo contraído', ayuda: 'La carga pesa más al final, con el músculo acortado (hip thrust, elevaciones laterales)' },
-  { value: 'constante', label: 'Parecido en todo el recorrido', ayuda: 'Poleas y máquinas con leva' },
+  { value: 'alargado', label: 'Más duro con el músculo estirado', ayuda: `La carga pesa más al inicio, con el músculo alargado (${ejemplos('alargado')})` },
+  { value: 'medio', label: 'Más duro a mitad del recorrido', ayuda: `La carga pesa más en el centro (${ejemplos('medio')})` },
+  { value: 'acortado', label: 'Más duro con el músculo contraído', ayuda: `La carga pesa más al final, con el músculo acortado (${ejemplos('acortado')})` },
+  { value: 'constante', label: 'Parecido en todo el recorrido', ayuda: `Poleas y máquinas con leva (${ejemplos('constante')})` },
 ];
 
 // ¿Se puede elegir este tipo al crear un ejercicio o al cambiarle el tipo? Un valor que no

@@ -1,7 +1,7 @@
 // Pruebas de compartido/acciones.js. Sin dependencias: desde la raíz,
 //   node compartido/acciones.test.js
 import assert from 'node:assert/strict';
-import { ACCIONES, BIARTICULARES, PLANOS, derivarMusculos, errorAcciones } from './acciones.js';
+import { ACCIONES, BIARTICULARES, PLANOS, derivarMusculos, errorAcciones, explicarMusculos } from './acciones.js';
 import { errorMusculos } from './musculos.js';
 
 const mapa = (d) => derivarMusculos(d).map((m) => `${m.factor === 1 ? 'P' : 'S'} ${m.musculo}`);
@@ -61,5 +61,33 @@ assert.equal(errorAcciones({ principales: ['flexion-codo'], secundarias: ['flexi
 assert.equal(errorAcciones({ principales: ['flexion-codo'], excepciones: [{ musculo: 'biceps', factor: 1 }] }), 'Cada excepción necesita su referencia');
 assert.equal(errorAcciones({ principales: ['flexion-cadera'] }), 'Hace falta una principal con motor (si no, no hay primario)');
 assert.equal(errorAcciones({ principales: ['flexion-columna'], secundarias: ['flexion-cadera'] }), null);
+
+// --- explicarMusculos: el mapa acción por acción ("Por qué estos músculos", 13b) ---
+const banca = explicarMusculos({ principales: ['aduccion-horizontal-hombro'], secundarias: ['extension-codo'] });
+assert.deepEqual(banca.acciones.map((a) => [a.rol, a.nombre, a.plano]), [
+  ['principal', 'Aducción horizontal del hombro (flexión horizontal)', 'transversal'],
+  ['secundaria', 'Extensión del codo', 'sagital'],
+]);
+// Principal: motor 1 y asistentes 0,5. Secundaria: solo su motor, a 0,5.
+assert.deepEqual(banca.acciones[0].da, [{ musculo: 'pecho', factor: 1 }, { musculo: 'deltoides-anterior', factor: 0.5 }]);
+assert.deepEqual(banca.acciones[1].da, [{ musculo: 'triceps', factor: 0.5 }]);
+assert.deepEqual(banca.quitados, []);
+// Secundaria con asistentes: no cuentan (el antebrazo en el jalón).
+assert.deepEqual(explicarMusculos({ principales: ['aduccion-hombro'], secundarias: ['flexion-codo'] }).acciones[1].da, [{ musculo: 'biceps', factor: 0.5 }]);
+// Motor null (rotación externa): la acción sale, sin primario, con sus asistentes.
+assert.deepEqual(explicarMusculos({ principales: ['rotacion-externa-hombro'] }).acciones[0].da, [{ musculo: 'deltoides-posterior', factor: 0.5 }]);
+// Biarticulares: en la sentadilla los isquios no salen en ninguna acción y se avisan como quitados.
+const sentadilla = explicarMusculos({ principales: ['extension-rodilla', 'extension-cadera'] });
+assert.equal(sentadilla.acciones.some((a) => a.da.some((m) => m.musculo === 'isquios')), false);
+assert.deepEqual(sentadilla.quitados, ['isquios']);
+// Una excepción que vuelve a poner el músculo: ya no es "quitado" y se devuelve para citarla.
+const conExcepcion = explicarMusculos({
+  principales: ['extension-cadera', 'extension-rodilla'],
+  excepciones: [{ musculo: 'isquios', factor: 1, ref: 'Estudio' }],
+});
+assert.deepEqual(conExcepcion.quitados, []);
+assert.deepEqual(conExcepcion.excepciones, [{ musculo: 'isquios', factor: 1, ref: 'Estudio' }]);
+// Sin acciones (ejercicio propio): vacío, sin romperse.
+assert.deepEqual(explicarMusculos({}), { acciones: [], quitados: [], excepciones: [] });
 
 console.log('acciones.test.js: todo bien');

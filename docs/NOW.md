@@ -21,8 +21,8 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 
 - **7b:** el backup y la primera importación de David
   ([pendiente en producción](bloques/7b-importar-strong.md#pendiente-en-producción)).
-- **13a-bis:** hecho el backup (paso 1); faltan el diagnóstico de lastre, el merge a `main`, las
-  migraciones y su comprobación ([procedimiento](bloques/13-datos-y-volumen.md#hecho)).
+- **13:** nada. Las migraciones del 13a-bis (2026-12-04) y la sesión del 13b (2026-12-07) están
+  hechas ([operaciones](operaciones.md#sesión-de-producción-del-13b-una-sola-todo-junto)).
 
 ## Decisiones pendientes de David
 

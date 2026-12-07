@@ -1,8 +1,15 @@
+---
+id: "4b"
+titulo: "Récords personales"
+estado: cerrado
+orden:
+inicio:
+cierre: 2026-11-24
+tags: [bloque]
+---
 # Bloque 4b — Récords personales
 
 [← Índice](../README.md)
-
-Estado: cerrado (2026-11-24)
 
 ## Objetivo
 

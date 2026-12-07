@@ -1,8 +1,17 @@
+---
+id: "10"
+titulo: "Pictogramas de ejercicios y rutinas"
+estado: cerrado
+orden:
+inicio:
+cierre: 2026-11-27
+tags: [bloque]
+---
 # Bloque 10 — Pictogramas de ejercicios y rutinas
 
 [← Índice](../README.md)
 
-Estado: cerrado (2026-11-27). Decisión: [0060](../../DECISIONS.md).
+Decisión: [0060](../../DECISIONS.md).
 
 ## Objetivo
 

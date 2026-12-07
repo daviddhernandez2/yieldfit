@@ -1,8 +1,15 @@
+---
+id: "1"
+titulo: "Saneamiento"
+estado: cerrado
+orden:
+inicio:
+cierre: 2026-11-22
+tags: [bloque]
+---
 # Bloque 1 — Saneamiento
 
 [← Índice](../README.md)
-
-Estado: cerrado (2026-11-22)
 
 ## Objetivo
 

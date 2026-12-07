@@ -1,8 +1,15 @@
+---
+id: "11d"
+titulo: "Feedback de la beta"
+estado: cerrado
+orden:
+inicio:
+cierre: 2026-11-25
+tags: [bloque]
+---
 # Bloque 11d — Feedback de la beta
 
 [← Índice](../README.md)
-
-Estado: cerrado (2026-11-25)
 
 ## Objetivo
 

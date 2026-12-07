@@ -1,8 +1,15 @@
+---
+id: "0"
+titulo: "Fundaciones"
+estado: cerrado
+orden:
+inicio:
+cierre: 2026-09-24
+tags: [bloque]
+---
 # Bloque 0 — Fundaciones
 
 [← Índice](../README.md)
-
-Estado: cerrado (2026-09-24)
 
 ## Objetivo
 

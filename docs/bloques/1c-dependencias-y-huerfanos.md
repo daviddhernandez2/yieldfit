@@ -1,8 +1,15 @@
+---
+id: "1c"
+titulo: "Dependencias del cliente y datos huérfanos"
+estado: cerrado
+orden:
+inicio:
+cierre: 2026-11-24
+tags: [bloque]
+---
 # Bloque 1c — Dependencias del cliente y datos huérfanos
 
 [← Índice](../README.md)
-
-Estado: cerrado (2026-11-24)
 
 ## Objetivo
 

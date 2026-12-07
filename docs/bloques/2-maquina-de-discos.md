@@ -1,8 +1,15 @@
+---
+id: "2"
+titulo: "Máquina de discos"
+estado: cerrado
+orden:
+inicio:
+cierre: 2026-11-22
+tags: [bloque]
+---
 # Bloque 2 — Máquina de discos
 
 [← Índice](../README.md)
-
-Estado: cerrado (2026-11-22)
 
 ## Objetivo
 

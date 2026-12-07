@@ -1,3 +1,12 @@
+---
+id: "12a"
+titulo: "Prueba de viabilidad de la app móvil"
+estado: cerrado
+orden:
+inicio:
+cierre: 2026-11-30
+tags: [bloque]
+---
 # Bloque 12a — Prueba de viabilidad de la app móvil
 
 [← Índice](../README.md)

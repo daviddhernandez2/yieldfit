@@ -1,8 +1,15 @@
+---
+id: "8b"
+titulo: "Calendario en escritorio"
+estado: cerrado
+orden:
+inicio:
+cierre: 2026-11-24
+tags: [bloque]
+---
 # Bloque 8b — Calendario en escritorio
 
 [← Índice](../README.md)
-
-Estado: cerrado (2026-11-24)
 
 ## Objetivo
 

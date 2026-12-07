@@ -1,8 +1,15 @@
+---
+id: "9d"
+titulo: "Dashboard personalizable"
+estado: cerrado
+orden:
+inicio:
+cierre: 2026-11-25
+tags: [bloque]
+---
 # Bloque 9d — Dashboard personalizable
 
 [← Índice](../README.md)
-
-Estado: cerrado (2026-11-25)
 
 ## Objetivo
 

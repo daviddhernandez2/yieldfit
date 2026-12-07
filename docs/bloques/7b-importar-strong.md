@@ -1,8 +1,15 @@
+---
+id: "7b"
+titulo: "Importar desde Strong"
+estado: cerrado
+orden:
+inicio:
+cierre: 2026-11-26
+tags: [bloque]
+---
 # Bloque 7b — Importar desde Strong
 
 [← Índice](../README.md)
-
-Estado: cerrado (2026-11-26)
 
 ## Objetivo
 
@@ -61,6 +68,7 @@ flowchart TD
 - Medición: 5 años del seed y un CSV de 4,96 MB con el heap a 256 MB (ver 0057).
 - Navegador: 375, 390, 1024 y 1280 px en Chrome, y WebKit (iPhone 13 emulado).
 
-## Pendiente
+## Pendiente en producción
 
-- Backup de producción (`npm run backup`) antes de la primera importación de David.
+- [ ] Backup de producción (`npm run backup`) antes de la primera importación de David.
+- [ ] Primera importación de David en producción.

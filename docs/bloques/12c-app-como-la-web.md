@@ -1,3 +1,12 @@
+---
+id: "12c"
+titulo: "La app con todo lo que tiene la web"
+estado: cerrado
+orden:
+inicio:
+cierre: 2026-12-02
+tags: [bloque]
+---
 # Bloque 12c — La app con todo lo que tiene la web
 
 [← Índice](../README.md)

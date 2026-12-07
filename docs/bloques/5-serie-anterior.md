@@ -1,8 +1,15 @@
+---
+id: "5"
+titulo: "Serie anterior"
+estado: cerrado
+orden:
+inicio:
+cierre: 2026-11-23
+tags: [bloque]
+---
 # Bloque 5 — Serie anterior
 
 [← Índice](../README.md)
-
-Estado: cerrado (2026-11-23)
 
 ## Objetivo
 

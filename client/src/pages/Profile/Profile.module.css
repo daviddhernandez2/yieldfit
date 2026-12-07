@@ -41,9 +41,10 @@
   font-size: var(--font-size-base);
 }
 
-/* Card de datos personales. Recibe glass desde la clase global. */
+/* Tarjeta del perfil. Recibe el cristal de la clase global; el relleno, el de los widgets (20 en
+   el móvil, 24 en escritorio; Perfil v3). */
 .detailsSection {
-  padding: var(--space-md);
+  padding: var(--widget-relleno);
   border-radius: var(--radius-lg);
   display: flex;
   flex-direction: column;
@@ -55,6 +56,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  min-height: 36px;
 }
 
 .detailsTitle {
@@ -272,19 +274,20 @@
   color: var(--color-error);
 }
 
-/* --- Peso corporal (bloque 13b; revisión del 2026-12-07 en el design system, tarjeta Perfil) --- */
+/* --- Peso corporal (bloque 13b; design system, tarjeta Perfil, v3 del 2026-12-07) --- */
 
 .pesoCab {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: var(--space-sm);
+  min-height: 36px;
 }
 
+/* La cifra y, debajo, una línea con la fecha y la tendencia. */
 .pesoHero {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
+  flex-direction: column;
   gap: var(--space-sm);
 }
 
@@ -305,30 +308,40 @@
   color: var(--color-text-muted);
 }
 
-.pesoCuando {
-  display: block;
-  margin-top: var(--space-sm);
+.pesoLinea {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-md);
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
 
-/* Tendencia de 12 semanas: pastilla neutra, ni verde ni roja. */
+/* Tendencia de 12 semanas, sin pastilla: la cifra en el color del texto y la flecha diagonal; ni
+   verde ni roja (subir o bajar de peso no es ganar ni perder). */
 .pesoTendencia {
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
-  min-height: 24px;
-  padding: 0 var(--space-sm);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background: var(--surface-2);
-  font-size: var(--font-size-xs);
+  color: var(--color-text);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.pesoTendencia > span {
+.pesoTendencia > span:last-child {
   color: var(--color-text-muted);
+}
+
+/* ↗ / ↘ de la marca, de trazo. */
+.pesoFlecha {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* 96 px de gráfica (120 en escritorio) más los 18 de los meses. */
@@ -346,7 +359,7 @@
 .pesoPanel {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
+  gap: var(--space-md);
   padding: var(--space-md);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -354,7 +367,7 @@
 }
 
 .pesoPanelTitulo {
-  margin: 0 0 var(--space-xs);
+  margin: 0;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   color: var(--color-text-muted);
@@ -426,16 +439,11 @@
   color: var(--color-text-muted);
 }
 
-.pesoDias {
-  margin-top: var(--space-xs);
-}
-
 .pesoPanelPie {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: var(--space-sm);
-  margin-top: var(--space-xs);
 }
 
 /* Cancelar y Guardar (en GrupoBotones), a la derecha. */
@@ -459,19 +467,34 @@
   background: var(--color-danger-fill);
 }
 
+/* "Anteriores": metric-label sobre la lista, con 8 px más de aire encima que el resto. */
+.pesoAnteriores {
+  margin: var(--space-sm) 0 calc(var(--space-sm) * -1);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
 .pesoLista {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* La primera fila, sin línea encima: la separa la etiqueta. */
+.pesoLista > li:first-child > .pesoFila {
+  border-top: none;
+}
+
 /* Cada registro, una fila de 52 px que se puede tocar: fecha (con el día de la semana), kilos y
    la variación con el anterior, en gris. */
 .pesoFila {
   display: grid;
-  grid-template-columns: 1fr auto 4rem;
+  grid-template-columns: 1fr auto 3.5rem;
   align-items: center;
-  gap: var(--space-sm);
+  gap: var(--space-md);
   width: 100%;
   min-height: 52px;
   padding: 0 var(--space-xs);
@@ -515,13 +538,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 2px;
+  gap: 3px;
   font-size: var(--font-size-xs);
   font-variant-numeric: tabular-nums;
   color: var(--color-text-muted);
 }
 
-/* "Ver todo · 32 registros ›", "Ver más" y "Ver menos": filas de 48 px en verde. */
+/* "Ver todo · 32 registros ›", "Ver más" y "Ver menos": filas de 48 px en gris (el verde es para
+   datos y selección). */
 .pesoVerTodo {
   display: flex;
   justify-content: space-between;
@@ -532,10 +556,14 @@
   border: none;
   border-top: 1px solid var(--color-border);
   background: none;
-  color: var(--color-accent);
+  color: var(--color-text-muted);
   font: inherit;
   font-size: var(--font-size-sm);
   cursor: pointer;
+}
+
+.pesoVerTodo:hover {
+  color: var(--color-text);
 }
 
 .pesoMasMenos {

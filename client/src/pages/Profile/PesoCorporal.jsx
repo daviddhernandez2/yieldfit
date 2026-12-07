@@ -4,7 +4,6 @@ import { useAuth } from '@/hooks/useAuth.js';
 import { listPesos, quitarPeso, registrarPeso } from '@/api/pesoCorporal.js';
 import Button from '@/components/Button/Button.jsx';
 import Input from '@/components/Input/Input.jsx';
-import Icono from '@/components/Icono/Icono.jsx';
 import Segmentado from '@/components/Segmentado/Segmentado.jsx';
 import GrupoBotones from '@/components/GrupoBotones/GrupoBotones.jsx';
 import ConfirmDialog from '@/components/ConfirmDialog/ConfirmDialog.jsx';
@@ -39,6 +38,14 @@ const DIAS = [
   { value: 'ayer', label: 'Ayer' },
   { value: 'otro', label: 'Otro día' },
 ];
+
+// Flecha de variación de trazo (design system: ↗ sube, ↘ baja, en gris; nunca solo el color). La
+// misma que en PanelDia y en la Variacion de los widgets.
+const Flecha = ({ sube }) => (
+  <svg className={styles.pesoFlecha} viewBox="0 0 12 12" aria-hidden="true">
+    <path d={sube ? 'M3 9 9 3M4.5 3H9v4.5' : 'M3 3l6 6M9 4.5V9H4.5'} />
+  </svg>
+);
 
 // El punto de cada registro: el último, relleno y más grande.
 function Punto({ cx, cy, index, total }) {
@@ -118,10 +125,11 @@ function GraficaPeso({ registros }) {
   );
 }
 
-// Tarjeta "Peso corporal" del Perfil (bloque 13b, D4; design system, tarjeta Perfil, revisión del
+// Tarjeta "Peso corporal" del Perfil (bloque 13b, D4; design system, tarjeta Perfil, v3 del
 // 2026-12-07).
-//   - La cifra del último peso con su fecha y, a la derecha, la tendencia de 12 semanas (neutra).
-//   - Pro: gráfica de 12 semanas y los últimos 5. Lite: los últimos 3, sin gráfica.
+//   - La cifra del último peso y, en su línea, la fecha y la tendencia de 12 semanas (en gris).
+//   - Pro: gráfica de 12 semanas. Debajo, "Anteriores": sin el último, que ya es la cifra (4 en Pro,
+//     2 en Lite).
 //   - "Registrar" abre el registro rápido dentro de la tarjeta: el peso entre − y + (de 0,1 en 0,1)
 //     que parte del último, y el día (Hoy, Ayer u Otro día). Lo normal es tocar una o dos veces y
 //     guardar; la cifra también se puede escribir.
@@ -224,8 +232,9 @@ export default function PesoCorporal() {
   if (!registros) return null;
 
   const ultimo = registros.at(-1);
+  // Cuántos se ven contando la cifra; la lista quita el primero (el último registro).
   const cuantos = lite ? 3 : 5;
-  const visibles = todo > 0 ? ultimosConVariacion(registros, todo) : ultimosConVariacion(registros, cuantos);
+  const visibles = ultimosConVariacion(registros, todo > 0 ? todo + 1 : cuantos).slice(1);
   const grafica = !lite && registrosDeSemanas(registros, SEMANAS);
   const tendencia = tendenciaPeso(registros, SEMANAS);
   // Al registrar uno nuevo en un día que ya tiene registro, guardar lo sustituye: se avisa.
@@ -254,9 +263,7 @@ export default function PesoCorporal() {
 
       {!form.registro && (
         <>
-          <div className={styles.pesoDias}>
-            <Segmentado etiqueta="Día" opciones={DIAS} valor={form.dia} onCambiar={elegirDia} anchoCompleto />
-          </div>
+          <Segmentado etiqueta="Día" opciones={DIAS} valor={form.dia} onCambiar={elegirDia} anchoCompleto />
           {form.dia === 'otro' && (
             <Input
               id="peso-fecha"
@@ -300,24 +307,24 @@ export default function PesoCorporal() {
 
       {ultimo ? (
         <div className={styles.pesoHero}>
-          <div>
-            <span className={styles.pesoCifra}>{formatKg(ultimo.kg)}<small>kg</small></span>
-            <span className={styles.pesoCuando}>
+          <span className={styles.pesoCifra}>{formatKg(ultimo.kg)}<small>kg</small></span>
+          <span className={styles.pesoLinea}>
+            <span>
               {diaRelativo(ultimo.fecha) ? `${diaRelativo(ultimo.fecha)}, ${fechaCorta(ultimo.fecha)}` : fechaCorta(ultimo.fecha)}
             </span>
-          </div>
-          {tendencia !== null && (
-            <span className={styles.pesoTendencia} title={`Variación en ${SEMANAS} semanas`}>
-              {tendencia === 0 ? 'Sin cambios' : (
-                <>
-                  <Icono nombre={tendencia > 0 ? 'arriba' : 'abajo'} tam={12} />
-                  {formatKg(Math.abs(tendencia))} kg
-                </>
-              )}
-              <span> · {SEMANAS} sem</span>
-              <span className={styles.oculto}>{tendencia > 0 ? '(sube)' : tendencia < 0 ? '(baja)' : ''}</span>
-            </span>
-          )}
+            {tendencia !== null && (
+              <span className={styles.pesoTendencia}>
+                {tendencia === 0 ? 'Sin cambios' : (
+                  <>
+                    <Flecha sube={tendencia > 0} />
+                    <span className={styles.oculto}>{tendencia > 0 ? 'Sube ' : 'Baja '}</span>
+                    {formatKg(Math.abs(tendencia))} kg
+                  </>
+                )}
+                <span> en {SEMANAS} semanas</span>
+              </span>
+            )}
+          </span>
         </div>
       ) : (
         <p className={styles.ayudaPreferencia}>Sin registros todavía. Tu peso se usa en los ejercicios que lo suman, como dominadas y fondos.</p>
@@ -327,6 +334,7 @@ export default function PesoCorporal() {
 
       {grafica && grafica.length > 1 && <GraficaPeso registros={grafica} />}
 
+      {visibles.length > 0 && <h3 className={styles.pesoAnteriores}>Anteriores</h3>}
       {visibles.length > 0 && (
         <ul className={styles.pesoLista}>
           {visibles.map((r) => {
@@ -343,7 +351,11 @@ export default function PesoCorporal() {
                   <span className={styles.pesoKg}>{formatKg(r.kg)}<small>kg</small></span>
                   <span className={styles.pesoVariacion}>
                     {r.variacion === null ? '' : r.variacion === 0 ? '=' : (
-                      <><Icono nombre={r.variacion > 0 ? 'arriba' : 'abajo'} tam={12} />{formatKg(Math.abs(r.variacion))}</>
+                      <>
+                        <Flecha sube={r.variacion > 0} />
+                        <span className={styles.oculto}>{r.variacion > 0 ? 'sube ' : 'baja '}</span>
+                        {formatKg(Math.abs(r.variacion))}
+                      </>
                     )}
                   </span>
                 </button>
@@ -359,7 +371,7 @@ export default function PesoCorporal() {
           )}
           {todo > 0 && (
             <li className={styles.pesoMasMenos}>
-              {todo < registros.length && (
+              {todo < registros.length - 1 && (
                 <button type="button" className={styles.pesoVerTodo} onClick={() => setTodo((t) => t + POR_PAGINA)}>Ver más</button>
               )}
               <button type="button" className={styles.pesoVerTodo} onClick={() => setTodo(0)}>Ver menos</button>

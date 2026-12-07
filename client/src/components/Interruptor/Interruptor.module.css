@@ -19,14 +19,15 @@
   padding-top: var(--space-sm);
 }
 
+/* Título en base 500 (v3 de Ejercicio y Perfil, 2026-12-07): es la etiqueta de la fila, no una nota. */
 .titulo {
   display: block;
-  font-size: var(--font-size-sm);
-  font-weight: 500;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
 }
 
 .ayuda {
-  margin: 2px 0 0;
+  margin: var(--space-xs) 0 0;
   font-size: var(--font-size-sm);
   line-height: 1.45;
   color: var(--color-text-muted);

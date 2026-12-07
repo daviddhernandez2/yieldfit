@@ -174,14 +174,18 @@ flowchart LR
   desde el 13b:
   - `musculos`: `[{ musculo, factor }]`, con factor 1 (primario) o 0,5 (secundario); al menos 1
     primario y como mucho 5 en total (`compartido/musculos.js`). Los 16 músculos, en
-    `OPCIONES_MUSCULO` de `models/Exercise.js`, servidos en `/api/exercises/opciones`. Sin mapa,
-    el ejercicio cuenta en su grupo muscular.
+    `OPCIONES_MUSCULO` de `models/Exercise.js`, servidos en `/api/exercises/opciones`; qué
+    músculos reales incluye cada uno, en `DEFINICION_MUSCULO` de `compartido/musculos.js`. Sin
+    mapa, el ejercicio cuenta en su grupo muscular.
   - `cargaPorLado` (el peso es de una mancuerna o un lado) y `sumaPesoCorporal` (el peso es el
     lastre: dominadas y fondos).
-  - `marca` (de la máquina, para cambiar de gimnasio) y `perfilResistencia`.
+  - `marca` (de la máquina, para cambiar de gimnasio) y `perfilResistencia` (`alargado` | `medio`
+    | `acortado` | `constante`: con qué longitud del músculo la carga hace más palanca,
+    [0070](../DECISIONS.md)).
   - Los presets traen los suyos (`DETALLES_POR_PRESET` en `data/exercisePresets.js`): cada preset
     declara sus acciones articulares y el mapa se deriva con `derivarMusculos`
-    (`compartido/acciones.js`, [0067](../DECISIONS.md)). Los ejercicios anteriores los reciben con
+    (`compartido/acciones.js`, [0067](../DECISIONS.md) y [0070](../DECISIONS.md)). Los ejercicios
+    anteriores los reciben, y los que conservan un mapa anterior lo actualizan, con
     `npm run migrar:musculos`.
 
 La regla vive en una sola función, `derivarTracking`, exportada desde `models/Exercise.js`. La

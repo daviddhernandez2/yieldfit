@@ -2470,3 +2470,57 @@ lee `docs/`, no podía mostrar el estado como un tablero porque las páginas no 
 ve como una tabla encima del título. Arrastrar una tarjeta en el kanban de Obsidian solo cambia
 `estado`: `inicio`, `cierre` y `orden` se rellenan a mano (o con `/wrap-up`, bloque D). La regla
 del tablero de `CLAUDE.md` pasa a referirse al frontmatter.
+
+## 0070 — Revisión biomecánica: planos, regla de la escápula y perfiles por longitud del músculo
+
+Fecha: 2026-12-07 · Estado: vigente · Bloque: 13b · Desarrolla: 0067
+
+**Contexto:** antes de escribir las fichas (D12), David revisó el método de 0067 y la lista de
+perfiles de resistencia. Había cuatro problemas:
+- la tabla juntaba extensión y aducción del hombro, que van en planos distintos;
+- la retracción de la escápula contaba cuando solo acompañaba a una acción del hombro;
+- la "elevación de piernas colgado" asumía una técnica que su nombre no decía;
+- los nombres de los perfiles se confundían con los de la curva de fuerza.
+
+**Decisión:**
+- **Tabla de acciones con su plano** (sagital, frontal, transversal) y un grupo escapulotorácico.
+  - Extensión del hombro (sagital) y aducción (frontal) van por separado, las dos con el dorsal de
+    motor. La extensión suma el deltoides posterior de asistente.
+  - Nombres: aducción horizontal (sinónimo, flexión horizontal) y abducción horizontal. El tronco
+    pasa a columna: flexión, extensión, rotación y flexión lateral.
+  - Acciones nuevas que hoy no usa ningún preset: elevación escapular, flexión y abducción de
+    cadera, y rotaciones externa e interna del hombro. Las que hace un músculo fuera de los 16
+    (manguito, iliopsoas) tienen el motor vacío: describen el ejercicio pero no dan primario.
+- **Regla de la escápula:** el movimiento de la escápula que acompaña a una acción del hombro no
+  cuenta. Solo cuenta cuando es la acción buscada: la retracción en remos, pájaros y face pull; la
+  elevación en encogimientos. Las dominadas y el jalón, con agarre ancho y en aducción, dejan de
+  sumar espalda alta.
+- **Variante en el nombre:** el preset `elevacion-piernas` asume la retroversión pélvica (flexión de
+  la columna, abdomen primario) y pasa a llamarse **"Crunch inverso colgado"**. Sin retroversión
+  solo se flexiona la cadera, y su motor, el iliopsoas, no está entre los 16.
+- **Definición de los 16 músculos** (qué músculos reales incluye cada uno), en
+  `compartido/musculos.js` y en D2. "Gemelos" se muestra como "Pantorrilla (gemelos y sóleo)", con
+  el mismo valor interno.
+- **Perfiles por la longitud del músculo:** `alargado`, `medio`, `acortado` y `constante`.
+  - "Ascendente", "descendente" y "campana" significan curva de fuerza en la literatura, y con ese
+    sentido salían al revés: la sentadilla es "ascendente".
+  - El perfil (dónde hace más palanca la carga) no es la longitud a la que trabaja el músculo. Por
+    eso la extensión de tríceps sobre la cabeza es "medio".
+
+**Alternativas descartadas:**
+- **Contar la retracción en todos los tirones:** infla la espalda alta en cada dominada y cada
+  jalón.
+- **Mantener los nombres de los perfiles y explicarlos:** chocan con el uso de la literatura.
+- **Cambiar el `presetId` de la elevación:** rompe las sesiones, los pictogramas y las
+  equivalencias. Basta con el nombre.
+
+**Consecuencias:**
+- Cambian 7 mapas: dominadas y jalón (sin espalda alta); los remos con mancuerna, en máquina y en
+  polea baja, el pullover y la rueda (más el deltoides posterior).
+- `migrar:musculos` actualiza en producción los ejercicios cuyo mapa es exactamente el anterior de
+  su preset. Hoy son todos, porque aún no hay interfaz para editarlos.
+- `migrar:nombres-preset` renombra solo los que conservan el nombre anterior exacto.
+- No hace falta migrar los perfiles: en producción nadie tenía el campo (comprobado en solo
+  lectura).
+- La regla de los biarticulares quita la pantorrilla y los isquios enteros, aunque el sóleo y la
+  cabeza corta del bíceps femoral sean monoarticulares. Hoy no cambia ningún mapa.

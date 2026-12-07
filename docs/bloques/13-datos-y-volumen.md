@@ -30,7 +30,7 @@ Peticiones concretas:
 - **Editar el historial.**
 - **Marca de la máquina** en el ejercicio, editable.
 - **Músculos editables** en el ejercicio.
-- **Perfil de resistencia** en el ejercicio (ascendente, descendente, en campana o plano). En
+- **Perfil de resistencia** en el ejercicio (alargado, medio, acortado o constante; D11). En
   volumen se ve cuánto se usa cada perfil.
 - En el **perfil**, elegir **qué datos registrar**.
 - **Registro de peso corporal** en el perfil. Se ve en gráficas del Dashboard y se compara con el 1RM
@@ -96,25 +96,38 @@ caso a caso.
 
 **La consistencia sale de un método escrito, no de decidir cada ejercicio.**
 
-1. **Tabla fija de acciones articulares** en `compartido/acciones.js`. Para cada acción, su motor
-   principal y sus asistentes:
+1. **Tabla fija de acciones articulares** en `compartido/acciones.js` (revisada el 2026-12-07,
+   [0070](../../DECISIONS.md)). Para cada acción, su plano, su motor principal y sus asistentes.
+   Motor "—": el músculo que la hace no está entre los 16; la acción describe el ejercicio pero no
+   da primario.
 
-   | Acción | Motor principal | Asistentes |
-   |---|---|---|
-   | Flexión horizontal del hombro | Pecho | Deltoides anterior |
-   | Flexión del hombro | Deltoides anterior | Pecho |
-   | Abducción del hombro | Deltoides lateral | — |
-   | Abducción horizontal del hombro | Deltoides posterior | Espalda alta |
-   | Extensión/aducción del hombro | Dorsal | — |
-   | Retracción escapular | Espalda alta | — |
-   | Extensión del codo | Tríceps | — |
-   | Flexión del codo | Bíceps | Antebrazo |
-   | Extensión de rodilla | Cuádriceps | — |
-   | Flexión de rodilla | Isquios | Gemelos |
-   | Extensión de cadera | Glúteo | Isquios, aductores |
-   | Flexión plantar | Gemelos | — |
-   | Flexión del tronco | Abdomen | — |
-   | Extensión del tronco | Erectores | — |
+   | Acción | Plano | Motor principal | Asistentes |
+   |---|---|---|---|
+   | Flexión del hombro | Sagital | Deltoides anterior | Pecho |
+   | Extensión del hombro | Sagital | Dorsal | Deltoides posterior |
+   | Aducción del hombro | Frontal | Dorsal | — |
+   | Abducción del hombro | Frontal | Deltoides lateral | — |
+   | Aducción horizontal (flexión horizontal) | Transversal | Pecho | Deltoides anterior |
+   | Abducción horizontal | Transversal | Deltoides posterior | — |
+   | Rotación externa del hombro | Transversal | — (infraespinoso, redondo menor) | Deltoides posterior |
+   | Rotación interna del hombro | Transversal | — (subescapular) | Pecho, dorsal, deltoides anterior |
+   | Retracción escapular | Escapulotorácica | Espalda alta | — |
+   | Elevación escapular | Escapulotorácica | Espalda alta | — |
+   | Flexión del codo | Sagital | Bíceps | Antebrazo |
+   | Extensión del codo | Sagital | Tríceps | — |
+   | Flexión de cadera | Sagital | — (iliopsoas) | Cuádriceps (recto femoral) |
+   | Extensión de cadera | Sagital | Glúteo | Isquios, aductores |
+   | Abducción de cadera | Frontal | Glúteo (medio y menor) | — |
+   | Extensión de rodilla | Sagital | Cuádriceps | — |
+   | Flexión de rodilla | Sagital | Isquios | Pantorrilla |
+   | Flexión plantar | Sagital | Pantorrilla | — |
+   | Flexión de la columna | Sagital | Abdomen | — |
+   | Extensión de la columna | Sagital | Erectores | — |
+   | Rotación de la columna | Transversal | Abdomen | — |
+   | Flexión lateral de la columna | Frontal | Abdomen | Erectores (cuadrado lumbar) |
+
+   **Qué preset usa cada acción del dorsal:** aducción, las dominadas y el jalón (asumen agarre
+   ancho); extensión, el pullover, los remos y la rueda.
 
 2. **Cada preset declara sus acciones:**
    - 1 o 2 **principales**: las que el ejercicio busca cargar.
@@ -124,13 +137,22 @@ caso a caso.
    - Secundario = asistentes de las acciones principales y motores de las secundarias.
 4. **Regla de los isométricos, sin excepciones:** un músculo que solo sujeta no cuenta. Por eso el
    peso muerto no suma erectores ni espalda alta.
-   - Los erectores se trabajan con extensión del tronco: se añade el preset **Hiperextensiones**,
-     que necesita su pictograma (lo comprueba `presets.test.js`).
+   - Los erectores se trabajan con extensión de la columna: se añade el preset **Extensión lumbar
+     en banco 45°** (su pictograma queda pendiente).
 5. **Regla de los biarticulares:** si un músculo se acorta en una articulación mientras se alarga
    en la otra, su longitud apenas cambia y no cuenta. Es el caso de los isquios en la sentadilla,
    y coincide con Kubo et al. (2019).
 6. **Excepciones por estudio:** cada una va en un comentario con su referencia. Sin estudio no hay
    excepción.
+7. **Regla de la escápula** ([0070](../../DECISIONS.md)): el movimiento de la escápula que
+   acompaña a una acción del hombro no cuenta. Solo cuenta cuando es la acción buscada: la
+   retracción en remos, pájaros y face pull; la elevación en encogimientos. Por eso las dominadas y
+   el jalón no suman espalda alta.
+8. **Variante que asume el mapa:** cuando la técnica cambia los músculos, el preset asume una
+   variante y su nombre o su ficha (D12) lo dicen. La extensión lumbar asume la columna en
+   movimiento; el **Crunch inverso colgado** (antes "Elevación de piernas colgado", mismo
+   `presetId`), la retroversión pélvica: sin ella, solo se flexiona la cadera y el motor es el
+   iliopsoas, que no está entre los 16.
 
 **Límites:**
 
@@ -141,9 +163,33 @@ caso a caso.
 **Lista de músculos (16):**
 
 - Sigue el patrón `value/label` de `OPCIONES_GRUPO_MUSCULAR` (0024).
-- Son: pecho, dorsal, espalda alta, erectores (lumbar), deltoides anterior, lateral y posterior,
-  bíceps, tríceps, antebrazo, cuádriceps, isquios, glúteo, aductores, gemelos y abdomen.
 - Es el nivel al que existen las referencias de volumen.
+- **Qué incluye cada uno** (`DEFINICION_MUSCULO` en `compartido/musculos.js`; una prueba comprueba
+  que coincide con la lista del servidor):
+
+  | Músculo | Músculos reales |
+  |---|---|
+  | Pecho | Pectoral mayor (porciones clavicular y esternocostal) |
+  | Dorsal | Dorsal ancho y redondo mayor |
+  | Espalda alta | Trapecio (superior, medio e inferior) y romboides |
+  | Erectores (lumbar) | Erector de la columna (iliocostal, longísimo y espinoso), multífidos y cuadrado lumbar |
+  | Deltoides anterior, lateral y posterior | Cada porción del deltoides |
+  | Bíceps | Bíceps braquial y braquial |
+  | Tríceps | Tríceps braquial (tres cabezas) y ancóneo |
+  | Antebrazo | Braquiorradial y los flexores y extensores de la muñeca y los dedos |
+  | Cuádriceps | Recto femoral y vastos lateral, medial e intermedio |
+  | Isquiotibiales | Bíceps femoral (cabezas larga y corta), semitendinoso y semimembranoso |
+  | Glúteo | Glúteo mayor, medio y menor |
+  | Aductores | Aductor mayor, largo y corto, pectíneo y grácil |
+  | Pantorrilla (gemelos y sóleo) | Gastrocnemio y sóleo. El valor interno sigue siendo `gemelos` |
+  | Abdomen | Recto abdominal y oblicuos externo e interno |
+
+- **Fuera de los 16:** manguito rotador, iliopsoas, serrato anterior, pectoral menor y tibial
+  anterior.
+- **Simplificación aceptada:** la regla de los biarticulares quita la pantorrilla y los isquios
+  enteros, aunque el sóleo y la cabeza corta del bíceps femoral cruzan una sola articulación. Hoy no
+  cambia ningún mapa: ningún preset declara a la vez flexión plantar y extensión de rodilla, y en la
+  sentadilla Kubo et al. (2019) respaldan quitar los isquios.
 
 **Qué cambia en lo ya hecho (13a):**
 
@@ -348,16 +394,31 @@ Un panel plegable por ejercicio, debajo de la serie anterior (bloque 5):
 
 ### D11 — Perfil de resistencia: `exercise.perfilResistencia`
 
-- **Valores:** `'ascendente' | 'descendente' | 'campana' | 'plano'`.
+- **Valores:** `'alargado' | 'medio' | 'acortado' | 'constante'` (renombrados el 2026-12-07; antes
+  `ascendente`, `descendente`, `campana` y `plano`, sin datos guardados que migrar).
   - Es opcional; sin el campo, el ejercicio queda sin clasificar.
   - Sigue el patrón `value/label`, servido desde `/api/exercises/opciones`.
+- **Por qué se renombraron:** "ascendente", "descendente" y "campana" ya significan **curva de
+  fuerza** en la literatura, y con ese sentido salían al revés: la sentadilla es "ascendente" como
+  curva de fuerza (eres más fuerte arriba) y aquí era "descendente". Nombrar el perfil por la
+  longitud del músculo no se presta a confusión.
 
-| Perfil | Más duro en… | Ejemplos (orientativos, editables) |
+| Perfil | Etiqueta | Ejemplos (orientativos, editables) |
 |---|---|---|
-| Ascendente | El músculo acortado (al final del movimiento) | Hip thrust, puente de glúteo |
-| Descendente | El músculo estirado (al inicio) | Aperturas con mancuernas, curl en banco inclinado, extensión de tríceps sobre la cabeza |
-| Campana | La mitad del recorrido | Curl de bíceps de pie con mancuerna o barra |
-| Plano | Parecido en todo el recorrido | Ejercicios en polea; máquinas con leva |
+| Alargado | Más duro con el músculo estirado | Aperturas, sentadilla, curl predicador |
+| Medio | Más duro a mitad del recorrido | Curl de pie, extensión de tríceps sobre la cabeza |
+| Acortado | Más duro con el músculo contraído | Hip thrust, elevaciones laterales |
+| Constante | Parecido en todo el recorrido | Poleas; máquinas con leva |
+
+**Perfil de resistencia no es longitud a la que trabaja el músculo:**
+
+- El **perfil** dice en qué punto del recorrido la carga hace más palanca sobre el primario.
+- La **longitud a la que trabaja** es el tramo de longitudes que recorre el músculo, y depende
+  también de las otras articulaciones.
+- Ejemplo: la extensión de tríceps sobre la cabeza tiene perfil **medio** (abajo el antebrazo
+  cuelga vertical y no hay palanca; el pico llega con el antebrazo horizontal), pero la cabeza larga
+  trabaja estirada en todo el recorrido porque el hombro está flexionado.
+- La app guarda el perfil. La longitud no se guarda.
 
 **Por qué va en el ejercicio:**
 
@@ -368,13 +429,24 @@ Un panel plegable por ejercicio, debajo de la serie anterior (bloque 5):
 multiarticular cada músculo puede tener un perfil distinto, pero modelarlo así multiplica el
 trabajo de clasificar sin un uso claro.
 
-**Presets:** de entrada van **sin perfil**. En 13b se rellenan con una lista que David revisa antes,
-porque varios dependen de la máquina concreta.
+**Presets:** la lista, aprobada por David el 2026-12-07, se aplica a los presets con la interfaz del
+13b. ⚠ marca los que dependen de la máquina o de cómo se coloca la polea: el valor es el más común.
+
+| Perfil | Presets |
+|---|---|
+| Alargado (24) | Press banca e inclinado (barra y mancuernas), aperturas, fondos en paralelas, flexiones, peso muerto, press militar (barra y mancuernas), curl predicador ⚠, extensión de tríceps en polea, press francés, fondos en banco, sentadilla, sentadilla frontal, búlgara, prensa, curl femoral tumbado ⚠ y sentado ⚠, rumano, zancadas, crunch abdominal, rueda abdominal |
+| Medio (8) | Dominadas, jalón al pecho, pullover en polea ⚠, extensión lumbar en banco 45°, curl con barra, con mancuernas y martillo, extensión de tríceps con mancuerna |
+| Acortado (8) | Remo con barra y con mancuerna, elevaciones laterales con mancuernas, frontales, pájaros, extensión de cuádriceps ⚠, hip thrust, crunch inverso colgado |
+| Constante (10) | Cruces en polea ⚠, press en máquina de pecho ⚠ y de hombros ⚠, remo en máquina ⚠, remo en polea baja, elevaciones laterales en polea ⚠, face pull, curl en polea ⚠, elevación de talones, crunch en polea |
+| Sin perfil (9) | Los 6 de cardio, plancha frontal y lateral (isométricas) y russian twist (la gravedad apenas se opone al giro) |
+
+El perfil es la palanca sobre el primario, no dónde te atascas: en el press banca cuesta más un poco
+por encima del pecho, pero la palanca sobre el hombro es máxima abajo.
 
 **Qué se muestra (13d):**
 
 - El reparto de las series efectivas por perfil, en total y por músculo, con los factores
-  fraccionados. Por ejemplo: "pecho: 70 % descendente, 30 % plano".
+  fraccionados. Por ejemplo: "pecho: 70 % alargado, 30 % constante".
 - Los ejercicios sin perfil cuentan como "sin clasificar".
 - Se muestra la distribución, pero no se recomienda ningún reparto.
 
@@ -567,6 +639,31 @@ anterior), rumano (glúteo e isquios, por Bourne et al. 2017) y la rueda (dorsal
    Si pasan más de 60 minutos desde el backup, los scripts se niegan y hay que hacer otro; el que
    se guarda una semana sigue siendo el del paso 1.
 5. Al final, repetir cada script con `--aplicar` y comprobar que no cambia nada.
+
+### 13b, revisión biomecánica (2026-12-07)
+
+Antes de las fichas, David revisó el método ([0070](../../DECISIONS.md)):
+- tabla de acciones con planos, extensión y aducción del hombro separadas, y grupo escapulotorácico;
+- regla de la escápula;
+- qué incluye cada uno de los 16 músculos, y "Pantorrilla (gemelos y sóleo)" como etiqueta;
+- perfiles renombrados por la longitud del músculo;
+- "Crunch inverso colgado".
+
+Cambian 7 mapas:
+- dominadas y jalón pierden la espalda alta;
+- los remos de codos pegados, el pullover y la rueda suman el deltoides posterior.
+
+**En producción, con David:**
+
+1. Backup, prueba de restauración y copia al NAS.
+2. Merge a `main` y despliegue, para que las cuentas nuevas ya reciban los mapas y el nombre nuevos.
+3. Cada script en simulación y luego con `--aplicar`: `migrar:musculos` (actualiza los mapas iguales
+   a la versión anterior de su preset) → `migrar:nombres-preset` (11 ejercicios con el nombre
+   anterior exacto, contados en solo lectura el 2026-12-07).
+4. Segunda pasada con `--aplicar`: 0 cambios en los dos.
+
+Comprobado antes, en solo lectura: ningún ejercicio de producción tenía `perfilResistencia`, así que
+renombrar sus valores no necesita migración.
 
 ## Fuera de este bloque
 

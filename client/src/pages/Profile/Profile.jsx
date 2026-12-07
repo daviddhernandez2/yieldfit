@@ -8,6 +8,7 @@ import DeleteButton from '@/components/DeleteButton/DeleteButton.jsx';
 import EliminarCuenta from '@/pages/Profile/EliminarCuenta.jsx';
 import CambiarContrasena from '@/pages/Profile/CambiarContrasena.jsx';
 import PreferenciaEsfuerzo from '@/pages/Profile/PreferenciaEsfuerzo.jsx';
+import PreferenciaModo from '@/pages/Profile/PreferenciaModo.jsx';
 import styles from '@/pages/Profile/Profile.module.css';
 
 // Icono ⋯ (three-dots horizontal) para el botón de editar del card.
@@ -45,6 +46,8 @@ export default function Profile() {
         </div>
         <h1 className={styles.name}>{user.nombreCompleto}</h1>
         <p className={styles.handle}>{handleDe(user.email)}</p>
+        {/* Lite o Pro (bloque 13b, D7). */}
+        <PreferenciaModo />
       </section>
 
       {/* Card de datos personales. Cabecera con título a la izquierda y
@@ -99,7 +102,7 @@ export default function Profile() {
         </div>
       </section>
 
-      {/* Preferencias del entreno (bloque 5c): cómo ver el esfuerzo por serie. */}
+      {/* Preferencias del entreno (bloque 5c; 13b): esfuerzo, calentamientos y perfil de resistencia. */}
       <PreferenciaEsfuerzo />
 
       {/* Cambiar la contraseña (bloque 11b). */}

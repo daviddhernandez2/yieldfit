@@ -13,9 +13,10 @@ import { ESFUERZO_POR_DEFECTO, VALORES_ESFUERZO } from './esfuerzo.js';
 
 // El modo de interfaz. Pro por defecto, también en las cuentas nuevas (David, 2026-12-04): se
 // revisa al cerrar el 13e, cuando Lite ya tenga sus estadísticas.
+// `ayuda`: la línea que explica el modo elegido, bajo las píldoras del perfil (web y app).
 export const OPCIONES_MODO = [
-  { value: 'lite', label: 'Lite' },
-  { value: 'pro', label: 'Pro' },
+  { value: 'lite', label: 'Lite', ayuda: 'Registrar rápido y ver lo esencial. Lo que apuntes vale igual en Pro.' },
+  { value: 'pro', label: 'Pro', ayuda: 'Todos los ajustes: esfuerzo por serie, músculos, perfil de resistencia y más.' },
 ];
 export const VALORES_MODO = OPCIONES_MODO.map((o) => o.value);
 export const MODO_POR_DEFECTO = 'pro';

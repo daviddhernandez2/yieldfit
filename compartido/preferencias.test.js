@@ -1,7 +1,7 @@
 // Pruebas de las preferencias de la cuenta (bloque 13, D7). Sin dependencias: desde la raíz,
 //   node compartido/preferencias.test.js
 
-import { FIJAS_EN_LITE, MODO_POR_DEFECTO, PREFERENCIAS_POR_DEFECTO, errorPreferencias, preferenciasEfectivas } from './preferencias.js';
+import { FIJAS_EN_LITE, OPCIONES_MODO, MODO_POR_DEFECTO, PREFERENCIAS_POR_DEFECTO, errorPreferencias, preferenciasEfectivas } from './preferencias.js';
 
 let fallos = 0;
 const ok = (desc, real, esperado) => {
@@ -40,6 +40,8 @@ ok('una clave desconocida se rechaza (errata)', errorPreferencias({ tiposerie: t
 ok('sin ninguna', errorPreferencias({}), 'Indica al menos una preferencia: modo, esfuerzo, tipoSerie, perfilResistencia');
 ok('sin cuerpo', errorPreferencias(undefined), 'Faltan las preferencias');
 ok('un array no es un cambio', errorPreferencias([]), 'Faltan las preferencias');
+
+ok('cada modo tiene su línea de ayuda', OPCIONES_MODO.every((o) => o.ayuda.length > 0), true);
 
 console.log(fallos === 0 ? '\nTODO CORRECTO' : `\n${fallos} FALLOS`);
 if (fallos > 0) process.exitCode = 1;

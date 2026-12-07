@@ -62,7 +62,7 @@ assert.equal(errorAcciones({ principales: ['flexion-codo'], excepciones: [{ musc
 assert.equal(errorAcciones({ principales: ['flexion-cadera'] }), 'Hace falta una principal con motor (si no, no hay primario)');
 assert.equal(errorAcciones({ principales: ['flexion-columna'], secundarias: ['flexion-cadera'] }), null);
 
-// --- explicarMusculos: el mapa acción por acción ("Por qué estos músculos", 13b) ---
+// --- explicarMusculos: el mapa acción por acción ("Qué trabaja", 13b) ---
 const banca = explicarMusculos({ principales: ['aduccion-horizontal-hombro'], secundarias: ['extension-codo'] });
 assert.deepEqual(banca.acciones.map((a) => [a.rol, a.nombre, a.plano]), [
   ['principal', 'Aducción horizontal del hombro (flexión horizontal)', 'transversal'],

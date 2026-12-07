@@ -28,7 +28,7 @@ import SeccionMusculos from "@/pages/ExerciseForm/SeccionMusculos.jsx";
 import SeccionCarga from "@/pages/ExerciseForm/SeccionCarga.jsx";
 import SeccionPerfil from "@/pages/ExerciseForm/SeccionPerfil.jsx";
 import CabeceraEjercicio from "@/pages/ExerciseForm/CabeceraEjercicio.jsx";
-import PorQueMusculos from "@/pages/ExerciseForm/PorQueMusculos.jsx";
+import QueTrabaja from "@/pages/ExerciseForm/QueTrabaja.jsx";
 import BarraGuardar from "@/pages/ExerciseForm/BarraGuardar.jsx";
 import formulario from "@/styles/paginaFormulario.module.css";
 import styles from "@/pages/ExerciseForm/ExerciseForm.module.css";
@@ -63,7 +63,7 @@ const formDe = (ex) => ({
   fichaOculta: Boolean(ex.fichaOculta),
 });
 
-// Las pestañas al editar en Pro (revisión del 2026-12-07). El id de cada panel lo enlaza con su
+// Las pestañas al editar en Pro (revisión v3.1 del 2026-12-07). El id de cada panel lo enlaza con su
 // pestaña (aria-controls).
 const PESTANAS = [
   { value: "ficha", label: "Ficha" },
@@ -73,10 +73,11 @@ const PESTANAS = [
 const idPanel = (pestana) => `ejercicio-panel-${pestana}`;
 
 // Formulario unificado para crear y editar ejercicios (bloque 13b; design system, tarjeta
-// Ejercicio, revisión del 2026-12-07). El modo se detecta por el :id de la URL.
-//   - Editar en Pro: cabecera con sus cifras y tres pestañas. Ficha (cómo se hace y tus notas),
-//     Músculos (el mapa y "Por qué estos músculos") y Ajustes (datos, cómo se apunta el peso,
-//     perfil de resistencia y Eliminar). Son UN formulario: cambiar de pestaña no pierde nada,
+// Ejercicio, v3.1 del 2026-12-07). El modo se detecta por el :id de la URL. Cada sección es una
+// tarjeta de cristal (.glassCard) con el relleno de los widgets; 24 px entre bloques.
+//   - Editar en Pro: cabecera con sus cifras y tres pestañas. Ficha (cómo se hace, "Qué trabaja"
+//     por acciones articulares y tus notas), Músculos (ver y editar el mapa) y Ajustes (datos,
+//     cómo se apunta el peso, perfil de resistencia y Eliminar). Son UN formulario: cambiar de pestaña no pierde nada,
 //     porque lo editado vive en `form`, y se guarda desde la barra de abajo en cualquiera.
 //   - Editar en Lite: la misma cabecera y una sola columna corta, sin pestañas; lo de Pro, en
 //     texto (D7).
@@ -92,7 +93,8 @@ export default function ExerciseForm() {
   const lite = preferencias.modo === "lite";
 
   const [form, setForm] = useState(NUEVO);
-  // Lo que acompaña al ejercicio en el detalle y no se edita: ficha, preset y número de sesiones.
+  // Lo que acompaña al ejercicio en el detalle y no se edita: ficha, preset, sesiones y la fecha
+  // de la última (para "la última, hace 3 días").
   const [detalle, setDetalle] = useState(null);
   const [marcas, setMarcas] = useState([]);
   const [loading, setLoading] = useState(editMode);
@@ -123,6 +125,7 @@ export default function ExerciseForm() {
           ficha: ex.ficha,
           preset: ex.preset,
           numSesiones: ex.numSesiones ?? 0,
+          ultimaSesion: ex.ultimaSesion ?? null,
           tracking: ex.tracking,
           record1RM: ex.record1RM,
         });
@@ -205,7 +208,7 @@ export default function ExerciseForm() {
   const numCambios = editMode && inicial ? Object.keys(camposCambiados(inicial, form)).length : 0;
 
   const notas = (
-    <section className={styles.seccion}>
+    <section className={`${styles.seccion} glassCard`}>
       <AreaTexto
         id="descripcion"
         label="Tus notas"
@@ -238,7 +241,7 @@ export default function ExerciseForm() {
   ) : null;
 
   const datos = (
-    <section className={styles.seccion} aria-labelledby="datos-titulo">
+    <section className={`${styles.seccion} glassCard`} aria-labelledby="datos-titulo">
       <div className={styles.cabSeccion}><h2 id="datos-titulo" className={styles.tituloSeccion}>Datos</h2></div>
       <Input
         label="Nombre"
@@ -288,11 +291,14 @@ export default function ExerciseForm() {
       grupo={grupoLabel}
       lite={lite}
       editarDeEntrada={!editMode}
+      // La línea que lleva a "Qué trabaja", solo donde esa tarjeta existe (Pro, con preset).
+      conMovimiento={conPestanas && Boolean(detalle?.preset?.acciones)}
     />
   );
 
-  const porQue = !lite && detalle?.preset?.acciones ? (
-    <PorQueMusculos
+  // "Qué trabaja" (v3.1): en la Ficha, solo en Pro y con preset.
+  const queTrabaja = !lite && detalle?.preset?.acciones ? (
+    <QueTrabaja
       acciones={detalle.preset.acciones}
       musculos={form.musculos}
       musculosPreset={detalle.preset.musculos}
@@ -320,10 +326,10 @@ export default function ExerciseForm() {
     />
   ) : null;
 
-  // Eliminar, al final (en Pro, al final de Ajustes), separado por una línea.
+  // Eliminar, al final (en Pro, al final de Ajustes), fuera de las tarjetas.
   const eliminar = editMode ? (
     <div className={styles.zonaPeligro}>
-      <span className={styles.textoApagado}>Tus sesiones lo conservan.</span>
+      <span className={styles.ayuda}>Tus sesiones lo conservan.</span>
       <DeleteButton onClick={() => setConfirmDeleteOpen(true)} disabled={submitting}>
         Eliminar ejercicio
       </DeleteButton>
@@ -333,20 +339,23 @@ export default function ExerciseForm() {
   let contenido;
   if (conPestanas) {
     const paneles = {
-      ficha: <>{ficha}{notas}</>,
-      musculos: <>{musculos}{porQue}</>,
+      ficha: <>{ficha}{queTrabaja}{notas}</>,
+      musculos: musculos,
       ajustes: <>{datos}{carga}{perfil}{eliminar}</>,
     };
     contenido = (
       <>
-        <Segmentado
-          etiqueta="Secciones del ejercicio"
-          opciones={PESTANAS}
-          valor={pestana}
-          onCambiar={setPestana}
-          idPanel={idPanel}
-          anchoCompleto
-        />
+        {/* A todo el ancho en el móvil; en escritorio, 360 px centrados. */}
+        <div className={styles.pestanas}>
+          <Segmentado
+            etiqueta="Secciones del ejercicio"
+            opciones={PESTANAS}
+            valor={pestana}
+            onCambiar={setPestana}
+            idPanel={idPanel}
+            anchoCompleto
+          />
+        </div>
         {/* Solo el panel elegido: lo editado no se pierde al cambiar (vive en `form`). */}
         <div id={idPanel(pestana)} role="tabpanel" className={styles.panel}>
           {paneles[pestana]}
@@ -371,12 +380,13 @@ export default function ExerciseForm() {
         <CabeceraEjercicio
           pictograma={elegirPictograma({ presetId: detalle?.presetId, grupoMuscular: form.grupoMuscular })}
           nombre={form.nombre}
-          etiquetas={[grupoLabel, tipoLabel, conMarca && form.marca].filter(Boolean)}
+          // Una línea gris: grupo, tipo y marca. Lo único que se repite con Ajustes, a propósito
+          // (allí se edita).
+          subtitulo={[grupoLabel, tipoLabel, conMarca && form.marca].filter(Boolean).join(" · ")}
           tracking={detalle?.tracking}
           record1RM={detalle?.record1RM}
           numSesiones={detalle?.numSesiones ?? 0}
-          // El guardado, no el del formulario: las cifras son lo que hay en el servidor.
-          perfil={conPerfil ? inicial.perfilResistencia : null}
+          ultimaSesion={detalle?.ultimaSesion ?? null}
         />
       )}
 

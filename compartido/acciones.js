@@ -112,7 +112,7 @@ export const errorAcciones = ({ principales, secundarias = [], excepciones = [] 
   return null;
 };
 
-// "Por qué estos músculos" (13b, revisión del 2026-12-07): el mapa explicado acción por acción, para
+// "Qué trabaja" (13b, revisión del 2026-12-07): el mapa explicado acción por acción, para
 // la pestaña Músculos del ejercicio. Recibe lo mismo que derivarMusculos (las acciones del preset,
 // que el servidor manda en el detalle) y devuelve:
 //   - acciones: [{ id, nombre, plano, rol: 'principal' | 'secundaria', da: [{ musculo, factor }] }].

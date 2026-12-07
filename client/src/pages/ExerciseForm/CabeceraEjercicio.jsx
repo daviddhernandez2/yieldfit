@@ -1,63 +1,44 @@
 import Miniatura from '@/components/Miniatura/Miniatura.jsx';
-import { formatKg } from '@compartido/formato.js';
-import { CURVA_PERFIL, VIEWBOX_CURVA } from '@compartido/curvasPerfil.js';
+import { formatHace, formatKg } from '@compartido/formato.js';
 import styles from '@/pages/ExerciseForm/ExerciseForm.module.css';
 
-// Cabecera del ejercicio (13b, revisión del 2026-12-07): la Miniatura con el nombre y, en
-// pastillas, el grupo, el tipo y la marca; debajo, sus cifras en una tarjeta partida en celdas.
-//   - Récord 1RM: solo en los de 1RM (el cardio no tiene). "—" hasta la primera sesión con 1RM:
-//     `record1RM` no existe hasta entonces (models/Exercise.js).
-//   - Sesiones: cuántas lo tienen (el detalle la cuenta).
-//   - Perfil: solo en Pro, con la preferencia activa y un perfil elegido.
+// Cabecera del ejercicio (13b; design system, tarjeta Ejercicio, v3.1): la Miniatura de 48 con el
+// título de la página y UNA línea gris con grupo, tipo y marca. Debajo, una tarjeta con sus dos
+// cifras, cada una con su etiqueta en mayúsculas (metric-label) y la cifra en Geist de 32:
+//   - Récord 1RM ("estimado"): solo en los de 1RM (el cardio no tiene). "—" hasta la primera
+//     sesión con 1RM: `record1RM` no existe hasta entonces (models/Exercise.js).
+//   - Sesiones, con "la última, hace 3 días" (el detalle manda `ultimaSesion`).
+// El perfil de resistencia no va aquí: ya está en Ajustes (la v2 lo repetía).
 // Las cifras son las guardadas, no las del formulario: cambiar "Suma tu peso corporal" no mueve el
 // récord hasta que se guarda y el servidor recalcula.
-//
-// La Miniatura va a 48, uno de sus tamaños cerrados (design system, tarjeta Miniatura): la propuesta
-// la ponía a 72, que no existe.
-const nombrePerfil = (valor) => valor.charAt(0).toUpperCase() + valor.slice(1);
-
-export default function CabeceraEjercicio({ pictograma, nombre, etiquetas, tracking, record1RM, numSesiones, perfil }) {
-  const celdas = [];
-  if (tracking === '1RM') {
-    celdas.push(
-      <div key="record" className={styles.cifra}>
-        <span className={styles.cifraEtiqueta}>Récord 1RM</span>
-        <b className={styles.cifraValor}>
-          {record1RM ? <>{formatKg(record1RM)}<span className={styles.cifraUnidad}>kg</span></> : '—'}
-        </b>
-      </div>,
-    );
-  }
-  celdas.push(
-    <div key="sesiones" className={styles.cifra}>
-      <span className={styles.cifraEtiqueta}>Sesiones</span>
-      <b className={styles.cifraValor}>{numSesiones.toLocaleString('es-ES')}</b>
-    </div>,
-  );
-  if (perfil) {
-    celdas.push(
-      <div key="perfil" className={styles.cifra}>
-        <span className={styles.cifraEtiqueta}>Perfil</span>
-        <span className={styles.cifraPerfil}>
-          <svg viewBox={VIEWBOX_CURVA} aria-hidden="true"><path d={CURVA_PERFIL[perfil]} /></svg>
-          {nombrePerfil(perfil)}
-        </span>
-      </div>,
-    );
-  }
-
+export default function CabeceraEjercicio({ pictograma, nombre, subtitulo, tracking, record1RM, numSesiones, ultimaSesion }) {
   return (
     <>
       <div className={styles.hero}>
         <Miniatura id={pictograma} tam={48} />
         <div className={styles.heroTexto}>
           <h1 className={styles.heroNombre}>{nombre || 'Sin nombre'}</h1>
-          <ul className={styles.etiquetas} aria-label="Grupo, tipo y marca">
-            {etiquetas.map((e) => <li key={e}>{e}</li>)}
-          </ul>
+          <p className={styles.heroSubtitulo}>{subtitulo}</p>
         </div>
       </div>
-      <div className={styles.cifras}>{celdas}</div>
+      <section className={`${styles.seccion} glassCard`} aria-label="Cifras del ejercicio">
+        <div className={styles.cifras}>
+          {tracking === '1RM' && (
+            <div className={styles.cifra}>
+              <span className={styles.metrica}>Récord 1RM</span>
+              <span className={styles.cifraValor}>
+                {record1RM ? <>{formatKg(record1RM)}<small>kg</small></> : '—'}
+              </span>
+              <span className={styles.cifraPie}>{record1RM ? 'estimado' : 'sin récord todavía'}</span>
+            </div>
+          )}
+          <div className={styles.cifra}>
+            <span className={styles.metrica}>Sesiones</span>
+            <span className={styles.cifraValor}>{numSesiones.toLocaleString('es-ES')}</span>
+            <span className={styles.cifraPie}>{ultimaSesion ? `la última, ${formatHace(ultimaSesion)}` : 'ninguna todavía'}</span>
+          </div>
+        </div>
+      </section>
     </>
   );
 }

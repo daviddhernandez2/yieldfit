@@ -30,7 +30,7 @@ export const fichaDe = (exercise) => {
 // hablando del preset y la curva lo contradiría. null si el preset no tiene perfil.
 //
 // `acciones` (revisión del 2026-12-07): las acciones articulares de las que sale el mapa, para
-// "Por qué estos músculos". Solo los ids y las excepciones; los nombres, planos y músculos de cada
+// "Qué trabaja". Solo los ids y las excepciones; los nombres, planos y músculos de cada
 // acción los pone compartido/acciones.js (explicarMusculos), igual en la web y en la app. null en los
 // presets sin acciones (cardio y planchas). Viaja aquí y no en compartido/ por lo mismo que la ficha:
 // corregir el mapa de un preset no obliga a publicar una versión nueva de la app.

@@ -14,7 +14,7 @@ const AYUDA_SUMA = 'Apuntas solo el lastre; el 1RM usa tu peso + lastre. Para do
 export default function SeccionCarga({ cargaPorLado, sumaPesoCorporal, sumaInicial, numSesiones, sinPeso, onChange, lite }) {
   if (lite) {
     return (
-      <section className={styles.seccion} aria-labelledby="carga-titulo">
+      <section className={`${styles.seccion} glassCard`} aria-labelledby="carga-titulo">
         <div className={styles.cabSeccion}><h2 id="carga-titulo" className={styles.tituloSeccion}>Cómo se apunta el peso</h2></div>
         <dl className={styles.fijos}>
           <div><dt>Peso por lado</dt><dd>{cargaPorLado ? 'Sí' : 'No'}</dd></div>
@@ -28,7 +28,7 @@ export default function SeccionCarga({ cargaPorLado, sumaPesoCorporal, sumaInici
   const cambiaSuma = sumaPesoCorporal !== sumaInicial;
   const sesiones = numSesiones === 1 ? 'su sesión' : `sus ${numSesiones.toLocaleString('es-ES')} sesiones`;
   return (
-    <section className={styles.seccion} aria-labelledby="carga-titulo">
+    <section className={`${styles.seccion} glassCard`} aria-labelledby="carga-titulo">
       <div className={styles.cabSeccion}><h2 id="carga-titulo" className={styles.tituloSeccion}>Cómo se apunta el peso</h2></div>
       <div>
         <Interruptor titulo="Peso por lado" ayuda={AYUDA_POR_LADO} activo={cargaPorLado} onCambiar={(v) => onChange('cargaPorLado', v)} />

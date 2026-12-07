@@ -1,7 +1,7 @@
 // Pruebas de compartido/pesoCorporal.js. Sin dependencias: desde la raíz,
 //   node compartido/pesoCorporal.test.js
 import assert from 'node:assert/strict';
-import { diaUTC, diaUTCDe, hoyLocal, pesoEnFecha, registroDelDia, registrosDeSemanas, textoDia, ultimosConVariacion } from './pesoCorporal.js';
+import { diaUTC, diaUTCDe, hoyLocal, pesoEnFecha, registroDelDia, registrosDeSemanas, textoDia, ultimosConVariacion, ayerLocal, diaRelativo, tendenciaPeso, pasoPeso, mesesDeRegistros } from './pesoCorporal.js';
 
 // diaUTC
 assert.equal(diaUTC('2026-12-04').toISOString(), '2026-12-04T00:00:00.000Z');
@@ -50,5 +50,22 @@ assert.deepEqual(ultimosConVariacion(reg, 2).map((r) => [r._id, r.variacion]), [
 assert.equal(ultimosConVariacion(reg).at(-1).variacion, null, 'el primero de todos, sin variación');
 assert.deepEqual(ultimosConVariacion([], 3), []);
 assert.deepEqual(registrosDeSemanas(reg, 12, new Date('2026-12-07T10:00:00Z')).map((r) => r._id), ['b', 'c'], '12 semanas atrás');
+
+// --- Revisión del 2026-12-07 ---
+const ahoraT = new Date(2026, 11, 7, 10, 0); // 7 dic, 10:00 en la zona del dispositivo
+assert.equal(ayerLocal(new Date(2026, 0, 1, 9)), '2025-12-31', 'ayer cruza el año');
+assert.equal(diaRelativo('2026-12-07T00:00:00.000Z', ahoraT), 'Hoy');
+assert.equal(diaRelativo('2026-12-06T00:00:00.000Z', ahoraT), 'Ayer');
+assert.equal(diaRelativo('2026-12-01T00:00:00.000Z', ahoraT), null);
+assert.equal(tendenciaPeso(reg, 12, new Date('2026-12-07T10:00:00Z')), 0.5, 'del primero al último de las 12 semanas');
+assert.equal(tendenciaPeso(reg.slice(0, 1), 12, new Date('2026-12-07T10:00:00Z')), null, 'con un registro no hay tendencia');
+assert.equal(tendenciaPeso([], 12), null);
+assert.equal(pasoPeso(78.4, 1), 78.5, 'sin decimales de más');
+assert.equal(pasoPeso(78.4, -1), 78.3);
+assert.equal(pasoPeso(0.1 + 0.2, 1), 20, 'nunca por debajo del mínimo');
+assert.equal(pasoPeso(400, 1), 400, 'ni por encima del máximo');
+assert.deepEqual(mesesDeRegistros(reg).map((m) => m.indice), [0, 1, 2], 'un mes por registro aquí');
+assert.deepEqual(mesesDeRegistros([reg[1], { ...reg[1], fecha: '2026-11-27T00:00:00.000Z' }, reg[2]]).map((m) => m.indice), [0, 2], 'solo el primero de cada mes');
+assert.equal(mesesDeRegistros(reg)[0].mes.includes('.'), false, 'sin el punto de la abreviatura');
 
 console.log('pesoCorporal.test.js: todo bien');

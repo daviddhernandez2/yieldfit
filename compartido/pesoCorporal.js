@@ -84,3 +84,54 @@ export const registrosDeSemanas = (registros, semanas = 12, ahora = new Date()) 
   desde.setUTCDate(desde.getUTCDate() - semanas * 7);
   return registros.filter((r) => new Date(r.fecha) >= desde);
 };
+
+// --- Revisión del 2026-12-07 (design system, tarjeta Perfil) ---
+
+// Ayer en la zona del dispositivo, como "AAAA-MM-DD" (botón "Ayer" del registro rápido).
+export const ayerLocal = (ahora = new Date()) => {
+  const ayer = new Date(ahora);
+  ayer.setDate(ayer.getDate() - 1);
+  return hoyLocal(ayer);
+};
+
+// Cuándo es un registro para la persona: "Hoy", "Ayer" o null (entonces se escribe la fecha). Se
+// compara el día del registro (UTC) con hoy y ayer en la zona del dispositivo.
+export const diaRelativo = (fecha, ahora = new Date()) => {
+  const dia = textoDia(fecha);
+  if (dia === hoyLocal(ahora)) return 'Hoy';
+  if (dia === ayerLocal(ahora)) return 'Ayer';
+  return null;
+};
+
+// La tendencia de la pastilla ("↓ 1,2 kg · 12 sem"): lo que ha cambiado el peso entre el primer y el
+// último registro de las últimas `semanas`, redondeado a 0,1. null con menos de dos registros en
+// ese tiempo (no hay tendencia que enseñar). Es neutra a propósito: subir o bajar de peso no es ni
+// bueno ni malo (la interfaz no la pinta en verde ni en rojo).
+export const tendenciaPeso = (registros, semanas = 12, ahora = new Date()) => {
+  const tramo = registrosDeSemanas(registros, semanas, ahora);
+  if (tramo.length < 2) return null;
+  return Math.round((tramo.at(-1).kg - tramo[0].kg) * 10) / 10;
+};
+
+// El registro rápido: − y + de 0,1 en 0,1, dentro de los límites, sin arrastrar decimales de coma
+// flotante (78,4 + 0,1 tiene que dar 78,5 y no 78,50000001).
+export const PASO_PESO = 0.1;
+export const pasoPeso = (kg, direccion) => {
+  const siguiente = Math.round((kg + direccion * PASO_PESO) * 10) / 10;
+  return Math.min(LIMITES_PESO.max, Math.max(LIMITES_PESO.min, siguiente));
+};
+
+// Las marcas de mes bajo la gráfica: el índice del primer registro de cada mes (en UTC, como el
+// día del registro), con el mes en corto ("sept", "oct"). La gráfica las coloca bajo ese punto.
+export const mesesDeRegistros = (registros) => {
+  const marcas = [];
+  let anterior = null;
+  registros.forEach((r, indice) => {
+    const d = new Date(r.fecha);
+    const clave = `${d.getUTCFullYear()}-${d.getUTCMonth()}`;
+    if (clave === anterior) return;
+    anterior = clave;
+    marcas.push({ indice, mes: d.toLocaleDateString('es-ES', { timeZone: 'UTC', month: 'short' }).replace('.', '') });
+  });
+  return marcas;
+};

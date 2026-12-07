@@ -70,13 +70,17 @@ activo, cada sesión una operación, y el progreso se lee como rendimiento de ca
     paso toque algo táctil o de iOS. Las cuentas inventadas de las pruebas se crean dentro y se
     borran **siempre en un `finally`**; si hay que limpiar restos, solo por email exacto, nunca por
     patrón (`dev@yieldfit.test` es el seed).
-16. **Tablero** (GitHub Projects **privado** de David, items de borrador; nunca Issues del repo
-    público ni bug reports de usuarios). Lleva el **estado** de bloques y pasos (Estado, Bloque,
-    Tipo). Se actualiza con una línea de `gh project item-edit`, sin informe ni confirmación, al
-    empezar un bloque, al terminar cada paso y al cerrarlo (los comandos de git sí se confirman).
-    Los ids van en `.claude/tablero.local.json` (ignorado por git) o se buscan con
-    `gh project list`. `docs/bloques` y `DECISIONS.md` llevan el porqué; `docs/roadmap.md`, el
-    orden y qué es cada bloque, sin estados.
+16. **Estado de los bloques** (0069): en el frontmatter de su página de `docs/bloques/`, con las
+    7 claves siempre presentes (`id`, `titulo`, `estado` pendiente | en curso | cerrado |
+    aplazado, `orden`, `inicio`, `cierre`, `tags: [bloque]`). La página se crea al planificar el
+    bloque. Se actualiza en el commit del propio trabajo: al empezar, `en curso` e `inicio`; al
+    cerrar, `cerrado` y `cierre`, con `orden` vacío. Los pasos del bloque van en su página como
+    lista de tareas `- [ ]` y se marcan al terminarlos. Las vistas de Obsidian (`docs/*.base`,
+    Canvas, `docs/decisiones/`) son locales e ignoradas por git: no se editan a mano.
+    El repo es público: los reportes de usuarios (0041) y el feedback de la beta nunca van a las
+    páginas de bloque ni a Issues, solo se resume lo técnico, sin datos de nadie.
+    `docs/bloques` y `DECISIONS.md` llevan el porqué; `docs/roadmap.md`, el orden y qué es cada
+    bloque, sin estados.
 
 ## Stack
 
@@ -278,9 +282,9 @@ Aplicar en cada cambio y avisar cuando algo existente no los cumpla:
 - Nada que dependa de que el cliente sea un navegador de escritorio: la API también la usará la app móvil
   (React Native con Expo, iOS y Android; [0058](DECISIONS.md)), que no tiene cookies de navegador ni DOM.
 
-## Roadmap, tablero y deuda técnica
+## Roadmap, estado y deuda técnica
 
-- **Estado** de bloques y pasos: tablero privado de GitHub Projects (ver Tablero, en el protocolo).
+- **Estado** de los bloques: frontmatter de su página en `docs/bloques/` (regla 16 del protocolo; 0069).
 - **Orden de trabajo, qué es cada bloque y deuda técnica:** [docs/roadmap.md](docs/roadmap.md).
 - **Porqué:** `DECISIONS.md` y `docs/bloques/`.
 

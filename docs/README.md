@@ -18,13 +18,13 @@ renderiza los diagramas mermaid de forma nativa (ver [0016](../DECISIONS.md)).
 | [App Store y TestFlight](app-store.md) | Subir la app a TestFlight con Xcode, la ficha, la privacidad y la cuenta de revisión |
 | [Privacidad](privacidad.md) | Dónde está la nota de privacidad de la app y cuándo hay que actualizarla |
 | [Visión del producto](vision.md) | Para quién es la app, sus tres funciones, los principios y los bloques nuevos (14–17) |
-| [Roadmap](roadmap.md) | Orden de trabajo, qué es cada bloque y deuda técnica (el estado, en el tablero) |
+| [Roadmap](roadmap.md) | Orden de trabajo, qué es cada bloque y deuda técnica (el estado, en el frontmatter de cada bloque) |
 | [Decisiones](../DECISIONS.md) | Registro de decisiones técnicas y de producto (fuente única, no se duplica aquí) |
 
 ## Bloques del roadmap
 
-Una página por bloque, que se añade al cerrarlo. El orden y qué es cada bloque, en
-[roadmap.md](roadmap.md); el estado, en el tablero privado de David.
+Una página por bloque, que se crea al planificarlo ([0069](../DECISIONS.md)). El orden y qué es
+cada bloque, en [roadmap.md](roadmap.md); el estado, en el frontmatter de cada página.
 
 | Bloque | Página |
 |---|---|

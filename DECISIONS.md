@@ -2437,3 +2437,36 @@ campos en las páginas públicas del bloque 17).
 **Consecuencias:** las fichas son contenido mantenido en el repo, con su prueba (todos los presets
 con ficha válida). Queda para el 13b qué hacer si el usuario cambia el tipo de un ejercicio de
 preset.
+
+## 0069 — El estado de los bloques vive en el frontmatter de su página; se deja GitHub Projects
+
+Fecha: 2026-12-06 · Estado: vigente · Bloque: 0 · Desarrolla: 0016
+
+**Contexto:** el estado de los bloques estaba en un tablero privado de GitHub Projects y, a la
+vez, en una línea `Estado:` de texto en cada página de `docs/bloques/`. Eran dos fuentes que se
+contradecían (bloques pendientes sin página, títulos viejos en el tablero), y Obsidian, donde David
+lee `docs/`, no podía mostrar el estado como un tablero porque las páginas no tenían propiedades.
+
+**Decisión** (de David):
+- **El estado de cada bloque vive en el frontmatter de su página**, con siete claves siempre
+  presentes, aunque estén vacías: `id` (texto), `titulo`, `estado` (`pendiente` | `en curso` |
+  `cerrado` | `aplazado`), `orden` (posición en el roadmap, solo en pendientes y en curso),
+  `inicio`, `cierre` (fechas) y `tags: [bloque]`.
+- **Se deja GitHub Projects.** David lo archiva a mano cuando el tablero de Obsidian esté
+  comprobado.
+- **La página de un bloque se crea al planificarlo, no al cerrarlo.** Los bloques pendientes o
+  aplazados sin plan tienen una ficha mínima que enlaza al roadmap o a la visión.
+- **Los pasos del bloque van en su página como lista de tareas** (`- [ ]`) y se marcan al
+  terminarlos: el estado por paso que llevaba el tablero no se pierde.
+- **Las vistas de Obsidian son locales:** `docs/*.base`, los Canvas y las notas generadas están en
+  `.gitignore`. Al repo solo va el contenido: las páginas y su frontmatter.
+
+**Alternativas descartadas:**
+- *Seguir con GitHub Projects:* dos fuentes de estado que hay que mantener a la vez, y no se ve
+  en Obsidian.
+- *Una web propia para el tablero:* otro proyecto que mantener y más gasto de uso.
+
+**Consecuencias:** el estado cambia en el mismo commit que la página del bloque, y en GitHub se
+ve como una tabla encima del título. Arrastrar una tarjeta en el kanban de Obsidian solo cambia
+`estado`: `inicio`, `cierre` y `orden` se rellenan a mano (o con `/wrap-up`, bloque D). La regla
+del tablero de `CLAUDE.md` pasa a referirse al frontmatter.

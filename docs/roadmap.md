@@ -2,9 +2,9 @@
 
 [← Índice](README.md)
 
-**El estado de cada bloque y de sus pasos está en el tablero privado de GitHub Projects de David:**
-https://github.com/users/daviddhernandez2/projects/1 (fuente única del estado). Aquí, solo el
-orden de trabajo y qué es cada bloque; el porqué de cada decisión, en [DECISIONS.md](../DECISIONS.md)
+**El estado de cada bloque está en el frontmatter de su página** de [bloques](bloques/)
+(`estado`, `orden`, `inicio` y `cierre`; fuente única del estado, [0069](../DECISIONS.md)). Aquí,
+solo el orden de trabajo y qué es cada bloque; el porqué de cada decisión, en [DECISIONS.md](../DECISIONS.md)
 y en las páginas de [bloques](README.md#bloques-del-roadmap).
 
 Los bloques llevan número con letra, junto al bloque del que nacen, para no renumerar (DECISIONS y

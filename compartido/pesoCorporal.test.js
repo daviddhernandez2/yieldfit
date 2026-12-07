@@ -1,7 +1,7 @@
 // Pruebas de compartido/pesoCorporal.js. Sin dependencias: desde la raíz,
 //   node compartido/pesoCorporal.test.js
 import assert from 'node:assert/strict';
-import { diaUTC, diaUTCDe, pesoEnFecha } from './pesoCorporal.js';
+import { diaUTC, diaUTCDe, hoyLocal, pesoEnFecha, registroDelDia, registrosDeSemanas, textoDia, ultimosConVariacion } from './pesoCorporal.js';
 
 // diaUTC
 assert.equal(diaUTC('2026-12-04').toISOString(), '2026-12-04T00:00:00.000Z');
@@ -35,5 +35,20 @@ assert.deepEqual(pesoEnFecha(r, '2027-06-01T00:00:00Z'), { kg: 79, aproximado: f
 // Un solo registro.
 assert.deepEqual(pesoEnFecha([r[1]], '2026-01-15T00:00:00Z'), { kg: 78, aproximado: true });
 assert.deepEqual(pesoEnFecha([r[1]], '2026-02-15T00:00:00Z'), { kg: 78, aproximado: false });
+
+// --- Tarjeta del Perfil ---
+const reg = [
+  { _id: 'a', fecha: '2026-09-01T00:00:00.000Z', kg: 80 },
+  { _id: 'b', fecha: '2026-11-20T00:00:00.000Z', kg: 79.6 },
+  { _id: 'c', fecha: '2026-12-01T00:00:00.000Z', kg: 80.1 },
+];
+assert.equal(textoDia(reg[0].fecha), '2026-09-01', 'el día se lee en UTC');
+assert.equal(hoyLocal(new Date(2026, 0, 5, 23, 30)), '2026-01-05', 'hoy, en la zona del dispositivo');
+assert.equal(registroDelDia(reg, '2026-11-20')._id, 'b');
+assert.equal(registroDelDia(reg, '2026-11-21'), null);
+assert.deepEqual(ultimosConVariacion(reg, 2).map((r) => [r._id, r.variacion]), [['c', 0.5], ['b', -0.4]], 'los más recientes primero, con la variación');
+assert.equal(ultimosConVariacion(reg).at(-1).variacion, null, 'el primero de todos, sin variación');
+assert.deepEqual(ultimosConVariacion([], 3), []);
+assert.deepEqual(registrosDeSemanas(reg, 12, new Date('2026-12-07T10:00:00Z')).map((r) => r._id), ['b', 'c'], '12 semanas atrás');
 
 console.log('pesoCorporal.test.js: todo bien');

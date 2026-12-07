@@ -52,3 +52,35 @@ export const pesoEnFecha = (registros, fecha) => {
   if (encontrado === -1) return { kg: registros[0].kg, aproximado: true };
   return { kg: registros[encontrado].kg, aproximado: false };
 };
+
+// --- La tarjeta de Peso corporal del Perfil (bloque 13b), web y app ---
+
+// "AAAA-MM-DD" de un registro (guardado como medianoche UTC): se lee en UTC, nunca en la zona del
+// dispositivo, o en América saldría el día anterior.
+export const textoDia = (fecha) => new Date(fecha).toISOString().slice(0, 10);
+
+// "Hoy" en la zona del dispositivo, como "AAAA-MM-DD": es el día que el usuario entiende por hoy, y
+// por eso lo manda el cliente al registrar (el servidor no sabe su zona).
+export const hoyLocal = (ahora = new Date()) => {
+  const dos = (n) => String(n).padStart(2, '0');
+  return `${ahora.getFullYear()}-${dos(ahora.getMonth() + 1)}-${dos(ahora.getDate())}`;
+};
+
+// El registro de un día ("AAAA-MM-DD"), si lo hay: para avisar de que guardar lo sustituye (D4).
+export const registroDelDia = (registros, dia) => registros.find((r) => textoDia(r.fecha) === dia) ?? null;
+
+// Los últimos `n` registros, del más reciente al más antiguo, cada uno con su variación respecto al
+// anterior en el tiempo (null en el primero de todos). `registros`: de más antiguo a más reciente,
+// como los devuelve GET /api/peso-corporal.
+export const ultimosConVariacion = (registros, n = registros.length) =>
+  registros
+    .map((r, i) => ({ ...r, variacion: i === 0 ? null : Math.round((r.kg - registros[i - 1].kg) * 10) / 10 }))
+    .slice(-n)
+    .reverse();
+
+// Los registros de las últimas `semanas` (la gráfica de Pro: 12), contadas desde hoy.
+export const registrosDeSemanas = (registros, semanas = 12, ahora = new Date()) => {
+  const desde = diaUTCDe(ahora);
+  desde.setUTCDate(desde.getUTCDate() - semanas * 7);
+  return registros.filter((r) => new Date(r.fecha) >= desde);
+};

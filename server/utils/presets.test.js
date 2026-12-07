@@ -4,6 +4,7 @@
 // producción.
 
 import { DETALLES_POR_PRESET, camposDePreset, exercisePresets } from '../data/exercisePresets.js';
+import { FICHAS_PRESETS } from '../data/fichasPresets.js';
 import { DEFINICION_MUSCULO, errorMusculos } from '../../compartido/musculos.js';
 import { errorAcciones } from '../../compartido/acciones.js';
 import { PICTOGRAMAS, PICTOGRAMA_POR_PRESET } from '../../compartido/pictogramas.js';
@@ -58,6 +59,30 @@ ok('solo dominadas y fondos en paralelas suman el peso corporal',
 ok('camposDePreset de un preset con carga por lado',
   camposDePreset('curl-mancuernas'), { musculos: [{ musculo: 'biceps', factor: 1 }, { musculo: 'antebrazo', factor: 0.5 }], cargaPorLado: true, sumaPesoCorporal: false });
 ok('camposDePreset de cardio y de la plancha: nada', [camposDePreset('cinta'), camposDePreset('plancha')], [{}, {}]);
+
+// --- Fichas de los presets (13b, D12) ---
+// Cardio queda pendiente: sus fichas se escribirán aparte.
+const fichas = Object.entries(FICHAS_PRESETS);
+const CAMPOS_FICHA = ['variante', 'tecnica', 'errores', 'perfil', 'referencias'];
+ok('cada preset que no es de cardio tiene su ficha',
+  exercisePresets.filter((p) => p.grupoMuscular !== 'Cardio' && !FICHAS_PRESETS[p.presetId]).map((p) => p.presetId), []);
+ok('las fichas no tienen presets que no existen', Object.keys(FICHAS_PRESETS).filter((id) => !ids.includes(id)), []);
+ok('todas tienen los mismos campos, y solo esos',
+  fichas.filter(([, f]) => JSON.stringify(Object.keys(f)) !== JSON.stringify(CAMPOS_FICHA)).map(([id]) => id), []);
+ok('la variante es un texto no vacío',
+  fichas.filter(([, f]) => typeof f.variante !== 'string' || !f.variante.trim()).map(([id]) => id), []);
+ok('técnica: 3 o 4 puntos, todos con texto',
+  fichas.filter(([, f]) => f.tecnica.length < 3 || f.tecnica.length > 4 || f.tecnica.some((t) => !t.trim())).map(([id]) => id), []);
+ok('errores: 2 o 3, todos con texto',
+  fichas.filter(([, f]) => f.errores.length < 2 || f.errores.length > 3 || f.errores.some((t) => !t.trim())).map(([id]) => id), []);
+ok('sin perfil (null) solo las isométricas y el russian twist (D11); el resto, con su porqué',
+  [fichas.filter(([, f]) => f.perfil === null).map(([id]) => id),
+    fichas.filter(([, f]) => f.perfil !== null && (typeof f.perfil !== 'string' || !f.perfil.trim())).map(([id]) => id)],
+  [['plancha', 'plancha-lateral', 'russian-twist'], []]);
+// "Autor et al. (año), Revista: lo que encontró". El autor admite tildes y guion (Rodríguez-Ridao).
+const FORMATO_REFERENCIA = /^\p{Lu}[\p{L}-]+ et al\. \(\d{4}\), [^:]+: \S/u;
+ok('cada referencia lleva autor, año y revista',
+  fichas.flatMap(([id, f]) => f.referencias.filter((r) => !FORMATO_REFERENCIA.test(r)).map((r) => `${id}: ${r}`)), []);
 
 // --- presetIdDe (la migración) ---
 ok('por nombre y grupo exactos', presetIdDe('Sentadilla libre', 'Piernas'), 'sentadilla');

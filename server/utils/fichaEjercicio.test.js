@@ -2,7 +2,7 @@
 // datos: desde /server,
 //   node utils/fichaEjercicio.test.js
 
-import { fichaDe } from './fichaEjercicio.js';
+import { fichaDe, presetDe } from './fichaEjercicio.js';
 import { FICHAS_PRESETS } from '../data/fichasPresets.js';
 
 let fallos = 0;
@@ -22,6 +22,13 @@ ok('si el usuario le cambia el tipo, la ficha lo avisa (y el texto sigue viajand
 ok('un ejercicio propio o importado (sin presetId): sin ficha', fichaDe({ tipo: 'Pesas libres' }), null);
 ok('un preset sin ficha (cardio, se escriben en el 6b): sin ficha', fichaDe({ presetId: 'cinta', tipo: 'Cardio' }), null);
 ok('no modifica la ficha compartida', 'tipoDistinto' in FICHAS_PRESETS['banca-barra'], false);
+
+// --- Lo del preset para el formulario ---
+ok('el tipo y los músculos del preset, aunque el usuario los haya cambiado',
+  presetDe({ presetId: 'banca-barra', tipo: 'Maquinas', musculos: [] }).tipo, 'Pesas libres');
+ok('los músculos del preset tienen al menos un primario', presetDe(banca).musculos.some((m) => m.factor === 1), true);
+ok('las planchas (sin mapa): lista vacía', presetDe({ presetId: 'plancha', tipo: 'Peso corporal' })?.musculos, []);
+ok('un ejercicio propio: null', presetDe({ tipo: 'Poleas' }), null);
 
 console.log(fallos === 0 ? '\nTODO CORRECTO' : `\n${fallos} FALLOS`);
 if (fallos > 0) process.exitCode = 1;

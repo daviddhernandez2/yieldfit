@@ -10,7 +10,7 @@ import { OPCIONES_TIPO_SERIE } from '../../compartido/series.js';
 // Músculos, carga, marca y perfil (bloque 13). Al quitar el perfil o vaciar los músculos guarda null
 // o [], nunca borra el campo: así ninguna migración pisa esa decisión (DECISIONS 0072).
 import { aplicarDetalles, marcasParaSugerir } from '../utils/detallesEjercicio.js';
-import { fichaDe } from '../utils/fichaEjercicio.js';
+import { fichaDe, presetDe } from '../utils/fichaEjercicio.js';
 import { recalcularPorSumaPeso } from '../utils/pesoCorporal.js';
 import Session from '../models/Session.js';
 
@@ -82,7 +82,8 @@ export const marcas = async (req, res, next) => {
 // Solo aquí, y no en la lista, lleva la ficha del preset (D12): la lista se pide en muchas
 // pantallas y con las fichas pesaría varias veces más. Y `numSesiones`, para el aviso de cambiar
 // sumaPesoCorporal ("se recalcularán N sesiones"): un recuento con el índice
-// { userId, ejercicios.exerciseId, fecha }, sin leer las sesiones.
+// { userId, ejercicios.exerciseId, fecha }, sin leer las sesiones. Y `preset` (tipo y músculos del
+// preset), con lo que el formulario compara.
 export const getOne = async (req, res, next) => {
   try {
     const exercise = await Exercise.findOne({
@@ -98,7 +99,7 @@ export const getOne = async (req, res, next) => {
     }
 
     const numSesiones = await Session.countDocuments({ userId: req.user._id, 'ejercicios.exerciseId': exercise._id });
-    res.status(200).json({ exercise: { ...exercise.toJSON(), ficha: fichaDe(exercise), numSesiones } });
+    res.status(200).json({ exercise: { ...exercise.toJSON(), ficha: fichaDe(exercise), preset: presetDe(exercise), numSesiones } });
   } catch (error) {
     if (error.name === 'CastError') {
       return res.status(404).json({

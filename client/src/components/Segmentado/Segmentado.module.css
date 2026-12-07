@@ -1,0 +1,45 @@
+/* Control segmentado: píldora sobre surface-2 con las opciones a partes iguales; la elegida, como
+   un chip primario (color-accent-medium con borde verde). 48 px de alto: la zona táctil. */
+
+.segmentado {
+  display: inline-grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: var(--space-xs);
+  min-width: 240px;
+  padding: var(--space-xs);
+  background: var(--surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+}
+
+.opcion {
+  min-height: 40px;
+  padding: 0 var(--space-md);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: var(--transition-control);
+}
+
+.opcion:hover:not(:disabled):not(.elegida) {
+  color: var(--color-text);
+  background: var(--color-hover);
+}
+
+.elegida {
+  border-color: var(--color-border-accent);
+  background: var(--color-accent-medium);
+  color: var(--color-text);
+}
+
+.opcion:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

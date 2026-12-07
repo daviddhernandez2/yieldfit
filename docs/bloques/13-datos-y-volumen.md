@@ -559,8 +559,8 @@ que puedan contradecirse.
 Cada paso tiene su commit, pasa las pruebas de todo el repo y David lo confirma antes del
 siguiente.
 
-0. **13a-bis — Antes de migrar en producción:** el mapa de los presets por acciones articulares (D2) y el preset Hiperextensiones.
-1. **13a — Modelo (solo servidor)** — hecho, en `app-movil`
+- [x] **13a-bis — Antes de migrar en producción:** el mapa de los presets por acciones articulares (D2) y el preset Hiperextensiones.
+- [x] **13a — Modelo (solo servidor)** (en `app-movil`)
    - Esquemas de D1–D6 y D11, y opciones de músculos y perfiles en `/api/exercises/opciones`.
    - Validación de los límites de músculos.
    - Mapa de músculos y carga de los 59 presets, y script `npm run migrar:musculos`.
@@ -569,7 +569,7 @@ siguiente.
      recálculo general con `migrar-1rm` y `migrar:pr`.
    - Borrar cuenta.
    - Pruebas, `DECISIONS.md` y `docs/modelo-datos.md`.
-2. **13b — Ejercicio y perfil (web y app)**
+- [ ] **13b — Ejercicio y perfil (web y app)**
    - Formulario del ejercicio: músculos (primarios y secundarios), carga, marca con autocompletado
      y perfil de resistencia (si la preferencia está activa).
    - Perfil: preferencias de D7, y registro e historial de peso.
@@ -582,16 +582,14 @@ siguiente.
      `sumaPesoCorporalSnapshot` en sus sesiones y recalcular su 1RM y sus récords, con el mismo
      mecanismo que al cambiar un registro de peso (`utils/pesoCorporal.js`).
    - `docs/privacidad.md`.
-3. **13c — Recoger en la sesión activa (web y app)**
+- [ ] **13c — Recoger en la sesión activa (web y app)**
    - Marcar una serie como calentamiento.
    - `completadaEn`.
-4. **13-4c — Editar el historial (web y app), con D8.** Va antes de mostrar para poder marcar los
+- [ ] **13-4c — Editar el historial (web y app), con D8.** Va antes de mostrar para poder marcar los
    calentamientos antiguos.
-5. **13d — Sección Volumen.**
-6. **13e — Estadísticas de fuerza y peso corporal.**
-7. **13f — Stats en la sesión activa (D10) y aplicar cambios a la rutina (D9).**
-
-Al empezar el bloque: actualizar el roadmap (el 4c pasa aquí) y el tablero de GitHub Projects.
+- [ ] **13d — Sección Volumen.**
+- [ ] **13e — Estadísticas de fuerza y peso corporal.**
+- [ ] **13f — Stats en la sesión activa (D10) y aplicar cambios a la rutina (D9).**
 
 ## Hecho
 

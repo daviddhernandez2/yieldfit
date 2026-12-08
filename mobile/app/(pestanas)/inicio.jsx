@@ -4,7 +4,9 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { colocarWidgets } from '@compartido/reticula.js';
 import { hayCambios } from '@compartido/cambios.js';
 import { cambiarTamano, empezarBorrador, gruposYaPuestos, indiceParaHueco, insertarWidget, moverWidget, nuevoWidget, paraGuardar, quitarWidget, tiposYaPuestos } from '@compartido/edicionDashboard.js';
+import { preferenciasEfectivas } from '@compartido/preferencias.js';
 import Boton from '@/componentes/Boton.jsx';
+import Chip from '@/componentes/Chip.jsx';
 import { preguntar } from '@/componentes/Dialogo.jsx';
 import Cabecera from '@/componentes/Cabecera.jsx';
 import BotonIcono from '@/componentes/BotonIcono.jsx';
@@ -12,6 +14,8 @@ import PantallaPestana from '@/componentes/CabeceraApp.jsx';
 import Esqueleto, { ZonaCarga } from '@/componentes/Esqueleto.jsx';
 import { useHuecoBarra } from '@/componentes/BarraPestanas.jsx';
 import { api } from '@/api/sesion.js';
+import { useUsuario } from '@/datos/usuario.js';
+import SeccionVolumen from '@/inicio/volumen/SeccionVolumen.jsx';
 import { crearId, guardado } from '@/sesion/index.js';
 import { empezarConPregunta } from '@/sesion/empezarConPregunta.js';
 import { MEDIDAS } from '@/inicio/medidas.js';
@@ -57,6 +61,10 @@ const ESQUELETO = [
 ];
 const TIPOS_ACTIVIDAD = ['racha', 'frecuenciaSemanal'];
 
+// La sección elegida (bloque 13d: Resumen o Volumen) se recuerda mientras la app está abierta,
+// aunque la pestaña se vuelva a montar.
+let ultimaSeccion = 'resumen';
+
 
 // GET a la API: devuelve los datos o lanza un error (y lleva al inicio de sesión si caducó).
 const pedir = async (ruta) => {
@@ -96,6 +104,17 @@ const cargarUltima = () => pedir('/sessions?limite=1').then((d) => d.sessions[0]
 export default function Inicio() {
   const params = useLocalSearchParams();
   const hueco = useHuecoBarra();
+  // Secciones de Inicio (bloque 13d): Resumen (los widgets) y Volumen, solo en Pro. Editar solo
+  // existe en Resumen: Volumen tiene un orden fijo. En desarrollo, /inicio?seccion=volumen entra
+  // en Volumen (capturas del simulador).
+  const usuario = useUsuario();
+  const prefs = preferenciasEfectivas(usuario?.preferencias);
+  const pro = prefs.modo !== 'lite';
+  const [seccion, setSeccion] = useState(() => (__DEV__ && params.seccion === 'volumen' ? 'volumen' : ultimaSeccion));
+  const irASeccion = (s) => {
+    ultimaSeccion = s;
+    setSeccion(s);
+  };
   const [ancho, setAncho] = useState(0);
   const [widgets, setWidgets] = useState(null);
   const [grupos, setGrupos] = useState(null); // Map id → grupo
@@ -372,15 +391,17 @@ export default function Inicio() {
     }
   };
 
+  const enVolumen = pro && !editando && seccion === 'volumen';
+
   return (
-    // La cabecera de la app (CabeceraApp): a la izquierda, editar el inicio; editando, Cancelar a la
+    // La cabecera de la app (CabeceraApp): a la izquierda, editar el inicio (solo en Resumen); editando, Cancelar a la
     // izquierda y Hecho a la derecha (en el sitio de "Reportar un fallo").
     <PantallaPestana
       ruta="/inicio"
       izquierda={
         editando ? (
           <Boton variante="ghost" tam="sm" texto="Cancelar" onPress={cancelar} />
-        ) : widgets ? (
+        ) : widgets && !enVolumen ? (
           <BotonIcono icono="editar" etiqueta="Editar inicio" onPress={entrar} />
         ) : null
       }
@@ -390,8 +411,16 @@ export default function Inicio() {
       <>
       <ScrollView ref={scroll} scrollEnabled={!arrastre} onScroll={alDesplazar} scrollEventThrottle={16} contentContainerStyle={[estilos.contenido, { paddingTop: arriba, paddingBottom: hueco }]}>
         <Cabecera titulo={editando ? 'Editar inicio' : 'Inicio'} />
-        {error ? <Text style={estilos.error} accessibilityRole="alert">{error}</Text> : null}
-        {errorGuardar ? <Text style={estilos.error} accessibilityRole="alert">{errorGuardar}</Text> : null}
+        {pro && !editando ? (
+          <View style={estilos.secciones} accessibilityLabel="Secciones de inicio">
+            <Chip texto="Resumen" seleccionado={!enVolumen} onPress={() => irASeccion('resumen')} />
+            <Chip texto="Volumen" seleccionado={enVolumen} onPress={() => irASeccion('volumen')} />
+          </View>
+        ) : null}
+        {enVolumen ? <SeccionVolumen conPerfil={prefs.perfilResistencia} version={version} pedir={pedir} /> : null}
+        {!enVolumen && error ? <Text style={estilos.error} accessibilityRole="alert">{error}</Text> : null}
+        {!enVolumen && errorGuardar ? <Text style={estilos.error} accessibilityRole="alert">{errorGuardar}</Text> : null}
+        {enVolumen ? null : (
         <View ref={reticula} style={{ height: altoReticula }} onLayout={(ev) => setAncho(ev.nativeEvent.layout.width)}>
           {ancho > 0 && !widgets && !error ? (
             <ZonaCarga etiqueta="Cargando tu progreso">
@@ -451,6 +480,7 @@ export default function Inicio() {
             );
           })() : null}
         </View>
+        )}
         {editando ? (
           lleno ? (
             <Text style={estilos.vacio}>Tu inicio está lleno: como mucho {catalogo.maxWidgets} widgets.</Text>
@@ -460,7 +490,7 @@ export default function Inicio() {
             </Pressable>
           )
         ) : null}
-        {widgets && !editando && visibles.length === 0 ? <Text style={estilos.vacio}>Tu inicio está vacío. Pulsa Editar para añadir widgets.</Text> : null}
+        {widgets && !editando && !enVolumen && visibles.length === 0 ? <Text style={estilos.vacio}>Tu inicio está vacío. Pulsa Editar para añadir widgets.</Text> : null}
       </ScrollView>
       {insertarEn !== null && catalogo ? (
         <CatalogoWidgets
@@ -482,6 +512,7 @@ export default function Inicio() {
 const estilos = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: tokens.color.bg },
   contenido: { paddingHorizontal: MAQUETA.margen, gap: tokens.espacio.md },
+  secciones: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.espacio.sm },
   error: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.error },
   vacio: { ...fuente(), textAlign: 'center', fontSize: tokens.letra.base, color: tokens.color.textMuted },
   hueco: { alignItems: 'center', justifyContent: 'center', gap: tokens.espacio.xs, borderWidth: 1.5, borderStyle: 'dashed', borderColor: tokens.color.borderStrong, borderRadius: tokens.radio.lg },

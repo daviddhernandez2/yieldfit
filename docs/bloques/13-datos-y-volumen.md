@@ -714,7 +714,9 @@ siguiente.
        solo en Resumen) y la sección Volumen (`pages/Dashboard/volumen/`): el detalle bajo la fila en
        el móvil y a la derecha desde 1024 px. Con la revisión: el selector de periodo, la escala, las
        guías y la diferencia. Comprobado a 375, 390, 1024, 1280 y WebKit.
-     - [ ] App: lo mismo.
+     - [x] App: las pastillas en Inicio (solo en Pro; la elegida se recuerda mientras la app está
+       abierta) y la sección (`mobile/src/inicio/volumen/`), con el detalle bajo la fila. Las guías
+       discontinuas, en SVG (en iOS un borde discontinuo solo sale con los cuatro lados).
      - [ ] Cierre: DECISIONS, esta página y NOW.md.
 - [ ] **13e — Estadísticas de fuerza y peso corporal.**
 - [ ] **13f — Stats en la sesión activa (D10).** (D9, aplicar cambios a la rutina, se hizo en el

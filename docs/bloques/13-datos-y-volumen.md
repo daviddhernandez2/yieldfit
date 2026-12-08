@@ -727,7 +727,9 @@ siguiente.
      - **Récord, no "máximo":** la distancia se mide contra `Exercise.record1RM`, la marca de la
        píldora PR.
      - **El 1RM no cambia con el RPE** (arriba, en "Fuerza y peso corporal").
-     - **Un periodo para toda la sección.**
+     - **Un periodo para toda la sección: 1M · 3M (por defecto) · 6M · 1A · Total.** No son los de
+       los grupos (1S … 10A): con una semana no hay tendencia y entre 1M y 1A faltaba lo que dura un
+       bloque de entrenamiento (`PERIODOS_FUERZA`; 3M y 6M se añaden a `desdeDeRango`).
      - **Widget Peso corporal** (P, M y G), en Lite y en Pro.
    - Pasos:
      - [x] Diseño en el artefacto (tarjeta Fuerza, revisión 1, y el widget Peso corporal en la
@@ -743,9 +745,16 @@ siguiente.
          - la fuerza relativa.
        - `compartido/fuerza.js` tiene las zonas, la base 100, la forma común
          `{ id, etiqueta, unidad, puntos }` y los textos.
-     - [ ] Servidor: `GET /api/estadisticas/fuerza?desde` (la lista) y `/fuerza/:exerciseId?desde`
-       (el detalle).
-     - [ ] Seed con RPE en las series.
+     - [x] Servidor: `GET /api/estadisticas/fuerza?desde` y `GET /api/estadisticas/fuerza/:exerciseId?desde`.
+       - **La lista** lee solo `mejor1RM` del periodo, con el índice `{ userId, fecha }`. Cada serie
+         vuelve reducida a 60 puntos para Comparar.
+       - **El detalle** lee las sesiones de ese ejercicio con `{ userId, ejercicios.exerciseId, fecha }`,
+         con `$filter` para quedarse con todas sus apariciones.
+       - **Las fechas de récord** salen del índice parcial de los récords.
+       - **Comprobado** con `explain` y contra `yieldfit-dev`, con una cuenta temporal para los errores.
+         Con el seed, la lista tarda 130–340 ms y el detalle unos 150 ms.
+       - `leerFecha` pasa a `utils/parametros.js`.
+       - El seed ya traía RPE en las series desde el 5c: no hace falta tocarlo.
      - [ ] Web: la pastilla Fuerza y la sección.
      - [ ] App: la pastilla Fuerza y la sección.
      - [ ] Widget Peso corporal (catálogo, web y app).

@@ -2,6 +2,8 @@
 //   node compartido/fuerza.test.js
 
 import {
+  PERIODOS_FUERZA,
+  PERIODO_FUERZA_POR_DEFECTO,
   REPS_RECORD,
   ZONAS_INTENSIDAD,
   zonaDeIntensidad,
@@ -23,6 +25,7 @@ const ok = (desc, real, esperado) => {
   console.log(`${bien ? 'OK   ' : 'FALLO'} ${desc}${bien ? '' : `\n      real:     ${JSON.stringify(real)}\n      esperado: ${JSON.stringify(esperado)}`}`);
 };
 
+ok('periodos de Fuerza, 3M por defecto', [PERIODOS_FUERZA.map((x) => x.etiqueta), PERIODOS_FUERZA.some((x) => x.valor === PERIODO_FUERZA_POR_DEFECTO)], [['1M', '3M', '6M', '1A', 'Total'], true]);
 ok('reps de los récords', REPS_RECORD, [1, 3, 5, 8, 10]);
 ok('cinco zonas, la última sin techo', [ZONAS_INTENSIDAD.length, ZONAS_INTENSIDAD.at(-1).hasta], [5, null]);
 ok('zona de cada %: el borde entra en la de arriba', [0, 59.9, 60, 75, 80, 89.99, 90, 130].map(zonaDeIntensidad), [0, 0, 1, 2, 3, 3, 4, 4]);

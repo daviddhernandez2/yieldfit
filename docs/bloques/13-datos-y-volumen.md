@@ -650,6 +650,25 @@ siguiente.
      - [x] Cierre: DECISIONS (0079, sustituye partes de 0077), esta página y NOW.md.
 - [ ] **13-4c — Editar el historial (web y app), con D8.** Va antes de mostrar para poder marcar los
    calentamientos antiguos.
+   - Decisiones de David (2026-12-08):
+     - **Pasar una serie a calentamiento (o al revés):** una columna "Tipo" en cada fila, solo al
+       editar y solo en Pro. Cabe porque en modo edición no están el check ni la pastilla del
+       descanso.
+     - **Sin check de completada ni descanso** al editar: en el historial todas están hechas.
+     - **Sin cobertura (app)** no se edita: se avisa y no se guarda (la cola es el bloque 14).
+     - **El diálogo de terminar** dice "Se guardará en el historial" (antes, "y no podrás editarla").
+   - Pasos:
+     - [x] Diseño en el artefacto (EditarSesion: el botón en el detalle y el modo edición), aprobado
+       por David; la duración se escribe en horas y minutos.
+     - [x] Servidor: `construirEjercicios` compartido por `POST` y `PUT` (los ejercicios que ya
+       estaban, por su `_id`, conservan sus snapshots), `PUT /api/sessions/:id` con el 409 por
+       `updatedAt` dentro de la transacción y el recálculo de 1RM, récords y peso corporal.
+       Comprobado contra `yieldfit-dev` (cuentas temporales borradas en el `finally`).
+     - [ ] `compartido/`: de sesión guardada a estado editable (mismo reducer), cambiar el tipo y lo
+       que se envía al editar, con pruebas.
+     - [ ] Web: detalle y modo edición.
+     - [ ] App: detalle y modo edición.
+     - [ ] Cierre: DECISIONS, esta página y NOW.md.
 - [ ] **13d — Sección Volumen.**
 - [ ] **13e — Estadísticas de fuerza y peso corporal.**
 - [ ] **13f — Stats en la sesión activa (D10).** (D9, aplicar cambios a la rutina, se hizo en el

@@ -92,8 +92,8 @@ const TAMANO_LOTE = 500; // operaciones por bulkWrite
 // una con fecha atrasada (hoy no ocurre) y en los scripts.
 //
 // `session` es la transacción (opcional): el borrado de una sesión y el recálculo van juntos.
-// Las posiciones del array ('ejercicios.2.esPR') son seguras porque una sesión no se edita
-// nunca después de guardarla (no hay PUT).
+// Las posiciones del array ('ejercicios.2.esPR') son seguras porque se leen y se escriben dentro
+// de la misma transacción: editar una sesión (PUT, 13-4c) también recalcula dentro de la suya.
 //
 // Devuelve { sesionesCambiadas, records: Map(exerciseId → récord o null), recordsCambiados }:
 // recordsCambiados, los `record1RM` que cambiaron de verdad (o cambiarían, en la simulación).

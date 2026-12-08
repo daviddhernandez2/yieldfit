@@ -181,6 +181,9 @@ export const numerosDeSerie = (sets) => {
 // Cuántas series de calentamiento tuvo la vez anterior: las que se añaden delante al empezar.
 export const calentamientosAnteriores = (anterior) => (anterior?.sets ?? []).filter(esCalentamiento).length;
 
+// Un ejercicio "sin tocar": ni series hechas ni calentamientos. Solo a esos se les heredan.
+const sinTocar = (ej) => !ej.bloqueado && !ej.sets.some((s) => s.completada || esCalentamiento(s));
+
 // La acción "guardarAnteriores" con la herencia de los calentamientos (decisión D): a cada ejercicio
 // que aún no tiene ninguno ni nada hecho se le añaden delante tantos como tuvo la vez anterior, con
 // los campos vacíos. `conCalentamiento`: la preferencia efectiva (en Lite, false: no se hereda).
@@ -190,8 +193,7 @@ export const accionGuardarAnteriores = (sesion, anteriores, { conCalentamiento, 
   if (conCalentamiento) {
     for (const ej of sesion.ejercicios) {
       const n = calentamientosAnteriores(anteriores?.[ej.exerciseId]);
-      const libre = !ej.bloqueado && !ej.sets.some((s) => s.completada || esCalentamiento(s));
-      if (n > 0 && libre) calentamientos[ej.exerciseId] = Array.from({ length: n }, crearId);
+      if (n > 0 && sinTocar(ej)) calentamientos[ej.exerciseId] = Array.from({ length: n }, crearId);
     }
   }
   return { type: 'guardarAnteriores', anteriores, calentamientos };
@@ -314,14 +316,15 @@ export const sesionReducer = (sesion, accion) => {
 
     // Lo que devuelve GET /api/sessions/previous-sets (bloque 5) y, desde el 13c, los
     // calentamientos heredados: { anteriores, calentamientos?: { <exerciseId>: [ids] } }. Se arma
-    // con accionGuardarAnteriores, que decide a qué ejercicios y cuántos.
+    // con accionGuardarAnteriores, que decide a qué ejercicios y cuántos. La respuesta puede llegar
+    // con la sesión ya empezada: el reducer vuelve a mirar que el ejercicio siga sin tocar.
     case 'guardarAnteriores':
       return {
         ...sesion,
         anteriores: accion.anteriores,
         ejercicios: sesion.ejercicios.map((ej) => {
           const ids = accion.calentamientos?.[ej.exerciseId];
-          if (!ids?.length) return ej;
+          if (!ids?.length || !sinTocar(ej)) return ej;
           const nuevos = ids.map((id) => ({ id, peso: '', reps: '', completada: false, tipoSerie: 'calentamiento' }));
           return { ...ej, sets: [...nuevos, ...ej.sets] };
         }),

@@ -268,6 +268,9 @@ ok('acción desconocida: error explícito', error, 'Acción desconocida en sesio
   const conSuyo = conSets([serie('w', { tipoSerie: C }), serie('n1')]);
   t = sesionReducer(conSuyo, accionGuardarAnteriores(conSuyo, anteriores, { conCalentamiento: true, crearId }));
   ok('herencia: si ya tiene calentamiento, no añade otro', ids(t), ['w', 'n1']);
+  const accionTemprana = accionGuardarAnteriores(nueva, anteriores, { conCalentamiento: true, crearId });
+  const yaMarcada = sesionReducer(nueva, { type: 'alternarCompletada', exerciseIndex: 0, setIndex: 0 });
+  ok('herencia: si al llegar la respuesta ya hay algo hecho, el reducer no añade nada', ids(sesionReducer(yaMarcada, accionTemprana)), ['n1', 'n2', 'n3']);
   t = sesionReducer(nueva, { type: 'guardarAnteriores', anteriores });
   ok('guardarAnteriores sin calentamientos (pantallas de antes): no cambia las series', ids(t), ['n1', 'n2', 'n3']);
 

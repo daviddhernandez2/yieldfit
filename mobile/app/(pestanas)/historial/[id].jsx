@@ -18,7 +18,7 @@ import { api } from '@/api/sesion.js';
 import { useUsuario } from '@/datos/usuario.js';
 import { actualizarWidget } from '@/widget/index.js';
 import { tokens, MAQUETA, fuente, fuenteMono } from '@/tema/index.js';
-import { FondoLuz, ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
+import { ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
 
 // Detalle de una sesión pasada (bloque 12c, paso 2): la página SessionDetail de la web. Solo lectura,
 // salvo borrarla. Los ejercicios llevan los datos de cuando se hizo (snapshots: nombre, pictograma,
@@ -84,8 +84,6 @@ export default function DetalleSesion() {
 
   return (
     <SafeAreaView style={estilos.pantalla} edges={['top', 'left', 'right']}>
-      {/* El fondo de luz detrás del cristal (paso 10). */}
-      <FondoLuz />
       {/* Volver delante y, a su lado, el nombre y la fecha (como la web). */}
       <View style={estilos.cabecera}>
         <BotonIcono icono="atras" etiqueta="Volver al historial" onPress={volver} />

@@ -24,7 +24,7 @@ import { useOpciones } from '@/datos/opciones.js';
 import { useAvisoSalir } from '@/formularios/avisoSalir.js';
 import { lineaGrupoTipo } from '@/sesion/textos.js';
 import { tokens, MAQUETA, fuente } from '@/tema/index.js';
-import { FondoLuz, ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
+import { ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
 
 // Crear y editar una rutina (bloque 12c, paso 5): el WorkoutForm de la web. /rutina para una nueva y
 // /rutina?id=… para editarla, a pantalla completa. De arriba abajo, como en la web:
@@ -129,8 +129,6 @@ export default function Rutina() {
 
   return (
     <SafeAreaView style={estilos.pantalla} edges={['top', 'left', 'right', 'bottom']}>
-      {/* El fondo de luz detrás del cristal (paso 10). */}
-      <FondoLuz />
       <View style={estilos.cabecera}>
         <BotonIcono icono="atras" etiqueta="Volver al listado de rutinas" onPress={() => router.back()} />
         <Text style={estilos.titulo} accessibilityRole="header">{editando ? 'Editar rutina' : 'Nueva rutina'}</Text>

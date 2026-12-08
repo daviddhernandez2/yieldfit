@@ -12,7 +12,6 @@ import { useOpciones } from '@/datos/opciones.js';
 import { crearId, guardado } from '@/sesion/index.js';
 import { dejarAcciones } from '@/sesion/buzon.js';
 import { tokens, MAQUETA, fuente } from '@/tema/index.js';
-import { FondoLuz } from '@/componentes/Cristal.jsx';
 
 // Elegir ejercicios para la sesión activa (bloque 12), como ReplaceExercise en la web, en dos
 // modos según la dirección:
@@ -104,8 +103,6 @@ export default function Elegir() {
 
   return (
     <SafeAreaView style={estilos.pantalla} edges={['top', 'left', 'right', 'bottom']}>
-      {/* El fondo de luz detrás del cristal (paso 10). */}
-      <FondoLuz />
       <View style={estilos.cabecera}>
         <BotonIcono icono="atras" etiqueta="Volver a la sesión" onPress={() => router.back()} />
         <View style={estilos.flex}>

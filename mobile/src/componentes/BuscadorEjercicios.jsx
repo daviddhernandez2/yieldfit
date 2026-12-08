@@ -26,7 +26,7 @@ import { tokens, MAQUETA, fuente } from '@/tema/index.js';
 // la hoja del catálogo de widgets pasa el suyo).
 //
 // La lista es una sola tarjeta de cristal con líneas entre filas, como .catalogo en la web y la
-// pestaña Ejercicios (bloque 12e): el contorno de luz va de esquina a esquina de la tarjeta entera,
+// pestaña Ejercicios (bloque 12e): el borde rodea la tarjeta entera,
 // y eso no se puede repartir entre las filas de una FlatList. Son unas decenas de ejercicios: no
 // hace falta virtualizar.
 export default function BuscadorEjercicios({ ejercicios, opciones, excluidos, elegidos, onTocar, multiple = false, vacio = 'Ningún ejercicio coincide.', encabezado = null, pie = null, enLinea = false, onCreado, margen = MAQUETA.margen }) {

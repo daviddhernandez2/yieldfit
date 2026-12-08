@@ -16,7 +16,8 @@ assert.deepEqual(cristal.paradas.map((p) => p.offset), [0, 0.45, 0.6, 1]);
 const vertical = leerDegradado('linear-gradient(180deg, #000, #fff)');
 assert.deepEqual([vertical.x1, vertical.y1, vertical.x2, vertical.y2], [0.5, 0, 0.5, 1], '180deg va de arriba abajo');
 assert.deepEqual(leerDegradado('linear-gradient(90deg, #000, #111, #222 80%, #333)').paradas.map((p) => p.offset), [0, 0.4, 0.8, 1], 'las de en medio sin posición se reparten');
-for (const t of ['glassBorder', 'glassBorderActive']) assert.equal(leerDegradado(tokens.color[t])?.paradas.length, 4, t);
+assert.equal(leerDegradado(tokens.color.glassBorder)?.paradas.length, 4, 'glassBorder');
+assert.equal(leerDegradado(tokens.color.glassNav)?.paradas.length, 2, 'glassNav');
 // En píxeles, como el navegador: 135deg en un cuadrado va de esquina a esquina; en una tarjeta ancha,
 // la línea sigue a 45 grados (no se tumba con la caja).
 assert.deepEqual(lineaEnPixeles(135, 100, 100), { x1: 0, y1: 0, x2: 100, y2: 100 });

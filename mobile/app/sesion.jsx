@@ -36,7 +36,7 @@ import EsfuerzoSerie from '@/sesion/EsfuerzoSerie.jsx';
 import Reloj from '@/sesion/Reloj.jsx';
 import { actualizarWidget } from '@/widget/index.js';
 import { tokens, MAQUETA, fuente, fuenteMono } from '@/tema/index.js';
-import { ContornoCristal, FondoLuz, estiloCristal } from '@/componentes/Cristal.jsx';
+import { ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
 import DescansoFlotante, { ALTO_DESCANSO_FLOTANTE } from '@/sesion/DescansoFlotante.jsx';
 
 // Sesión activa (bloque 12): la de la web (pages/ActiveSession) en el móvil.
@@ -305,10 +305,8 @@ export default function Sesion() {
 
   return (
     <SafeAreaView style={estilos.pantalla} edges={['top', 'left', 'right']}>
-      {/* El fondo de luz detrás del cristal (paso 10). */}
-      <FondoLuz />
       {/* Arriba, como CabeceraApp: volver a la izquierda y el crono a la derecha, en su píldora de
-          cristal verde. El título y la fecha van debajo, en el contenido. */}
+          cristal con borde verde. El título y la fecha van debajo, en el contenido. */}
       <View style={estilos.cabecera}>
         <BotonIcono icono="atras" etiqueta="Volver a las rutinas (la sesión sigue)" onPress={() => irARutinas()} />
         <Reloj>
@@ -484,9 +482,9 @@ const estilos = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: tokens.color.bg },
   flex: { flex: 1 },
   cabecera: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 56, paddingHorizontal: MAQUETA.margen },
-  // El crono, en su píldora de cristal verde (como la pastilla del descanso que cuenta). Sin ancho
+  // El crono, en su píldora de cristal con borde verde (como la pastilla del descanso que cuenta). Sin ancho
   // mínimo: el de la web (110) es para su cifra de 24 px; con la de 16 sobraba hueco a los lados.
-  crono: { alignItems: 'center', paddingVertical: tokens.espacio.sm, paddingHorizontal: tokens.espacio.md, borderRadius: tokens.radio.pill, ...estiloCristal(true) },
+  crono: { alignItems: 'center', paddingVertical: tokens.espacio.sm, paddingHorizontal: tokens.espacio.md, borderRadius: tokens.radio.pill, ...estiloCristal() },
   cronoTexto: { ...fuenteMono, fontSize: tokens.letra.base, color: tokens.color.accent, fontVariant: ['tabular-nums'] },
   titulos: { gap: 2, marginBottom: tokens.espacio.sm }, // + el hueco de la lista: 24, como la web
   titulo: { ...fuente(tokens.peso.bold), fontSize: tokens.letra['2xl'], letterSpacing: -0.4, color: tokens.color.text },

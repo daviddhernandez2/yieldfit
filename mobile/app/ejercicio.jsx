@@ -15,7 +15,7 @@ import { preguntar } from '@/componentes/Dialogo.jsx';
 import Esqueleto, { ZonaCarga } from '@/componentes/Esqueleto.jsx';
 import Segmentado from '@/componentes/Segmentado.jsx';
 import Selector from '@/componentes/Selector.jsx';
-import { ContornoCristal, FondoLuz, sombraCristal } from '@/componentes/Cristal.jsx';
+import { ContornoCristal, sombraCristal } from '@/componentes/Cristal.jsx';
 import { api } from '@/api/sesion.js';
 import { useOpciones } from '@/datos/opciones.js';
 import { useUsuario } from '@/datos/usuario.js';
@@ -321,8 +321,6 @@ export default function Ejercicio() {
 
   return (
     <SafeAreaView style={estilos.pantalla} edges={['top', 'left', 'right', 'bottom']}>
-      {/* El fondo de luz detrás del cristal (paso 10). */}
-      <FondoLuz />
       <View style={estilos.cabecera}>
         <BotonIcono icono="atras" etiqueta="Volver al listado de ejercicios" onPress={() => router.back()} />
         {!editando ? <Text style={estilos.titulo} accessibilityRole="header">Nuevo ejercicio</Text> : null}
@@ -380,7 +378,7 @@ const estilos = StyleSheet.create({
   area: { ...fuente(), minHeight: 96, paddingTop: tokens.espacio.sm, paddingBottom: tokens.espacio.sm, paddingHorizontal: tokens.espacio.md, borderRadius: tokens.radio.md, borderWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.surface1, color: tokens.color.text, fontSize: tokens.letra.base, lineHeight: 22, textAlignVertical: 'top' },
   error: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.error },
   barraZona: { paddingHorizontal: MAQUETA.margen, paddingVertical: tokens.espacio.sm },
-  barra: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.sm, paddingVertical: 6, paddingRight: 6, paddingLeft: tokens.espacio.md, borderRadius: tokens.radio.pill, borderWidth: 1, borderColor: tokens.color.glassBorder, backgroundColor: tokens.color.bgGlass, ...sombraCristal },
+  barra: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.sm, paddingVertical: 6, paddingRight: 6, paddingLeft: tokens.espacio.md, borderRadius: tokens.radio.pill, borderWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.bgGlass, ...sombraCristal },
   barraTexto: { ...fuente(), flex: 1, fontSize: tokens.letra.sm, color: tokens.color.textMuted },
   barraCifra: { ...fuente(tokens.peso.medium), fontVariant: ['tabular-nums'], color: tokens.color.text },
   descartar: { minHeight: 36, justifyContent: 'center', paddingHorizontal: tokens.espacio.md, borderRadius: tokens.radio.pill },

@@ -12,8 +12,8 @@ import { tokens, fuente, fuenteMono } from '@/tema/index.js';
 //   - Vacíos, peso y reps muestran en gris lo de la vez anterior; al marcar la serie, se rellenan
 //     con eso (lo hace el reducer compartido, atajo de repetir).
 //   - Campos surface-2 sin borde; el borde verde solo con el foco.
-//   - La pastilla del descanso: el total en gris; al marcar la serie se enciende (cristal verde con
-//     su contorno) y se carga de izquierda a derecha mientras baja la cuenta (RellenoDescanso). Al
+//   - La pastilla del descanso: el total en gris; al marcar la serie se enciende (cristal con borde
+//     verde) y se carga de izquierda a derecha mientras baja la cuenta (RellenoDescanso). Al
 //     llegar a cero late una vez. Tocarla en una serie hecha vuelve a empezar el descanso.
 //   - Quitar la serie: deslizando la fila a la izquierda aparece "Quitar" (ya no hay una papelera
 //     en cada fila). Con VoiceOver es una acción de la fila.
@@ -95,7 +95,7 @@ export default function FilaSerie({ numero, serie, anterior, descansoSegundos, d
   );
 }
 
-// La pastilla mientras cuenta: cristal verde con su contorno, el relleno que se carga y la cuenta
+// La pastilla mientras cuenta: cristal con borde verde, el relleno que se carga y la cuenta
 // en verde. Al llegar a cero, un latido (escala 1,08 y vuelta) que avisa sin sonido.
 function PastillaActiva({ descanso, onPress }) {
   const escala = useRef(new Animated.Value(1)).current;
@@ -199,7 +199,7 @@ const estilos = StyleSheet.create({
     backgroundColor: tokens.color.surface2,
     overflow: 'hidden',
   },
-  pastillaActiva: { ...estiloCristal(true) },
+  pastillaActiva: { ...estiloCristal() },
   pastillaTexto: { ...fuenteMono, fontSize: tokens.letra.xs, color: tokens.color.textMuted, fontVariant: ['tabular-nums'] },
   pastillaTextoActiva: { color: tokens.color.accent },
   // 44 de zona táctil para un círculo de 28.

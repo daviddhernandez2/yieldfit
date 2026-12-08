@@ -153,9 +153,8 @@ export default function Ejercicios() {
             </ZonaCarga>
           </View>
         ) : (
-          // Una sola tarjeta de cristal con todas las filas (paso 10): el contorno de luz va de esquina
-          // a esquina de la tarjeta entera, y eso no se puede repartir entre las filas de una
-          // FlatList. Los ejercicios de una persona son unas decenas: no hace falta virtualizar.
+          // Una sola tarjeta de cristal con todas las filas (paso 10): el borde rodea la tarjeta entera,
+          // y eso no se puede repartir entre las filas de una FlatList. Los ejercicios de una persona son unas decenas: no hace falta virtualizar.
           <ScrollView
             keyboardDismissMode="on-drag"
             keyboardShouldPersistTaps="handled"

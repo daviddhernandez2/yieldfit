@@ -6,34 +6,30 @@ import { requireOptionalNativeModule } from 'expo';
 import { NAV_ITEMS } from '@compartido/navegacion.js';
 import Icono from '@/componentes/Icono.jsx';
 import { tokens, fuente, curvaEstandar } from '@/tema/index.js';
-import { ContornoCristal } from '@/componentes/Cristal.jsx';
+import { CristalNavegacion, sombraCristal } from '@/componentes/Cristal.jsx';
 import { HUECO_MINI_SESION, useMiniSesionVisible } from '@/sesion/MiniSesion.jsx';
 
 // Barra de pestañas (bloque 12c): el TabBar de la web (client/src/components/TabBar) en React
 // Native, con las mismas secciones, nombres e iconos (compartido/navegacion.js). Una píldora flotante
-// abajo, en cristal (color-bg-glass) con borde; cada pestaña apila icono y nombre, y la activa se
-// marca en verde con una píldora verde translúcida.
+// abajo, en el cristal de la navegación (tarjeta Cristal, "sobre negro", 2026-12-08: relleno casi opaco
+// y contorno de luz, como iOS); cada pestaña apila icono y nombre, y la activa se marca en verde sobre
+// un hueco oscuro hundido.
 //
 // Diferencias con la web, a propósito:
 //   - El desenfoque de detrás (backdrop-filter: blur(20px) en la web) lo pone expo-blur (decisión de
-//     David, 12c): sin él, el contenido se leía a través de la barra. Encima, el mismo cristal
-//     (color-bg-glass).
+//     David, 12c): sin él, el contenido se leía a través de la barra. Encima, el cristal de la
+//     navegación (color-glass-nav), que en la web no existe.
 //   - Abajo deja libre la zona del indicador de inicio del iPhone (safe area), no 16 px fijos.
 //   - Ocupa el ancho menos 16 px por lado, con las 5 pestañas iguales. En la web, a 375 y 390 px la
 //     barra ya llega a ese ancho máximo y las pestañas quedan casi iguales (60-76 px, medido); en un
 //     iPhone más ancho, la de la web se quedaría algo más estrecha.
 //
-// Al cambiar de pestaña, la píldora verde se desliza de la anterior a la nueva (duration-overlay con
+// Al cambiar de pestaña, el hueco se desliza de la anterior a la nueva (duration-overlay con
 // la curva del sistema; tarjeta TabBar, aprobada en el 12c). Con "Reducir movimiento", salta.
 //
 // Expo Router (58) le pasa el estado de las pestañas (state), el emisor de eventos (emitter) y cómo
 // ir a una pestaña (navigateToTab): esto solo pinta. Ojo: no recibe `navigation`, como en las
 // versiones anteriores de React Navigation (fallaba al tocar una pestaña).
-
-// La píldora verde de la pestaña activa: el mismo 12 % que la web, que lo escribe a mano en
-// TabBar.module.css porque el design system no tiene ese paso (accent-soft es 8 %, accent-medium 22 %).
-// Pendiente de añadirlo al sistema como token (docs/bloques/12c-app-como-la-web.md).
-const VERDE_ACTIVA = 'rgba(62, 248, 126, 0.12)';
 
 // ¿Lleva esta compilación el desenfoque? Una app de desarrollo instalada antes de añadir expo-blur
 // no lo trae (es código nativo) y pintarlo daría error: entonces la barra va solo con el cristal,
@@ -82,11 +78,10 @@ export default function BarraPestanas({ state, emitter, navigateToTab }) {
       accessibilityRole="tablist"
       onLayout={(e) => setAncho((e.nativeEvent.layout.width - 2 * 6 - 2 - (NAV_ITEMS.length - 1) * HUECO_PESTANAS) / NAV_ITEMS.length)}
     >
-      {CON_DESENFOQUE ? <BlurView intensity={40} style={StyleSheet.absoluteFill} /> : null}
-      <View style={[StyleSheet.absoluteFill, estilos.cristal]} />
-      {/* El contorno de luz (paso 10). Va dentro del borde transparente, que se queda para no mover
-          las medidas de la píldora. */}
-      <ContornoCristal radio={tokens.radio.pill} />
+      {CON_DESENFOQUE ? <BlurView intensity={40} style={[StyleSheet.absoluteFill, estilos.recorte]} /> : null}
+      {/* Relleno y contorno de luz. Va dentro del borde transparente, que se queda para no mover las
+          medidas de la píldora. */}
+      <CristalNavegacion radio={tokens.radio.pill} />
       {ancho ? <Animated.View style={[estilos.pildora, { width: ancho, transform: [{ translateX: x }] }]} /> : null}
       {NAV_ITEMS.map(({ pantalla, label, icono }) => {
         const ruta = state.routes.find((r) => r.name === pantalla);
@@ -125,11 +120,13 @@ const estilos = StyleSheet.create({
     flexDirection: 'row',
     gap: HUECO_PESTANAS,
     padding: 6,
-    overflow: 'hidden', // el desenfoque, recortado a la píldora
     borderWidth: 1,
     borderColor: 'transparent',
     borderRadius: tokens.radio.pill,
+    // Sin overflow: 'hidden' en la barra, que recortaría la sombra; se recorta solo el desenfoque.
+    ...sombraCristal,
   },
+  recorte: { borderRadius: tokens.radio.pill, overflow: 'hidden' },
   pestana: {
     flex: 1,
     alignItems: 'center',
@@ -139,8 +136,16 @@ const estilos = StyleSheet.create({
     paddingHorizontal: tokens.espacio.xs,
     borderRadius: tokens.radio.pill,
   },
-  cristal: { backgroundColor: tokens.color.bgGlass },
-  // La píldora verde de la activa: una sola, que se desliza por debajo de las pestañas.
-  pildora: { position: 'absolute', top: 6, bottom: 6, left: 6, borderRadius: tokens.radio.pill, backgroundColor: VERDE_ACTIVA },
+  // El hueco de la activa: uno solo, que se desliza por debajo de las pestañas. Hundido: negro al 60 %
+  // (color-glass-nav-selected) con una sombra interior arriba y un filo de luz abajo.
+  pildora: {
+    position: 'absolute',
+    top: 6,
+    bottom: 6,
+    left: 6,
+    borderRadius: tokens.radio.pill,
+    backgroundColor: tokens.color.glassNavSelected,
+    boxShadow: 'inset 0 1px 2px rgba(0, 0, 0, 0.7), inset 0 -1px 0 rgba(255, 255, 255, 0.06)',
+  },
   nombre: { ...fuente(tokens.peso.medium), fontSize: 11, lineHeight: 13 },
 });

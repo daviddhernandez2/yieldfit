@@ -664,8 +664,9 @@ siguiente.
        estaban, por su `_id`, conservan sus snapshots), `PUT /api/sessions/:id` con el 409 por
        `updatedAt` dentro de la transacción y el recálculo de 1RM, récords y peso corporal.
        Comprobado contra `yieldfit-dev` (cuentas temporales borradas en el `finally`).
-     - [ ] `compartido/`: de sesión guardada a estado editable (mismo reducer), cambiar el tipo y lo
-       que se envía al editar, con pruebas.
+     - [x] `compartido/`: `edicionSesion.js` (de sesión guardada a estado editable con el mismo
+       reducer, lo que se envía al editar y los campos de fecha, hora y duración) y las acciones
+       `cambiarTipoSerie` y `editarDatos`, con pruebas. Una serie sin reps no se envía.
      - [ ] Web: detalle y modo edición.
      - [ ] App: detalle y modo edición.
      - [ ] Cierre: DECISIONS, esta página y NOW.md.

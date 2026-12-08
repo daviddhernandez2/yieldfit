@@ -302,6 +302,34 @@ export const sesionReducer = (sesion, accion) => {
         };
       });
 
+    // Cambiar el tipo de una serie al EDITAR el historial (13-4c, columna Tipo): { exerciseIndex,
+    // setIndex }. Normal es no tener el campo, como en el servidor. La serie pasa a su grupo
+    // (ordenarPorTipo): la pantalla la sigue por su id. En la sesión en curso no se usa (13c-bis:
+    // el tipo viene de la rutina o de "+ Calentamiento").
+    case 'cambiarTipoSerie':
+      return cambiarEjercicio(sesion, accion.exerciseIndex, (ej) => ({
+        ...ej,
+        sets: ordenarPorTipo(
+          ej.sets.map((set, j) => {
+            if (j !== accion.setIndex) return set;
+            if (esCalentamiento(set)) {
+              const { tipoSerie: _tipoSerie, ...resto } = set;
+              return resto;
+            }
+            return { ...set, tipoSerie: 'calentamiento' };
+          }),
+        ),
+      }));
+
+    // Fecha y duración al editar el historial (13-4c): { startTime?, duracionSegundos? }, ya
+    // validados por la pantalla (edicionSesion.js).
+    case 'editarDatos':
+      return {
+        ...sesion,
+        ...(accion.startTime != null && { startTime: accion.startTime }),
+        ...(accion.duracionSegundos != null && { duracionSegundos: accion.duracionSegundos }),
+      };
+
     // Añadir una serie vacía al final de su grupo: { exerciseIndex, id, calentamiento? }. Con
     // `calentamiento` (13c-bis, "+ Calentamiento") va al final del calentamiento, antes de las
     // series. El id lo genera el componente (crypto.randomUUID) para que el reducer siga siendo puro.

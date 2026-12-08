@@ -12,9 +12,9 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 
 [13 — Datos de entrenamiento y volumen](bloques/13-datos-y-volumen.md): sus
 [pasos](bloques/13-datos-y-volumen.md#pasos-en-este-orden).
-Hecho hasta el 13c (calentamientos y hora de cada serie en la sesión activa, web y app; y el
-cristal de la app "sobre negro"). En curso el 13c-bis (calentamientos definidos en la rutina y
-cambios a la rutina al terminar); después, el 13-4c (editar el historial).
+Hecho hasta el 13c-bis (calentamientos definidos en la rutina, "+ Calentamiento" en la sesión y
+"¿Actualizar la rutina?" al terminar, web y app). Se está planificando el 13c-ter (más tipos de serie
+en Pro); después, el 13-4c (editar el historial).
 
 ## Siguiente
 

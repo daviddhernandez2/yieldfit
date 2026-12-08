@@ -345,6 +345,9 @@ caso a caso.
 
 ### D9 — Aplicar a la rutina los cambios de la sesión
 
+> Hecha en el 13c-bis ([0079](../../DECISIONS.md)), con dos opciones: "Actualizar la rutina" y
+> "Mantener la original". Lo de abajo es el planteamiento inicial.
+
 **Cuándo se ofrece:** al pulsar "Terminar", si la sesión difiere de su rutina se abre una hoja (no
 una notificación push) que lista las diferencias:
 
@@ -614,8 +617,9 @@ siguiente.
      - [x] Web: sesión activa y detalle de la sesión.
      - [x] App: sesión activa y detalle de la sesión.
      - [x] Cierre: DECISIONS, esta página y NOW.md.
-- [ ] **13c-bis — Calentamientos desde la rutina y cambios a la rutina (D9)** (plan aprobado el
-  2026-12-08; sustituye en parte al 13c, que no convenció a David al usarlo)
+- [x] **13c-bis — Calentamientos desde la rutina y cambios a la rutina (D9)** (plan aprobado y
+  cerrado el 2026-12-08, [0079](../../DECISIONS.md); sustituye en parte al 13c, que no convenció a
+  David al usarlo)
    - Decisiones de David:
      - **La rutina define los calentamientos:** por ejercicio, cuántos y su propio descanso (60 s por
        defecto), junto a las series y su descanso.
@@ -643,12 +647,13 @@ siguiente.
      - [x] App: rutina, sesión activa ("+ Calentamiento", descanso por tipo y "¿Actualizar la
        rutina?" con el diálogo de siempre, que ahora admite una lista) y detalle de la sesión.
        Comprobado contra `yieldfit-dev` con una cuenta temporal (borrada en el `finally`).
-     - [ ] Cierre: DECISIONS (sustituye partes de 0077), esta página y NOW.md.
+     - [x] Cierre: DECISIONS (0079, sustituye partes de 0077), esta página y NOW.md.
 - [ ] **13-4c — Editar el historial (web y app), con D8.** Va antes de mostrar para poder marcar los
    calentamientos antiguos.
 - [ ] **13d — Sección Volumen.**
 - [ ] **13e — Estadísticas de fuerza y peso corporal.**
-- [ ] **13f — Stats en la sesión activa (D10) y aplicar cambios a la rutina (D9).**
+- [ ] **13f — Stats en la sesión activa (D10).** (D9, aplicar cambios a la rutina, se hizo en el
+  13c-bis.)
 
 ## Hecho
 

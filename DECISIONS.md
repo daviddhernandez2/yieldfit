@@ -2674,7 +2674,7 @@ existirá, y no se mezcla con el 13, que ya es el bloque más grande.
 
 ## 0077 — El calentamiento es un grupo al principio del ejercicio y se marca tocando el número
 
-Fecha: 2026-12-08 · Estado: vigente · Bloque: 13c
+Fecha: 2026-12-08 · Estado: sustituida en parte por la [0079](#0079--los-calentamientos-los-define-la-rutina-y-al-terminar-se-ofrece-actualizarla) (cómo se marca, la herencia y Lite) · Bloque: 13c
 
 **Contexto:** el 13a añadió `tipoSerie` (hoy solo `calentamiento`) y `completadaEn` a las series;
 faltaba recogerlos en la sesión activa de la web y de la app. El calentamiento no cuenta para el 1RM,
@@ -2733,3 +2733,36 @@ iOS sobre negro.
 
 **Consecuencias:** quitados `color-glass-border-active`, `color-glass-active` y `color-glow-*`. La web
 sigue escribiendo a mano el verde de ActiveSession y MiniSession (pendiente de pasar al token).
+
+## 0079 — Los calentamientos los define la rutina y, al terminar, se ofrece actualizarla
+
+Fecha: 2026-12-08 · Estado: vigente · Bloque: 13c-bis
+
+**Contexto:** al usar el 13c, a David no le convenció marcar el calentamiento tocando el número
+([0077](#0077--el-calentamiento-es-un-grupo-al-principio-del-ejercicio-y-se-marca-tocando-el-número)):
+el calentamiento es parte del plan, no algo que se decide serie a serie.
+
+**Decisión** (de David, diseño SesionActiva y Rutina aprobado en el artefacto):
+- **La rutina define los calentamientos:** por ejercicio, `numCalentamientos` (0–10) y
+  `descansoCalentamientoSegundos` (60 s por defecto), con valores por defecto para no migrar.
+- **En la sesión** se añaden de los dos tipos ("+ Serie", "+ Calentamiento"), vacías, al final de su
+  grupo; cada tipo usa su descanso. Se quitan tocar el número y la herencia de la vez anterior.
+- **Al terminar (D9, adelantada del 13f):** tras guardar, si la sesión difiere de la copia del plan
+  guardada al empezar (`sesion.plan`, `indicePlan` en cada ejercicio), un diálogo lista los cambios
+  (añadidos, quitados, reemplazados, orden y número de series y calentamientos presentes) y pregunta
+  "Actualizar la rutina" o "Mantener la original"; cerrarlo es mantenerla. El descanso no cuenta.
+  Lógica pura en `compartido/cambiosRutina.js`.
+- **En Lite** los calentamientos no se ven en ningún sitio, pero se conservan: si una petición no
+  los manda, el servidor guarda los que tenía la rutina (`utils/calentamientosRutina.js`; también
+  protege de versiones viejas de la app).
+
+**Alternativas descartadas:**
+- *Tocar el número* (0077) y *heredar de la vez anterior:* lo primero no convenció y lo segundo
+  sobra si la rutina ya lo dice.
+- *Comparar con la rutina de hoy:* pudo editarse durante el entreno; lo que importa es lo planeado.
+- *"Guardar como rutina nueva" y "Solo esta vez" (D9 original):* David quiso solo dos opciones.
+- *Copiar peso y reps en la serie añadida:* chocaba con el atajo de repetir (0029).
+
+**Consecuencias:** `ConfirmDialog` no cambia; la web tiene `CambiosRutina` con sus estilos y el
+`Dialogo` de la app admite una lista. Una sesión empezada antes del 13c-bis no trae `plan` y no
+ofrece cambios.

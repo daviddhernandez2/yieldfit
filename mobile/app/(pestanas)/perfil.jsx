@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import PantallaPestana from '@/componentes/CabeceraApp.jsx';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import Campo from '@/componentes/Campo.jsx';
 import { useHuecoBarra } from '@/componentes/BarraPestanas.jsx';
 import Boton from '@/componentes/Boton.jsx';
@@ -53,6 +53,21 @@ const alLogin = () => {
 export default function Perfil() {
   const usuario = useUsuario();
   const hueco = useHuecoBarra();
+
+  // Desde el widget Peso corporal de Inicio (13e) se llega con ?ir=peso: se baja hasta la tarjeta,
+  // dejándola justo bajo la cabecera (que tapa `arriba` px). La posición la da su onLayout; puede
+  // llegar antes o después del parámetro, así que se intenta en los dos momentos. Luego se quita el
+  // parámetro, para que volver a Perfil desde la barra no baje otra vez.
+  const { ir } = useLocalSearchParams();
+  const scroll = useRef(null);
+  const yPeso = useRef(null);
+  const arribaRef = useRef(0);
+  const bajarAPeso = useCallback(() => {
+    if (ir !== 'peso' || yPeso.current === null) return;
+    scroll.current?.scrollTo({ y: Math.max(0, yPeso.current - arribaRef.current - tokens.espacio.md), animated: true });
+    router.setParams({ ir: undefined });
+  }, [ir]);
+  useEffect(bajarAPeso, [bajarAPeso]);
   const [abierto, setAbierto] = useState(false);
   const [password, setPassword] = useState('');
   const [borrando, setBorrando] = useState(false);
@@ -105,9 +120,11 @@ export default function Perfil() {
   return (
     // La cabecera de la app (CabeceraApp): en Perfil no hay acción a la izquierda.
     <PantallaPestana ruta="/perfil">
-      {({ arriba, alDesplazar }) => (
+      {({ arriba, alDesplazar }) => {
+        arribaRef.current = arriba; // lo que tapa la cabecera, para bajar hasta el peso
+        return (
       <KeyboardAvoidingView style={estilos.pantalla} behavior="padding">
-        <ScrollView onScroll={alDesplazar} scrollEventThrottle={16} contentContainerStyle={[estilos.contenido, { paddingTop: arriba, paddingBottom: hueco }]} keyboardShouldPersistTaps="handled">
+        <ScrollView ref={scroll} onScroll={alDesplazar} scrollEventThrottle={16} contentContainerStyle={[estilos.contenido, { paddingTop: arriba, paddingBottom: hueco }]} keyboardShouldPersistTaps="handled">
           {/* Identidad: avatar con las iniciales, nombre y @usuario. */}
           <View style={estilos.identidad}>
             <View style={estilos.avatar}>
@@ -142,7 +159,14 @@ export default function Perfil() {
           </View>
 
           {/* El peso sale de "Datos personales" y tiene su tarjeta (13b). */}
-          <PesoCorporal />
+          <View
+            onLayout={(ev) => {
+              yPeso.current = ev.nativeEvent.layout.y;
+              bajarAPeso();
+            }}
+          >
+            <PesoCorporal />
+          </View>
           <PreferenciaEsfuerzo />
           <CambiarContrasena />
 
@@ -183,7 +207,8 @@ export default function Perfil() {
           )}
         </ScrollView>
       </KeyboardAvoidingView>
-      )}
+        );
+      }}
     </PantallaPestana>
   );
 }

@@ -27,10 +27,12 @@ import WidgetEmpezarRutina from '@/inicio/widgets/WidgetEmpezarRutina.jsx';
 import WidgetFrecuencia from '@/inicio/widgets/WidgetFrecuencia.jsx';
 import WidgetGrupo from '@/inicio/widgets/WidgetGrupo.jsx';
 import WidgetNuevosRecords from '@/inicio/widgets/WidgetNuevosRecords.jsx';
+import WidgetPesoCorporal from '@/inicio/widgets/WidgetPesoCorporal.jsx';
 import WidgetRacha from '@/inicio/widgets/WidgetRacha.jsx';
 import WidgetRecordEjercicio from '@/inicio/widgets/WidgetRecordEjercicio.jsx';
 import WidgetUltimaSesion from '@/inicio/widgets/WidgetUltimaSesion.jsx';
 import { tokens, MAQUETA, fuente } from '@/tema/index.js';
+import { desdeSemanas } from '@compartido/pesoCorporal.js';
 
 // Inicio (bloque 12c, paso 3): el Dashboard de la web en la app. Los widgets que el usuario tiene en
 // el servidor (GET /api/dashboard), en su orden y tamaño, en la retícula de 2 columnas del móvil:
@@ -105,6 +107,8 @@ const cargarGeneral = () => pedir('/progress').then((d) => d.progreso);
 const cargarActividad = () => pedir(`/estadisticas/actividad?zona=${encodeURIComponent(zona())}`).then((d) => d.actividad);
 const cargarRecords = () => pedir('/sessions/records?limite=6').then((d) => d.records);
 const cargarUltima = () => pedir('/sessions?limite=1').then((d) => d.sessions[0] ?? null);
+// Los registros de peso de las 12 últimas semanas (13e), contadas desde hoy en el móvil.
+const cargarPesos = () => pedir(`/peso-corporal?desde=${desdeSemanas(12)}`).then((d) => d.registros);
 
 export default function Inicio() {
   const params = useLocalSearchParams();
@@ -175,6 +179,7 @@ export default function Inicio() {
   const actividad = useDato(lista.some((w) => TIPOS_ACTIVIDAD.includes(w.tipo)), version, cargarActividad);
   const records = useDato(lista.some((w) => w.tipo === 'nuevosRecords'), version, cargarRecords);
   const ultima = useDato(lista.some((w) => w.tipo === 'ultimaSesion'), version, cargarUltima);
+  const pesos = useDato(lista.some((w) => w.tipo === 'pesoCorporal'), version, cargarPesos);
   const idsRutinas = [...new Set(lista.filter((w) => w.tipo === 'empezarRutina').map((w) => w.workoutId))].join(',');
   const rutinas = useDato(Boolean(idsRutinas), `${version}-${idsRutinas}`, () => pedir(`/workouts/resumen?ids=${encodeURIComponent(idsRutinas)}`).then((d) => d.resumenes));
 
@@ -374,6 +379,8 @@ export default function Inicio() {
         return <WidgetUltimaSesion atenuado={a} tamano={w.tamano} sesion={ultima.datos} error={ultima.error} />;
       case 'nuevosRecords':
         return <WidgetNuevosRecords atenuado={a} tamano={w.tamano} records={records.datos} error={records.error} />;
+      case 'pesoCorporal':
+        return <WidgetPesoCorporal atenuado={a} tamano={w.tamano} registros={pesos.datos} error={pesos.error} />;
       case 'recordEjercicio':
         return <WidgetRecordEjercicio atenuado={a} key={`${w._id}-${version}`} tamano={w.tamano} exerciseId={w.exerciseId} />;
       case 'empezarRutina': {

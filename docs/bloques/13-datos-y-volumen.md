@@ -759,7 +759,10 @@ siguiente.
        de la gráfica principal). El servidor devuelve también la recta de la tendencia.
      - [x] App: la pastilla Fuerza y la sección (versión de móvil de la web; gráficas con
        react-native-svg y el mismo eje que la web, en compartido/grafica.js).
-     - [ ] Widget Peso corporal (catálogo, web y app).
+     - [x] Widget Peso corporal (catálogo, web y app), en P, M y G. Pide solo las 12 semanas
+       (`GET /api/peso-corporal?desde`, con `desdeSemanas`); la media móvil de 7 registros y los
+       meses que caben, en `compartido/pesoCorporal.js`. Tocarlo lleva a la tarjeta de Perfil
+       (`#peso-corporal` en la web, `?ir=peso` en la app). Por defecto, M.
      - [ ] Cierre: DECISIONS (0082), esta página, NOW.md y repensar el modo por defecto (Pro).
 - [ ] **13f — Stats en la sesión activa (D10).** (D9, aplicar cambios a la rutina, se hizo en el
   13c-bis.)

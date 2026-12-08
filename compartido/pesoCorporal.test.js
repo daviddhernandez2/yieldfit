@@ -1,7 +1,7 @@
 // Pruebas de compartido/pesoCorporal.js. Sin dependencias: desde la raíz,
 //   node compartido/pesoCorporal.test.js
 import assert from 'node:assert/strict';
-import { diaUTC, diaUTCDe, hoyLocal, pesoEnFecha, registroDelDia, registrosDeSemanas, textoDia, ultimosConVariacion, ayerLocal, diaRelativo, tendenciaPeso, pasoPeso, mesesDeRegistros, fechaRegistro, diaSemanaRegistro, cuandoRegistro } from './pesoCorporal.js';
+import { diaUTC, diaUTCDe, hoyLocal, pesoEnFecha, registroDelDia, registrosDeSemanas, textoDia, ultimosConVariacion, ayerLocal, diaRelativo, tendenciaPeso, pasoPeso, mesesDeRegistros, fechaRegistro, diaSemanaRegistro, cuandoRegistro, mediaMovil, mesesQueCaben, desdeSemanas } from './pesoCorporal.js';
 
 // diaUTC
 assert.equal(diaUTC('2026-12-04').toISOString(), '2026-12-04T00:00:00.000Z');
@@ -77,3 +77,15 @@ assert.equal(fechaRegistro('2025-11-27T00:00:00.000Z', ahoraTextos), '27 nov 202
 assert.equal(diaSemanaRegistro('2026-11-27T00:00:00.000Z'), 'vie');
 assert.equal(cuandoRegistro('2026-12-07T00:00:00.000Z', ahoraTextos), 'Hoy');
 assert.equal(cuandoRegistro('2026-11-27T00:00:00.000Z', ahoraTextos), '27 nov');
+
+// mediaMovil y mesesQueCaben (el widget Peso corporal, 13e)
+const pesos = [80, 82, 81, 79].map((kg) => ({ kg }));
+assert.deepEqual(mediaMovil(pesos, 2), [80, 81, 81.5, 80], 'de él y el anterior');
+assert.deepEqual(mediaMovil(pesos, 7), [80, 81, 81, 80.5], 'al principio, de los que haya');
+assert.deepEqual(mediaMovil([]), []);
+const marcas = [{ indice: 0 }, { indice: 5 }, { indice: 6 }, { indice: 20 }];
+assert.deepEqual(mesesQueCaben(marcas, (i) => i * 10).map((m) => m.indice), [0, 6, 20], 'el de 5 está a 10 px del de 6');
+assert.deepEqual(mesesQueCaben(marcas.slice(2), (i) => i * 10).map((m) => m.indice), [6, 20]);
+assert.deepEqual(mesesQueCaben([{ indice: 3 }], (i) => i), [{ indice: 3 }], 'el último, siempre');
+assert.equal(desdeSemanas(12, new Date('2026-12-07T10:00:00Z')), '2026-09-14', '12 semanas antes, en UTC');
+assert.deepEqual(registrosDeSemanas([{ fecha: '2026-09-14T00:00:00.000Z' }, { fecha: '2026-09-13T00:00:00.000Z' }], 12, new Date('2026-12-07T10:00:00Z')).length, 1, 'el mismo corte');

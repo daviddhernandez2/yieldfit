@@ -8,6 +8,7 @@ import { getActividad } from '@/api/estadisticas.js';
 import { getProgress } from '@/api/progress.js';
 import { getRecordsRecientes, listSessions } from '@/api/sessions.js';
 import { getResumenRutinas } from '@/api/workouts.js';
+import { listPesos } from '@/api/pesoCorporal.js';
 import Button from '@/components/Button/Button.jsx';
 import Chip from '@/components/Chip/Chip.jsx';
 import ConfirmDialog from '@/components/ConfirmDialog/ConfirmDialog.jsx';
@@ -23,6 +24,7 @@ import WidgetEmpezarRutina from '@/pages/Dashboard/widgets/WidgetEmpezarRutina.j
 import WidgetFrecuencia from '@/pages/Dashboard/widgets/WidgetFrecuencia.jsx';
 import WidgetGrupo from '@/pages/Dashboard/widgets/WidgetGrupo.jsx';
 import WidgetNuevosRecords from '@/pages/Dashboard/widgets/WidgetNuevosRecords.jsx';
+import WidgetPesoCorporal from '@/pages/Dashboard/widgets/WidgetPesoCorporal.jsx';
 import WidgetRacha from '@/pages/Dashboard/widgets/WidgetRacha.jsx';
 import WidgetRecordEjercicio from '@/pages/Dashboard/widgets/WidgetRecordEjercicio.jsx';
 import WidgetUltimaSesion from '@/pages/Dashboard/widgets/WidgetUltimaSesion.jsx';
@@ -45,6 +47,7 @@ import {
   tiposYaPuestos,
 } from '@compartido/edicionDashboard.js';
 import { limpiarPreferenciasAntiguas } from '@/utils/grupos.js';
+import { desdeSemanas } from '@compartido/pesoCorporal.js';
 import { colocarWidgets } from '@compartido/reticula.js';
 import styles from '@/pages/Dashboard/Dashboard.module.css';
 
@@ -103,6 +106,8 @@ const cargarActividad = () => getActividad().then((res) => res.data.actividad);
 // 6: los que caben en el tamaño G (en M se ven 2).
 const cargarRecords = () => getRecordsRecientes(6).then((res) => res.data.records);
 const cargarUltima = () => listSessions({ limite: 1 }).then((res) => res.data.sessions[0] ?? null);
+// Los registros de peso de las 12 últimas semanas (13e), contadas desde hoy en este dispositivo.
+const cargarPesos = () => listPesos(desdeSemanas(12)).then((res) => res.data.registros);
 
 // Posición de un widget en la retícula: fila y columna explícitas (compartido/reticula.js).
 const estiloCelda = ({ fila, columna, ancho, alto }) => ({
@@ -218,6 +223,7 @@ export default function Dashboard() {
   const actividad = useCarga(lista?.some((w) => TIPOS_ACTIVIDAD.includes(w.tipo)), cargarActividad);
   const records = useCarga(lista?.some((w) => w.tipo === 'nuevosRecords'), cargarRecords);
   const ultima = useCarga(lista?.some((w) => w.tipo === 'ultimaSesion'), cargarUltima);
+  const pesos = useCarga(lista?.some((w) => w.tipo === 'pesoCorporal'), cargarPesos);
 
   // Resumen de las rutinas de los widgets "Empezar rutina", todas en una petición. Se vuelve a
   // pedir solo si cambian las rutinas (la clave es la lista de ids, no el array de widgets).
@@ -334,6 +340,8 @@ export default function Dashboard() {
         return <WidgetUltimaSesion tamano={widget.tamano} sesion={ultima.datos} error={ultima.error} />;
       case 'nuevosRecords':
         return <WidgetNuevosRecords tamano={widget.tamano} records={records.datos} error={records.error} />;
+      case 'pesoCorporal':
+        return <WidgetPesoCorporal tamano={widget.tamano} registros={pesos.datos} error={pesos.error} />;
       case 'recordEjercicio':
         return <WidgetRecordEjercicio tamano={widget.tamano} exerciseId={widget.exerciseId} />;
       case 'empezarRutina': {

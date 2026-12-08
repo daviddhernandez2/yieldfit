@@ -603,3 +603,73 @@
 .enCurso {
   color: var(--color-accent);
 }
+
+/* --- Peso corporal (13e) --- Todo en gris y blanco: subir o bajar de peso no es ganar ni perder. */
+
+/* La tendencia: flecha diagonal y texto, en el gris del pie. vertical-align: top porque una caja
+   inline-flex que empieza por un SVG toma como línea base el borde de abajo del SVG, y en la línea
+   del pie de G quedaba 2 px más alta que el texto de al lado. */
+.pesoTendencia {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+  vertical-align: top;
+}
+
+.pesoFlecha {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* La gráfica ocupa todo el ancho que queda (como la línea de Frecuencia semanal). */
+.pesoGrafica {
+  position: relative;
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+
+/* G: la gráfica 12 px por debajo del pie, a todo el ancho. */
+.pesoGraficaG {
+  display: flex;
+  flex: none;
+  margin-top: var(--widget-separacion);
+}
+
+.pesoLeyenda {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+  height: 16px;
+  margin-top: var(--widget-separacion);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.pesoLeyenda > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pesoLeyendaPunto {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--chart-neutral);
+  opacity: 0.55;
+}
+
+.pesoLeyendaLinea {
+  width: 14px;
+  border-top: 1.5px solid var(--color-text);
+}
+

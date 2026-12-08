@@ -1,4 +1,5 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { AreaChart, Area, XAxis, YAxis, ReferenceLine, Tooltip, ResponsiveContainer } from 'recharts';
 import { useAuth } from '@/hooks/useAuth.js';
 import { listPesos, quitarPeso, registrarPeso } from '@/api/pesoCorporal.js';
@@ -150,6 +151,17 @@ export default function PesoCorporal() {
       .catch(() => setError('No se ha podido cargar tu peso.'));
   }, []);
 
+  // Desde el widget Peso corporal de Inicio (13e) se llega con #peso-corporal: cuando la tarjeta ya
+  // tiene su alto (con los registros cargados), se baja hasta ella. Una sola vez por visita.
+  const { hash } = useLocation();
+  const tarjeta = useRef(null);
+  const bajado = useRef(false);
+  useEffect(() => {
+    if (hash !== '#peso-corporal' || !registros || bajado.current) return;
+    bajado.current = true;
+    tarjeta.current?.scrollIntoView({ block: 'start' });
+  }, [hash, registros]);
+
   // Tras guardar o quitar: la lista otra vez (el servidor la ordena) y la copia User.peso.
   const recargar = async () => {
     const r = await listPesos();
@@ -293,7 +305,7 @@ export default function PesoCorporal() {
   );
 
   return (
-    <section className={`${styles.detailsSection} glassCard`} aria-labelledby="titulo-peso">
+    <section ref={tarjeta} id="peso-corporal" className={`${styles.detailsSection} ${styles.pesoTarjeta} glassCard`} aria-labelledby="titulo-peso">
       <div className={styles.pesoCab}>
         <h2 id="titulo-peso" className={styles.detailsTitle}>Peso corporal</h2>
         {!form && <Button variant="outline" size="sm" onClick={() => abrir(null)}>Registrar</Button>}

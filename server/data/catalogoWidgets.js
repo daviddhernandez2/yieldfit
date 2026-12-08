@@ -112,6 +112,17 @@ export const CATALOGO = [
     necesita: 'workout',
     disponible: true,
   },
+  {
+    tipo: 'pesoCorporal',
+    nombre: 'Peso corporal',
+    // 13e, diseño aprobado en el artefacto (tarjeta Widget): en Lite y en Pro, y en gris y blanco
+    // (subir o bajar de peso no es ganar ni perder). Opcional a propósito: el peso es un dato de
+    // salud, y quien no quiera verlo en Inicio no añade el widget. Por defecto M: con la gráfica.
+    descripcion: 'Tu último peso, su media de 7 registros y la tendencia de 12 semanas.',
+    tamanos: ['P', 'M', 'G'],
+    tamanoPorDefecto: 'M',
+    disponible: true,
+  },
 ];
 
 export const TIPOS = CATALOGO.map((w) => w.tipo);

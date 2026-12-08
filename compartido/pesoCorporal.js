@@ -80,10 +80,20 @@ export const ultimosConVariacion = (registros, n = registros.length) =>
 
 // Los registros de las últimas `semanas` (la gráfica de Pro: 12), contadas desde hoy.
 export const registrosDeSemanas = (registros, semanas = 12, ahora = new Date()) => {
-  const desde = diaUTCDe(ahora);
-  desde.setUTCDate(desde.getUTCDate() - semanas * 7);
+  const desde = inicioDeSemanas(semanas, ahora);
   return registros.filter((r) => new Date(r.fecha) >= desde);
 };
+
+// El primer día de las últimas `semanas`, a medianoche UTC como los registros.
+export const inicioDeSemanas = (semanas = 12, ahora = new Date()) => {
+  const desde = diaUTCDe(ahora);
+  desde.setUTCDate(desde.getUTCDate() - semanas * 7);
+  return desde;
+};
+
+// Ese día como "AAAA-MM-DD", para pedir solo esos registros (GET /api/peso-corporal?desde=…): el
+// widget del Dashboard no necesita años de historial. El mismo corte que registrosDeSemanas.
+export const desdeSemanas = (semanas = 12, ahora = new Date()) => textoDia(inicioDeSemanas(semanas, ahora));
 
 // --- Revisión del 2026-12-07 (design system, tarjeta Perfil) ---
 
@@ -152,3 +162,21 @@ export const diaSemanaRegistro = (fecha) =>
 
 // "Hoy", "Ayer" o "27 nov": lo que se lee en la fila.
 export const cuandoRegistro = (fecha, ahora = new Date()) => diaRelativo(fecha, ahora) ?? fechaRegistro(fecha, ahora);
+
+// --- El widget Peso corporal del Dashboard (13e) ---
+
+// La media móvil de los últimos `n` registros (la línea blanca del widget): para cada registro, la
+// media de él y los n − 1 anteriores, o de los que haya al principio. Quita el ruido del día a día
+// (agua, sal, la hora de la báscula) sin esconder la tendencia. Por registros y no por días: quien
+// se pesa dos veces por semana tiene una media de 7 registros, no de 7 días casi vacíos.
+export const mediaMovil = (registros, n = 7) =>
+  registros.map((_, i) => {
+    const tramo = registros.slice(Math.max(0, i - n + 1), i + 1);
+    return tramo.reduce((suma, r) => suma + r.kg, 0) / tramo.length;
+  });
+
+// Qué meses de `mesesDeRegistros` se escriben bajo la gráfica: se omite uno si no quedan `minimo`
+// px hasta el siguiente (si no, "nov" y "dic" se pisan). El último siempre se escribe. `x(indice)`:
+// la posición en px del registro de ese índice.
+export const mesesQueCaben = (marcas, x, minimo = 32) =>
+  marcas.filter((m, k) => k === marcas.length - 1 || x(marcas[k + 1].indice) - x(m.indice) >= minimo);

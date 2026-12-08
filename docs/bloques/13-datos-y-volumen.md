@@ -695,8 +695,10 @@ siguiente.
        semana, días, tendencia de 12 semanas, qué aporta cada ejercicio, "sin detallar", reparto por
        perfil y tonelaje con la convención de carga) y `compartido/volumen.js` (banda, estado y textos,
        lo que enseñan la web y la app). Un ejercicio borrado no cuenta, como en el progreso (0020).
-     - [ ] Servidor: `GET /api/volumen` (la semana, la tendencia de 12 semanas y el tonelaje por
-       rango), calculado al leer; medido con `explain` sobre años de historial.
+     - [x] Servidor: `GET /api/estadisticas/volumen?zona&semana` (la semana y su tendencia: lee 12
+       semanas) y `GET /api/estadisticas/tonelaje?desde` (el rango lo calcula el cliente, como los
+       grupos), calculados al leer con el índice `{ userId, fecha }` (comprobado con `explain`) y
+       probados contra `yieldfit-dev` con una cuenta temporal.
      - [ ] Web: pastillas en Inicio y la sección Volumen.
      - [ ] App: lo mismo.
      - [ ] Cierre: DECISIONS, esta página y NOW.md.

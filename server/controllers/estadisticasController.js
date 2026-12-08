@@ -1,8 +1,12 @@
 import mongoose from 'mongoose';
 import Session from '../models/Session.js';
 import Exercise from '../models/Exercise.js';
+import PesoCorporal from '../models/PesoCorporal.js';
+import { MUSCULOS, OPCIONES_PERFIL_RESISTENCIA } from '../models/Exercise.js';
 import { MAX_SEMANAS_RACHA, calcularActividad } from '../utils/actividad.js';
+import { calcularTonelaje, calcularVolumen, ventanaDeLectura } from '../utils/volumen.js';
 import { zonaValida } from '../utils/zona.js';
+import { pesoEnFecha } from '../../compartido/pesoCorporal.js';
 
 // GET /api/estadisticas/actividad?zona=Europe/Madrid
 // Datos de los widgets Frecuencia semanal y Racha del Dashboard (bloque 9d):
@@ -83,6 +87,88 @@ export const record = async (req, res, next) => {
     res.status(200).json({
       record: { nombre: ejercicio.nombre, actual: ejercicio.record1RM ?? null, historia, total },
     });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Hasta cuántas semanas atrás se puede mirar el volumen: 10 años (la flecha ‹ de la sección).
+const MAX_SEMANAS_VOLUMEN = 520;
+
+// Los ejercicios (de este usuario) que aparecen en unas sesiones, como Map id → ejercicio. Solo
+// los campos que se piden. Uno borrado no está y no cuenta, como en el progreso (0020).
+const ejerciciosDe = async (userId, sesiones, campos) => {
+  const ids = [...new Set(sesiones.flatMap((s) => s.ejercicios.map((ej) => String(ej.exerciseId))))];
+  if (!ids.length) return new Map();
+  const lista = await Exercise.find({ userId, _id: { $in: ids } }, campos).lean();
+  return new Map(lista.map((ej) => [String(ej._id), ej]));
+};
+
+// GET /api/estadisticas/volumen?zona=Europe/Madrid&semana=0
+// La sección Volumen de Inicio (bloque 13d): series efectivas por músculo de la semana `semana`
+// (0 = esta, 1 = la pasada…), su tendencia de 12 semanas, qué aporta cada ejercicio, "sin
+// detallar" y el reparto por perfil. { volumen } con la forma de calcularVolumen (utils/volumen.js).
+//
+// Se calcula al leer (13, "Cómo se calcula"): los músculos y el perfil son editables y un agregado
+// guardado habría que rehacerlo en cada cambio. No crece con el historial: lee 12 semanas de
+// sesiones, solo los campos que cuentan, con el índice { userId, fecha }.
+export const volumen = async (req, res, next) => {
+  try {
+    const zona = req.query.zona ?? 'UTC';
+    if (!zonaValida(zona)) {
+      return res.status(400).json({ error: 'Validation Error', message: 'zona horaria no válida' });
+    }
+    const semana = Number(req.query.semana ?? 0);
+    if (!Number.isInteger(semana) || semana < 0 || semana > MAX_SEMANAS_VOLUMEN) {
+      return res.status(400).json({ error: 'Validation Error', message: `semana tiene que ser un entero entre 0 y ${MAX_SEMANAS_VOLUMEN}` });
+    }
+    const ahora = new Date();
+    const { desde, hasta } = ventanaDeLectura(semana, zona, ahora);
+    const sesiones = await Session.find(
+      { userId: req.user._id, fecha: { $gte: desde, $lt: hasta } },
+      { _id: 0, fecha: 1, 'ejercicios.exerciseId': 1, 'ejercicios.trackingSnapshot': 1, 'ejercicios.sets.reps': 1, 'ejercicios.sets.tipoSerie': 1 }
+    ).lean();
+    const ejercicios = await ejerciciosDe(req.user._id, sesiones, { nombre: 1, musculos: 1, grupoMuscular: 1, perfilResistencia: 1 });
+    const perfiles = OPCIONES_PERFIL_RESISTENCIA.map((o) => o.value);
+    res.status(200).json({ volumen: calcularVolumen({ sesiones, ejercicios, musculos: MUSCULOS, perfiles, zona, semana, ahora }) });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// GET /api/estadisticas/tonelaje?desde=2026-11-08T…
+// "Tonelaje por ejercicio" de la sección Volumen (13d): peso × reps por ejercicio desde `desde`
+// (sin él, todo el historial), con la convención de carga. { tonelaje: [{ exerciseId, nombre, kg }] }
+// de más a menos. `desde` lo calcula el cliente con el rango elegido (compartido/rangos.js), como
+// el progreso de los grupos.
+//
+// Con "Total" lee todo el historial, pero solo peso, reps y tipo de cada serie, con el índice
+// { userId, fecha }: con años de sesiones son pocos miles de documentos pequeños.
+export const tonelaje = async (req, res, next) => {
+  try {
+    const desde = req.query.desde ? new Date(req.query.desde) : null;
+    if (desde && Number.isNaN(desde.getTime())) {
+      return res.status(400).json({ error: 'Validation Error', message: 'desde tiene que ser una fecha válida' });
+    }
+    const sesiones = await Session.find(
+      { userId: req.user._id, ...(desde && { fecha: { $gte: desde } }) },
+      {
+        _id: 0,
+        fecha: 1,
+        'ejercicios.exerciseId': 1,
+        'ejercicios.trackingSnapshot': 1,
+        'ejercicios.sumaPesoCorporalSnapshot': 1,
+        'ejercicios.sets.peso': 1,
+        'ejercicios.sets.reps': 1,
+        'ejercicios.sets.tipoSerie': 1,
+      }
+    ).lean();
+    const ejercicios = await ejerciciosDe(req.user._id, sesiones, { nombre: 1, cargaPorLado: 1, sumaPesoCorporal: 1 });
+    // El peso corporal, solo si algún ejercicio lo suma (dominadas, fondos).
+    const conCorporal = sesiones.some((s) => s.ejercicios.some((ej) => ej.sumaPesoCorporalSnapshot ?? ejercicios.get(String(ej.exerciseId))?.sumaPesoCorporal));
+    const registros = conCorporal ? await PesoCorporal.find({ userId: req.user._id }, { _id: 0, fecha: 1, kg: 1 }).sort({ fecha: 1 }).lean() : [];
+    const pesoEn = (fecha) => pesoEnFecha(registros, fecha)?.kg ?? null;
+    res.status(200).json({ tonelaje: calcularTonelaje({ sesiones, ejercicios, pesoEn }) });
   } catch (error) {
     next(error);
   }

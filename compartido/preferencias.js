@@ -11,8 +11,9 @@
 
 import { ESFUERZO_POR_DEFECTO, VALORES_ESFUERZO } from './esfuerzo.js';
 
-// El modo de interfaz. Pro por defecto, también en las cuentas nuevas (David, 2026-12-04): se
-// revisa al cerrar el 13e, cuando Lite ya tenga sus estadísticas.
+// El modo de interfaz. Pro por defecto, también en las cuentas nuevas (David, 2026-12-04; confirmado
+// al cerrar el 13e, 0082). Se aplica al leer: cambiarlo cambiaría también a quien nunca eligió modo.
+// Se vuelve a mirar en el lanzamiento (15).
 // `ayuda`: la línea que explica el modo elegido, bajo las píldoras del perfil (web y app).
 export const OPCIONES_MODO = [
   { value: 'lite', label: 'Lite', ayuda: 'Registrar rápido y ver lo esencial. Lo que apuntes vale igual en Pro.' },

@@ -114,8 +114,9 @@ captar preparadores.
    - **c.** Detectarlos solos: por ejemplo, una serie muy por debajo del peso de trabajo del día se
      marca como calentamiento, y el usuario puede desmarcarla.
    Se decide en el 13c.
-2. **Modo por defecto al registrarse:** decidido el 2026-12-04, **Pro**. Se revisa al cerrar el 13e,
-   cuando Lite tenga sus estadísticas; entonces, quizá Lite con la invitación a pasar a Pro.
+2. **Modo por defecto al registrarse:** decidido el 2026-12-04, **Pro**, y confirmado al cerrar el
+   13e (2026-12-08, 0082): Pro enseña lo que hace distinta a la app (Volumen, Fuerza, RPE). Se vuelve
+   a mirar en el lanzamiento (15); entonces, quizá Lite con la invitación a pasar a Pro.
 3. **Dónde se cambia el modo:** decidido el 2026-12-04, **en el perfil**. Un interruptor siempre
    visible se puede añadir después sin cambiar el modelo.
 

@@ -2845,3 +2845,42 @@ el tonelaje y el reparto por perfil de resistencia, en la web y en la app.
 activado y un ejercicio sin músculos, para ver todos los estados. En la app, las guías discontinuas
 van en SVG (en iOS un borde discontinuo solo sale con los cuatro lados). El 13e añadirá la pastilla
 Fuerza.
+
+## 0082 — Fuerza en Inicio y el widget Peso corporal
+
+Fecha: 2026-12-08 · Estado: vigente · Bloque: 13e
+
+**Contexto:** con el 1RM de cada sesión (`mejor1RM`), los récords y el peso corporal (13a/13b),
+faltaba enseñar cómo evoluciona la fuerza de cada ejercicio y el peso, en la web y en la app.
+
+**Decisión** (de David; tarjetas Fuerza y Widget aprobadas en el artefacto):
+- **Sección Fuerza** en Inicio, tercera pastilla (Resumen · Volumen · Fuerza), **solo en Pro**. Una
+  lista de ejercicios y el detalle del elegido; en escritorio, la gráfica principal (8 de 12
+  columnas) con la lista a la derecha. En el móvil, la lista y luego el ejercicio, con una hoja para
+  cambiarlo.
+- **Un periodo para toda la sección: 1M · 3M (por defecto) · 6M · 1A · Total.**
+- **Qué se calcula** (`server/utils/fuerza.js`, al leer): el 1RM actual, el mejor de las 3 últimas
+  sesiones (una descarga no parece una caída); la tendencia por mínimos cuadrados, en kg/mes y en %;
+  la distancia al **récord** (`Exercise.record1RM`, no "máximo"); los récords reales de 1, 3, 5, 8 y
+  10 reps; la intensidad en % del mejor 1RM de ese día; el RPE medio por sesión y la fuerza
+  relativa. Comparar series en **base 100**.
+- **El 1RM no cambia con el RPE:** el esfuerzo va en su propia gráfica y junto al 1RM en base 100.
+- **Widget Peso corporal** en el catálogo (P, M y G; por defecto M), en Lite y en Pro, en gris y
+  blanco: el último registro, la tendencia de 12 semanas y la media móvil de 7 registros. Pide solo
+  esas 12 semanas y lleva a la tarjeta de Perfil.
+- **Modo por defecto: sigue Pro.** Se vuelve a mirar en el lanzamiento (15).
+
+**Alternativas descartadas:**
+- *Los rangos de los grupos (1S … 10A):* con una semana no hay tendencia y entre 1M y 1A faltaba lo
+  que dura un bloque de entrenamiento.
+- *El 1RM con reps + RIR:* el esfuerzo se enseña aparte, para ver si sube la fuerza con el mismo
+  esfuerzo.
+- *Un gráfico de dos ejes* para comparar: engaña según la escala; la base 100 no.
+- *El último 1RM como "actual":* una sesión de descarga parecería una caída de fuerza.
+- *Peso en verde o rojo:* subir o bajar de peso no es ganar ni perder.
+- *Lite por defecto:* el valor se aplica al leer y cambiaría de modo a quien nunca lo eligió.
+
+**Consecuencias:** `GET /api/estadisticas/fuerza` y `/fuerza/:exerciseId` con los índices
+`{ userId, fecha }` y `{ userId, ejercicios.exerciseId, fecha }`. Las gráficas de la app usan el
+mismo eje de tiempo que la web (`compartido/grafica.js`). `GET /api/peso-corporal` acepta `desde`
+(ya lo hacía) y el cliente lo usa para el widget.

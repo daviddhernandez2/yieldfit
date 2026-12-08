@@ -2,7 +2,7 @@
 id: "13"
 titulo: "Datos de entrenamiento y volumen"
 estado: en curso
-orden: 1
+orden: 3
 inicio: 2026-12-02
 cierre:
 tags: [bloque]
@@ -719,7 +719,7 @@ siguiente.
        abierta) y la sección (`mobile/src/inicio/volumen/`), con el detalle bajo la fila. Las guías
        discontinuas, en SVG (en iOS un borde discontinuo solo sale con los cuatro lados).
      - [x] Cierre: DECISIONS (0081), esta página y NOW.md.
-- [ ] **13e — Estadísticas de fuerza y peso corporal** (en curso)
+- [x] **13e — Estadísticas de fuerza y peso corporal** (cerrado el 2026-12-08; decisión 0082)
    - Decidido por David (2026-12-08):
      - **Sección Fuerza** en Inicio, tercera pastilla (Resumen · Volumen · Fuerza), **solo en Pro**.
        Lista para elegir el ejercicio y su detalle; en escritorio manda la gráfica del ejercicio
@@ -763,7 +763,9 @@ siguiente.
        (`GET /api/peso-corporal?desde`, con `desdeSemanas`); la media móvil de 7 registros y los
        meses que caben, en `compartido/pesoCorporal.js`. Tocarlo lleva a la tarjeta de Perfil
        (`#peso-corporal` en la web, `?ir=peso` en la app). Por defecto, M.
-     - [ ] Cierre: DECISIONS (0082), esta página, NOW.md y repensar el modo por defecto (Pro).
+     - [x] Cierre: DECISIONS (0082), esta página y NOW.md. **Modo por defecto: sigue Pro** (David,
+       2026-12-08); se vuelve a mirar en el lanzamiento (15). Comprobado en el navegador a 375, 390,
+       1024, 1280 y WebKit (sección Fuerza y widget).
 - [ ] **13f — Stats en la sesión activa (D10).** (D9, aplicar cambios a la rutina, se hizo en el
   13c-bis.)
 

@@ -17,7 +17,7 @@ export default function PreferenciaModo() {
   const elegido = opciones.modos.find((o) => o.value === valor);
   return (
     <View style={estilos.modo}>
-      <Segmentado etiqueta="Modo" opciones={opciones.modos} valor={valor} onCambiar={cambiar} cristal />
+      <Segmentado etiqueta="Modo" opciones={opciones.modos} valor={valor} onCambiar={cambiar} cristal destacada="pro" />
       {elegido?.ayuda ? <Text style={[p.ayuda, estilos.centrado]}>{elegido.ayuda}</Text> : null}
       {error ? <Text style={[p.error, estilos.centrado]} accessibilityRole="alert">{error}</Text> : null}
     </View>

@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CristalNavegacion } from '@/componentes/Cristal.jsx';
+import { FondoPrimario } from '@/componentes/Boton.jsx';
 import { tokens, fuente } from '@/tema/index.js';
 
 // Control segmentado (bloque 13b), como client/src/components/Segmentado en la web: una píldora
@@ -10,8 +11,10 @@ import { tokens, fuente } from '@/tema/index.js';
 // anchoCompleto (toda la fila; si no, se ajusta al contenido con un mínimo de 240), pestanas
 // (se anuncian como pestañas en lugar de como un grupo de radios) y cristal (David, 2026-12-08; solo el
 // modo Lite/Pro): la barra con el cristal de la navegación y la elegida como una lente, un hueco oscuro
-// (color-glass-nav-selected) con el contorno de luz y el texto en verde, como la cámara de iOS.
-export default function Segmentado({ etiqueta, opciones, valor, onCambiar, anchoCompleto = false, pestanas = false, cristal = false }) {
+// (color-glass-nav-selected) con el contorno de luz, como la cámara de iOS. `destacada`: el valor que,
+// elegido, va como el botón primario (cristal oscuro con borde de luz verde); así Pro se ve en verde y
+// Lite no (el verde es "todo activado", como en PastillaModo).
+export default function Segmentado({ etiqueta, opciones, valor, onCambiar, anchoCompleto = false, pestanas = false, cristal = false, destacada }) {
   return (
     <View
       style={[estilos.segmentado, cristal && estilos.segmentadoCristal, anchoCompleto ? estilos.anchoCompleto : estilos.ajustado]}
@@ -21,16 +24,17 @@ export default function Segmentado({ etiqueta, opciones, valor, onCambiar, ancho
       {cristal ? <CristalNavegacion radio={tokens.radio.pill} /> : null}
       {opciones.map((o) => {
         const elegida = o.value === valor;
+        const verde = cristal && elegida && o.value === destacada;
         return (
           <Pressable
             key={o.value}
             onPress={() => !elegida && onCambiar(o.value)}
             accessibilityRole={pestanas ? 'tab' : 'radio'}
             accessibilityState={pestanas ? { selected: elegida } : { checked: elegida }}
-            style={[estilos.opcion, elegida && (cristal ? estilos.elegidaCristal : estilos.elegida)]}
+            style={[estilos.opcion, elegida && (verde ? null : cristal ? estilos.elegidaCristal : estilos.elegida)]}
           >
-            {cristal && elegida ? <CristalNavegacion radio={tokens.radio.pill} relleno={false} /> : null}
-            <Text style={[estilos.texto, elegida && (cristal ? estilos.textoCristal : estilos.textoElegida)]} numberOfLines={1}>{o.label}</Text>
+            {verde ? <FondoPrimario /> : cristal && elegida ? <CristalNavegacion radio={tokens.radio.pill} relleno={false} /> : null}
+            <Text style={[estilos.texto, elegida && estilos.textoElegida, verde && estilos.textoVerde]} numberOfLines={1}>{o.label}</Text>
           </Pressable>
         );
       })}
@@ -49,5 +53,5 @@ const estilos = StyleSheet.create({
   texto: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
   textoElegida: { color: tokens.color.text },
   elegidaCristal: { backgroundColor: tokens.color.glassNavSelected },
-  textoCristal: { color: tokens.color.accent },
+  textoVerde: { color: tokens.color.onAction },
 });

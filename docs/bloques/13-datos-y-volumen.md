@@ -575,7 +575,7 @@ siguiente.
      recálculo general con `migrar-1rm` y `migrar:pr`.
    - Borrar cuenta.
    - Pruebas, `DECISIONS.md` y `docs/modelo-datos.md`.
-- [ ] **13b — Ejercicio y perfil (web y app)**
+- [x] **13b — Ejercicio y perfil (web y app)** (2026-12-07; decisiones 0072–0076)
    - Formulario del ejercicio: músculos (primarios y secundarios), carga, marca con autocompletado
      y perfil de resistencia (si la preferencia está activa).
    - Perfil: preferencias de D7, y registro e historial de peso.

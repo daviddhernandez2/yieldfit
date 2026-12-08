@@ -2580,3 +2580,94 @@ sesión de producción dependía de hacerse antes de esa interfaz.
   así que solo pudo pasar con una llamada directa a la API. Si ocurrió, esos ejercicios cuentan como
   "nunca se rellenó". No se corrige.
 - La sesión de producción del 13b deja de depender del orden frente a la interfaz.
+
+## 0073 — El modo Lite/Pro se ve siempre: control segmentado en el Perfil y pastilla junto al logo
+
+Fecha: 2026-12-07 · Estado: vigente · Bloque: 13b · Desarrolla: D7 del bloque 13
+
+**Contexto:** el modo (D7) cambia qué se ve en el ejercicio, el Perfil y la sesión. El primer diseño
+lo elegía con dos píldoras dentro del Perfil, y fuera de él no había forma de saber en qué modo
+estabas.
+
+**Decisión** (de David):
+- En el Perfil, un **control segmentado** bajo el nombre, con una línea que explica el elegido. Se
+  guarda al tocar, sin botón.
+- Una **pastilla del modo junto al logo**, en la cabecera móvil de la web (`CabeceraMovil`, nueva) y
+  en la de iOS (`CabeceraApp`), y en la barra lateral en escritorio. Lleva al Perfil, que es donde se
+  cambia. Pro en verde y Lite en gris: el verde es "todo activado", no "mejor".
+- `Segmentado` es un componente común (web y app): también lo usan las pestañas del ejercicio y el
+  día del registro de peso.
+
+**Alternativas descartadas:**
+- *Las dos píldoras dentro de una tarjeta:* ocupaban una tarjeta entera para una sola elección.
+- *Un interruptor "Modo Pro":* esconde que Lite es una opción con nombre propio.
+
+**Consecuencias:**
+- La cabecera móvil de la web es una versión ligera de la de iOS: los botones de cada página siguen
+  junto a su título y "Reportar" sigue flotando. Llevarlos a la cabecera, como en iOS, es otro paso.
+
+## 0074 — El ejercicio en pestañas y "Qué trabaja" en la Ficha; los diseños, con las medidas reales
+
+Fecha: 2026-12-07 · Estado: vigente · Bloque: 13b · Desarrolla: 0067, 0068
+
+**Contexto:** con la ficha, los músculos, la carga, el perfil y las notas, el formulario del
+ejercicio en una sola columna era muy largo. Además, la v2 del diseño se hizo en marcos de 16 px de
+margen sin la cabecera ni la TabBar: en la web real salió apelotonada, con elementos repetidos y
+colores fuera de la marca (David).
+
+**Decisión** (de David, design system, tarjeta Ejercicio, v3.1):
+- **Editar en Pro: tres pestañas** (Ficha, Músculos y Ajustes) que son **un solo formulario**:
+  cambiar de pestaña no pierde nada, y Guardar va en una barra de cristal abajo que solo sale con
+  cambios ("2 cambios", Descartar y Guardar). Lite y crear, en una sola columna.
+- **"Qué trabaja"** (los músculos del preset por acciones articulares, 0067) va en la **Ficha**, tras
+  "Cómo se hace", solo en Pro y con preset. La pestaña Músculos queda para ver y editar el mapa.
+- El perfil de resistencia, como una lista de opciones de 72 px con su curva y un círculo de radio.
+- **Los diseños se hacen en marcos con las medidas reales** de la web (24 px de margen en el móvil,
+  la cabecera y la TabBar; 48 y 700 en escritorio), con tarjetas de cristal con el relleno de los
+  widgets, 24 px entre bloques y 16 dentro. Cifras en Geist con tabular-nums, verde solo para datos
+  y selección, flechas diagonales ↗/↘ en gris para variaciones neutras.
+
+**Alternativas descartadas:**
+- *Una columna con secciones plegables:* se pierde de vista lo cambiado y Guardar queda lejos.
+- *"Qué trabaja" en la pestaña Músculos (v3):* repetía los músculos dos veces seguidas; en la Ficha
+  explica el movimiento junto a cómo se hace.
+
+**Consecuencias:**
+- La app (`app/ejercicio.jsx` y `mobile/src/ejercicio/`) tiene las mismas secciones; la lógica sigue
+  en `compartido/`.
+- Al editar solo se envía lo cambiado (`camposCambiados`), necesario para 0072.
+
+## 0075 — "Suma tu peso corporal" se puede activar sin ningún peso registrado
+
+Fecha: 2026-12-07 · Estado: vigente · Bloque: 13b · Desarrolla: D4 del bloque 13
+
+**Contexto:** el 1RM de un ejercicio con `sumaPesoCorporal` usa el peso del día de la sesión. Si el
+usuario no ha registrado nunca su peso, no hay con qué calcularlo.
+
+**Decisión** (de David): se permite activarlo. Hasta que haya un registro, el 1RM de esas sesiones
+queda vacío (`null`, no 0), y la tarjeta "Cómo se apunta el peso" lo avisa con un enlace a
+"Registrar mi peso" en el Perfil. Al registrar el primer peso, el servidor recalcula esas sesiones.
+
+**Alternativas descartadas:**
+- *Bloquear el interruptor hasta registrar un peso:* obliga a salir del formulario a mitad.
+- *Pedir el peso en ese momento:* mete un segundo formulario dentro del primero.
+
+**Consecuencias:** un ejercicio puede tener sesiones sin 1RM hasta que se registre un peso; el
+progreso y los récords ya ignoran los `null`.
+
+## 0076 — El lugar del entrenamiento es un bloque propio, el 19, justo después del 13
+
+Fecha: 2026-12-07 · Estado: vigente · Bloque: 13b
+
+**Contexto:** apuntar dónde se hizo cada sesión (gimnasio, casa, viaje…) se aplazó el 2026-12-04 sin
+sitio en el roadmap. Sirve para filtrar el volumen y la fuerza por lugar, que son el 13d y el 13e.
+
+**Decisión** (de David): un bloque propio, el **19**
+([página](docs/bloques/19-lugar-del-entrenamiento.md)), justo después del 13: lo que filtra ya
+existirá, y no se mezcla con el 13, que ya es el bloque más grande.
+
+**Alternativas descartadas:**
+- *Meterlo en el 13:* toca el modelo de la sesión y la sesión activa, y alarga un bloque ya largo.
+- *Dejarlo al final del roadmap:* el filtro llegaría mucho después que las gráficas que filtra.
+
+**Consecuencias:** los bloques que iban detrás del 13 se corren un puesto en el orden.

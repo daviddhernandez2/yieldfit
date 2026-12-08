@@ -1,5 +1,5 @@
 ---
-actualizado: 2026-12-07
+actualizado: 2026-12-08
 ---
 # Ahora
 
@@ -12,6 +12,8 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 
 [13 — Datos de entrenamiento y volumen](bloques/13-datos-y-volumen.md): sus
 [pasos](bloques/13-datos-y-volumen.md#pasos-en-este-orden).
+Hecho hasta el 13b (ejercicio y perfil, web y app); el siguiente paso es el 13c (recoger en la
+sesión activa).
 
 ## Siguiente
 

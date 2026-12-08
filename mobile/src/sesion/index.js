@@ -36,6 +36,35 @@ export const guardado = crearGuardado({
   },
 });
 
+// El borrador de editar una sesión del historial (13-4c, app/editar-sesion.jsx), en otro archivo
+// de la misma carpeta: si la app se cierra a medias, al volver a editar esa sesión se recupera.
+// { sesionId, inicial, sesion, campos }. En la misma fila que la sesión en curso.
+const archivoEdicion = () => new File(Paths.document, 'edicion-en-curso.json');
+export const borradorEdicion = {
+  leer: () =>
+    enFila(async () => {
+      const f = archivoEdicion();
+      if (!f.exists) return null;
+      try {
+        return JSON.parse(await f.text());
+      } catch {
+        f.delete(); // roto (corte a mitad de escribir): mejor sin borrador que bloqueado
+        return null;
+      }
+    }),
+  guardar: (borrador) =>
+    enFila(async () => {
+      const f = archivoEdicion();
+      if (!f.exists) f.create();
+      await f.write(JSON.stringify(borrador));
+    }),
+  borrar: () =>
+    enFila(async () => {
+      const f = archivoEdicion();
+      if (f.exists) f.delete();
+    }),
+};
+
 // Id local de cada serie (la clave de su fila). React Native no trae crypto.randomUUID; basta con
 // que no se repita dentro de una sesión.
 let contador = 0;

@@ -20,7 +20,7 @@ import { api } from '@/api/sesion.js';
 import { useOpciones } from '@/datos/opciones.js';
 import { useUsuario } from '@/datos/usuario.js';
 import { useAvisoSalir } from '@/formularios/avisoSalir.js';
-import { crearId } from '@/sesion/index.js';
+import { borradorEdicion, crearId } from '@/sesion/index.js';
 import { recogerAcciones } from '@/sesion/buzon.js';
 import { marcarEditada, prestarSesion } from '@/sesion/edicion.js';
 import { lineaGrupoTipo } from '@/sesion/textos.js';
@@ -38,7 +38,9 @@ import { tokens, MAQUETA, fuente, fuenteMono } from '@/tema/index.js';
 //   - la píldora Tipo (solo Pro) cambia serie ↔ calentamiento;
 //   - reemplazar y añadir, en app/elegir.jsx, que deja las acciones en el buzón como en la sesión.
 // Sin cobertura no se guarda (D8): se avisa y lo editado sigue en pantalla (la cola es el bloque 14).
-// La edición vive solo en memoria: si se cierra la app, se pierde (es corta y hay red).
+// Con cada cambio, el borrador va a un archivo (borradorEdicion): si la app se cierra a medias, al
+// volver a pulsar el lápiz de ESA sesión se recupera (decisión de David). Se borra al guardar, al
+// salir sin guardar y cuando ya no hay cambios.
 
 const MAX_NOTAS = 500;
 
@@ -64,6 +66,8 @@ export default function EditarSesion() {
   // Lo que llegó del servidor, para saber si hay cambios.
   const [inicial, setInicial] = useState(null);
   const [errorCarga, setErrorCarga] = useState('');
+  // Si se abrió con el borrador de un cierre a medias: lo dice una línea bajo el título.
+  const [recuperado, setRecuperado] = useState(false);
   const opciones = useOpciones();
   const usuario = useUsuario();
   const prefs = preferenciasEfectivas(usuario?.preferencias);
@@ -81,10 +85,22 @@ export default function EditarSesion() {
   const enviando = useRef(false); // un solo guardado aunque se toque dos veces
 
   const conCambios = Boolean(sesion && inicial) && (JSON.stringify(sesion) !== JSON.stringify(inicial) || errorCampos !== '');
-  const aviso = useAvisoSalir(conCambios);
+  const aviso = useAvisoSalir(conCambios, { alDescartar: () => borradorEdicion.borrar() });
 
   useEffect(() => {
     (async () => {
+      // Primero, el borrador de esta sesión, si quedó uno.
+      const borrador = await borradorEdicion.leer();
+      if (borrador?.sesionId === id) {
+        dispatch({ type: 'cargar', sesion: borrador.sesion });
+        setInicial(borrador.inicial);
+        setCampos(borrador.campos);
+        // Si quedaron a medio escribir, vuelve también su aviso.
+        const { fecha, hora, horas, minutos } = borrador.campos;
+        setErrorCampos(leerFecha(fecha, hora).error ?? leerDuracion(horas, minutos).error ?? '');
+        setRecuperado(true);
+        return;
+      }
       try {
         const r = await api.pedir(`/sessions/${id}`);
         if (r.status === 401) return router.replace('/login');
@@ -99,6 +115,13 @@ export default function EditarSesion() {
       }
     })();
   }, [id]);
+
+  // El borrador, al archivo con cada cambio; sin cambios no hace falta (y se quita el que hubiera).
+  useEffect(() => {
+    if (!sesion || !inicial || !campos) return;
+    if (conCambios) borradorEdicion.guardar({ sesionId: id, inicial, sesion, campos });
+    else borradorEdicion.borrar();
+  }, [id, sesion, inicial, campos, conCambios]);
 
   // app/elegir.jsx lee la sesión que se edita (para no ofrecer los ejercicios que ya están).
   useEffect(() => {
@@ -157,6 +180,7 @@ export default function EditarSesion() {
     }
     // La racha del widget depende de las fechas; el detalle y la lista se piden de nuevo al volver.
     actualizarWidget(api);
+    borradorEdicion.borrar();
     marcarEditada();
     aviso.permitirSalida();
     router.back();
@@ -184,7 +208,10 @@ export default function EditarSesion() {
       {cabecera}
       <KeyboardAvoidingView style={estilos.flex} behavior="padding">
         <ScrollView scrollEnabled={!arrastrando} contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
-          <Text style={estilos.titulo} numberOfLines={2} accessibilityRole="header">{sesion.nombre}</Text>
+          <View style={estilos.titulos}>
+            <Text style={estilos.titulo} numberOfLines={2} accessibilityRole="header">{sesion.nombre}</Text>
+            {recuperado ? <Text style={estilos.recuperado}>Recuperados los cambios sin guardar.</Text> : null}
+          </View>
 
           {/* Cuándo y cuánto: Fecha y Hora en una fila; Duración debajo, en horas y minutos. */}
           <View style={estilos.cuando}>
@@ -366,6 +393,8 @@ const estilos = StyleSheet.create({
   flex: { flex: 1 },
   cabecera: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.md, height: 56, paddingHorizontal: MAQUETA.margen },
   cabeceraTitulo: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
+  titulos: { gap: tokens.espacio.xs },
+  recuperado: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
   titulo: { ...fuente(tokens.peso.bold), fontSize: tokens.letra['2xl'], letterSpacing: -0.4, color: tokens.color.text },
   contenido: { paddingHorizontal: MAQUETA.margen, paddingTop: tokens.espacio.sm, paddingBottom: tokens.espacio['2xl'], gap: MAQUETA.tarjetas },
   cuando: { gap: tokens.espacio.md, marginBottom: tokens.espacio.sm },

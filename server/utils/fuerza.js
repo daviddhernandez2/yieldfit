@@ -31,6 +31,8 @@ const redondear = (n, decimales = 2) => {
 // depende de un solo día bueno o malo.
 //   - kgMes: la pendiente de la recta, en kg al mes.
 //   - porcentaje: cuánto sube la recta entre el primer y el último día, en % de donde empieza.
+//   - recta: sus dos extremos, [{ fecha, valor }] del primer y el último día (la línea discontinua
+//     de la gráfica; se calcula aquí, con todos los puntos, y no en el cliente con los reducidos).
 // null con menos de dos días distintos: con un solo día no hay recta.
 export const tendencia = (puntos) => {
   if (!puntos || puntos.length < 2) return null;
@@ -53,6 +55,10 @@ export const tendencia = (puntos) => {
   return {
     kgMes: redondear(pendiente * DIAS_MES),
     porcentaje: inicio > 0 ? redondear(((fin - inicio) / inicio) * 100) : null,
+    recta: [
+      { fecha: puntos[0].fecha, valor: redondear(inicio) },
+      { fecha: puntos[n - 1].fecha, valor: redondear(fin) },
+    ],
   };
 };
 
@@ -237,6 +243,7 @@ export const calcularDetalleFuerza = ({ sesiones, ejercicio, desde = null, fecha
     grupoMuscular: ejercicio.grupoMuscular ?? null,
     ...resumir(puntos, ejercicio.record1RM ?? null),
     fechaRecord,
+    recta: tendencia(puntos)?.recta ?? [],
     // Las gráficas reciben como mucho PUNTOS_DETALLE puntos; la tendencia y el actual se
     // calculan antes, con todos.
     puntos: reducirSerie(puntos, PUNTOS_DETALLE),

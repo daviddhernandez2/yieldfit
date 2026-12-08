@@ -25,11 +25,13 @@ ok('sin puntos o con uno, no hay tendencia', [tendencia([]), tendencia([p(0, 100
 ok('todos el mismo día, tampoco', tendencia([p(3, 100), p(3, 110)]), null);
 // Sube 1 kg cada 10 días: 3,044 kg al mes; de 100 a 106 en 60 días es un 6 %.
 const recta = [0, 10, 20, 30, 40, 50, 60].map((n) => p(n, 100 + n / 10));
-ok('una recta perfecta: kg al mes y % del periodo', tendencia(recta), { kgMes: 3.04, porcentaje: 6 });
+const t = tendencia(recta);
+ok('una recta perfecta: kg al mes y % del periodo', [t.kgMes, t.porcentaje], [3.04, 6]);
+ok('y sus dos extremos, para dibujarla', t.recta.map((x) => [x.fecha.toISOString().slice(5, 10), x.valor]), [['01-01', 100], ['03-02', 106]]);
 // Un día malo en medio (descarga) apenas mueve la recta; el primer día contra el último sí lo notaría.
 const conDescarga = recta.map((x, i) => (i === 3 ? { ...x, valor: 90 } : x));
 ok('una descarga en medio no cambia la pendiente', tendencia(conDescarga).kgMes, 3.04);
-ok('bajando: negativa', tendencia([p(0, 100), p(30, 98)]), { kgMes: -2.03, porcentaje: -2 });
+ok('bajando: negativa', [tendencia([p(0, 100), p(30, 98)]).kgMes, tendencia([p(0, 100), p(30, 98)]).porcentaje], [-2.03, -2]);
 
 // --- 1RM actual: el mejor de las 3 últimas ---
 ok('actual: el mejor de las 3 últimas', actualDe([p(0, 120), p(1, 100), p(2, 104), p(3, 95)]), 104);
@@ -109,6 +111,7 @@ const detalle = calcularDetalleFuerza({
 });
 ok('detalle: solo los puntos del periodo', detalle.puntos.map((x) => x.valor), [116.67, 125]);
 ok('detalle: actual, récord y en récord', [detalle.actual, detalle.record, detalle.enRecord], [125, 125, true]);
+ok('detalle: la recta de la tendencia', detalle.recta.map((x) => x.valor), [116.67, 125]);
 ok('detalle: la intensidad usa el historial de antes', detalle.intensidad.series, 5);
 ok('detalle: fuerza relativa con el peso de cada día', detalle.relativa.map((x) => x.valor), [1.46, 1.6]);
 ok('detalle: sin peso registrado, sin fuerza relativa',

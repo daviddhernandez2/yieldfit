@@ -1,9 +1,9 @@
 ---
 id: "8c"
 titulo: "Calendario: historial y planificador"
-estado: pendiente
+estado: en curso
 orden: 1
-inicio:
+inicio: 2026-12-08
 cierre:
 tags: [bloque]
 ---
@@ -25,15 +25,32 @@ y 8b. Pedido por David el 2026-12-08.
   perder). Se puede mover a otro día.
 - **La pestaña se llama Calendario** (web y app).
 
-## Propuesta (se concreta en el diseño)
+## Diseño aprobado (2026-12-08)
 
-- **La vista:** arriba, "Próximos" (lo planificado); debajo, el historial como hoy. En el calendario,
-  los días futuros se tocan para planificar y los planificados se distinguen de los hechos.
-- **Modelo:** colección nueva `EntrenoPlanificado { userId, fecha (día), workoutId, nota? }`, con
-  índice `{ userId, fecha }`. Las copias de "repetir" son documentos normales (por eso se mueven y
-  quitan una a una).
-- **Enlace con lo hecho:** empezar desde un día planificado guarda el plan en la sesión; y una sesión
-  de esa rutina ese día lo cuenta como hecho.
+Tarjetas **Calendario** y **Widget** del design system (tarjeta Calendario: estados, hojas y panel).
+
+- **La vista:** arriba, Próximos (tres filas; en escritorio, una franja de fichas); en medio, el mes
+  con lo hecho en verde, lo planificado con un aro discontinuo y lo no hecho en gris; debajo, las
+  sesiones como antes. Tocar un día de hoy en adelante sin nada abre Planificar; uno con plan,
+  empezar (solo hoy), mover o quitar.
+- **El icono de la pestaña pasa a ser un calendario** (decisión de David).
+- **Hecho:** un plan está hecho si ese día hay una sesión de **esa rutina** (decisión de David); si
+  se entrena otra, el día sale en verde y el plan, en gris. No se guarda en el plan ni en la sesión:
+  se deduce (`compartido/planificador.js`). Empezar desde el plan crea justo esa sesión, así que no
+  hace falta enlazarlos (la propuesta de guardar el plan en la sesión se quitó por eso).
+- **Quitar no pide confirmación** (decisión de David): se rehace en un momento.
+- **El widget Empezar rutina pasa a ser Próximo entrenamiento** (pedido por David): el siguiente
+  del Calendario, sin elegir rutina. Si el próximo no es hoy, **Empezar lo adelanta**: el plan se
+  mueve a hoy (decisión de David).
+
+## Modelo y API
+
+`EntrenoPlanificado { userId, fecha (día a las 00:00 UTC), workoutId, nota? }`, índice
+`{ userId, fecha }`; las copias de "repetir" son documentos normales. `/api/planificados`: `GET`
+por rango o los primeros, `POST` (de 1 a 12 semanas, rutina propia, no en el pasado, como mucho 200
+futuros), `PATCH` (mover o nota) y `DELETE`. Detalle y diagrama en
+[modelo-datos.md](../modelo-datos.md#entrenoplanificado).
+
 - **Descartado:** una regla de repetición (tipo calendario, con excepciones): más difícil de editar y
   de explicar; un plan semanal fijo sin fin, por lo mismo.
 - **Fuera de este bloque:** recordatorios (notificaciones), programas de varias semanas y planes en
@@ -41,9 +58,9 @@ y 8b. Pedido por David el 2026-12-08.
 
 ## Pasos
 
-- [ ] Diseño en el artefacto (tarjeta nueva y la de Historial), aprobado por David.
-- [ ] Modelo, API y pruebas (con ownership de la rutina y límite de copias).
+- [x] Diseño en el artefacto (tarjetas Calendario y Widget), aprobado por David.
+- [x] Modelo, API y pruebas (con ownership de la rutina y límite de copias).
 - [ ] Web: pestaña Calendario, Próximos y planificar desde el calendario.
 - [ ] App: lo mismo.
-- [ ] Opcional: widget "Próximo entrenamiento" en Inicio (se diseña con la anatomía Widget).
+- [ ] Widget Próximo entrenamiento (sustituye a Empezar rutina), en la web y en la app.
 - [ ] Cierre: DECISIONS, esta página, NOW.md y navegador.

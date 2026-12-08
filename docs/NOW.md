@@ -15,9 +15,12 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 
 Cerrado el 2026-12-08: [9e — Contorno del icono de la intro](bloques/9e-fondo-mas-claro.md) (0083).
 
+[8c — Calendario: historial y planificador](bloques/8c-planificador.md): diseño aprobado y la API
+hecha; sigue la web.
+
 ## Siguiente
 
-[8c — Calendario: historial y planificador](bloques/8c-planificador.md): el diseño en el artefacto.
+El 13f ([13](bloques/13-datos-y-volumen.md)), al cerrar el 8c.
 
 ## Pendiente en producción
 

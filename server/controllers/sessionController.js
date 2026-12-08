@@ -236,6 +236,8 @@ export const days = async (req, res, next) => {
             $push: {
               _id: '$_id',
               nombre: '$nombre',
+              // La rutina de la que salió (bloque 8c): un plan de esa rutina ese día está hecho.
+              workoutId: '$workoutId',
               fecha: '$fecha',
               duracionSegundos: '$duracionSegundos',
               numEjercicios: { $size: { $ifNull: ['$ejercicios', []] } },

@@ -15,4 +15,5 @@ export const COLECCIONES_DEL_USUARIO = [
   'dashboards',
   'emparejamientoimports',
   'pesocorporals',
+  'entrenoplanificados',
 ];

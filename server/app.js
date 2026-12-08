@@ -17,6 +17,7 @@ import dashboardRoutes from './routes/dashboardRoutes.js';
 import estadisticasRoutes from './routes/estadisticasRoutes.js';
 import importarRoutes from './routes/importarRoutes.js';
 import pesoCorporalRoutes from './routes/pesoCorporalRoutes.js';
+import planificadoRoutes from './routes/planificadoRoutes.js';
 
 const app = express();
 
@@ -109,6 +110,7 @@ app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/estadisticas', estadisticasRoutes);
 app.use('/api/importar', importarRoutes);
 app.use('/api/peso-corporal', pesoCorporalRoutes);
+app.use('/api/planificados', planificadoRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

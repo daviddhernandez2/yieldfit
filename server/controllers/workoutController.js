@@ -3,6 +3,7 @@ import Workout from '../models/Workout.js';
 import Exercise from '../models/Exercise.js';
 import Dashboard from '../models/Dashboard.js';
 import Session from '../models/Session.js';
+import EntrenoPlanificado from '../models/EntrenoPlanificado.js';
 import { MAX_WIDGETS } from '../data/catalogoWidgets.js';
 import { conservarCalentamientos } from '../utils/calentamientosRutina.js';
 
@@ -220,7 +221,8 @@ export const update = async (req, res, next) => {
 // afectadas porque las sesiones guardan snapshots independientes de la rutina.
 export const remove = async (req, res, next) => {
   // Transacción (bloque 9d): la rutina y su widget "Empezar rutina" del Dashboard, todo o nada.
-  // Un widget que apunta a una rutina borrada no se podría usar.
+  // Un widget que apunta a una rutina borrada no se podría usar. Desde el 8c, también sus
+  // entrenamientos planificados: un plan sin rutina no se podría empezar.
   const session = await mongoose.startSession();
   try {
     let result;
@@ -232,6 +234,7 @@ export const remove = async (req, res, next) => {
         { $pull: { widgets: { workoutId: req.params.id } } },
         { session }
       );
+      await EntrenoPlanificado.deleteMany({ userId: req.user._id, workoutId: req.params.id }, { session });
     });
 
     if (result.deletedCount === 0) {

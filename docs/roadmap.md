@@ -15,7 +15,7 @@ el código citan los números).
 Revisado por David el 2026-12-04, con la [visión del producto](vision.md) (para quién es la app, sus
 tres funciones —recoger, mostrar y predecir— y los principios con los que se filtra cada bloque):
 
-1. **8c — Calendario: historial y planificador** ([página](bloques/8c-planificador.md)).
+1. **8c — Calendario: historial y planificador** ([página](bloques/8c-planificador.md)). En curso.
 2. **13 — Datos de entrenamiento y volumen** ([página](bloques/13-datos-y-volumen.md)): recoger
    (13a–13c y el antiguo 4c) y mostrar (13d–13f). Hecho hasta el 13e; el 13f va después
    del 8c.

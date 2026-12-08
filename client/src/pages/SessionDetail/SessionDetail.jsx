@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { Fragment, useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { getSession, deleteSession } from '@/api/sessions.js';
 import BotonIcono from '@/components/BotonIcono/BotonIcono.jsx';
@@ -12,6 +12,8 @@ import { elegirPictograma } from '@compartido/trazosPictograma.js';
 import { formatKg, formatDuracion } from '@compartido/formato.js';
 import { useAuth } from '@/hooks/useAuth.js';
 import { seMuestra, valorEsfuerzo } from '@compartido/esfuerzo.js';
+import { esCalentamiento } from '@compartido/series.js';
+import { numerosDeSerie, ordenarPorTipo } from '@compartido/sesionActiva.js';
 import { formatFechaSesion, pesoTotal as calcularPesoTotal, totalSeries } from '@compartido/historial.js';
 import styles from '@/pages/SessionDetail/SessionDetail.module.css';
 
@@ -164,8 +166,13 @@ export default function SessionDetail() {
 
 // Tabla de las series de un ejercicio. Con una columna más para el esfuerzo (bloque 5c) solo si
 // alguna serie lo tiene y la preferencia no es "no mostrar"; "—" en las que no lo tienen.
+// Calentamientos (13c): como en la sesión activa, en su grupo delante, con los rótulos
+// "Calentamiento" y "Series" y cada grupo numerado por su cuenta. Sin calentamientos, como siempre.
 // Props: sets (las del ejercicio), modoEsfuerzo ('no' | 'rpe' | 'rir').
-function TablaSeries({ sets, modoEsfuerzo }) {
+function TablaSeries({ sets: guardadas, modoEsfuerzo }) {
+  const sets = ordenarPorTipo(guardadas);
+  const numeros = numerosDeSerie(sets);
+  const conGrupos = sets.some(esCalentamiento);
   const conEsfuerzo = seMuestra(modoEsfuerzo) && sets.some((s) => s.rpe != null);
   const fila = conEsfuerzo ? styles.conEsfuerzo : '';
   return (
@@ -176,9 +183,12 @@ function TablaSeries({ sets, modoEsfuerzo }) {
         <span>Reps</span>
         {conEsfuerzo && <span>{modoEsfuerzo.toUpperCase()}</span>}
       </div>
-      {sets.map((set) => (
-        <div key={set._id} className={`${styles.setsRow} ${fila}`}>
-          <span className={styles.setNum}>{set.numeroSerie}</span>
+      {sets.map((set, i) => (
+        <Fragment key={set._id}>
+        {conGrupos && i === 0 && <div className={styles.grupoSeries}>Calentamiento</div>}
+        {conGrupos && i > 0 && !esCalentamiento(set) && esCalentamiento(sets[i - 1]) && <div className={styles.grupoSeries}>Series</div>}
+        <div className={`${styles.setsRow} ${fila}`}>
+          <span className={styles.setNum}>{numeros[i]}</span>
           <span className={styles.setValue}>{set.peso}</span>
           <span className={styles.setValue}>{set.reps}</span>
           {conEsfuerzo &&
@@ -190,6 +200,7 @@ function TablaSeries({ sets, modoEsfuerzo }) {
               </span>
             ))}
         </div>
+        </Fragment>
       ))}
     </div>
   );

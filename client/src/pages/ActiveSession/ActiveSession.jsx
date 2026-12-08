@@ -1,7 +1,9 @@
-import { useCallback, useState, useEffect, useReducer, useRef } from "react";
+import { Fragment, useCallback, useState, useEffect, useReducer, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { readActiveSession, writeActiveSession, clearActiveSession } from "@/utils/activeSession.js";
-import { ejerciciosBorradosConSeries, serieAnterior, avisoEjerciciosBorrados, contar, calcularResumen, construirEnvio, sesionReducer } from "@compartido/sesionActiva.js";
+import { ejerciciosBorradosConSeries, serieAnterior, avisoEjerciciosBorrados, contar, calcularResumen, construirEnvio, sesionReducer, numerosDeSerie, accionGuardarAnteriores } from "@compartido/sesionActiva.js";
+import { esCalentamiento } from "@compartido/series.js";
+import { preferenciasEfectivas } from "@compartido/preferencias.js";
 import { createSession, getPreviousSets, getPreviousNote } from "@/api/sessions.js";
 import { recordsDeSesion } from "@compartido/records.js";
 import { listExercises } from "@/api/exercises.js";
@@ -80,7 +82,7 @@ const IconTrash = () => (
 // Estructura:
 //  - session: la sesión tal como se guarda en localStorage. Se cambia solo con
 //    dispatch (useReducer); los cambios posibles están en compartido/sesionActiva.js.
-//  - restTimer: descanso actual (no persiste); recuerda el par ejercicio+serie
+//  - restTimer: descanso actual (no persiste); recuerda el ejercicio y el id de la serie
 //    y el timestamp exacto en que se marcó completada. Se calcula por
 //    diferencia de tiempos para ser preciso aunque el navegador se pause.
 //  - expandedIndex: qué ejercicio está expandido (acordeón).
@@ -104,7 +106,12 @@ export default function ActiveSession() {
   const rangoEsfuerzo = opciones?.esfuerzo?.rpe ?? null;
   const conEsfuerzo = seMuestra(modoEsfuerzo) && rangoEsfuerzo !== null;
   const [esfuerzoAbierto, setEsfuerzoAbierto] = useState(null);
+  // Calentamientos (13c): se pueden marcar si la preferencia está activada; en Lite, nunca (las que
+  // ya había se siguen viendo en su grupo).
+  const conCalentamiento = preferenciasEfectivas(user?.preferencias).tipoSerie;
   const cerrarEsfuerzo = useCallback(() => setEsfuerzoAbierto(null), []);
+  // El descanso en marcha: { exerciseIndex, setId, completedAt }. La serie va por su id y no por su
+  // posición: al pasar una serie a calentamiento (13c) cambia de sitio.
   const [restTimer, setRestTimer] = useState(null);
   // Si la nota de la última vez se ve entera o recortada a 2 líneas (bloque 11d).
   const [notaAbierta, setNotaAbierta] = useState(false);
@@ -154,7 +161,8 @@ export default function ActiveSession() {
     if (ids.length === 0) return;
     getPreviousSets(ids)
       .then((response) => {
-        if (montado) dispatch({ type: "guardarAnteriores", anteriores: response.data.anteriores });
+        // Con los calentamientos heredados de la vez anterior (13c, decisión D).
+        if (montado) dispatch(accionGuardarAnteriores(session, response.data.anteriores, { conCalentamiento, crearId: () => crypto.randomUUID() }));
       })
       .catch(() => {
         // Sin "anterior" no se rompe nada: se ignora a propósito.
@@ -200,26 +208,30 @@ export default function ActiveSession() {
   //   - Aquí solo queda el timer de descanso, que es estado de la pantalla, no de la
   //     sesión: si marca, arranca; si desmarca, se limpia si era el de esa serie.
   const handleToggleCompletada = (exerciseIndex, setIndex) => {
-    const nuevaCompletada = !session.ejercicios[exerciseIndex].sets[setIndex].completada;
+    const set = session.ejercicios[exerciseIndex].sets[setIndex];
+    const ahora = Date.now();
 
-    dispatch({ type: "alternarCompletada", exerciseIndex, setIndex });
+    // `ahora`: la hora de completarla (completadaEn, 13c), que pone la pantalla y no el reducer.
+    dispatch({ type: "alternarCompletada", exerciseIndex, setIndex, ahora });
 
-    if (nuevaCompletada) {
-      setRestTimer({ exerciseIndex, setIndex, completedAt: Date.now() });
-    } else if (
-      restTimer &&
-      restTimer.exerciseIndex === exerciseIndex &&
-      restTimer.setIndex === setIndex
-    ) {
+    if (!set.completada) {
+      setRestTimer({ exerciseIndex, setId: set.id, completedAt: ahora });
+    } else if (restTimer && restTimer.setId === set.id) {
       setRestTimer(null);
     }
+  };
+
+  // Pasar una serie de normal a calentamiento o al revés (13c). Cambia de sitio; el descanso la
+  // sigue porque va por su id.
+  const handleAlternarTipo = (exerciseIndex, setIndex) => {
+    dispatch({ type: "alternarTipoSerie", exerciseIndex, setIndex });
   };
 
   // Reactivar el timer de una serie ya completada (nuevo comportamiento del PDF).
   // Útil cuando el usuario quiere volver a cronometrar el mismo descanso sin
   // desmarcar la serie. Reinicia el completedAt al momento actual.
   const handleReiniciarDescanso = (exerciseIndex, setIndex) => {
-    setRestTimer({ exerciseIndex, setIndex, completedAt: Date.now() });
+    setRestTimer({ exerciseIndex, setId: session.ejercicios[exerciseIndex].sets[setIndex].id, completedAt: Date.now() });
   };
 
   // El id se genera aquí y no en el reducer, que tiene que ser puro (mismo resultado para
@@ -229,13 +241,10 @@ export default function ActiveSession() {
   };
 
   const handleQuitarSerie = (exerciseIndex, setIndex) => {
+    const { id } = session.ejercicios[exerciseIndex].sets[setIndex];
     dispatch({ type: "quitarSerie", exerciseIndex, setIndex });
 
-    if (
-      restTimer &&
-      restTimer.exerciseIndex === exerciseIndex &&
-      restTimer.setIndex === setIndex
-    ) {
+    if (restTimer && restTimer.setId === id) {
       setRestTimer(null);
     }
   };
@@ -440,15 +449,26 @@ export default function ActiveSession() {
                   </div>
 
                   {ej.sets.map((set, setIndex) => {
-                    const timerActivoEnEsta =
-                      restTimer &&
-                      restTimer.exerciseIndex === exerciseIndex &&
-                      restTimer.setIndex === setIndex;
+                    const timerActivoEnEsta = restTimer && restTimer.setId === set.id;
+                    const calentamiento = esCalentamiento(set);
+                    // Rótulos de grupo (13c): solo si el ejercicio tiene algún calentamiento, que va
+                    // siempre delante. "Series" antes de la primera normal.
+                    const conGrupos = ej.sets.some(esCalentamiento);
+                    const rotulo = !conGrupos
+                      ? null
+                      : setIndex === 0
+                        ? "Calentamiento"
+                        : !calentamiento && esCalentamiento(ej.sets[setIndex - 1])
+                          ? "Series"
+                          : null;
 
                     return (
+                      <Fragment key={set.id}>
+                      {rotulo && <div className={styles.grupoSeries}>{rotulo}</div>}
                       <SetRow
-                        key={set.id}
-                        setIndex={setIndex}
+                        numero={numerosDeSerie(ej.sets)[setIndex]}
+                        calentamiento={calentamiento}
+                        onAlternarTipo={conCalentamiento ? () => handleAlternarTipo(exerciseIndex, setIndex) : null}
                         set={set}
                         anterior={serieAnterior(session, exerciseIndex, setIndex)}
                         descansoSegundos={ej.descansoSegundos}
@@ -479,6 +499,7 @@ export default function ActiveSession() {
                           }
                         }
                       />
+                      </Fragment>
                     );
                   })}
 
@@ -598,7 +619,9 @@ export default function ActiveSession() {
 //   - Cuando el timer de descanso está activo, además muestra una barra
 //     inferior de progreso que se llena de izquierda a derecha.
 function SetRow({
-  setIndex,
+  numero,
+  calentamiento,
+  onAlternarTipo,
   set,
   anterior,
   descansoSegundos,
@@ -629,6 +652,9 @@ function SetRow({
     tiempoLabel = formatTiempo(descansoSegundos);
   }
 
+  // Cómo se nombra la serie para el lector de pantalla: "de la serie 2" o "del calentamiento 1".
+  const deLaSerie = calentamiento ? `del calentamiento ${numero}` : `de la serie ${numero}`;
+
   // Click sobre la fila cuando ya está completada → reactivar el timer
   // de descanso. No dispara si el click viene de los inputs o botones.
   const handleRowClick = (e) => {
@@ -648,7 +674,21 @@ function SetRow({
         className={`${styles.setRow} ${set.completada ? styles.setRowCompleted : ""}`}
         onClick={handleRowClick}
       >
-        <span className={styles.setIndex}>{setIndex + 1}</span>
+        {/* El número (13c): un toque pasa la serie entre las normales y el calentamiento. Sin
+            onAlternarTipo (Lite, o la preferencia apagada), solo el número. */}
+        {onAlternarTipo ? (
+          <button
+            type="button"
+            className={`${styles.setIndex} ${styles.setIndexBoton}`}
+            onClick={onAlternarTipo}
+            aria-label={calentamiento ? `Calentamiento ${numero}. Pasar a series` : `Serie ${numero}. Pasar a calentamiento`}
+            title={calentamiento ? "Pasar a series" : "Pasar a calentamiento"}
+          >
+            {numero}
+          </button>
+        ) : (
+          <span className={styles.setIndex}>{numero}</span>
+        )}
         <input
           type="number"
           inputMode="decimal"
@@ -662,8 +702,8 @@ function SetRow({
           placeholder={anterior?.peso != null ? String(anterior.peso) : "—"}
           aria-label={
             anterior?.peso != null
-              ? `Peso de la serie ${setIndex + 1}. La vez anterior: ${anterior.peso} kg`
-              : `Peso de la serie ${setIndex + 1}`
+              ? `Peso ${deLaSerie}. La vez anterior: ${anterior.peso} kg`
+              : `Peso ${deLaSerie}`
           }
         />
         <input
@@ -676,8 +716,8 @@ function SetRow({
           placeholder={anterior?.reps != null ? String(anterior.reps) : "—"}
           aria-label={
             anterior?.reps != null
-              ? `Repeticiones de la serie ${setIndex + 1}. La vez anterior: ${anterior.reps}`
-              : `Repeticiones de la serie ${setIndex + 1}`
+              ? `Repeticiones ${deLaSerie}. La vez anterior: ${anterior.reps}`
+              : `Repeticiones ${deLaSerie}`
           }
         />
         {/* Pill de descanso: siempre visible si hay descanso configurado.
@@ -737,7 +777,7 @@ function SetRow({
         <EsfuerzoSerie
           rpe={set.rpe ?? null}
           rpeAnterior={anterior?.rpe ?? null}
-          numeroSerie={setIndex + 1}
+          numeroSerie={calentamiento ? `${numero} de calentamiento` : numero}
           {...esfuerzo}
         />
       )}

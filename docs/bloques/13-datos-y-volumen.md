@@ -610,7 +610,7 @@ siguiente.
      - [x] `compartido/`: alternar el tipo, `completadaEn` al completar, el envío, la numeración,
        la vez anterior por tipo y la herencia al empezar, con pruebas.
      - [x] Servidor: `previous-sets` devuelve `tipoSerie`.
-     - [ ] Web: sesión activa y detalle de la sesión.
+     - [x] Web: sesión activa y detalle de la sesión.
      - [ ] App: sesión activa y detalle de la sesión.
      - [ ] Cierre: DECISIONS, esta página y NOW.md.
 - [ ] **13-4c — Editar el historial (web y app), con D8.** Va antes de mostrar para poder marcar los

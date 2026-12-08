@@ -33,8 +33,8 @@ export default function PreferenciaEsfuerzo() {
       </h2>
       {lite ? (
         <p className={styles.ayudaPreferencia}>
-          El esfuerzo por serie (RPE o RIR) y el perfil de resistencia están en Pro. Lo que elegiste allí se
-          conserva.
+          El esfuerzo por serie (RPE o RIR), marcar calentamientos y el perfil de resistencia están en Pro. Lo
+          que elegiste allí se conserva.
         </p>
       ) : (
         <>

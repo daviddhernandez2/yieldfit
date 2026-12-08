@@ -676,7 +676,7 @@ siguiente.
      - [x] App: si se cierra a medias, el borrador (en un archivo) se recupera al volver a pulsar el
        lápiz de esa sesión (decisión de David al probarlo).
      - [x] Cierre: DECISIONS (0080), esta página y NOW.md.
-- [ ] **13d — Sección Volumen.**
+- [x] **13d — Sección Volumen.** (0081)
    - Decisiones de David (2026-12-08):
      - **Dónde:** en Inicio, con pastillas arriba: **Resumen** (el dashboard de widgets de hoy) y
        **Volumen**; Fuerza se añade en el 13e.
@@ -717,7 +717,7 @@ siguiente.
      - [x] App: las pastillas en Inicio (solo en Pro; la elegida se recuerda mientras la app está
        abierta) y la sección (`mobile/src/inicio/volumen/`), con el detalle bajo la fila. Las guías
        discontinuas, en SVG (en iOS un borde discontinuo solo sale con los cuatro lados).
-     - [ ] Cierre: DECISIONS, esta página y NOW.md.
+     - [x] Cierre: DECISIONS (0081), esta página y NOW.md.
 - [ ] **13e — Estadísticas de fuerza y peso corporal.**
 - [ ] **13f — Stats en la sesión activa (D10).** (D9, aplicar cambios a la rutina, se hizo en el
   13c-bis.)

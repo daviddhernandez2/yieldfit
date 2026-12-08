@@ -12,10 +12,8 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 
 [13 — Datos de entrenamiento y volumen](bloques/13-datos-y-volumen.md): sus
 [pasos](bloques/13-datos-y-volumen.md#pasos-en-este-orden).
-Hecho hasta el 13-4c (editar una sesión del historial en la web y en la app, 0080). En curso el
-13d (sección Volumen en Inicio, con pastillas Resumen · Volumen): hechos el cálculo, el servidor,
-la web y la app, con la revisión (periodo común y distancia a la referencia); falta probarlo en el
-iPhone y cerrarlo.
+Hecho hasta el 13d (sección Volumen en Inicio, con pastillas Resumen · Volumen, 0081). Lo
+siguiente del bloque, el 13e (estadísticas de fuerza y peso corporal).
 
 ## Siguiente
 

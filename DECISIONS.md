@@ -2802,3 +2802,46 @@ app sin perder snapshots, récords ni importaciones (D8 de la página del bloque
 **Consecuencias:** `ReplaceExercise` (web) y `elegir` (app) sirven también para la edición; el
 detalle y la lista de la app se recargan tras guardar (`src/sesion/edicion.js`). `useAvisoSalir` de
 la app admite `alDescartar`. La cola sin cobertura sigue siendo el bloque 14.
+
+## 0081 — Volumen en Inicio: una sección fija con un periodo común y la media semanal
+
+Fecha: 2026-12-08 · Estado: vigente · Bloque: 13d
+
+**Contexto:** con los músculos de cada ejercicio (13a/13b) y los calentamientos marcados (13c),
+faltaba enseñar el volumen: cuántas series efectivas recibe cada músculo, qué ejercicios las suman,
+el tonelaje y el reparto por perfil de resistencia, en la web y en la app.
+
+**Decisión** (de David; tarjeta Volumen aprobada en el artefacto y revisada el mismo día):
+- **Dónde:** en Inicio, con pastillas **Resumen · Volumen** (Fuerza llegará en el 13e). Solo en Pro;
+  en Lite, Inicio sigue como antes. Volumen tiene un **orden fijo** (no son widgets) y Editar solo
+  existe en Resumen. La pastilla elegida va en la URL en la web y se recuerda mientras la app está
+  abierta.
+- **Qué cuenta:** las series de fuerza que no son calentamiento y tienen reps; el primario suma 1 y
+  el secundario 0,5. Músculos y perfil, del ejercicio de hoy (no de un snapshot). Un ejercicio sin
+  mapa va a "Sin detallar", por su grupo; uno borrado no cuenta (0020).
+- **Referencia orientativa 10–20 series a la semana:** gris por debajo, verde dentro, blanco por
+  encima; nunca rojo. Los 16 músculos siempre. Escala 0 · 10 · 20 · 25+, guías en 10 y 20 que cruzan
+  las filas y, junto a la cifra, lo que falta o sobra (−4, +1).
+- **Un periodo para toda la sección:** Semana (con flechas, de lunes a domingo en la zona del
+  usuario) o 4S · 3M · 6M · 1A, que son las N semanas **completas** anteriores. Con un rango, las
+  series son la **media semanal** (lo único comparable con la referencia), el perfil su reparto y el
+  tonelaje el total. Como mucho un año.
+- **Servidor:** `GET /api/estadisticas/volumen?zona&semanas&semana`, calculado al leer
+  (`server/utils/volumen.js`) con el índice `{ userId, fecha }`; trae también el tonelaje del periodo
+  (con la convención de carga, D3). Los textos y estados, en `compartido/volumen.js`.
+
+**Alternativas descartadas:**
+- *Volumen como widgets del Dashboard:* la sección se lee de arriba abajo y los widgets de tamaño
+  fijo no caben a los 16 músculos con su detalle.
+- *Guardar el volumen agregado:* músculos y perfil se editan, y cada cambio obligaría a rehacerlo.
+- *Total del rango en vez de la media:* no se puede comparar con una referencia semanal.
+- *Contar la semana en curso en los rangos:* a medias, bajaría la media.
+- *Un selector de rango por tarjeta, o fechas exactas:* más controles para lo mismo; en el móvil, un
+  calendario pesa demasiado.
+- *Un endpoint aparte para el tonelaje* (la primera versión, no llegó a producción): dos peticiones
+  por cada cambio de periodo, con el mismo periodo.
+
+**Consecuencias:** el seed de desarrollo pasa a torso/pierna 4 días, con calentamientos, el perfil
+activado y un ejercicio sin músculos, para ver todos los estados. En la app, las guías discontinuas
+van en SVG (en iOS un borde discontinuo solo sale con los cuatro lados). El 13e añadirá la pastilla
+Fuerza.

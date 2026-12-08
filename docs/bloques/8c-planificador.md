@@ -73,12 +73,20 @@ con el mismo contenido que la hoja (`cuerpoDia` y `cuerpoMover`). Mover es igual
   panel): más código movido para lo mismo; el portal deja el contenido en el calendario y el sitio
   en la página.
 
+## App
+
+La pestaña Calendario de la app es la web en el móvil: Próximos (una tarjeta por plan, Empezar en lo
+de hoy), el mes con los tres estados y la leyenda, y Hechos. El día tocado se abre en una hoja
+(`mobile/src/componentes/Hoja.jsx`) con las mismas piezas que la web, en `mobile/src/historial/`:
+`SeccionPlan`, `DetalleDia`, `FormPlanificar` y `ElegirDia`. Empezar usa el mismo flujo que Entrenar
+(`empezarConPregunta`). Las peticiones, en `mobile/src/api/planificados.js`.
+
 ## Pasos
 
 - [x] Diseño en el artefacto (tarjetas Calendario y Widget), aprobado por David.
 - [x] Modelo, API y pruebas (con ownership de la rutina y límite de copias).
 - [x] Web: pestaña Calendario, Próximos y planificar desde el calendario.
 - [x] Web: escritorio como el móvil, en dos columnas de tarjetas (propuesta C).
-- [ ] App: lo mismo.
+- [x] App: lo mismo (como la web en el móvil: Próximos, el mes con sus estados y la hoja del día).
 - [ ] Widget Próximo entrenamiento (sustituye a Empezar rutina), en la web y en la app.
 - [ ] Cierre: DECISIONS, esta página, NOW.md y navegador.

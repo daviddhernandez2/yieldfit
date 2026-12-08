@@ -4,7 +4,13 @@ import { router } from 'expo-router';
 import { claveDia, inicioDeMeses, moverMes, nivelDeDia, nombreDelMes, rangoDelAnio, rejillaDelAnio, rejillaDelMes } from '@compartido/calendario.js';
 import { formatDuracion, formatHora } from '@compartido/formato.js';
 import { contar } from '@compartido/sesionActiva.js';
+import { diaConSemana, estadoDia, estadoPlan, fechaLarga, rangoPlanesDelAnio } from '@compartido/planificador.js';
+import Boton from '@/componentes/Boton.jsx';
 import BotonIcono from '@/componentes/BotonIcono.jsx';
+import Hoja from '@/componentes/Hoja.jsx';
+import ElegirDia from '@/historial/ElegirDia.jsx';
+import SeccionPlan from '@/historial/SeccionPlan.jsx';
+import { cambiarPlanificado, listarPlanificados, quitarPlanificado } from '@/api/planificados.js';
 import Chip from '@/componentes/Chip.jsx';
 import Icono from '@/componentes/Icono.jsx';
 import MarcaPR from '@/componentes/MarcaPR.jsx';
@@ -22,7 +28,15 @@ import { ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
 //     empieza al final (lo más reciente). Debajo, la leyenda Menos/Más.
 //   - Tocar un día entrenado: con una sesión, abre su detalle; con varias, las lista encima.
 // Los días de cada año se piden una vez (GET /api/sessions/days con la zona del móvil) y se
-// guardan. `version` cambia cuando el historial cambia (sesión guardada o borrada): se vuelven a pedir.
+// guardan. `version` cambia cuando el historial o los planes cambian: se vuelven a pedir.
+//
+// Planificador (bloque 8c), como la web en el móvil: cada día enseña su estado (hecho en verde,
+// planificado con un aro discontinuo, no hecho en gris; compartido/planificador.js → estadoDia) y
+// debajo va la leyenda. Tocar un día con plan, o de hoy en adelante, abre su hoja: sus sesiones y lo
+// planificado (empezar, mover, quitar) o el formulario para planificar. Mover cambia la hoja por un
+// mes para elegir el nuevo día.
+// Props: version, onCambio() (tras planificar, mover o quitar), onEmpezar(plan) y pedido ({ dia, n }:
+// abrir un día desde Próximos; n cambia en cada petición).
 const DIAS_SEMANA = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 const MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const CASILLA = 11; // casilla del mapa anual, como --casilla en la web
@@ -32,7 +46,7 @@ const CELDA_MES_MAX = 44; // --celda-mes: tamaño máximo de un día en la vista
 // "noviembre de 2026" → "Noviembre de 2026" (en la web, ::first-letter).
 const conMayuscula = (texto) => texto.charAt(0).toUpperCase() + texto.slice(1);
 
-export default function Calendario({ version = 0 }) {
+export default function Calendario({ version = 0, onCambio = () => {}, onEmpezar = () => {}, pedido = null }) {
   const hoy = new Date();
   const claveHoy = claveDia(hoy);
   const [vista, setVista] = useState('mes'); // 'mes' | 'anio'
@@ -42,6 +56,12 @@ export default function Calendario({ version = 0 }) {
   const [diaAbierto, setDiaAbierto] = useState(null);
   const [anchoRejilla, setAnchoRejilla] = useState(0);
   const mapaRef = useRef(null);
+  // Planes por año, con la versión con la que se pidieron: si cambia, se olvidan.
+  const [planes, setPlanes] = useState({ version, porAnio: {} });
+  // La hoja abierta: { dia } o, moviendo un plan, { dia, mover: plan, elegido }.
+  const [hoja, setHoja] = useState(null);
+  const [ocupado, setOcupado] = useState(false);
+  const [errorAccion, setErrorAccion] = useState('');
 
   // Si cambia el historial, se olvidan los años ya pedidos.
   useEffect(() => {
@@ -70,13 +90,74 @@ export default function Calendario({ version = 0 }) {
     };
   }, [mes.anio, porAnio]);
 
+  // Los planes del año que se ve (bloque 8c). Si cambia la versión, se vuelven a pedir.
+  const planesPorAnio = planes.version === version ? planes.porAnio : {};
+  const faltanPlanes = !planesPorAnio[mes.anio];
+  useEffect(() => {
+    if (!faltanPlanes) return undefined;
+    let montado = true;
+    listarPlanificados(rangoPlanesDelAnio(mes.anio))
+      .then(({ planificados }) => {
+        if (!montado) return;
+        const mapa = {};
+        for (const plan of planificados) (mapa[plan.fecha] ??= []).push(plan);
+        setPlanes((actual) => ({ version, porAnio: { ...(actual.version === version ? actual.porAnio : {}), [mes.anio]: mapa } }));
+      })
+      .catch(() => montado && setError('No se han podido cargar los entrenamientos planificados.'));
+    return () => {
+      montado = false;
+    };
+  }, [faltanPlanes, mes.anio, version]);
+
+  const planesDe = (dia) => planesPorAnio[Number(dia.slice(0, 4))]?.[dia] ?? [];
+  const sesionesDe = (dia) => porAnio[Number(dia.slice(0, 4))]?.[dia] ?? [];
+
+  // Abrir un día desde Próximos: su mes y su hoja.
+  useEffect(() => {
+    if (!pedido) return;
+    const [anio, mesDelDia] = pedido.dia.split('-').map(Number);
+    setVista('mes');
+    setMes({ anio, mes: mesDelDia - 1 });
+    setHoja({ dia: pedido.dia });
+    // Solo cuando llega otra petición (n).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pedido?.n]);
+
+  // Acciones sobre un plan. Después, onCambio: la pantalla sube la versión y todo se vuelve a pedir.
+  const accion = async (hacer, alTerminar) => {
+    setErrorAccion('');
+    setOcupado(true);
+    try {
+      await hacer();
+      alTerminar?.();
+      onCambio();
+    } catch (e) {
+      setErrorAccion(e.message || 'No se ha podido guardar el cambio.');
+    } finally {
+      setOcupado(false);
+    }
+  };
+  const quitar = (plan) => accion(() => quitarPlanificado(plan._id));
+  const moverPlan = (plan, dia) =>
+    accion(
+      () => cambiarPlanificado(plan._id, { fecha: dia }),
+      () => {
+        const [anio, mesDelDia] = dia.split('-').map(Number);
+        setMes({ anio, mes: mesDelDia - 1 });
+        setHoja({ dia });
+      }
+    );
+
   const prefijo = vista === 'mes' ? `${mes.anio}-${String(mes.mes + 1).padStart(2, '0')}` : `${mes.anio}`;
   const total = dias
     ? Object.entries(dias)
         .filter(([dia]) => dia.startsWith(prefijo))
         .reduce((n, [, sesiones]) => n + sesiones.length, 0)
     : null;
-  const enElPresente = vista === 'mes' ? mes.anio === hoy.getFullYear() && mes.mes === hoy.getMonth() : mes.anio === hoy.getFullYear();
+  // Lo planificado del mes que se ve que aún está por hacer (para la cabecera).
+  const planificados = Object.entries(planesPorAnio[mes.anio] ?? {})
+    .filter(([dia]) => dia.startsWith(prefijo) && dia >= claveHoy)
+    .reduce((n, [dia, lista]) => n + lista.filter((p) => estadoPlan(p, sesionesDe(dia), claveHoy) === 'planificado').length, 0);
 
   const mover = (paso) => {
     setMes((actual) => (vista === 'mes' ? moverMes(actual, paso) : { ...actual, anio: actual.anio + paso }));
@@ -87,9 +168,16 @@ export default function Calendario({ version = 0 }) {
     setDiaAbierto(null);
   };
   const tocarDia = (dia) => {
-    const sesiones = dias[dia];
+    // Un día con plan, o de hoy en adelante (en la vista de mes): su hoja.
+    if (vista === 'mes' && (planesDe(dia).length > 0 || dia >= claveHoy)) {
+      setDiaAbierto(null);
+      setErrorAccion('');
+      setHoja({ dia });
+      return;
+    }
+    const sesiones = dias?.[dia] ?? [];
     if (sesiones.length === 1) router.push(`/historial/${sesiones[0]._id}`);
-    else setDiaAbierto((actual) => (actual === dia ? null : dia));
+    else if (sesiones.length > 1) setDiaAbierto((actual) => (actual === dia ? null : dia));
   };
 
   // Vista de mes: siempre 6 filas. Las celdas llenan el ancho, hasta 44 px.
@@ -110,10 +198,23 @@ export default function Calendario({ version = 0 }) {
     const nivel = nivelDeDia(sesiones?.length ?? 0);
     const esHoy = c.dia === claveHoy;
     const conPR = sesiones?.some((s) => s.tienePR);
+    const planesDia = planesDe(c.dia);
+    const estado = estadoDia(sesiones, planesDia, claveHoy);
+    const tocable = Boolean(sesiones) || planesDia.length > 0 || c.dia >= claveHoy;
     const contenido = (
       <>
-        <View style={[estilos.circulo, nivel === 1 && estilos.nivel1, nivel === 2 && estilos.nivel2, esHoy && estilos.hoy, c.dia === diaAbierto && estilos.abierto]}>
-          <Text style={[estilos.numero, nivel > 0 && estilos.numeroEntrenado, esHoy && estilos.numeroHoy]}>{c.numero}</Text>
+        <View
+          style={[
+            estilos.circulo,
+            nivel === 1 && estilos.nivel1,
+            nivel === 2 && estilos.nivel2,
+            estado === 'planificado' && estilos.planificado,
+            estado === 'nohecho' && estilos.noHecho,
+            esHoy && estilos.hoy,
+            c.dia === diaAbierto && estilos.abierto,
+          ]}
+        >
+          <Text style={[estilos.numero, nivel > 0 && estilos.numeroEntrenado, estado === 'planificado' && estilos.numeroPlan, esHoy && estilos.numeroHoy]}>{c.numero}</Text>
         </View>
         {conPR ? (
           <View style={estilos.marcaDia} pointerEvents="none">
@@ -124,13 +225,18 @@ export default function Calendario({ version = 0 }) {
         ) : null}
       </>
     );
-    return sesiones ? (
+    // Lo que lee un lector de pantalla: el día, sus sesiones y lo planificado con su estado.
+    const textoPlanes = planesDia
+      .filter((p) => estadoPlan(p, sesiones, claveHoy) !== 'hecho')
+      .map((p) => `${p.nombre} ${estadoPlan(p, sesiones, claveHoy) === 'nohecho' ? 'no hecho' : 'planificado'}`);
+    const textoDia = [...(sesiones ?? []).map((s) => s.nombre), ...textoPlanes].join(', ');
+    return tocable ? (
       <Pressable
         key={c.dia}
         onPress={() => tocarDia(c.dia)}
         style={[estilos.dia, { width: celda, height: celda }]}
         accessibilityRole="button"
-        accessibilityLabel={`${c.dia}: ${sesiones.map((s) => s.nombre).join(', ')}${conPR ? ' · con récord' : ''}`}
+        accessibilityLabel={`${fechaLarga(c.dia)}${textoDia ? `: ${textoDia}` : ''}${conPR ? ' · con récord' : ''}`}
       >
         {contenido}
       </Pressable>
@@ -153,14 +259,52 @@ export default function Calendario({ version = 0 }) {
     );
   };
 
+  // Título de la hoja: "Hoy" o la fecha si el día tiene algo; "Planificar" si está libre.
+  const titulosDia = (dia) => {
+    const tieneAlgo = planesDe(dia).length > 0 || sesionesDe(dia).length > 0;
+    if (tieneAlgo) return dia === claveHoy ? { titulo: 'Hoy', subtitulo: fechaLarga(dia) } : { titulo: fechaLarga(dia) };
+    return { titulo: 'Planificar', subtitulo: fechaLarga(dia) };
+  };
+
+  // Las sesiones de un día, en la hoja o encima del mes: nombre, récord, hora y duración.
+  const listaSesiones = (sesiones, alAbrir) =>
+    sesiones.map((s, i, lista) => (
+      <Pressable
+        key={s._id}
+        onPress={() => {
+          alAbrir?.();
+          router.push(`/historial/${s._id}`);
+        }}
+        accessibilityRole="button"
+        style={[estilos.sesionDia, i < lista.length - 1 && estilos.sesionDiaBorde]}
+      >
+        <View style={estilos.sesionDiaTexto}>
+          <View style={estilos.sesionDiaNombre}>
+            <Text style={estilos.sesionNombre} numberOfLines={1}>{s.nombre}</Text>
+            {s.tienePR ? <MarcaPR /> : null}
+          </View>
+          {s.fecha ? (
+            <Text style={estilos.sesionDato}>
+              {formatHora(s.fecha)}
+              {s.duracionSegundos !== undefined ? ` · ${formatDuracion(s.duracionSegundos)}` : ''}
+            </Text>
+          ) : null}
+        </View>
+        <Icono nombre="adelante" tam={18} />
+      </Pressable>
+    ));
+
   return (
     <View style={estilos.calendario}>
       <ContornoCristal radio={tokens.radio.lg} />
       {/* Cabecera: título y dato a la izquierda, Mes / Año a la derecha (como las tarjetas del Dashboard). */}
       <View style={estilos.cabecera}>
         <View>
-          <Text style={estilos.titulo} accessibilityRole="header">Días entrenados</Text>
-          <Text style={estilos.resumen}>{total === null ? '…' : contar(total, 'sesión', 'sesiones')}</Text>
+          <Text style={estilos.titulo} accessibilityRole="header">Calendario</Text>
+          <Text style={estilos.resumen}>
+            {total === null ? '…' : contar(total, 'sesión', 'sesiones')}
+            {vista === 'mes' && planificados > 0 ? ` · ${contar(planificados, 'planificado', 'planificados')}` : ''}
+          </Text>
         </View>
         <View style={estilos.selector} accessibilityLabel="Vista del calendario">
           <Chip texto="Mes" seleccionado={vista === 'mes'} onPress={() => cambiarVista('mes')} />
@@ -172,7 +316,7 @@ export default function Calendario({ version = 0 }) {
       <View style={[estilos.navegacion, vista === 'mes' && anchoMes && { width: anchoMes, alignSelf: 'center' }]}>
         <BotonIcono icono="atras" etiqueta={vista === 'mes' ? 'Mes anterior' : 'Año anterior'} onPress={() => mover(-1)} />
         <Text style={estilos.periodo}>{vista === 'mes' ? conMayuscula(nombreDelMes(mes.anio, mes.mes)) : mes.anio}</Text>
-        <BotonIcono icono="adelante" etiqueta={vista === 'mes' ? 'Mes siguiente' : 'Año siguiente'} onPress={() => mover(1)} desactivado={enElPresente} />
+        <BotonIcono icono="adelante" etiqueta={vista === 'mes' ? 'Mes siguiente' : 'Año siguiente'} onPress={() => mover(1)} />
       </View>
 
       {error ? <Text style={estilos.error}>{error}</Text> : null}
@@ -229,26 +373,65 @@ export default function Calendario({ version = 0 }) {
               <Text style={estilos.capaFecha}>{diaAbierto.split('-').reverse().join('/')}</Text>
               <BotonIcono variante="sinFondo" icono="cerrar" etiqueta="Cerrar" onPress={() => setDiaAbierto(null)} />
             </View>
-            {dias[diaAbierto].map((s, i, lista) => (
-              <Pressable key={s._id} onPress={() => router.push(`/historial/${s._id}`)} accessibilityRole="button" style={[estilos.sesionDia, i < lista.length - 1 && estilos.sesionDiaBorde]}>
-                <View style={estilos.sesionDiaTexto}>
-                  <View style={estilos.sesionDiaNombre}>
-                    <Text style={estilos.sesionNombre} numberOfLines={1}>{s.nombre}</Text>
-                    {s.tienePR ? <MarcaPR /> : null}
-                  </View>
-                  {s.fecha ? (
-                    <Text style={estilos.sesionDato}>
-                      {formatHora(s.fecha)}
-                      {s.duracionSegundos !== undefined ? ` · ${formatDuracion(s.duracionSegundos)}` : ''}
-                    </Text>
-                  ) : null}
-                </View>
-                <Icono nombre="adelante" tam={18} />
-              </Pressable>
-            ))}
+            {listaSesiones(dias[diaAbierto])}
           </View>
         ) : null}
       </View>
+
+      {/* Los tres estados del mes (bloque 8c). En la vista de año solo se ve lo hecho. */}
+      {vista === 'mes' ? (
+        <View style={estilos.leyendaMes} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <View style={estilos.leyendaItem}><View style={[estilos.muestra, estilos.muestraHecho]} /><Text style={estilos.leyendaTexto}>Hecho</Text></View>
+          <View style={estilos.leyendaItem}><View style={[estilos.muestra, estilos.muestraPlan]} /><Text style={estilos.leyendaTexto}>Planificado</Text></View>
+          <View style={estilos.leyendaItem}><View style={[estilos.muestra, estilos.muestraNoHecho]} /><Text style={estilos.leyendaTexto}>No hecho</Text></View>
+        </View>
+      ) : null}
+
+      {hoja && !hoja.mover ? (
+        <Hoja visible {...titulosDia(hoja.dia)} onCerrar={() => setHoja(null)}>
+          {sesionesDe(hoja.dia).length > 0 ? listaSesiones(sesionesDe(hoja.dia), () => setHoja(null)) : null}
+          <SeccionPlan
+            key={hoja.dia}
+            dia={hoja.dia}
+            hoy={claveHoy}
+            planes={planesDe(hoja.dia)}
+            sesiones={sesionesDe(hoja.dia)}
+            ocupado={ocupado}
+            onEmpezar={(plan) => {
+              setHoja(null);
+              onEmpezar(plan);
+            }}
+            onMover={(plan) => {
+              setErrorAccion('');
+              setHoja({ dia: plan.fecha, mover: plan, elegido: null });
+            }}
+            onQuitar={quitar}
+            onPlanificado={() => {
+              setHoja(null);
+              onCambio();
+            }}
+          />
+          {errorAccion ? <Text style={estilos.error} accessibilityRole="alert">{errorAccion}</Text> : null}
+        </Hoja>
+      ) : null}
+      {hoja?.mover ? (
+        <Hoja
+          visible
+          titulo={`Mover ${hoja.mover.nombre}`}
+          subtitulo={`Estaba el ${diaConSemana(hoja.mover.fecha)}${estadoPlan(hoja.mover, sesionesDe(hoja.mover.fecha), claveHoy) === 'nohecho' ? ' · No hecho' : ''}`}
+          onCerrar={() => setHoja({ dia: hoja.dia })}
+        >
+          <ElegirDia hoy={claveHoy} desde={hoja.mover.fecha} elegido={hoja.elegido} onElegir={(dia) => setHoja({ ...hoja, elegido: dia })} />
+          <Text style={estilos.notaMover}>Solo hoy o más adelante. El día que dejas queda libre.</Text>
+          {errorAccion ? <Text style={estilos.error} accessibilityRole="alert">{errorAccion}</Text> : null}
+          <Boton
+            texto={hoja.elegido ? `Mover al ${diaConSemana(hoja.elegido)}` : 'Elige un día'}
+            onPress={() => moverPlan(hoja.mover, hoja.elegido)}
+            desactivado={!hoja.elegido || ocupado}
+            anchoCompleto
+          />
+        </Hoja>
+      ) : null}
     </View>
   );
 }
@@ -271,10 +454,14 @@ const estilos = StyleSheet.create({
   circulo: { width: '80%', height: '80%', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'transparent', borderRadius: tokens.radio.pill },
   nivel1: { backgroundColor: tokens.color.accentSoft, borderColor: tokens.color.accentMedium },
   nivel2: { backgroundColor: tokens.color.accentMedium, borderColor: tokens.color.borderAccent },
+  // Planificado (8c): aro discontinuo neutro; no hecho: gris de nivel 3. Hoy con plan: el aro verde.
+  planificado: { borderStyle: 'dashed', borderColor: tokens.color.textMuted },
+  noHecho: { backgroundColor: tokens.color.surface3 },
   hoy: { borderColor: tokens.color.accent },
   abierto: { borderWidth: 2, borderColor: tokens.color.text },
   numero: { ...fuente(), fontSize: tokens.letra.sm, fontVariant: ['tabular-nums'], color: tokens.color.textMuted },
   numeroEntrenado: { ...fuente(tokens.peso.bold), color: tokens.color.accent },
+  numeroPlan: { color: tokens.color.text },
   numeroHoy: { color: tokens.color.accent },
   // La marca PR en la esquina de arriba, por encima del círculo, sobre un fondo opaco (surface-1)
   // para que su verde translúcido no se mezcle con el del día.
@@ -302,4 +489,11 @@ const estilos = StyleSheet.create({
   sesionDiaNombre: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.sm },
   sesionNombre: { ...fuente(tokens.peso.medium), flexShrink: 1, fontSize: tokens.letra.base, color: tokens.color.text },
   sesionDato: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
+  leyendaMes: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: tokens.espacio.md },
+  leyendaItem: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.xs },
+  muestra: { width: 10, height: 10, borderRadius: tokens.radio.pill },
+  muestraHecho: { backgroundColor: tokens.color.accentMedium, borderWidth: 1, borderColor: tokens.color.accent },
+  muestraPlan: { borderWidth: 1, borderStyle: 'dashed', borderColor: tokens.color.textMuted },
+  muestraNoHecho: { backgroundColor: tokens.color.surface3, borderWidth: 1, borderColor: tokens.color.borderStrong },
+  notaMover: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
 });

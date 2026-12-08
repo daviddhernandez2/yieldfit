@@ -14,13 +14,17 @@ import Icono from '@/componentes/Icono.jsx';
 import MarcaPR from '@/componentes/MarcaPR.jsx';
 import { useHuecoBarra } from '@/componentes/BarraPestanas.jsx';
 import Calendario from '@/historial/Calendario.jsx';
+import Proximos from '@/historial/Proximos.jsx';
+import { empezarConPregunta } from '@/sesion/empezarConPregunta.js';
 import { api } from '@/api/sesion.js';
 import { URL_WEB } from '@/datos/enlaces.js';
 import { tocaRecargar } from '@/sesion/edicion.js';
 import { tokens, MAQUETA, fuente } from '@/tema/index.js';
 import { ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
 
-// Historial (bloque 12c, paso 2): la página History de la web en la app.
+// Calendario (antes Historial; bloque 12c, paso 2, y 8c): la página History de la web en la app.
+//   - Desde el 8c, arriba lo próximo planificado (Próximos) y el calendario con lo hecho y lo
+//     planificado; las sesiones hechas, debajo ("Hechos").
 //   - Arriba, el aviso de récords si se acaba de guardar una sesión que batió alguno (llega en los
 //     parámetros desde la sesión), y el calendario de días entrenados.
 //   - Las sesiones, de la más reciente a la más antigua, de 20 en 20: "Cargar más" pide las
@@ -49,8 +53,15 @@ export default function Historial() {
   const [cargandoMas, setCargandoMas] = useState(false);
   const [errorMas, setErrorMas] = useState('');
   const [records, setRecords] = useState([]);
-  // El calendario se vuelve a pedir cuando cambia el historial (se guarda o se borra una sesión).
+  // El calendario y Próximos se vuelven a pedir cuando cambia el historial (se guarda o se borra una
+  // sesión) o lo planificado (se planifica, mueve o quita).
   const [version, setVersion] = useState(0);
+  // Abrir un día del calendario desde Próximos; n cambia en cada petición.
+  const [pedido, setPedido] = useState(null);
+  const abrirDia = (dia) => setPedido((actual) => ({ dia, n: (actual?.n ?? 0) + 1 }));
+  // Empezar la rutina de un plan de hoy: el mismo flujo que en Entrenar. El plan queda hecho solo, al
+  // guardar la sesión de esa rutina hoy.
+  const empezar = (plan) => empezarConPregunta({ _id: plan.workoutId, nombre: plan.nombre });
 
   const cargar = useCallback(async () => {
     setError('');
@@ -108,7 +119,10 @@ export default function Historial() {
   const cabecera = (
     <View style={estilos.encabezado}>
       {records.length > 0 ? <AvisoRecords records={records} onCerrar={() => setRecords([])} /> : null}
-      {sesiones?.length ? <Calendario version={version} /> : null}
+      {/* Se ven también sin sesiones: se puede planificar antes de haber entrenado. */}
+      <Proximos version={version} onEmpezar={empezar} onAbrir={abrirDia} />
+      <Calendario version={version} onCambio={() => setVersion((v) => v + 1)} onEmpezar={empezar} pedido={pedido} />
+      {sesiones?.length ? <Text style={estilos.seccion} accessibilityRole="header">Hechos</Text> : null}
     </View>
   );
 
@@ -129,14 +143,14 @@ export default function Historial() {
       {({ arriba, alDesplazar }) =>
         error ? (
           <View style={[estilos.errorCaja, { paddingTop: arriba }]}>
-            <Cabecera titulo="Historial" />
+            <Cabecera titulo="Calendario" />
             <Text style={estilos.error} accessibilityRole="alert">{error}</Text>
             <Boton variante="outline" texto="Reintentar" onPress={cargar} />
           </View>
         ) : sesiones === null ? (
           // Mientras llegan las sesiones: cuatro tarjetas con la forma de las de verdad, como en la web.
           <ZonaCarga etiqueta="Cargando el historial" estilo={[estilos.lista, { paddingTop: arriba }]}>
-            <Cabecera titulo="Historial" />
+            <Cabecera titulo="Calendario" />
             {[40, 34, 46, 38].map((ancho) => (
               <View key={ancho} style={estilos.tarjeta}>
                 <View style={estilos.texto}>
@@ -157,7 +171,7 @@ export default function Historial() {
             scrollEventThrottle={16}
             ListHeaderComponent={
               <>
-                <Cabecera titulo="Historial" />
+                <Cabecera titulo="Calendario" />
                 {cabecera}
               </>
             }
@@ -253,6 +267,7 @@ const estilos = StyleSheet.create({
   vacio: { alignItems: 'center', gap: tokens.espacio.sm, padding: tokens.espacio['2xl'] },
   vacioTexto: { ...fuente(), fontSize: tokens.letra.base, color: tokens.color.text, textAlign: 'center' },
   vacioPista: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.textMuted, textAlign: 'center' },
+  seccion: { ...fuente(tokens.peso.bold), fontSize: tokens.letra.lg, color: tokens.color.text },
   pie: { alignItems: 'center', gap: tokens.espacio.sm, marginTop: tokens.espacio.lg },
   errorCaja: { padding: tokens.espacio.md, gap: tokens.espacio.md, alignItems: 'flex-start' },
   error: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.error },

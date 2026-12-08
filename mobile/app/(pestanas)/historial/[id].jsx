@@ -104,7 +104,7 @@ export default function DetalleSesion() {
     <SafeAreaView style={estilos.pantalla} edges={['top', 'left', 'right']}>
       {/* Volver delante y, a su lado, el nombre y la fecha (como la web). */}
       <View style={estilos.cabecera}>
-        <BotonIcono icono="atras" etiqueta="Volver al historial" onPress={volver} />
+        <BotonIcono icono="atras" etiqueta="Volver al calendario" onPress={volver} />
         <View style={estilos.cabeceraTexto}>
           {sesion ? (
             <>

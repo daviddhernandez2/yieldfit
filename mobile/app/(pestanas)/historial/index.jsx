@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { FlatList, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { formatDuracion } from '@compartido/formato.js';
 import { formatFechaSesion, pesoTotal } from '@compartido/historial.js';
 import { listarNombres, recordsDeSesion } from '@compartido/records.js';
@@ -16,6 +16,7 @@ import { useHuecoBarra } from '@/componentes/BarraPestanas.jsx';
 import Calendario from '@/historial/Calendario.jsx';
 import { api } from '@/api/sesion.js';
 import { URL_WEB } from '@/datos/enlaces.js';
+import { tocaRecargar } from '@/sesion/edicion.js';
 import { tokens, MAQUETA, fuente } from '@/tema/index.js';
 import { ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
 
@@ -79,6 +80,14 @@ export default function Historial() {
     }
     cargar();
   }, [params.actualizado, params.records, cargar]);
+
+  // Tras editar una sesión (13-4c), al volver a la lista: la fecha, el volumen o los récords pueden
+  // haber cambiado.
+  useFocusEffect(
+    useCallback(() => {
+      if (tocaRecargar('lista')) cargar();
+    }, [cargar])
+  );
 
   const cargarMas = async () => {
     setErrorMas('');

@@ -670,7 +670,9 @@ siguiente.
      - [x] Web: el lápiz en el detalle y la página `EditSession` (`/history/:id/edit`), con el
        borrador en `localStorage` para que reemplazar y añadir (la misma `ReplaceExercise`, en
        `/history/:id/edit/replace/:index` y `/add`) no pierdan lo editado.
-     - [ ] App: detalle y modo edición.
+     - [x] App: el lápiz en el detalle y la pantalla `editar-sesion` (fecha y hora escritas, sin
+       selector nativo), con `elegir` para reemplazar y añadir; sin cobertura avisa y no guarda. Al
+       guardar, el detalle y la lista se piden de nuevo.
      - [ ] Cierre: DECISIONS, esta página y NOW.md.
 - [ ] **13d — Sección Volumen.**
 - [ ] **13e — Estadísticas de fuerza y peso corporal.**

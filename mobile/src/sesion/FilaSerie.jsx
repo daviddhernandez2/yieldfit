@@ -144,7 +144,9 @@ function PastillaActiva({ descanso, onPress }) {
 
 // Deslizar la fila a la izquierda para ver "Quitar" (como las listas de iOS). Solo cuando el gesto
 // es claramente horizontal: si no, sigue el scroll de la sesión. Pasada la mitad, se queda abierta.
-function useDeslizarParaQuitar() {
+// También lo usa la fila de editar el historial (FilaEdicion, 13-4c).
+export const ANCHO_QUITAR_FILA = ANCHO_QUITAR;
+export function useDeslizarParaQuitar() {
   const x = useRef(new Animated.Value(0)).current;
   const abierta = useRef(false);
   const mover = (abrir) => {

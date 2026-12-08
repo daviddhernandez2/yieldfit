@@ -262,7 +262,7 @@ export default function Sesion() {
     const ok = await preguntar({
       titulo: '¿Terminar la sesión?',
       mensaje:
-        `Resumen: ${contar(aGuardar.ejerciciosCompletados, 'ejercicio', 'ejercicios')} · ${contar(aGuardar.setsCompletados, 'serie', 'series')} · ${duracion}. Se guardará y no podrás editarla.` +
+        `Resumen: ${contar(aGuardar.ejerciciosCompletados, 'ejercicio', 'ejercicios')} · ${contar(aGuardar.setsCompletados, 'serie', 'series')} · ${duracion}. Se guardará en el historial.` +
         (borrados.length > 0 ? ` ${avisoEjerciciosBorrados(borrados)}` : ''),
       botones: [
         { texto: 'Cancelar', variante: 'outline', valor: false },

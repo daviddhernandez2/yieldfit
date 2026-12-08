@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { formatDuracion, formatKg } from '@compartido/formato.js';
 import { formatFechaSesion, pesoTotal, totalSeries } from '@compartido/historial.js';
 import { seMuestra, valorEsfuerzo } from '@compartido/esfuerzo.js';
@@ -20,11 +20,12 @@ import { useHuecoBarra } from '@/componentes/BarraPestanas.jsx';
 import { api } from '@/api/sesion.js';
 import { useUsuario } from '@/datos/usuario.js';
 import { actualizarWidget } from '@/widget/index.js';
+import { tocaRecargar } from '@/sesion/edicion.js';
 import { tokens, MAQUETA, fuente, fuenteMono } from '@/tema/index.js';
 import { ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
 
-// Detalle de una sesión pasada (bloque 12c, paso 2): la página SessionDetail de la web. Solo lectura,
-// salvo borrarla. Los ejercicios llevan los datos de cuando se hizo (snapshots: nombre, pictograma,
+// Detalle de una sesión pasada (bloque 12c, paso 2): la página SessionDetail de la web. Se puede
+// borrar y, desde el 13-4c, editar (el lápiz de la cabecera abre app/editar-sesion.jsx). Los ejercicios llevan los datos de cuando se hizo (snapshots: nombre, pictograma,
 // grupo), así que si luego se renombra o se borra el ejercicio, aquí se ve lo que hiciste ese día.
 //   - Arriba: volver, nombre y fecha; debajo, duración, peso total y series.
 //   - Las notas, si las hay. Cada ejercicio con su Miniatura, la marca de récord y el 1RM que batió.
@@ -44,19 +45,30 @@ export default function DetalleSesion() {
   const [borrando, setBorrando] = useState(false);
   const enviando = useRef(false); // un solo borrado aunque se toque dos veces
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const r = await api.pedir(`/sessions/${id}`);
-        if (r.status === 401) return router.replace('/login');
-        const datos = await r.json().catch(() => null);
-        if (!r.ok) throw new Error(datos?.message ?? 'No se pudo cargar la sesión.');
-        setSesion(datos.session);
-      } catch (e) {
-        setError(e.message || 'No se pudo cargar la sesión.');
-      }
-    })();
+  const cargar = useCallback(async () => {
+    try {
+      const r = await api.pedir(`/sessions/${id}`);
+      if (r.status === 401) return router.replace('/login');
+      const datos = await r.json().catch(() => null);
+      if (!r.ok) throw new Error(datos?.message ?? 'No se pudo cargar la sesión.');
+      setError('');
+      setSesion(datos.session);
+    } catch (e) {
+      setError(e.message || 'No se pudo cargar la sesión.');
+    }
   }, [id]);
+
+  useEffect(() => {
+    cargar();
+  }, [cargar]);
+
+  // Al volver de editarla y guardar (13-4c): se pide otra vez (1RM, récords y peso corporal los ha
+  // rehecho el servidor).
+  useFocusEffect(
+    useCallback(() => {
+      if (tocaRecargar('detalle')) cargar();
+    }, [cargar])
+  );
 
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/historial'));
 
@@ -101,6 +113,8 @@ export default function DetalleSesion() {
             </>
           ) : null}
         </View>
+        {/* Editar (13-4c), a la derecha, como en la web. */}
+        {sesion ? <BotonIcono icono="editar" etiqueta="Editar sesión" onPress={() => router.push({ pathname: '/editar-sesion', params: { id } })} /> : null}
       </View>
 
       {error && !sesion ? (

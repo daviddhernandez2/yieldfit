@@ -41,9 +41,6 @@ export default function PreferenciaEsfuerzo() {
       ) : (
         <>
           <RadioGrupo etiqueta="Esfuerzo por serie" opciones={opciones.esfuerzo.opciones} valor={esfuerzo.valor} onCambiar={esfuerzo.cambiar} error={esfuerzo.error} />
-          <Text style={p.ayuda}>
-            RPE: de {opciones.esfuerzo.rpe.min} a {opciones.esfuerzo.rpe.max}, cuánto esfuerzo te costó la serie. RIR: repeticiones que te quedaban (10 − RPE). Es opcional en cada serie.
-          </Text>
           <View>
             <Interruptor
               primero

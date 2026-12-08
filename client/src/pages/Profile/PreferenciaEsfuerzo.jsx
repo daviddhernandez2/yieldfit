@@ -46,10 +46,6 @@ export default function PreferenciaEsfuerzo() {
             options={opciones.esfuerzo.opciones}
             error={esfuerzo.error}
           />
-          <p className={styles.ayudaPreferencia}>
-            RPE: de {opciones.esfuerzo.rpe.min} a {opciones.esfuerzo.rpe.max}, cuánto esfuerzo te costó la serie. RIR:
-            repeticiones que te quedaban (10 − RPE). Es opcional en cada serie.
-          </p>
           <div>
             <Interruptor
               titulo="Marcar calentamientos"

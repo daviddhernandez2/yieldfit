@@ -15,15 +15,11 @@ export const getRecordEjercicio = (exerciseId) => {
   return apiClient.get('/estadisticas/record', { params: { exerciseId } });
 };
 
-// GET /api/estadisticas/volumen?zona=…&semana=N → { volumen }: la sección Volumen de Inicio
-// (bloque 13d). semana: 0 = esta, 1 = la pasada… Las semanas, en la zona del dispositivo.
-export const getVolumen = (semana = 0) => {
+// GET /api/estadisticas/volumen?zona=…&semanas=N&semana=M → { volumen }: la sección Volumen de
+// Inicio (bloque 13d) de un periodo. semanas: 1 (una semana; semana: 0 = esta, 1 = la pasada…) o
+// 4, 13, 26 y 52 (la media de las semanas completas anteriores; semana, 0). Trae también el
+// tonelaje del periodo. Las semanas, en la zona del dispositivo.
+export const getVolumen = (semanas = 1, semana = 0) => {
   const zona = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  return apiClient.get('/estadisticas/volumen', { params: { zona, semana } });
-};
-
-// GET /api/estadisticas/tonelaje?desde=… → { tonelaje: [{ exerciseId, nombre, kg }] }: el
-// tonelaje por ejercicio desde `desde` (ISO; sin él, todo el historial), de más a menos (13d).
-export const getTonelaje = (desde) => {
-  return apiClient.get('/estadisticas/tonelaje', { params: desde ? { desde } : {} });
+  return apiClient.get('/estadisticas/volumen', { params: { zona, semanas, semana } });
 };

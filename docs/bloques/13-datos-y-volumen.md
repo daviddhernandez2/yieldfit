@@ -688,6 +688,16 @@ siguiente.
      - El detalle del músculo (12 semanas y qué suma cada ejercicio) se abre debajo de la fila en
        el móvil y a la derecha en escritorio.
      - Semanas de lunes a domingo.
+   - Revisión de David (2026-12-08, tras verlo con el seed), aprobada en el artefacto:
+     - **Cerca o lejos de la referencia:** escala 0 · 10 · 20 · 25+ sobre la lista, guías en 10 y 20
+       que cruzan todas las filas y, junto a la cifra, lo que falta o sobra (−4, +1). Los días pasan
+       al detalle.
+     - **Un periodo para toda la sección:** Semana (con flechas) · 4S · 3M · 6M · 1A. Un rango son
+       las N semanas **completas** anteriores (la de hoy, a medias, bajaría la media): las series,
+       su **media semanal** (lo único comparable con 10–20); el perfil, su reparto; el tonelaje, su
+       total (pierde su selector propio). Como mucho un año, para que no crezca con el historial.
+   - El seed de desarrollo pasa a torso/pierna 4 días con calentamientos, perfil activado y un
+     ejercicio sin músculos, para ver todos los estados.
    - Pasos:
      - [x] Diseño en el artefacto (tarjeta Volumen: pastillas en Inicio y la sección), aprobado por
        David.
@@ -695,13 +705,15 @@ siguiente.
        semana, días, tendencia de 12 semanas, qué aporta cada ejercicio, "sin detallar", reparto por
        perfil y tonelaje con la convención de carga) y `compartido/volumen.js` (banda, estado y textos,
        lo que enseñan la web y la app). Un ejercicio borrado no cuenta, como en el progreso (0020).
-     - [x] Servidor: `GET /api/estadisticas/volumen?zona&semana` (la semana y su tendencia: lee 12
-       semanas) y `GET /api/estadisticas/tonelaje?desde` (el rango lo calcula el cliente, como los
-       grupos), calculados al leer con el índice `{ userId, fecha }` (comprobado con `explain`) y
-       probados contra `yieldfit-dev` con una cuenta temporal.
+     - [x] Servidor: `GET /api/estadisticas/volumen?zona&semanas&semana` (el periodo, su tendencia
+       de al menos 12 semanas y el tonelaje del periodo, todo en una respuesta; lee como mucho un
+       año), calculado al leer con el índice `{ userId, fecha }` (comprobado con `explain`) y probado
+       contra `yieldfit-dev` con una cuenta temporal. El `GET /tonelaje` de la primera versión se
+       quitó al unificar el periodo (no llegó a producción).
      - [x] Web: pastillas en Inicio (solo en Pro; la elegida en la URL, `?seccion=volumen`, y Editar
        solo en Resumen) y la sección Volumen (`pages/Dashboard/volumen/`): el detalle bajo la fila en
-       el móvil y a la derecha desde 1024 px. Comprobado a 375, 390, 1024, 1280 y WebKit.
+       el móvil y a la derecha desde 1024 px. Con la revisión: el selector de periodo, la escala, las
+       guías y la diferencia. Comprobado a 375, 390, 1024, 1280 y WebKit.
      - [ ] App: lo mismo.
      - [ ] Cierre: DECISIONS, esta página y NOW.md.
 - [ ] **13e — Estadísticas de fuerza y peso corporal.**

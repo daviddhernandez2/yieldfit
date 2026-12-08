@@ -382,7 +382,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      {enVolumen && <SeccionVolumen rangos={rangos} conPerfil={prefs.perfilResistencia} />}
+      {enVolumen && <SeccionVolumen conPerfil={prefs.perfilResistencia} />}
 
       {!enVolumen && error && <p className={styles.feedbackError}>{error}</p>}
       {(errorGuardar || errorEmpezar) && (

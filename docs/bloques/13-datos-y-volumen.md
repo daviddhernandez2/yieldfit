@@ -677,6 +677,27 @@ siguiente.
        lápiz de esa sesión (decisión de David al probarlo).
      - [x] Cierre: DECISIONS (0080), esta página y NOW.md.
 - [ ] **13d — Sección Volumen.**
+   - Decisiones de David (2026-12-08):
+     - **Dónde:** en Inicio, con pastillas arriba: **Resumen** (el dashboard de widgets de hoy) y
+       **Volumen**; Fuerza se añade en el 13e.
+     - **Volumen tiene un orden fijo**, no son widgets: semana, músculos, tonelaje y perfil.
+     - **Solo en Pro:** en Lite no hay pastillas e Inicio queda como hoy.
+     - **Los 16 músculos siempre**, también los que no tienen series esa semana (en gris).
+   - Propuesta de diseño (tarjeta Volumen del artefacto):
+     - Por debajo de 10 series, gris; de 10 a 20, verde; por encima, blanco (nunca rojo).
+     - El detalle del músculo (12 semanas y qué suma cada ejercicio) se abre debajo de la fila en
+       el móvil y a la derecha en escritorio.
+     - Semanas de lunes a domingo.
+   - Pasos:
+     - [ ] Diseño en el artefacto (tarjeta Volumen: pastillas en Inicio y la sección), aprobado por
+       David.
+     - [ ] `compartido/volumen.js`: series efectivas por músculo y semana, días, tonelaje con la
+       convención de carga y reparto por perfil, con pruebas.
+     - [ ] Servidor: `GET /api/volumen` (la semana, la tendencia de 12 semanas y el tonelaje por
+       rango), calculado al leer; medido con `explain` sobre años de historial.
+     - [ ] Web: pastillas en Inicio y la sección Volumen.
+     - [ ] App: lo mismo.
+     - [ ] Cierre: DECISIONS, esta página y NOW.md.
 - [ ] **13e — Estadísticas de fuerza y peso corporal.**
 - [ ] **13f — Stats en la sesión activa (D10).** (D9, aplicar cambios a la rutina, se hizo en el
   13c-bis.)

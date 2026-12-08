@@ -640,7 +640,9 @@ siguiente.
        última: chocaba con el atajo de repetir).
      - [x] Web: formulario de rutina, sesión activa ("+ Calentamiento", descanso por tipo y el
        diálogo `CambiosRutina` tras guardar) y detalle de la sesión (en Lite, sin calentamientos).
-     - [ ] App: rutina y sesión activa.
+     - [x] App: rutina, sesión activa ("+ Calentamiento", descanso por tipo y "¿Actualizar la
+       rutina?" con el diálogo de siempre, que ahora admite una lista) y detalle de la sesión.
+       Comprobado contra `yieldfit-dev` con una cuenta temporal (borrada en el `finally`).
      - [ ] Cierre: DECISIONS (sustituye partes de 0077), esta página y NOW.md.
 - [ ] **13-4c — Editar el historial (web y app), con D8.** Va antes de mostrar para poder marcar los
    calentamientos antiguos.

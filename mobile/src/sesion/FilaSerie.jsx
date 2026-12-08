@@ -17,19 +17,18 @@ import { tokens, fuente, fuenteMono } from '@/tema/index.js';
 //     llegar a cero late una vez. Tocarla en una serie hecha vuelve a empezar el descanso.
 //   - Quitar la serie: deslizando la fila a la izquierda aparece "Quitar" (ya no hay una papelera
 //     en cada fila). Con VoiceOver es una acción de la fila.
-//   - El número (13c): un toque pasa la serie entre las normales y el calentamiento (zona táctil de
-//     44); con VoiceOver, una acción de la fila. El del calentamiento no se pone verde al hacerla.
+//   - El número, dentro de su grupo (13c). El del calentamiento no se pone verde al hacerla. Desde el
+//     13c-bis no se toca: el tipo viene de la rutina o de "+ Calentamiento".
 // Props: numero (dentro de su grupo), calentamiento, serie, anterior, descansoSegundos, descanso
 // ({ inicio, fin } si el de esta serie está en marcha, o null), onCambiar(cambios), onAlternar,
-// onAlternarTipo (null en Lite o con la preferencia apagada), onDescanso, onQuitar.
+// onDescanso, onQuitar.
 const ANCHO_PASTILLA = 64;
 const ANCHO_QUITAR = 88;
 
-export default function FilaSerie({ numero, calentamiento = false, serie, anterior, descansoSegundos, descanso, onCambiar, onAlternar, onAlternarTipo, onDescanso, onQuitar }) {
+export default function FilaSerie({ numero, calentamiento = false, serie, anterior, descansoSegundos, descanso, onCambiar, onAlternar, onDescanso, onQuitar }) {
   const hecha = serie.completada;
   // "de la serie 2" o "del calentamiento 1", para VoiceOver.
   const deLaSerie = calentamiento ? `del calentamiento ${numero}` : `de la serie ${numero}`;
-  const pasarA = calentamiento ? 'Pasar a series' : 'Pasar a calentamiento';
   const [foco, setFoco] = useState(null); // 'peso' | 'reps' | null
   const deslizar = useDeslizarParaQuitar();
 
@@ -42,11 +41,9 @@ export default function FilaSerie({ numero, calentamiento = false, serie, anteri
     <View
       accessibilityActions={[
         { name: 'quitar', label: `Quitar ${calentamiento ? 'el calentamiento' : 'la serie'} ${numero}` },
-        ...(onAlternarTipo ? [{ name: 'tipo', label: pasarA }] : []),
       ]}
       onAccessibilityAction={(e) => {
         if (e.nativeEvent.actionName === 'quitar') onQuitar();
-        if (e.nativeEvent.actionName === 'tipo') onAlternarTipo?.();
       }}
     >
       {/* "Quitar", detrás de la fila: aparece al deslizarla. */}
@@ -57,19 +54,7 @@ export default function FilaSerie({ numero, calentamiento = false, serie, anteri
       </Animated.View>
 
       <Animated.View {...deslizar.manejadores} style={[estilos.fila, hecha && estilos.filaHecha, { transform: [{ translateX: deslizar.x }] }]}>
-        {onAlternarTipo ? (
-          <Pressable
-            onPress={onAlternarTipo}
-            hitSlop={{ top: 4, bottom: 4, left: 10, right: 10 }}
-            accessibilityRole="button"
-            accessibilityLabel={`${calentamiento ? 'Calentamiento' : 'Serie'} ${numero}. ${pasarA}`}
-            style={estilos.numeroZona}
-          >
-            <Text style={[estilos.numero, hecha && !calentamiento && estilos.numeroHecha]}>{numero}</Text>
-          </Pressable>
-        ) : (
-          <Text style={[estilos.numero, hecha && !calentamiento && estilos.numeroHecha]}>{numero}</Text>
-        )}
+        <Text style={[estilos.numero, hecha && !calentamiento && estilos.numeroHecha]}>{numero}</Text>
         <TextInput
           style={[estilos.campo, foco === 'peso' && estilos.campoFoco]}
           value={serie.peso}
@@ -200,7 +185,6 @@ const estilos = StyleSheet.create({
   numero: { ...fuenteMono, width: 24, fontSize: tokens.letra.sm, color: tokens.color.textMuted, textAlign: 'center' },
   numeroHecha: { color: tokens.color.accent },
   // El número como botón: 24 de ancho en la fila y 44 de alto; hitSlop lo lleva a 44 de ancho.
-  numeroZona: { width: 24, height: 44, justifyContent: 'center' },
   campo: {
     ...fuenteMono,
     flex: 1,

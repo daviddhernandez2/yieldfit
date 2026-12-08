@@ -36,6 +36,8 @@ export default function DetalleSesion() {
   const usuario = useUsuario();
   // Con las preferencias efectivas: en Lite, el esfuerzo es siempre "no" (FIJAS_EN_LITE).
   const modoEsfuerzo = preferenciasEfectivas(usuario?.preferencias).esfuerzo;
+  // En Lite el calentamiento no se ve (13c-bis); sigue guardado y cuenta en el total de series.
+  const conCalentamiento = preferenciasEfectivas(usuario?.preferencias).tipoSerie;
   const hueco = useHuecoBarra();
   const [sesion, setSesion] = useState(null);
   const [error, setError] = useState('');
@@ -150,7 +152,7 @@ export default function DetalleSesion() {
                   </Text>
                 </Text>
               ) : null}
-              <TablaSeries sets={ej.sets} modoEsfuerzo={modoEsfuerzo} />
+              <TablaSeries sets={conCalentamiento ? ej.sets : ej.sets.filter((s) => !esCalentamiento(s))} modoEsfuerzo={modoEsfuerzo} />
               <ContornoCristal radio={tokens.radio.lg} />
             </View>
           ))}

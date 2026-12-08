@@ -5,7 +5,9 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { hayCambios } from '@compartido/cambios.js';
 import { etiquetaDe, tipoDisponible } from '@compartido/opciones.js';
 import { moverElemento } from '@compartido/orden.js';
-import { DESCANSO_POR_DEFECTO, SERIES_POR_DEFECTO } from '@compartido/porDefecto.js';
+import { CALENTAMIENTOS_POR_DEFECTO, DESCANSO_CALENTAMIENTO_POR_DEFECTO, DESCANSO_POR_DEFECTO, SERIES_POR_DEFECTO } from '@compartido/porDefecto.js';
+import { preferenciasEfectivas } from '@compartido/preferencias.js';
+import { useUsuario } from '@/datos/usuario.js';
 import { duracionHablada, minutosYSegundos } from '@compartido/tiempo.js';
 import Boton from '@/componentes/Boton.jsx';
 import BotonEliminar from '@/componentes/BotonEliminar.jsx';
@@ -41,6 +43,9 @@ export default function Rutina() {
   const [nombre, setNombre] = useState('');
   const [icono, setIcono] = useState(null);
   const [ejercicios, setEjercicios] = useState([]);
+  // Calentamiento (13c-bis): en Lite no se ve, pero los que tenga la rutina viajan en `ejercicios`
+  // tal cual llegaron y se guardan igual.
+  const conCalentamiento = preferenciasEfectivas(useUsuario()?.preferencias).tipoSerie;
   const [catalogo, setCatalogo] = useState(null);
   const [error, setError] = useState('');
   const [guardando, setGuardando] = useState(false);
@@ -72,7 +77,7 @@ export default function Rutina() {
 
   const alternar = (ex) =>
     setEjercicios((prev) =>
-      añadidos.has(ex._id) ? prev.filter((ej) => ej.exerciseId !== ex._id) : [...prev, { exerciseId: ex._id, numSeries: SERIES_POR_DEFECTO, descansoSegundos: DESCANSO_POR_DEFECTO }]
+      añadidos.has(ex._id) ? prev.filter((ej) => ej.exerciseId !== ex._id) : [...prev, { exerciseId: ex._id, numSeries: SERIES_POR_DEFECTO, descansoSegundos: DESCANSO_POR_DEFECTO, numCalentamientos: CALENTAMIENTOS_POR_DEFECTO, descansoCalentamientoSegundos: DESCANSO_CALENTAMIENTO_POR_DEFECTO }]
     );
   const quitar = (exerciseId) => setEjercicios((prev) => prev.filter((ej) => ej.exerciseId !== exerciseId));
   const cambiar = (exerciseId, campo, valor) => setEjercicios((prev) => prev.map((ej) => (ej.exerciseId === exerciseId ? { ...ej, [campo]: valor } : ej)));
@@ -193,6 +198,39 @@ export default function Rutina() {
                             textoMas="Añadir 15 segundos"
                           />
                         </View>
+                        {/* Calentamiento (13c-bis): cuántos y su propio descanso, que solo aparece con
+                            1 o más. La línea separa las filas para que cada "Descanso" se lea con lo
+                            de su izquierda. En Lite no se ve. */}
+                        {conCalentamiento ? (
+                          <View style={[estilos.controles, estilos.controlesCalentamiento]}>
+                            <SelectorPasos
+                              etiqueta="Calentamiento"
+                              valor={ej.numCalentamientos ?? CALENTAMIENTOS_POR_DEFECTO}
+                              onCambiar={(v) => cambiar(exerciseId, 'numCalentamientos', v)}
+                              min={0}
+                              max={10}
+                              textoAccesible={(v) => `${v} ${v === 1 ? 'serie' : 'series'} de calentamiento`}
+                              textoMenos="Un calentamiento menos"
+                              textoMas="Un calentamiento más"
+                            />
+                            {(ej.numCalentamientos ?? 0) > 0 ? (
+                              <SelectorPasos
+                                etiqueta="Descanso"
+                                valor={ej.descansoCalentamientoSegundos ?? DESCANSO_CALENTAMIENTO_POR_DEFECTO}
+                                onCambiar={(v) => cambiar(exerciseId, 'descansoCalentamientoSegundos', v)}
+                                paso={15}
+                                min={0}
+                                max={900}
+                                formato={minutosYSegundos}
+                                textoAccesible={(v) => `Descanso del calentamiento: ${duracionHablada(v)}`}
+                                textoMenos="Quitar 15 segundos al calentamiento"
+                                textoMas="Añadir 15 segundos al calentamiento"
+                              />
+                            ) : (
+                              <View style={estilos.flex} />
+                            )}
+                          </View>
+                        ) : null}
                       </View>
                     );
                   }}
@@ -260,6 +298,8 @@ const estilos = StyleSheet.create({
   proximamente: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.xs, color: tokens.color.textMuted },
   quitar: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   controles: { flexDirection: 'row', gap: tokens.espacio.md },
+  // La línea fina entre las series y el calentamiento (13c-bis).
+  controlesCalentamiento: { paddingTop: tokens.espacio.md, borderTopWidth: 1, borderColor: tokens.color.border },
   eliminar: { alignItems: 'flex-end' },
   pie: { gap: tokens.espacio.sm, paddingVertical: tokens.espacio.md, paddingHorizontal: MAQUETA.margen, borderTopWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.bgGlass },
   error: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.error },

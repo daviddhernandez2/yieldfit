@@ -11,7 +11,10 @@ import {
   serieAnterior,
   sesionReducer,
   numerosDeSerie,
+  descansoDeSerie,
+  seriesVisibles,
 } from '@compartido/sesionActiva.js';
+import { cambiosRutina, rutinaActualizada, textoCambio } from '@compartido/cambiosRutina.js';
 import { esCalentamiento } from '@compartido/series.js';
 import { preferenciasEfectivas } from '@compartido/preferencias.js';
 import { formatCronometro, formatFechaRelativa } from '@compartido/formato.js';
@@ -77,11 +80,12 @@ function AccionDiscontinua({ texto, onPress }) {
   );
 }
 
-// "+ Añadir serie" y "Reemplazar ejercicio", al pie de la tarjeta abierta: texto gris sin caja, verde
-// al pulsar (paso 10; antes, cajas discontinuas). Zona táctil de 44.
-function AccionTexto({ texto, onPress }) {
+// "+ Serie", "+ Calentamiento" y "Reemplazar", al pie de la tarjeta abierta: texto gris sin caja,
+// verde al pulsar (paso 10; antes, cajas discontinuas). Zona táctil de 44. `etiqueta`, lo que lee
+// VoiceOver si el texto va abreviado ("Reemplazar" → "Reemplazar ejercicio").
+function AccionTexto({ texto, etiqueta, onPress, estilo }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" hitSlop={4} style={estilos.accionTexto}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={etiqueta ?? texto} hitSlop={4} style={[estilos.accionTexto, estilo]}>
       {({ pressed }) => <Text style={[estilos.anadirTexto, pressed && estilos.anadirTextoPulsado]} numberOfLines={1}>{texto}</Text>}
     </Pressable>
   );
@@ -184,7 +188,9 @@ export default function Sesion() {
   if (!sesion) return <View style={estilos.pantalla} />;
 
   const empezarDescanso = async (exerciseIndex, setIndex, sesionTrasMarcar) => {
-    const segundos = sesion.ejercicios[exerciseIndex].descansoSegundos;
+    // El calentamiento tiene su propio descanso (13c-bis).
+    const ej = sesion.ejercicios[exerciseIndex];
+    const segundos = descansoDeSerie(ej, ej.sets[setIndex]);
     if (!(segundos > 0)) return;
     const serieId = sesion.ejercicios[exerciseIndex].sets[setIndex].id;
     const r = await descanso.empezar({ segundos, rutina: sesion.nombre, siguiente: textoSiguiente(sesionTrasMarcar, exerciseIndex, setIndex), serieId });
@@ -279,9 +285,49 @@ export default function Sesion() {
     setEnDescanso(null);
     if (r.estado === 'guardada') {
       actualizarWidget(api);
+      // Cambios respecto a la rutina (13c-bis, D9), sin los ejercicios que ya no existen. Solo con la
+      // sesión ya guardada: sin cobertura (pendiente) tampoco se podría actualizar la rutina.
+      const sinBorrados = { ...sesion, ejercicios: sesion.ejercicios.filter((ej) => !idsBorrados.has(ej.exerciseId)) };
+      await ofrecerActualizarRutina(sinBorrados);
       return salirA('/historial', { actualizado: String(Date.now()), records: JSON.stringify(recordsDeSesion(r.sesionGuardada)) });
     }
     irARutinas({ pendiente: String(Date.now()) });
+  };
+
+  // "¿Actualizar la rutina?" (diseño SesionActiva): la lista de cambios y dos opciones; cerrar es
+  // mantener la original. Si falla al actualizar, se dice y se puede reintentar: la sesión ya está
+  // guardada pase lo que pase.
+  const ofrecerActualizarRutina = async (sesionGuardada) => {
+    const lista = cambiosRutina(sesionGuardada, { conCalentamiento });
+    if (lista.length === 0) return;
+    let mensajeError = '';
+    for (;;) {
+      const eleccion = await preguntar({
+        hecho: 'Sesión guardada',
+        titulo: '¿Actualizar la rutina?',
+        mensaje: mensajeError || `Hoy has hecho ${sesionGuardada.nombre} con estos cambios:`,
+        lista: lista.map(textoCambio),
+        botones: [
+          { texto: 'Mantener la original', variante: 'outline', valor: false },
+          { texto: mensajeError ? 'Reintentar' : 'Actualizar la rutina', variante: 'primary', valor: true },
+        ],
+      });
+      if (!eleccion) return;
+      try {
+        const r = await api.pedir(`/workouts/${sesionGuardada.workoutId}`, {
+          method: 'PUT',
+          body: JSON.stringify({ ejercicios: rutinaActualizada(sesionGuardada, { conCalentamiento }) }),
+        });
+        if (r.ok) return;
+        if (r.status === 404) {
+          mensajeError = 'Esa rutina ya no existe. La sesión está guardada.';
+          return preguntar({ titulo: 'No se pudo actualizar', mensaje: mensajeError, botones: [{ texto: 'Entendido', variante: 'outline', valor: true }] });
+        }
+      } catch {
+        // Sin red: se dice abajo.
+      }
+      mensajeError = 'No se ha podido actualizar la rutina. La sesión está guardada; inténtalo de nuevo.';
+    }
   };
 
   const descartar = async () => {
@@ -358,8 +404,10 @@ export default function Sesion() {
           {(id, asa) => {
             const exerciseIndex = sesion.ejercicios.findIndex((e) => e.exerciseId === id);
             const ej = sesion.ejercicios[exerciseIndex];
-            const hechas = ej.sets.filter((s) => s.completada).length;
-            const completo = ej.sets.length > 0 && hechas === ej.sets.length;
+            // En Lite, el calentamiento no se ve ni cuenta en "2/4" (13c-bis).
+            const visibles = seriesVisibles(ej, conCalentamiento);
+            const hechas = visibles.filter(({ set }) => set.completada).length;
+            const completo = visibles.length > 0 && hechas === visibles.length;
             const estaAbierto = abierto === exerciseIndex && !ej.bloqueado;
             const linea = lineaGrupoTipo(ej, opciones, etiquetaDe);
             return (
@@ -392,7 +440,7 @@ export default function Sesion() {
                       <Text style={estilos.proximamente}>Próximamente</Text>
                     ) : (
                       <>
-                        <Text style={[estilos.cuenta, completo && estilos.cuentaCompleta]}>{hechas}/{ej.sets.length}</Text>
+                        <Text style={[estilos.cuenta, completo && estilos.cuentaCompleta]}>{hechas}/{visibles.length}</Text>
                         <Icono nombre={estaAbierto ? 'arriba' : 'abajo'} tam={20} />
                       </>
                     )}
@@ -409,18 +457,19 @@ export default function Sesion() {
                       <Text style={[estilos.columna, { width: 64 }]}>Desc.</Text>
                       <View style={{ width: 32 }} />
                     </View>
-                    {ej.sets.map((serie, setIndex) => {
+                    {visibles.map(({ set: serie, setIndex }, posicion) => {
                       const anterior = serieAnterior(sesion, exerciseIndex, setIndex);
                       const activa = enDescanso?.serieId != null && enDescanso.serieId === serie.id;
                       const calentamiento = esCalentamiento(serie);
-                      const numero = numerosDeSerie(ej.sets)[setIndex];
-                      // Rótulos de grupo (13c): solo si hay algún calentamiento, que va siempre delante.
-                      const conGrupos = ej.sets.some(esCalentamiento);
+                      const numero = numerosDeSerie(visibles.map((v) => v.set))[posicion];
+                      // Rótulos de grupo (13c): solo si se ve algún calentamiento, que va siempre
+                      // delante. setIndex es la posición real (la de las acciones); posicion, la que se ve.
+                      const conGrupos = visibles.some((v) => esCalentamiento(v.set));
                       const rotulo = !conGrupos
                         ? null
-                        : setIndex === 0
+                        : posicion === 0
                           ? 'Calentamiento'
-                          : !calentamiento && esCalentamiento(ej.sets[setIndex - 1])
+                          : !calentamiento && esCalentamiento(visibles[posicion - 1].set)
                             ? 'Series'
                             : null;
                       return (
@@ -429,10 +478,9 @@ export default function Sesion() {
                           <FilaSerie
                             numero={numero}
                             calentamiento={calentamiento}
-                            onAlternarTipo={null}
                             serie={serie}
                             anterior={anterior}
-                            descansoSegundos={ej.descansoSegundos}
+                            descansoSegundos={descansoDeSerie(ej, serie)}
                             descanso={activa && enDescanso.inicio ? { inicio: enDescanso.inicio, fin: enDescanso.fin } : null}
                             onCambiar={(cambios) => dispatch({ type: 'actualizarSerie', exerciseIndex, setIndex, cambios })}
                             onAlternar={() => alternar(exerciseIndex, setIndex)}
@@ -456,8 +504,17 @@ export default function Sesion() {
                       );
                     })}
                     <View style={estilos.accionesEjercicio}>
-                      <AccionTexto texto="+ Añadir serie" onPress={() => dispatch({ type: 'añadirSerie', exerciseIndex, id: crearId() })} />
-                      <AccionTexto texto="Reemplazar ejercicio" onPress={() => router.push({ pathname: '/elegir', params: { indice: String(exerciseIndex) } })} />
+                      <AccionTexto texto="+ Serie" etiqueta="Añadir serie" onPress={() => dispatch({ type: 'añadirSerie', exerciseIndex, id: crearId() })} />
+                      {/* 13c-bis: en Lite no hay calentamiento que añadir. */}
+                      {conCalentamiento ? (
+                        <AccionTexto texto="+ Calentamiento" etiqueta="Añadir calentamiento" onPress={() => dispatch({ type: 'añadirSerie', exerciseIndex, id: crearId(), calentamiento: true })} />
+                      ) : null}
+                      <AccionTexto
+                        texto={conCalentamiento ? 'Reemplazar' : 'Reemplazar ejercicio'}
+                        etiqueta="Reemplazar ejercicio"
+                        estilo={estilos.accionDerecha}
+                        onPress={() => router.push({ pathname: '/elegir', params: { indice: String(exerciseIndex) } })}
+                      />
                     </View>
                   </View>
                 ) : null}
@@ -534,7 +591,9 @@ const estilos = StyleSheet.create({
   // "Calentamiento" y "Series" (13c): el estilo de las columnas, a la izquierda.
   grupo: { ...fuente(tokens.peso.medium), fontSize: 11, letterSpacing: 0.6, textTransform: 'uppercase', color: tokens.color.textMuted, paddingHorizontal: 6, paddingTop: tokens.espacio.sm, paddingBottom: tokens.espacio.xs },
   // A los dos lados; si no caben en una fila, se apilan.
-  accionesEjercicio: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginTop: tokens.espacio.sm },
+  // "+ Serie" y "+ Calentamiento" a la izquierda y "Reemplazar" a la derecha; si no caben, bajan.
+  accionesEjercicio: { flexDirection: 'row', flexWrap: 'wrap', marginTop: tokens.espacio.sm },
+  accionDerecha: { marginLeft: 'auto' },
   accionTexto: { minHeight: 44, justifyContent: 'center', paddingHorizontal: tokens.espacio.sm },
   anadir: { flexGrow: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: tokens.espacio.sm, borderRadius: tokens.radio.sm, borderWidth: 1, borderStyle: 'dashed', borderColor: tokens.color.border, marginTop: tokens.espacio.sm },
   anadirPulsado: { borderColor: tokens.color.borderAccent },

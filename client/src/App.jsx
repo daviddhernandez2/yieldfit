@@ -34,6 +34,7 @@ const ReplaceExercise = lazy(() => import('@/pages/ReplaceExercise/ReplaceExerci
 const GroupForm = lazy(() => import('@/pages/GroupForm/GroupForm.jsx'));
 const History = lazy(() => import('@/pages/History/History.jsx'));
 const SessionDetail = lazy(() => import('@/pages/SessionDetail/SessionDetail.jsx'));
+const EditSession = lazy(() => import('@/pages/EditSession/EditSession.jsx'));
 const Profile = lazy(() => import('@/pages/Profile/Profile.jsx'));
 const Developer = lazy(() => import('@/pages/Developer/Developer.jsx'));
 const Importar = lazy(() => import('@/pages/Importar/Importar.jsx'));
@@ -171,7 +172,8 @@ const router = createBrowserRouter(
         />
       ))}
       {/* Reemplazar (bloque 6) y añadir (bloque 11d) usan la misma página: sin índice, añade. */}
-      {['/sessions/active/replace/:index', '/sessions/active/add'].map((ruta) => (
+      {/* Al editar el historial (13-4c), las mismas dos, sobre el borrador de la edición. */}
+      {['/sessions/active/replace/:index', '/sessions/active/add', '/history/:id/edit/replace/:index', '/history/:id/edit/add'].map((ruta) => (
         <Route
           key={ruta}
           path={ruta}
@@ -212,6 +214,17 @@ const router = createBrowserRouter(
           <PrivateRoute>
             <Layout>
               <SessionDetail />
+            </Layout>
+          </PrivateRoute>
+        }
+      />
+      {/* Editar una sesión del historial (bloque 13-4c). */}
+      <Route
+        path="/history/:id/edit"
+        element={
+          <PrivateRoute>
+            <Layout>
+              <EditSession />
             </Layout>
           </PrivateRoute>
         }

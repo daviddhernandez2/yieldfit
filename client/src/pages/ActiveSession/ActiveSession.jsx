@@ -631,7 +631,7 @@ export default function ActiveSession() {
         message={
           `Resumen: ${contar(resumenAGuardar.ejerciciosCompletados, "ejercicio", "ejercicios")} · ` +
           `${contar(resumenAGuardar.setsCompletados, "serie", "series")} · ` +
-          `${formatTiempo(elapsedSeconds)}. Se guardará y no podrás editarla.` +
+          `${formatTiempo(elapsedSeconds)}. Se guardará en el historial.` +
           (borrados.length > 0 ? ` ${avisoEjerciciosBorrados(borrados)}` : "")
         }
         confirmLabel={submitting ? "Guardando..." : "Terminar y guardar"}

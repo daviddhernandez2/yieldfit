@@ -667,7 +667,9 @@ siguiente.
      - [x] `compartido/`: `edicionSesion.js` (de sesión guardada a estado editable con el mismo
        reducer, lo que se envía al editar y los campos de fecha, hora y duración) y las acciones
        `cambiarTipoSerie` y `editarDatos`, con pruebas. Una serie sin reps no se envía.
-     - [ ] Web: detalle y modo edición.
+     - [x] Web: el lápiz en el detalle y la página `EditSession` (`/history/:id/edit`), con el
+       borrador en `localStorage` para que reemplazar y añadir (la misma `ReplaceExercise`, en
+       `/history/:id/edit/replace/:index` y `/add`) no pierdan lo editado.
      - [ ] App: detalle y modo edición.
      - [ ] Cierre: DECISIONS, esta página y NOW.md.
 - [ ] **13d — Sección Volumen.**

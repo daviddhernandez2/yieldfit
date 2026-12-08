@@ -8,6 +8,7 @@ import ConfirmDialog from "@/components/ConfirmDialog/ConfirmDialog.jsx";
 import Button from "@/components/Button/Button.jsx";
 import useOpcionesEjercicio from "@/hooks/useOpcionesEjercicio.js";
 import { readActiveSession, writeActiveSession } from "@/utils/activeSession.js";
+import { leerEdicion, escribirEdicion } from "@/utils/edicionSesion.js";
 import { contar, sesionReducer, accionReemplazar, accionAñadir } from "@compartido/sesionActiva.js";
 import formulario from "@/styles/paginaFormulario.module.css";
 import styles from "@/pages/ReplaceExercise/ReplaceExercise.module.css";
@@ -26,14 +27,23 @@ const ESPERA_ANTERIOR_MS = 4000;
 // Cómo encaja con la sesión activa: la sesión vive en localStorage. Esta página la lee,
 // aplica el reemplazo con el MISMO reducer que usa ActiveSession (0031), la guarda y vuelve.
 // Al volver, ActiveSession la lee de localStorage como siempre.
+//
+// Al editar una sesión del historial (13-4c), lo mismo sobre el borrador de la edición
+// (/history/:id/edit/replace/:index y /history/:id/edit/add): la URL trae el id de la sesión.
 export default function ReplaceExercise() {
   const navigate = useNavigate();
-  const { index } = useParams();
+  const { index, id: sesionId } = useParams();
+  const editando = sesionId !== undefined;
   const añadiendo = index === undefined;
   const exerciseIndex = Number(index);
 
+  // De dónde se lee, dónde se guarda y adónde se vuelve: la sesión activa o el borrador.
+  const leer = () => (editando ? leerEdicion(sesionId)?.sesion : readActiveSession());
+  const guardar = (nueva) => (editando ? escribirEdicion({ ...leerEdicion(sesionId), sesion: nueva }) : writeActiveSession(nueva));
+  const rutaVuelta = editando ? `/history/${sesionId}/edit` : "/sessions/active";
+
   // Se lee una vez al entrar: mientras se elige, la sesión no cambia.
-  const [sesion] = useState(() => readActiveSession());
+  const [sesion] = useState(leer);
   const ejercicio = sesion?.ejercicios[exerciseIndex];
   // Al añadir no hay un ejercicio de partida: basta con que haya sesión.
   const valida = añadiendo ? Boolean(sesion) : Boolean(ejercicio) && !ejercicio.bloqueado;
@@ -50,7 +60,7 @@ export default function ReplaceExercise() {
   const [guardando, setGuardando] = useState(false);
 
   // replace: true para que "atrás" desde la sesión no vuelva a esta página.
-  const volverASesion = () => navigate("/sessions/active", { replace: true });
+  const volverASesion = () => navigate(rutaVuelta, { replace: true });
 
   useEffect(() => {
     // Sin sesión, con un índice que no existe o con un ejercicio bloqueado (no tiene botón
@@ -76,7 +86,9 @@ export default function ReplaceExercise() {
 
   // La vez anterior de los ejercicios nuevos (serie anterior, bloque 5). Se espera poco: con
   // mala cobertura se vuelve sin ella. La sesión ya está guardada antes de pedirla.
+  // Al editar el historial no hay "vez anterior" que mostrar: no se pide.
   const conAnteriores = async (nueva, ids) => {
+    if (editando) return;
     try {
       const respuesta = await Promise.race([
         getPreviousSets(ids),
@@ -84,7 +96,7 @@ export default function ReplaceExercise() {
       ]);
       if (respuesta?.data) {
         const conEllas = sesionReducer(nueva, { type: "añadirAnteriores", anteriores: respuesta.data.anteriores });
-        writeActiveSession(conEllas);
+        guardar(conEllas);
       }
     } catch {
       // Sin "anterior" para los nuevos no se rompe nada.
@@ -96,7 +108,7 @@ export default function ReplaceExercise() {
     // La acción la arma compartido/sesionActiva.js, igual que en la app.
     const nueva = sesionReducer(sesion, accionReemplazar(sesion, exerciseIndex, nuevo, () => crypto.randomUUID()));
     // Se guarda ya: si la petición de abajo tarda o falla, el reemplazo está hecho.
-    writeActiveSession(nueva);
+    guardar(nueva);
     await conAnteriores(nueva, [nuevo._id]);
     volverASesion();
   };
@@ -106,9 +118,9 @@ export default function ReplaceExercise() {
   const añadir = async (nuevos) => {
     setGuardando(true);
     const nueva = sesionReducer(sesion, accionAñadir(nuevos, () => crypto.randomUUID()));
-    writeActiveSession(nueva);
+    guardar(nueva);
     await conAnteriores(nueva, nuevos.map((ex) => ex._id));
-    navigate("/sessions/active", { replace: true, state: { abrir: sesion.ejercicios.length } });
+    navigate(rutaVuelta, { replace: true, state: { abrir: sesion.ejercicios.length } });
   };
 
   // Tocar un ejercicio lo marca; tocar el marcado lo desmarca. Al reemplazar, marcar otro

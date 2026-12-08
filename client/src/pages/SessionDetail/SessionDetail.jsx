@@ -88,6 +88,14 @@ export default function SessionDetail() {
           <h1 className={styles.title}>{session.nombre}</h1>
           <p className={styles.subtitle}>{formatFechaSesion(session.fecha, { mesLargo: true })}</p>
         </div>
+        {/* Editar (bloque 13-4c): a la derecha, como "Editar inicio". `desdeDetalle` hace que la
+            edición parta de lo guardado y no de un borrador viejo. replace: al guardar o cancelar
+            se vuelve aquí, y "atrás" desde el detalle sigue llevando al historial. */}
+        <BotonIcono
+          icono="editar"
+          etiqueta="Editar sesión"
+          onClick={() => navigate(`/history/${id}/edit`, { replace: true, state: { desdeDetalle: true } })}
+        />
       </header>
 
       <div className={styles.statsRow}>

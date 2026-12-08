@@ -1,0 +1,77 @@
+// Pruebas del volumen (utils/volumen.js, bloque 13d). Desde /server:
+//   node utils/volumen.test.js
+import { calcularVolumen, calcularTonelaje, lunesDeSemana, ventanaDeLectura, SEMANAS_TENDENCIA } from './volumen.js';
+
+let fallos = 0;
+const ok = (desc, real, esperado) => {
+  const bien = JSON.stringify(real) === JSON.stringify(esperado);
+  if (!bien) fallos++;
+  console.log(`${bien ? 'OK   ' : 'FALLO'} ${desc}: ${JSON.stringify(real)}${bien ? '' : '  (esperado ' + JSON.stringify(esperado) + ')'}`);
+};
+const M = 'Europe/Madrid';
+// Miércoles 9 de diciembre de 2026, 12:00 en Madrid: la semana va del lunes 7 al domingo 13.
+const ahora = new Date('2026-12-09T11:00:00Z');
+const MUSCULOS = ['pecho', 'triceps', 'deltoides-anterior', 'dorsal'];
+const PERFILES = ['alargado', 'medio', 'acortado', 'constante'];
+const ejercicios = new Map([
+  ['press', { nombre: 'Press banca', grupoMuscular: 'Pecho', perfilResistencia: 'alargado', cargaPorLado: false, sumaPesoCorporal: false,
+    musculos: [{ musculo: 'pecho', factor: 1 }, { musculo: 'triceps', factor: 0.5 }, { musculo: 'deltoides-anterior', factor: 0.5 }] }],
+  ['fondos', { nombre: 'Fondos', grupoMuscular: 'Pecho', cargaPorLado: false, sumaPesoCorporal: true,
+    musculos: [{ musculo: 'triceps', factor: 1 }, { musculo: 'pecho', factor: 0.5 }] }],
+  ['curl', { nombre: 'Curl mancuernas', grupoMuscular: 'Brazos', cargaPorLado: true, sumaPesoCorporal: false }], // sin detallar
+]);
+const serie = (peso, reps, tipoSerie) => ({ peso, reps, ...(tipoSerie && { tipoSerie }) });
+const ej = (exerciseId, sets, extra = {}) => ({ exerciseId, trackingSnapshot: '1RM', sets, ...extra });
+const sesion = (iso, ejs) => ({ fecha: new Date(iso), ejercicios: ejs });
+
+ok('lunes de esta semana y de hace 2', [lunesDeSemana(0, M, ahora), lunesDeSemana(2, M, ahora)], ['2026-12-07', '2026-11-23']);
+const v0 = ventanaDeLectura(0, M, ahora);
+ok('ventana: 12 semanas con un día de margen', [v0.desde.toISOString().slice(0, 10), v0.hasta.toISOString().slice(0, 10)], ['2026-09-20', '2026-12-15']);
+
+const sesiones = [
+  // Esta semana: lunes y miércoles.
+  sesion('2026-12-07T17:00:00Z', [ej('press', [serie(40, 10, 'calentamiento'), serie(80, 8), serie(80, 8), serie(80, 0)]), ej('curl', [serie(14, 10), serie(14, 10)])]),
+  sesion('2026-12-09T08:00:00Z', [ej('press', [serie(82.5, 6)]), ej('fondos', [serie(10, 8), serie(10, 8)], { sumaPesoCorporalSnapshot: true })]),
+  // Domingo 6 a las 23:30 en Madrid (22:30 UTC): es de la semana pasada.
+  sesion('2026-12-06T22:30:00Z', [ej('press', [serie(80, 8)])]),
+  // Cardio, un ejercicio borrado y uno sin series que cuenten: no suman.
+  sesion('2026-12-08T17:00:00Z', [ej('press', [serie(0, 0)], { trackingSnapshot: 'tiempo_distancia' }), ej('borrado', [serie(50, 10)]), ej('press', [serie(60, 10, 'calentamiento')])]),
+  // Fuera de las 12 semanas.
+  sesion('2026-01-05T17:00:00Z', [ej('press', [serie(80, 8)])]),
+];
+const v = calcularVolumen({ sesiones, ejercicios, musculos: MUSCULOS, perfiles: PERFILES, zona: M, ahora });
+const de = (m) => v.musculos.find((x) => x.musculo === m);
+ok('semana: fechas, sesiones con algo que cuenta y series de verdad', v.semana, { inicio: '2026-12-07', fin: '2026-12-13', sesiones: 2, series: 7 });
+ok('12 semanas, la última es la que se ve', [v.semanas.length, v.semanas.at(-1), v.semanas[0]], [SEMANAS_TENDENCIA, '2026-12-07', '2026-09-21']);
+ok('los 4 músculos, en su orden, también sin series', v.musculos.map((m) => m.musculo), MUSCULOS);
+// Pecho: press 3 series × 1 + fondos 2 × 0,5 = 4. Tríceps: press 3 × 0,5 + fondos 2 × 1 = 3,5.
+ok('pecho: sin calentamientos ni series sin reps', [de('pecho').series, de('pecho').dias], [4, 2]);
+ok('tríceps con los dos factores', de('triceps').series, 3.5);
+ok('dorsal sin series', [de('dorsal').series, de('dorsal').dias, de('dorsal').ejercicios], [0, 0, []]);
+ok('tendencia: la semana pasada (domingo en Madrid) y esta', de('pecho').tendencia.slice(-2), [1, 4]);
+ok('qué suma al pecho, de más a menos', de('pecho').ejercicios, [
+  { exerciseId: 'press', nombre: 'Press banca', series: 3, factor: 1, aporte: 3 },
+  { exerciseId: 'fondos', nombre: 'Fondos', series: 2, factor: 0.5, aporte: 1 },
+]);
+ok('sin detallar: por su grupo', v.sinDetallar, [{ grupoMuscular: 'Brazos', series: 2, ejercicios: ['Curl mancuernas'] }]);
+// Press (alargado): 3 × (1 + 0,5 + 0,5) = 6. Fondos (sin perfil): 2 × 1,5 = 3.
+ok('reparto por perfil de la semana', v.perfiles, { alargado: 6, medio: 0, acortado: 0, constante: 0, sinClasificar: 3 });
+ok('reparto por perfil del pecho', de('pecho').perfiles, { alargado: 3, medio: 0, acortado: 0, constante: 0, sinClasificar: 1 });
+
+const hace3 = calcularVolumen({ sesiones, ejercicios, musculos: MUSCULOS, perfiles: PERFILES, zona: M, semana: 1, ahora });
+ok('la semana pasada', [hace3.semana.inicio, hace3.musculos[0].series], ['2026-11-30', 1]);
+
+// Tonelaje: press 80×8×2 + 82,5×6 = 1775; curl (por lado) 14×2×10×2 = 560; fondos (80 kg + 10) × 8 × 2 = 1440.
+const t = calcularTonelaje({ sesiones: sesiones.slice(0, 2), ejercicios, pesoEn: () => 80 });
+ok('tonelaje con la convención de carga, de más a menos', t, [
+  { exerciseId: 'press', nombre: 'Press banca', kg: 1775 },
+  { exerciseId: 'fondos', nombre: 'Fondos', kg: 1440 },
+  { exerciseId: 'curl', nombre: 'Curl mancuernas', kg: 560 },
+]);
+ok('sin peso corporal registrado, solo el lastre', calcularTonelaje({ sesiones: sesiones.slice(1, 2), ejercicios }).find((f) => f.exerciseId === 'fondos').kg, 160);
+
+if (fallos) {
+  console.log(`\n${fallos} prueba(s) fallida(s)`);
+  process.exit(1);
+}
+console.log('\nTodas las pruebas pasan');

@@ -689,10 +689,12 @@ siguiente.
        el móvil y a la derecha en escritorio.
      - Semanas de lunes a domingo.
    - Pasos:
-     - [ ] Diseño en el artefacto (tarjeta Volumen: pastillas en Inicio y la sección), aprobado por
+     - [x] Diseño en el artefacto (tarjeta Volumen: pastillas en Inicio y la sección), aprobado por
        David.
-     - [ ] `compartido/volumen.js`: series efectivas por músculo y semana, días, tonelaje con la
-       convención de carga y reparto por perfil, con pruebas.
+     - [x] El cálculo, puro y con pruebas: `server/utils/volumen.js` (series efectivas por músculo y
+       semana, días, tendencia de 12 semanas, qué aporta cada ejercicio, "sin detallar", reparto por
+       perfil y tonelaje con la convención de carga) y `compartido/volumen.js` (banda, estado y textos,
+       lo que enseñan la web y la app). Un ejercicio borrado no cuenta, como en el progreso (0020).
      - [ ] Servidor: `GET /api/volumen` (la semana, la tendencia de 12 semanas y el tonelaje por
        rango), calculado al leer; medido con `explain` sobre años de historial.
      - [ ] Web: pastillas en Inicio y la sección Volumen.

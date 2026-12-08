@@ -22,7 +22,12 @@ export default function Intro({ onFinish }) {
 
     return (
         <div className={`${styles.intro} ${saliendo ? styles.saliendo : ''}`} aria-hidden="true">
-            <div className={styles.logoWrapper}>
+            {/* El contorno de luz (9e) lo pinta el CSS encima del icono, con el radio de su baldosa
+                pasado a píxeles: el SVG no puede usar un degradado de CSS en el trazo. */}
+            <div
+                className={styles.logoWrapper}
+                style={{ '--radio-baldosa': `${(m.fondo.radio * INTRO.lado) / m.lado}px`, '--ancho-contorno': `${m.contorno.ancho}px` }}
+            >
                 {/* El icono de la marca: los mismos datos que la intro de la app (compartido/marca.js). */}
                 <svg
                     xmlns="http://www.w3.org/2000/svg"

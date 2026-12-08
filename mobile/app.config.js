@@ -120,7 +120,8 @@ module.exports = {
     'expo-notifications',
     // Pantalla de arranque: el primer fotograma de la intro (12c, paso 10), el icono de la web
     // (compartido/marca.js, ICONO_MARCA) de 80 de lado sobre negro puro, sin margen en la imagen. Así,
-    // al cargar, la intro (src/componentes/Intro.jsx) sigue sin salto. 80 = INTRO.lado.
+    // al cargar, la intro (src/componentes/Intro.jsx) sigue sin salto. 80 = INTRO.lado. Desde el 9e
+    // lleva el contorno de luz (color-glass-border): si cambia el icono o el token, se regenera.
     ['expo-splash-screen', { image: './assets/arranque.png', backgroundColor: '#000000', imageWidth: 80 }],
     conVarianteEnXcode,
   ],

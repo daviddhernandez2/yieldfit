@@ -15,7 +15,6 @@ import { api } from '@/api/sesion.js';
 import { useOpciones } from '@/datos/opciones.js';
 import { useAvisoSalir } from '@/formularios/avisoSalir.js';
 import { tokens, MAQUETA, fuente } from '@/tema/index.js';
-import { FondoLuz } from '@/componentes/Cristal.jsx';
 
 // Crear y editar un grupo de progreso (bloque 12c, paso 4): el GroupForm de la web. /grupo para uno
 // nuevo y /grupo?id=… para editarlo. A pantalla completa, encima de las pestañas.
@@ -136,8 +135,6 @@ export default function Grupo() {
 
   return (
     <SafeAreaView style={estilos.pantalla} edges={['top', 'left', 'right', 'bottom']}>
-      {/* El fondo de luz detrás del cristal (paso 10). */}
-      <FondoLuz />
       <View style={estilos.cabecera}>
         <BotonIcono icono="atras" etiqueta="Volver" onPress={() => router.back()} />
         <Text style={estilos.titulo} accessibilityRole="header">{editando ? 'Editar grupo' : 'Nuevo grupo'}</Text>

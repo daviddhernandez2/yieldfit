@@ -19,6 +19,13 @@ export const getSession = (id) => {
   return apiClient.get(`/sessions/${id}`);
 };
 
+// PUT /api/sessions/:id (bloque 13-4c)
+// Edita una sesión del historial. `data` lo arma construirEdicion (compartido/edicionSesion.js) y
+// lleva el `updatedAt` que se leyó: si otro dispositivo la cambió antes, responde 409.
+export const updateSession = (id, data) => {
+  return apiClient.put(`/sessions/${id}`, data);
+};
+
 // DELETE /api/sessions/:id
 export const deleteSession = (id) => {
   return apiClient.delete(`/sessions/${id}`);

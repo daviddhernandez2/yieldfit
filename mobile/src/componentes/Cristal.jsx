@@ -1,67 +1,67 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { leerDegradado, lineaEnPixeles, propsParada } from '@/tema/degradado.js';
 import { tokens } from '@/tema/index.js';
 
-// Cristal (bloque 12c, paso 10; tarjeta Cristal del design system, opción B elegida por David).
-// Tres piezas que van juntas:
-//   - FondoLuz: dos halos quietos detrás de la pantalla (verde arriba a la izquierda, gris azulado
-//     abajo a la derecha). Sin algo detrás, el cristal se ve igual que un gris sólido.
-//   - ContornoCristal: el borde de luz de 1 px en diagonal (color-glass-border; en verde,
-//     color-glass-border-active, para lo activo). React Native no pinta degradados en un borde: se
-//     dibuja con react-native-svg, como el del botón primario.
-//   - estiloCristal: el relleno translúcido (color-glass); sombraCristal (shadow-glass), para lo que flota.
+// Cristal "sobre negro" (tarjeta Cristal del design system, aprobada por David el 2026-12-08).
+// Sustituye a la versión B del 12c, que pintaba dos halos de color detrás de cada pantalla para que
+// el cristal se notara. Ahora el fondo es negro liso y hay dos familias que no se mezclan:
+//   - Tarjeta (como .glassCard de la web): relleno color-glass y borde liso de 1 px, color-border; lo
+//     que está en marcha o completo, el verde tenue de la web (color-border-accent-soft). Tarjetas,
+//     widgets, crono, MiniSesion y descanso.
+//   - Navegación (como el cristal de iOS sobre negro): relleno casi opaco que se aclara arriba
+//     (color-glass-nav) y un contorno de luz con la luz arriba y un reflejo abajo (color-glass-border).
+//     Solo la barra de pestañas, BotonIcono círculo y el selector de modo del Perfil (Lite/Pro).
 // Las tarjetas no llevan desenfoque de verdad (expo-blur): dentro de una lista que se desplaza va a
 // tirones. Solo lo llevan las barras flotantes.
 
-// Una pantalla con cristal lo pinta como primer hijo de su vista raíz (que sigue con color-bg):
-// así, al apilar una pantalla encima, la de debajo no se transparenta.
-export function FondoLuz() {
-  const [caja, setCaja] = useState(null);
+// El borde de la tarjeta, encima de la superficie que lo lleva (que tiene que tener su borderRadius en
+// `radio`). Es un View aparte, y no un borderWidth en la propia superficie, para no mover sus medidas.
+export function ContornoCristal({ radio, activo = false }) {
   return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none" onLayout={(e) => setCaja(e.nativeEvent.layout)}>
-      {caja ? (
-        <Svg width={caja.width} height={caja.height}>
-          <Defs>
-            {/* Los mismos halos que el radial-gradient de la tarjeta: centro, radios y se apagan al 70 %. */}
-            <RadialGradient id="halo-verde" cx="0.08" cy="0.04" rx="0.6" ry="0.4" fx="0.08" fy="0.04">
-              <Stop offset="0" {...propsParada(tokens.color.glowAccent)} />
-              <Stop offset="0.7" stopColor={propsParada(tokens.color.glowAccent).stopColor} stopOpacity={0} />
-            </RadialGradient>
-            <RadialGradient id="halo-frio" cx="1" cy="0.92" rx="0.7" ry="0.45" fx="1" fy="0.92">
-              <Stop offset="0" {...propsParada(tokens.color.glowCool)} />
-              <Stop offset="0.7" stopColor={propsParada(tokens.color.glowCool).stopColor} stopOpacity={0} />
-            </RadialGradient>
-          </Defs>
-          <Rect width={caja.width} height={caja.height} fill="url(#halo-verde)" />
-          <Rect width={caja.width} height={caja.height} fill="url(#halo-frio)" />
-        </Svg>
-      ) : null}
-    </View>
+    <View
+      pointerEvents="none"
+      style={[StyleSheet.absoluteFill, { borderRadius: radio, borderWidth: 1, borderColor: activo ? tokens.color.borderAccentSoft : tokens.color.border }]}
+    />
   );
 }
 
-// El borde de luz, encima de la superficie que lo lleva (que tiene que tener su borderRadius en
-// `radio`). Se mide a sí mismo: ocupa toda la caja del padre.
+// El relleno de la tarjeta. El verde de lo activo va solo en el borde: el relleno sigue gris.
+export const estiloCristal = () => ({ backgroundColor: tokens.color.glass });
+
+// El cristal de la navegación: relleno y contorno de luz, los dos degradados verticales. React Native
+// no pinta degradados en un fondo ni en un borde: se dibujan con react-native-svg, como el del botón
+// primario. Ocupa toda la caja del padre (que tiene que tener su borderRadius en `radio`) y va debajo
+// del contenido: el padre lo pinta como primer hijo. Con relleno={false}, solo el contorno de luz: la
+// opción elegida del selector de modo, una "lente" oscura dentro de la barra (como la cámara de iOS).
 let siguienteId = 0;
-export function ContornoCristal({ radio, activo = false }) {
-  const [id] = useState(() => `contorno-${siguienteId++}`);
+export function CristalNavegacion({ radio, relleno: conRelleno = true }) {
+  const [id] = useState(() => `nav-${siguienteId++}`);
   const [caja, setCaja] = useState(null);
-  const degradado = leerDegradado(activo ? tokens.color.glassBorderActive : tokens.color.glassBorder);
+  const relleno = leerDegradado(tokens.color.glassNav);
+  const contorno = leerDegradado(tokens.color.glassBorder);
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none" onLayout={(e) => setCaja(e.nativeEvent.layout)}>
-      {caja && degradado ? (
+      {caja && (relleno || !conRelleno) && contorno ? (
         <Svg width={caja.width} height={caja.height}>
           <Defs>
             {/* En píxeles de la caja (userSpaceOnUse), con el ángulo de verdad, como en la web. */}
-            <LinearGradient id={id} gradientUnits="userSpaceOnUse" {...lineaEnPixeles(degradado.grados, caja.width, caja.height)}>
-              {degradado.paradas.map((p) => (
+            {conRelleno ? (
+              <LinearGradient id={`${id}-relleno`} gradientUnits="userSpaceOnUse" {...lineaEnPixeles(relleno.grados, caja.width, caja.height)}>
+                {relleno.paradas.map((p) => (
+                  <Stop key={p.offset} offset={p.offset} {...propsParada(p.color)} />
+                ))}
+              </LinearGradient>
+            ) : null}
+            <LinearGradient id={`${id}-contorno`} gradientUnits="userSpaceOnUse" {...lineaEnPixeles(contorno.grados, caja.width, caja.height)}>
+              {contorno.paradas.map((p) => (
                 <Stop key={p.offset} offset={p.offset} {...propsParada(p.color)} />
               ))}
             </LinearGradient>
           </Defs>
-          {/* El trazo de 1 px, medio píxel hacia dentro para que no se corte en el borde. */}
+          {/* El relleno y, encima, el trazo de 1 px, medio píxel hacia dentro para que no se corte. */}
+          {conRelleno ? <Rect width={caja.width} height={caja.height} rx={Math.min(radio, caja.height / 2)} fill={`url(#${id}-relleno)`} /> : null}
           <Rect
             x={0.5}
             y={0.5}
@@ -69,7 +69,7 @@ export function ContornoCristal({ radio, activo = false }) {
             height={caja.height - 1}
             rx={Math.max(0, Math.min(radio, caja.height / 2) - 0.5)}
             fill="none"
-            stroke={`url(#${id})`}
+            stroke={`url(#${id}-contorno)`}
             strokeWidth={1}
           />
         </Svg>
@@ -77,9 +77,6 @@ export function ContornoCristal({ radio, activo = false }) {
     </View>
   );
 }
-
-// El relleno translúcido. `activo`: el verde tonal de lo que está en marcha.
-export const estiloCristal = (activo = false) => ({ backgroundColor: activo ? tokens.color.glassActive : tokens.color.glass });
 
 // La sombra (shadow-glass: 0 8px 24px -8px, negro al 60 %), solo para lo que flota (barras,
 // MiniSesion, descanso). En las tarjetas de una lista larga, el iPhone la recalcula al desplazar y

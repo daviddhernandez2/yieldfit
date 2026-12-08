@@ -14,6 +14,9 @@ export const ponerUsuario = (usuario) => {
   oyentes.forEach((avisar) => avisar());
 };
 
+// Fuera de un componente (empezar una rutina, 13c-bis): el valor de ahora, sin suscribirse.
+export const leerUsuario = () => actual;
+
 export const useUsuario = () =>
   useSyncExternalStore(
     (avisar) => {

@@ -8,7 +8,9 @@ import { preguntar } from '@/componentes/Dialogo.jsx';
 //
 // Uso: const aviso = useAvisoSalir(hayCambios(inicial, actual));
 //      ...al guardar o borrar con éxito: aviso.permitirSalida(); router.back();
-export const useAvisoSalir = (conCambios) => {
+// `alDescartar` (opcional, 13-4c): se llama al elegir "Salir sin guardar", p. ej. para borrar un
+// borrador guardado en un archivo.
+export const useAvisoSalir = (conCambios, { alDescartar } = {}) => {
   const [permitida, setPermitida] = useState(false);
   const repetir = useRef(null);
 
@@ -22,6 +24,7 @@ export const useAvisoSalir = (conCambios) => {
       ],
     });
     if (!salir) return;
+    alDescartar?.();
     repetir.current = repeat;
     setPermitida(true);
   });

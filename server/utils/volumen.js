@@ -1,0 +1,181 @@
+// Volumen de entrenamiento (bloque 13d, tarjeta Volumen del design system). Puro: recibe las
+// sesiones, los ejercicios y la zona horaria y no toca la base de datos (pruebas en volumen.test.js).
+// La consulta, en controllers/estadisticasController.js (volumen).
+//
+// Qué cuenta (D2 del bloque 13):
+//   - Solo las series de fuerza que no son calentamiento y tienen reps.
+//   - Cada serie suma su factor a cada músculo del ejercicio: 1 al primario, 0,5 al secundario
+//     (método fraccionado).
+//   - Los músculos y el perfil se leen del ejercicio de HOY, no de un snapshot: son una
+//     clasificación, y corregirla corrige también el volumen pasado (comentario de Exercise.musculos).
+//   - Un ejercicio sin mapa de músculos está "sin detallar": cuenta aparte, en su grupo muscular, y
+//     no se adivina a qué músculos va.
+//   - Un ejercicio borrado no cuenta, como en el progreso (0020).
+// Las semanas empiezan en lunes y los días son los de la zona del usuario, como la Racha.
+//
+// El periodo (revisión del 13d): una semana (`semana` semanas antes de la actual) o un rango de N
+// semanas (4, 13, 26 o 52, compartido/volumen.js → PERIODOS_VOLUMEN). Un rango son las N semanas
+// COMPLETAS anteriores: la de hoy, a medias, bajaría la media. Con un rango, las series son la
+// MEDIA SEMANAL (lo único comparable con la referencia de 10–20) y el tonelaje, el total.
+
+import { diaLocal, lunesDe, sumarDias } from './actividad.js';
+
+// Semanas de la tendencia de cada músculo (las barras del detalle) como mínimo; con un rango más
+// largo, las del rango (26 o 52).
+export const SEMANAS_TENDENCIA = 12;
+
+// La última semana del periodo (0 = esta): con una semana, la elegida; con un rango, la pasada.
+export const ultimaSemanaDelPeriodo = (semana, semanas) => (semanas === 1 ? semana : 1);
+
+// Cuántas semanas se leen: las del periodo y, si son menos, las 12 de la tendencia.
+const semanasDeLectura = (semanas) => Math.max(semanas, SEMANAS_TENDENCIA);
+
+const esCalentamiento = (s) => s.tipoSerie === 'calentamiento';
+const cuenta = (s) => !esCalentamiento(s) && Number(s.reps) > 0;
+const deFuerza = (ej) => ej.trackingSnapshot !== 'tiempo_distancia';
+
+// El lunes de la semana que se ve: `semana` semanas antes de la actual (0 = esta).
+export const lunesDeSemana = (semana, zona, ahora = new Date()) => sumarDias(lunesDe(diaLocal(ahora, zona)), -7 * semana);
+
+// Desde qué instante hay que leer sesiones para el periodo y su tendencia: un día antes del primer
+// lunes (la frontera de la zona horaria), hasta un día después del último domingo.
+export const ventanaDeLectura = (semana, zona, ahora = new Date(), semanas = 1) => {
+  const lunes = lunesDeSemana(ultimaSemanaDelPeriodo(semana, semanas), zona, ahora);
+  const primero = sumarDias(lunes, -7 * (semanasDeLectura(semanas) - 1));
+  return { desde: new Date(`${sumarDias(primero, -1)}T00:00:00Z`), hasta: new Date(`${sumarDias(lunes, 8)}T00:00:00Z`) };
+};
+
+// El periodo y la tendencia de cada músculo.
+//   sesiones: [{ fecha, ejercicios: [{ exerciseId, trackingSnapshot, sumaPesoCorporalSnapshot?,
+//     sets: [{ peso, reps, tipoSerie }] }] }]
+//   ejercicios: Map id → { nombre, musculos?: [{ musculo, factor }], grupoMuscular, perfilResistencia?,
+//     cargaPorLado, sumaPesoCorporal }
+//   musculos: los valores de los 16 músculos, en el orden en que se muestran.
+//   perfiles: los valores de perfil de resistencia.
+//   semana: con una semana, cuál (0 = esta); semanas: 1 o el largo del rango.
+//   pesoEn: (fecha) → kg o null, el peso corporal para el tonelaje (calcularTonelaje).
+// Devuelve:
+//   { periodo: { semanas, inicio, fin, sesiones, series }, semanas: [lunes × max(N, 12)],
+//     musculos: [{ musculo, series, dias, tendencia: [× max(N, 12)], ejercicios: [{ exerciseId,
+//       nombre, series, factor, aporte }], perfiles: { <perfil>: series, sinClasificar } }],
+//     sinDetallar: [{ grupoMuscular, series, ejercicios: [nombre] }],
+//     perfiles: { <perfil>: series, sinClasificar },
+//     tonelaje: [{ exerciseId, nombre, kg }] }
+// Las series son fraccionadas (12,5) y, con un rango, la media semanal (11,33): también
+// ejercicios[].series, que con una semana son series de verdad. `dias`, los días distintos del
+// periodo; periodo.series, las series de verdad (de media con un rango). El tonelaje es el total.
+export const calcularVolumen = ({ sesiones, ejercicios, musculos, perfiles, zona, semana = 0, semanas: largo = 1, ahora = new Date(), pesoEn }) => {
+  const lunes = lunesDeSemana(ultimaSemanaDelPeriodo(semana, largo), zona, ahora);
+  const total = semanasDeLectura(largo);
+  const semanas = Array.from({ length: total }, (_, i) => sumarDias(lunes, -7 * (total - 1 - i)));
+  const posicionSemana = new Map(semanas.map((l, i) => [l, i]));
+  const primeraDelPeriodo = total - largo;
+  const delPeriodo = [];
+  const vacioPerfiles = () => Object.fromEntries([...perfiles, 'sinClasificar'].map((p) => [p, 0]));
+
+  const porMusculo = new Map(
+    musculos.map((m) => [m, { musculo: m, series: 0, dias: new Set(), tendencia: Array(SEMANAS_TENDENCIA).fill(0), ejercicios: new Map(), perfiles: vacioPerfiles() }])
+  );
+  const sinDetallar = new Map();
+  const perfilesSemana = vacioPerfiles();
+  let sesionesSemana = 0;
+  let seriesSemana = 0;
+
+  for (const sesion of sesiones) {
+    const dia = diaLocal(new Date(sesion.fecha), zona);
+    const posicion = posicionSemana.get(lunesDe(dia));
+    if (posicion === undefined) continue; // fuera de las semanas leídas (el margen de la consulta)
+    const esLaSemana = posicion >= primeraDelPeriodo; // dentro del periodo
+    if (esLaSemana) delPeriodo.push(sesion);
+    let contoAlgo = false;
+
+    for (const ej of sesion.ejercicios) {
+      const ejercicio = ejercicios.get(String(ej.exerciseId));
+      if (!ejercicio || !deFuerza(ej)) continue;
+      const n = (ej.sets ?? []).filter(cuenta).length;
+      if (n === 0) continue;
+      contoAlgo = true;
+      if (esLaSemana) seriesSemana += n; // las series de verdad, también las de "sin detallar"
+      const id = String(ej.exerciseId);
+      const perfil = perfiles.includes(ejercicio.perfilResistencia) ? ejercicio.perfilResistencia : 'sinClasificar';
+
+      if (!ejercicio.musculos?.length) {
+        if (!esLaSemana) continue;
+        const grupo = sinDetallar.get(ejercicio.grupoMuscular) ?? { grupoMuscular: ejercicio.grupoMuscular, series: 0, ejercicios: new Set() };
+        grupo.series += n;
+        grupo.ejercicios.add(ejercicio.nombre);
+        sinDetallar.set(ejercicio.grupoMuscular, grupo);
+        continue;
+      }
+
+      for (const { musculo, factor } of ejercicio.musculos) {
+        const m = porMusculo.get(musculo);
+        if (!m) continue;
+        m.tendencia[posicion] += n * factor;
+        if (!esLaSemana) continue;
+        m.series += n * factor;
+        m.dias.add(dia);
+        m.perfiles[perfil] += n * factor;
+        perfilesSemana[perfil] += n * factor;
+        const aporte = m.ejercicios.get(id) ?? { exerciseId: id, nombre: ejercicio.nombre, series: 0, factor, aporte: 0 };
+        aporte.series += n;
+        aporte.aporte += n * factor;
+        m.ejercicios.set(id, aporte);
+      }
+    }
+    if (esLaSemana && contoAlgo) sesionesSemana++;
+  }
+
+  // Con un rango, la media semanal (con una semana, dividir entre 1 no cambia nada).
+  const media = (n) => n / largo;
+  const mediaPerfiles = (p) => Object.fromEntries(Object.entries(p).map(([k, n]) => [k, media(n)]));
+  return {
+    periodo: { semanas: largo, inicio: semanas[primeraDelPeriodo], fin: sumarDias(lunes, 6), sesiones: sesionesSemana, series: media(seriesSemana) },
+    semanas,
+    musculos: [...porMusculo.values()].map((m) => ({
+      ...m,
+      series: media(m.series),
+      dias: m.dias.size,
+      perfiles: mediaPerfiles(m.perfiles),
+      // Los que más aportan primero.
+      ejercicios: [...m.ejercicios.values()]
+        .map((e) => ({ ...e, series: media(e.series), aporte: media(e.aporte) }))
+        .sort((a, b) => b.aporte - a.aporte || a.nombre.localeCompare(b.nombre, 'es')),
+    })),
+    sinDetallar: [...sinDetallar.values()].map((g) => ({ ...g, series: media(g.series), ejercicios: [...g.ejercicios] })),
+    perfiles: mediaPerfiles(perfilesSemana),
+    tonelaje: calcularTonelaje({ sesiones: delPeriodo, ejercicios, pesoEn }),
+  };
+};
+
+// Tonelaje por ejercicio de unas sesiones (la tarjeta "Tonelaje por ejercicio", las del periodo): peso × reps de las
+// series de fuerza que no son calentamiento, con la convención de carga (D3):
+//   - cargaPorLado (mancuernas, un lado): el peso apuntado cuenta doble;
+//   - sumaPesoCorporal (dominadas, fondos): el peso apuntado es el lastre y se suma el peso
+//     corporal de ese día (pesoEn(fecha) → kg o null; sin registro, solo el lastre).
+// Sin el peso corporal en `sumaPesoCorporalSnapshot` de la sesión se usa el del ejercicio de hoy.
+//   ejercicios: Map id → { nombre, cargaPorLado, sumaPesoCorporal }
+// Devuelve [{ exerciseId, nombre, kg }] de más a menos (los de 0 kg no salen).
+export const calcularTonelaje = ({ sesiones, ejercicios, pesoEn = () => null }) => {
+  const porEjercicio = new Map();
+  for (const sesion of sesiones) {
+    for (const ej of sesion.ejercicios) {
+      const id = String(ej.exerciseId);
+      const ejercicio = ejercicios.get(id);
+      if (!ejercicio || !deFuerza(ej)) continue;
+      const sets = (ej.sets ?? []).filter(cuenta);
+      if (!sets.length) continue;
+      const sumaCorporal = ej.sumaPesoCorporalSnapshot ?? ejercicio.sumaPesoCorporal;
+      const corporal = sumaCorporal ? (pesoEn(sesion.fecha) ?? 0) : 0;
+      const lados = ejercicio.cargaPorLado ? 2 : 1;
+      const kg = sets.reduce((total, s) => total + ((Number(s.peso) || 0) * lados + corporal) * Number(s.reps), 0);
+      const fila = porEjercicio.get(id) ?? { exerciseId: id, nombre: ejercicio.nombre, kg: 0 };
+      fila.kg += kg;
+      porEjercicio.set(id, fila);
+    }
+  }
+  return [...porEjercicio.values()]
+    .filter((f) => f.kg > 0)
+    .map((f) => ({ ...f, kg: Math.round(f.kg) }))
+    .sort((a, b) => b.kg - a.kg || a.nombre.localeCompare(b.nombre, 'es'));
+};

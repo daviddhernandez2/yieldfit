@@ -7,7 +7,8 @@
 // por defecto; sin `default: undefined` en `musculos`, cada ejercicio nuevo nacería con [] y las
 // migraciones no lo tocarían nunca.
 
-import Exercise from './Exercise.js';
+import Exercise, { OPCIONES_PERFIL_RESISTENCIA } from './Exercise.js';
+import { CURVA_PERFIL } from '../../compartido/curvasPerfil.js';
 import { exercisePresets } from '../data/exercisePresets.js';
 import { documentoDePreset } from '../utils/presets.js';
 
@@ -46,6 +47,9 @@ const errorValidacion = async (datos) => {
 ok('perfilResistencia: null es válido', await errorValidacion({ perfilResistencia: null }), null);
 ok('musculos: [] es válido', await errorValidacion({ musculos: [] }), null);
 ok('y se guardan tal cual, con la clave presente', (({ perfilResistencia, musculos }) => [perfilResistencia, musculos])(new Exercise({ ...propio, perfilResistencia: null, musculos: [] }).toObject()), [null, []]);
+
+// Cada perfil tiene su curva en el formulario (compartido/curvasPerfil.js), y ninguna sobra.
+ok('las curvas del formulario son las de los perfiles', Object.keys(CURVA_PERFIL).sort(), OPCIONES_PERFIL_RESISTENCIA.map((o) => o.value).sort());
 
 console.log(fallos === 0 ? '\nTODO CORRECTO' : `\n${fallos} FALLOS`);
 if (fallos > 0) process.exitCode = 1;

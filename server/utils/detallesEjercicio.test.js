@@ -8,7 +8,7 @@
 // pisaría.
 
 import Exercise from '../models/Exercise.js';
-import { aplicarDetalles } from './detallesEjercicio.js';
+import { aplicarDetalles, marcasParaSugerir } from './detallesEjercicio.js';
 
 let fallos = 0;
 const ok = (desc, real, esperado) => {
@@ -36,11 +36,11 @@ const tras = (body, inicial = {}) => {
   });
   aplicarDetalles(e, body);
   const o = e.toObject();
-  const campos = ['musculos', 'cargaPorLado', 'sumaPesoCorporal', 'marca', 'perfilResistencia'];
+  const campos = ['musculos', 'cargaPorLado', 'sumaPesoCorporal', 'marca', 'perfilResistencia', 'descripcion', 'fichaOculta'];
   return Object.fromEntries(campos.filter((c) => c in o).map((c) => [c, c === 'musculos' ? o[c].map(({ musculo, factor }) => ({ musculo, factor })) : o[c]]));
 };
 
-const SIN_CAMBIOS = { musculos: PECHO, cargaPorLado: true, sumaPesoCorporal: false, marca: 'Technogym', perfilResistencia: 'alargado' };
+const SIN_CAMBIOS = { musculos: PECHO, cargaPorLado: true, sumaPesoCorporal: false, marca: 'Technogym', perfilResistencia: 'alargado', fichaOculta: false };
 
 // --- Lo que no viene no se toca ---
 ok('cuerpo vacío: no cambia nada', tras({}), SIN_CAMBIOS);
@@ -65,6 +65,24 @@ ok('cargaPorLado false: se aplica (viene, aunque sea falso)', tras({ cargaPorLad
 // --- La marca sí se borra al vaciarla (ninguna migración la rellena) ---
 ok('marca \'\': se quita el campo', 'marca' in tras({ marca: '' }), false);
 ok('marca con valor: se guarda', tras({ marca: 'Hammer' }).marca, 'Hammer');
+
+// --- Notas y "Ocultar ficha" (D12) ---
+ok('descripción con valor: se guarda', tras({ descripcion: 'Agarre en V' }).descripcion, 'Agarre en V');
+ok('descripción \'\': se quita el campo', 'descripcion' in tras({ descripcion: '' }, { descripcion: 'Agarre en V' }), false);
+ok('fichaOculta true: se guarda', tras({ fichaOculta: true }).fichaOculta, true);
+ok('fichaOculta false: se aplica (viene, aunque sea falso)', tras({ fichaOculta: false }, { fichaOculta: true }).fichaOculta, false);
+{
+  const e = new Exercise({ userId: '64b000000000000000000001', nombre: 'Remo', grupoMuscular: 'Espalda', tipo: 'Poleas', descripcion: 'x'.repeat(1001) });
+  const error = await e.validate().then(() => null, (err) => err);
+  ok('descripción de más de 1000 caracteres: no valida', error?.errors.descripcion?.message, 'La descripción no puede superar los 1000 caracteres');
+}
+
+// --- Marcas para el autocompletado (D6) ---
+ok('sin repetir las que solo cambian en mayúsculas (se queda la primera)',
+  marcasParaSugerir(['Hammer', 'hammer', 'Technogym']), ['Hammer', 'Technogym']);
+ok('orden sin distinguir mayúsculas ni tildes', marcasParaSugerir(['technogym', 'Életon', 'Hammer']), ['Életon', 'Hammer', 'technogym']);
+ok('sin vacíos ni valores raros', marcasParaSugerir(['', '  ', null, 'Gym80']), ['Gym80']);
+ok('sin ninguna', marcasParaSugerir([]), []);
 
 console.log(fallos === 0 ? '\nTODO CORRECTO' : `\n${fallos} FALLOS`);
 if (fallos > 0) process.exitCode = 1;

@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcrypt';
 import { ESFUERZO_POR_DEFECTO, VALORES_ESFUERZO } from '../../compartido/esfuerzo.js';
+import { PREFERENCIAS_POR_DEFECTO, VALORES_MODO } from '../../compartido/preferencias.js';
 import { VALORES_GENERO } from '../../compartido/registro.js';
 import { LIMITES_PESO } from '../../compartido/pesoCorporal.js';
 
@@ -72,6 +73,18 @@ const userSchema = new mongoose.Schema(
         enum: { values: VALORES_ESFUERZO, message: 'Preferencia de esfuerzo no válida' },
         default: ESFUERZO_POR_DEFECTO,
       },
+      // Bloque 13 (D7, compartido/preferencias.js). Lo guardado es lo elegido en Pro: el modo Lite
+      // no lo cambia, solo decide qué se ve (preferenciasEfectivas), así que al volver a Pro se
+      // recupera. Valores por defecto al leer, sin migración.
+      modo: {
+        type: String,
+        enum: { values: VALORES_MODO, message: 'Modo no válido' },
+        default: PREFERENCIAS_POR_DEFECTO.modo,
+      },
+      // Marcar series como calentamiento (D1, 13c).
+      tipoSerie: { type: Boolean, default: PREFERENCIAS_POR_DEFECTO.tipoSerie },
+      // Ver y editar el perfil de resistencia (D11).
+      perfilResistencia: { type: Boolean, default: PREFERENCIAS_POR_DEFECTO.perfilResistencia },
     },
   },
   {

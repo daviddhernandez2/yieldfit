@@ -5,10 +5,14 @@ import Chart from '../models/Chart.js';
 import Dashboard from '../models/Dashboard.js';
 import EmparejamientoImport from '../models/EmparejamientoImport.js';
 import { OPCIONES_ESFUERZO, RPE } from '../../compartido/esfuerzo.js';
+import { OPCIONES_MODO } from '../../compartido/preferencias.js';
 import { OPCIONES_TIPO_SERIE } from '../../compartido/series.js';
 // Músculos, carga, marca y perfil (bloque 13). Al quitar el perfil o vaciar los músculos guarda null
 // o [], nunca borra el campo: así ninguna migración pisa esa decisión (DECISIONS 0072).
-import { aplicarDetalles } from '../utils/detallesEjercicio.js';
+import { aplicarDetalles, marcasParaSugerir } from '../utils/detallesEjercicio.js';
+import { fichaDe, presetDe } from '../utils/fichaEjercicio.js';
+import { recalcularPorSumaPeso } from '../utils/pesoCorporal.js';
+import Session from '../models/Session.js';
 
 // GET /api/exercises
 // Lista los ejercicios del usuario autenticado.
@@ -29,6 +33,8 @@ export const opciones = (req, res) => {
       musculos: OPCIONES_MUSCULO,
       perfilesResistencia: OPCIONES_PERFIL_RESISTENCIA,
       tiposSerie: OPCIONES_TIPO_SERIE,
+      // Los modos de interfaz, Lite y Pro (D7), para las píldoras del perfil.
+      modos: OPCIONES_MODO,
     },
   });
 };
@@ -57,9 +63,27 @@ export const list = async (req, res, next) => {
   }
 };
 
+// GET /api/exercises/marcas
+// Las marcas de máquina que el usuario ya ha escrito (bloque 13, D6), para el autocompletado del
+// formulario. distinct usa el índice de userId y devuelve como mucho una por ejercicio del usuario:
+// no crece con el historial de sesiones.
+export const marcas = async (req, res, next) => {
+  try {
+    const escritas = await Exercise.distinct('marca', { userId: req.user._id });
+    res.status(200).json({ marcas: marcasParaSugerir(escritas) });
+  } catch (error) {
+    next(error);
+  }
+};
+
 // GET /api/exercises/:id
 // Devuelve un ejercicio concreto del usuario autenticado.
 // 404 (en lugar de 403) para no revelar la existencia de IDs ajenos.
+// Solo aquí, y no en la lista, lleva la ficha del preset (D12): la lista se pide en muchas
+// pantallas y con las fichas pesaría varias veces más. Y `numSesiones`, para el aviso de cambiar
+// sumaPesoCorporal ("se recalcularán N sesiones"): un recuento con el índice
+// { userId, ejercicios.exerciseId, fecha }, sin leer las sesiones. Y `preset` (tipo y músculos del
+// preset), con lo que el formulario compara.
 export const getOne = async (req, res, next) => {
   try {
     const exercise = await Exercise.findOne({
@@ -74,7 +98,23 @@ export const getOne = async (req, res, next) => {
       });
     }
 
-    res.status(200).json({ exercise });
+    // Las cifras de la cabecera del formulario (13b): cuántas sesiones lo tienen y la fecha de la
+    // última. Las dos usan el índice { userId, ejercicios.exerciseId, fecha } de Session, así que no
+    // crecen con el historial más que el propio recuento.
+    const filtro = { userId: req.user._id, 'ejercicios.exerciseId': exercise._id };
+    const [numSesiones, ultima] = await Promise.all([
+      Session.countDocuments(filtro),
+      Session.findOne(filtro).sort({ fecha: -1 }).select('fecha').lean(),
+    ]);
+    res.status(200).json({
+      exercise: {
+        ...exercise.toJSON(),
+        ficha: fichaDe(exercise),
+        preset: presetDe(exercise),
+        numSesiones,
+        ultimaSesion: ultima?.fecha ?? null,
+      },
+    });
   } catch (error) {
     if (error.name === 'CastError') {
       return res.status(404).json({
@@ -153,7 +193,19 @@ export const update = async (req, res, next) => {
     if (tipo !== undefined) exercise.tipo = tipo;
     aplicarDetalles(exercise, req.body);
 
-    await exercise.save();
+    // Activar o desactivar sumaPesoCorporal (D3) corrige también el historial: el snapshot y el 1RM
+    // de sus sesiones y sus récords (utils/pesoCorporal.js). Todo o nada, en una transacción.
+    // Aquí connection.transaction y no session.withTransaction, como en el resto: si MongoDB repite
+    // la transacción, Mongoose devuelve el documento a como estaba y save() lo vuelve a escribir;
+    // con withTransaction, el segundo intento creería que no hay nada que guardar.
+    if (exercise.isModified('sumaPesoCorporal')) {
+      await mongoose.connection.transaction(async (session) => {
+        await exercise.save({ session });
+        await recalcularPorSumaPeso({ userId: req.user._id, exerciseId: exercise._id, suma: exercise.sumaPesoCorporal, session });
+      });
+    } else {
+      await exercise.save();
+    }
 
     res.status(200).json({ exercise });
   } catch (error) {

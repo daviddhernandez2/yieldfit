@@ -6,6 +6,7 @@ import { mejor1RMDeEjercicio } from '../../compartido/unaRM.js';
 import { evaluarEjercicioEnSesion, recalcularRecords } from '../utils/records.js';
 import { pesoCorporalEn } from '../utils/pesoCorporal.js';
 import { zonaValida } from '../utils/zona.js';
+import { seriesAnteriores } from '../utils/seriesAnteriores.js';
 
 // Verifica que el workoutId (si viene) pertenezca al usuario.
 const verificarOwnershipDeWorkout = async (workoutId, userId) => {
@@ -14,53 +15,75 @@ const verificarOwnershipDeWorkout = async (workoutId, userId) => {
   return count === 1;
 };
 
-// Construye los subdocumentos sessionExercise rellenando los snapshots
-// (nombre y tracking) leídos del estado actual de cada Exercise referenciado.
-// Devuelve { ejercicios, records }, donde records es la marca actual de cada ejercicio
-// (Map id → record1RM o null) para decidir los récords sin otra consulta.
-// Devuelve null si alguno de los exerciseId es ajeno o inexistente.
-const construirEjerciciosConSnapshots = async (ejerciciosInput, userId) => {
+// Construye los subdocumentos sessionExercise; la validación de los ejercicios que comparten crear
+// y editar (bloque 13-4c, D8).
+//
+// Los snapshots (nombre, tracking, pictograma, peso corporal) son la foto del ejercicio cuando se
+// hizo la sesión (0004): un ejercicio NUEVO los toma del Exercise de hoy, y uno que ya estaba en la
+// sesión (`anteriores`, al editar) conserva los suyos aunque luego se renombrara o se borrara.
+// Cuál ya estaba se sabe por el `_id` del subdocumento que devuelve el cliente, y solo si sigue
+// siendo el mismo ejercicio. Así, editar no reescribe el historial con los nombres de hoy.
+//
+// Devuelve { ejercicios, records }, donde records es la marca actual de cada ejercicio NUEVO
+// (Map id → record1RM o null) para decidir los récords sin otra consulta al crear.
+// Devuelve null si alguno de los nuevos es ajeno o inexistente.
+const construirEjercicios = async (ejerciciosInput, userId, anteriores = []) => {
   if (!ejerciciosInput || ejerciciosInput.length === 0) {
     return { ejercicios: [], records: new Map() };
   }
 
-  // Recuperamos los ejercicios referenciados en una sola query.
-  const exerciseIds = ejerciciosInput.map((e) => e.exerciseId);
-  const ejerciciosDelUsuario = await Exercise.find({
-    _id: { $in: exerciseIds },
-    userId,
-  });
+  // Los que ya estaban, por su _id; cada uno se puede reutilizar una sola vez.
+  const previos = new Map(anteriores.map((ej) => [String(ej._id), ej]));
+  const previoDe = (ejInput) => {
+    const previo = ejInput._id != null ? previos.get(String(ejInput._id)) : undefined;
+    if (!previo || String(previo.exerciseId) !== String(ejInput.exerciseId)) return null;
+    previos.delete(String(ejInput._id));
+    return previo;
+  };
+  const conPrevio = ejerciciosInput.map((ejInput) => ({ ejInput, previo: previoDe(ejInput) }));
 
-  // Validación de ownership: todos los exerciseId deben pertenecer al usuario.
-  if (ejerciciosDelUsuario.length !== new Set(exerciseIds.map(String)).size) {
+  // Los nuevos, en una sola query. Validación de ownership: todos deben ser del usuario.
+  const idsNuevos = conPrevio.filter((x) => !x.previo).map((x) => x.ejInput.exerciseId);
+  const ejerciciosDelUsuario = idsNuevos.length
+    ? await Exercise.find({ _id: { $in: idsNuevos }, userId })
+    : [];
+  if (ejerciciosDelUsuario.length !== new Set(idsNuevos.map(String)).size) {
     return null;
   }
+  const exercisesById = new Map(ejerciciosDelUsuario.map((ex) => [String(ex._id), ex]));
 
-  // Indexamos los ejercicios por _id para acceso O(1) al construir snapshots.
-  const exercisesById = new Map(
-    ejerciciosDelUsuario.map((ex) => [String(ex._id), ex])
-  );
-
-  // Construimos el array reasignando orden y rellenando los snapshots
-  // a partir del Exercise actual. Los datos de sets (peso, reps...) vienen tal cual.
-  // Solo se copian los campos conocidos: esPR y prAnterior los decide el servidor, nunca
-  // el cliente.
-  const ejercicios = ejerciciosInput.map((ejInput, index) => {
-    const exercise = exercisesById.get(String(ejInput.exerciseId));
+  // El orden lo da la posición. Los datos de las series vienen tal cual (los valida el modelo).
+  // Solo se copian los campos conocidos: esPR y prAnterior los decide el servidor, nunca el cliente.
+  const ejercicios = conPrevio.map(({ ejInput, previo }, index) => {
     const sets = ejInput.sets || [];
+    const foto = previo
+      ? {
+          _id: previo._id,
+          nombreSnapshot: previo.nombreSnapshot,
+          trackingSnapshot: previo.trackingSnapshot,
+          presetIdSnapshot: previo.presetIdSnapshot,
+          grupoMuscularSnapshot: previo.grupoMuscularSnapshot,
+          sumaPesoCorporalSnapshot: previo.sumaPesoCorporalSnapshot || undefined,
+        }
+      : (() => {
+          const exercise = exercisesById.get(String(ejInput.exerciseId));
+          return {
+            nombreSnapshot: exercise.nombre,
+            trackingSnapshot: exercise.tracking,
+            // Pictograma (bloque 10). Sin presetId, el campo no se guarda (undefined).
+            presetIdSnapshot: exercise.presetId,
+            grupoMuscularSnapshot: exercise.grupoMuscular,
+            // Dominadas y fondos (bloque 13, D3): su 1RM necesita el peso corporal en la fecha de la
+            // sesión, y se calcula después, cuando ya se conoce la fecha. Sin el campo si es false.
+            sumaPesoCorporalSnapshot: exercise.sumaPesoCorporal || undefined,
+          };
+        })();
     return {
       exerciseId: ejInput.exerciseId,
-      nombreSnapshot: exercise.nombre,
-      trackingSnapshot: exercise.tracking,
-      // Pictograma (bloque 10). Sin presetId, el campo no se guarda (undefined).
-      presetIdSnapshot: exercise.presetId,
-      grupoMuscularSnapshot: exercise.grupoMuscular,
-      // Dominadas y fondos (bloque 13, D3): su 1RM necesita el peso corporal en la fecha de la
-      // sesión, y se calcula en create cuando ya se conoce la fecha. Sin el campo si es false.
-      sumaPesoCorporalSnapshot: exercise.sumaPesoCorporal || undefined,
-      descansoSegundos: ejInput.descansoSegundos,
+      ...foto,
+      descansoSegundos: ejInput.descansoSegundos ?? previo?.descansoSegundos,
       orden: index,
-      mejor1RM: exercise.sumaPesoCorporal ? null : mejor1RMDeEjercicio({ trackingSnapshot: exercise.tracking, sets }),
+      mejor1RM: foto.sumaPesoCorporalSnapshot ? null : mejor1RMDeEjercicio({ trackingSnapshot: foto.trackingSnapshot, sets }),
       sets,
     };
   });
@@ -68,6 +91,25 @@ const construirEjerciciosConSnapshots = async (ejerciciosInput, userId) => {
     ejerciciosDelUsuario.map((ex) => [String(ex._id), ex.record1RM ?? null])
   );
   return { ejercicios, records };
+};
+
+// Notas: una vacía o solo con espacios no se guarda; así "tiene nota" es simplemente que exista
+// el campo (el Historial y "la última vez" lo usan). Si no es texto, se deja tal cual para que la
+// validación del modelo responda 400.
+const limpiarNotas = (notas) => (typeof notas === 'string' ? notas.trim() || undefined : notas);
+
+// Los ejercicios de fuerza de una lista (los únicos con récords), como texto y sin repetir.
+const idsDeFuerza = (ejercicios) => [
+  ...new Set(ejercicios.filter((ej) => ej.trackingSnapshot === '1RM').map((ej) => String(ej.exerciseId))),
+];
+
+// 1RM de los ejercicios que suman el peso corporal (bloque 13, D3 y D4): con el peso del usuario en
+// la fecha de la sesión. Solo se consulta si hay alguno.
+const aplicarPesoCorporal = async (session, userId) => {
+  const conPesoCorporal = session.ejercicios.filter((ej) => ej.sumaPesoCorporalSnapshot);
+  if (!conPesoCorporal.length) return;
+  const kg = await pesoCorporalEn(userId, session.fecha);
+  for (const ej of conPesoCorporal) ej.mejor1RM = mejor1RMDeEjercicio(ej, kg);
 };
 
 // Marca los récords de una sesión NUEVA comparando con la marca guardada de cada ejercicio
@@ -311,15 +353,8 @@ export const previousSets = async (req, res, next) => {
       if (!sesion) return;
       anteriores[ids[i]] = {
         fecha: sesion.fecha,
-        // rpe (bloque 5c): el esfuerzo de la vez anterior, si lo tenía.
-        sets: sesion.ejercicios[0].sets.map(({ numeroSerie, peso, reps, tiempoSegundos, distanciaMetros, rpe }) => ({
-          numeroSerie,
-          peso,
-          reps,
-          tiempoSegundos,
-          distanciaMetros,
-          rpe,
-        })),
+        // Qué se envía de cada serie (con el rpe y el tipo, 13c), en utils/seriesAnteriores.js.
+        sets: seriesAnteriores(sesion.ejercicios[0].sets),
       };
     });
 
@@ -399,7 +434,7 @@ export const create = async (req, res, next) => {
       });
     }
 
-    const construidos = await construirEjerciciosConSnapshots(ejercicios, req.user._id);
+    const construidos = await construirEjercicios(ejercicios, req.user._id);
     if (construidos === null) {
       return res.status(400).json({
         error: 'Validation Error',
@@ -413,23 +448,14 @@ export const create = async (req, res, next) => {
       nombre,
       fecha,
       duracionSegundos,
-      // Una nota vacía o solo con espacios no se guarda: así "tiene nota" es simplemente que
-      // exista el campo (el Historial y "la última vez" lo usan). Si no es texto, se deja
-      // tal cual para que la validación del modelo responda 400.
-      notas: typeof notas === 'string' ? notas.trim() || undefined : notas,
+      notas: limpiarNotas(notas),
       ejercicios: construidos.ejercicios,
     });
     // Se valida antes de usar session.fecha en la consulta de abajo: una fecha no válida
     // responde 400 (ValidationError, en el catch) en lugar de consultar con undefined.
     await session.validate();
 
-    // 1RM de los ejercicios que suman el peso corporal (bloque 13, D3 y D4): con el peso del
-    // usuario en la fecha de la sesión. Solo se consulta si hay alguno.
-    const conPesoCorporal = session.ejercicios.filter((ej) => ej.sumaPesoCorporalSnapshot);
-    if (conPesoCorporal.length) {
-      const kg = await pesoCorporalEn(req.user._id, session.fecha);
-      for (const ej of conPesoCorporal) ej.mejor1RM = mejor1RMDeEjercicio(ej, kg);
-    }
+    await aplicarPesoCorporal(session, req.user._id);
 
     // Récords (bloque 4b). Lo normal es que la sesión sea la más reciente de sus ejercicios,
     // y basta con compararla con la marca guardada (record1RM). Si ya hay una sesión POSTERIOR
@@ -437,13 +463,7 @@ export const create = async (req, res, next) => {
     // podría pasar con la app del iPhone sin conexión), comparar con la marca no vale: ese
     // ejercicio se recalcula entero. La consulta usa el índice
     // { userId, 'ejercicios.exerciseId', fecha } y normalmente no encuentra nada.
-    const ids1RM = [
-      ...new Set(
-        construidos.ejercicios
-          .filter((ej) => ej.trackingSnapshot === '1RM')
-          .map((ej) => String(ej.exerciseId))
-      ),
-    ];
+    const ids1RM = idsDeFuerza(construidos.ejercicios);
     const conPosteriores = ids1RM.length
       ? await Session.distinct('ejercicios.exerciseId', {
           userId: req.user._id,
@@ -504,6 +524,87 @@ export const create = async (req, res, next) => {
       });
     }
     next(error);
+  }
+};
+
+// PUT /api/sessions/:id (bloque 13-4c, D8)
+// Edita una sesión del historial: fecha, duración, notas y los ejercicios con sus series (añadir,
+// quitar, reordenar, cambiar peso, reps, RPE y tipo). El nombre, la rutina y `importacion` no
+// cambian: una sesión importada sigue siéndolo y "deshacer la importación" la encuentra.
+//
+// Lo calculado lo rehace el servidor, nunca lo manda el cliente: el mejor1RM de cada ejercicio
+// (con el peso corporal de la nueva fecha si hace falta) y los récords de los ejercicios de fuerza
+// de antes y de después (si se quita uno, sus récords también cambian).
+//
+// Conflictos (web y app a la vez): el cliente manda el `updatedAt` que leyó. Si ya no coincide,
+// otro dispositivo la cambió antes: 409 y no se pisa nada. Se comprueba dentro de la transacción,
+// así que dos ediciones a la vez no pasan las dos.
+export const update = async (req, res, next) => {
+  const { fecha, duracionSegundos, notas, ejercicios, updatedAt } = req.body;
+  if (!updatedAt || Number.isNaN(new Date(updatedAt).getTime())) {
+    return res.status(400).json({
+      error: 'Validation Error',
+      message: 'Falta la versión de la sesión que se editó (updatedAt)',
+    });
+  }
+  const transaccion = await mongoose.startSession();
+  try {
+    let respuesta = null; // [status, cuerpo]
+    await transaccion.withTransaction(async () => {
+      const session = await Session.findOne({ _id: req.params.id, userId: req.user._id }).session(transaccion);
+      if (!session) {
+        respuesta = [404, { error: 'Not Found', message: 'Sesión no encontrada' }];
+        return;
+      }
+      if (session.updatedAt.getTime() !== new Date(updatedAt).getTime()) {
+        respuesta = [409, {
+          error: 'Conflict',
+          message: 'Esta sesión ha cambiado en otro dispositivo. Ciérrala y vuelve a abrirla para ver los cambios.',
+        }];
+        return;
+      }
+
+      const idsAntes = idsDeFuerza(session.ejercicios);
+      if (ejercicios !== undefined) {
+        const construidos = await construirEjercicios(ejercicios, req.user._id, session.ejercicios);
+        if (construidos === null) {
+          respuesta = [400, {
+            error: 'Validation Error',
+            message: 'Alguno de los ejercicios no existe o no pertenece al usuario',
+          }];
+          return;
+        }
+        session.ejercicios = construidos.ejercicios;
+      }
+      if (fecha !== undefined) session.fecha = fecha;
+      if (duracionSegundos !== undefined) session.duracionSegundos = duracionSegundos;
+      if (notas !== undefined) session.notas = limpiarNotas(notas);
+
+      // Antes de usar session.fecha: una fecha no válida responde 400 (en el catch).
+      await session.validate();
+      await aplicarPesoCorporal(session, req.user._id);
+      await session.save({ session: transaccion });
+
+      // Récords de todo lo que pudo cambiar: los de antes (quitados o con otras series) y los de
+      // después (añadidos, o con otra fecha). Se leen ya con esta sesión guardada.
+      const ids = [...new Set([...idsAntes, ...idsDeFuerza(session.ejercicios)])];
+      if (ids.length) {
+        await recalcularRecords({ db: mongoose.connection.db, userId: req.user._id, exerciseIds: ids, session: transaccion });
+      }
+      respuesta = [200, { session: await Session.findById(session._id).session(transaccion) }];
+    });
+    res.status(respuesta[0]).json(respuesta[1]);
+  } catch (error) {
+    if (error.name === 'CastError') {
+      return res.status(404).json({ error: 'Not Found', message: 'Sesión no encontrada' });
+    }
+    if (error.name === 'ValidationError') {
+      const messages = Object.values(error.errors).map((e) => e.message);
+      return res.status(400).json({ error: 'Validation Error', message: 'Datos no válidos', details: messages });
+    }
+    next(error);
+  } finally {
+    await transaccion.endSession();
   }
 };
 

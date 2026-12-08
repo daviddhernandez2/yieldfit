@@ -52,3 +52,103 @@ export const pesoEnFecha = (registros, fecha) => {
   if (encontrado === -1) return { kg: registros[0].kg, aproximado: true };
   return { kg: registros[encontrado].kg, aproximado: false };
 };
+
+// --- La tarjeta de Peso corporal del Perfil (bloque 13b), web y app ---
+
+// "AAAA-MM-DD" de un registro (guardado como medianoche UTC): se lee en UTC, nunca en la zona del
+// dispositivo, o en América saldría el día anterior.
+export const textoDia = (fecha) => new Date(fecha).toISOString().slice(0, 10);
+
+// "Hoy" en la zona del dispositivo, como "AAAA-MM-DD": es el día que el usuario entiende por hoy, y
+// por eso lo manda el cliente al registrar (el servidor no sabe su zona).
+export const hoyLocal = (ahora = new Date()) => {
+  const dos = (n) => String(n).padStart(2, '0');
+  return `${ahora.getFullYear()}-${dos(ahora.getMonth() + 1)}-${dos(ahora.getDate())}`;
+};
+
+// El registro de un día ("AAAA-MM-DD"), si lo hay: para avisar de que guardar lo sustituye (D4).
+export const registroDelDia = (registros, dia) => registros.find((r) => textoDia(r.fecha) === dia) ?? null;
+
+// Los últimos `n` registros, del más reciente al más antiguo, cada uno con su variación respecto al
+// anterior en el tiempo (null en el primero de todos). `registros`: de más antiguo a más reciente,
+// como los devuelve GET /api/peso-corporal.
+export const ultimosConVariacion = (registros, n = registros.length) =>
+  registros
+    .map((r, i) => ({ ...r, variacion: i === 0 ? null : Math.round((r.kg - registros[i - 1].kg) * 10) / 10 }))
+    .slice(-n)
+    .reverse();
+
+// Los registros de las últimas `semanas` (la gráfica de Pro: 12), contadas desde hoy.
+export const registrosDeSemanas = (registros, semanas = 12, ahora = new Date()) => {
+  const desde = diaUTCDe(ahora);
+  desde.setUTCDate(desde.getUTCDate() - semanas * 7);
+  return registros.filter((r) => new Date(r.fecha) >= desde);
+};
+
+// --- Revisión del 2026-12-07 (design system, tarjeta Perfil) ---
+
+// Ayer en la zona del dispositivo, como "AAAA-MM-DD" (botón "Ayer" del registro rápido).
+export const ayerLocal = (ahora = new Date()) => {
+  const ayer = new Date(ahora);
+  ayer.setDate(ayer.getDate() - 1);
+  return hoyLocal(ayer);
+};
+
+// Cuándo es un registro para la persona: "Hoy", "Ayer" o null (entonces se escribe la fecha). Se
+// compara el día del registro (UTC) con hoy y ayer en la zona del dispositivo.
+export const diaRelativo = (fecha, ahora = new Date()) => {
+  const dia = textoDia(fecha);
+  if (dia === hoyLocal(ahora)) return 'Hoy';
+  if (dia === ayerLocal(ahora)) return 'Ayer';
+  return null;
+};
+
+// La tendencia junto a la fecha ("↘ 1,2 kg en 12 semanas"): lo que ha cambiado el peso entre el primer y el
+// último registro de las últimas `semanas`, redondeado a 0,1. null con menos de dos registros en
+// ese tiempo (no hay tendencia que enseñar). Es neutra a propósito: subir o bajar de peso no es ni
+// bueno ni malo (la interfaz no la pinta en verde ni en rojo).
+export const tendenciaPeso = (registros, semanas = 12, ahora = new Date()) => {
+  const tramo = registrosDeSemanas(registros, semanas, ahora);
+  if (tramo.length < 2) return null;
+  return Math.round((tramo.at(-1).kg - tramo[0].kg) * 10) / 10;
+};
+
+// El registro rápido: − y + de 0,1 en 0,1, dentro de los límites, sin arrastrar decimales de coma
+// flotante (78,4 + 0,1 tiene que dar 78,5 y no 78,50000001).
+export const PASO_PESO = 0.1;
+export const pasoPeso = (kg, direccion) => {
+  const siguiente = Math.round((kg + direccion * PASO_PESO) * 10) / 10;
+  return Math.min(LIMITES_PESO.max, Math.max(LIMITES_PESO.min, siguiente));
+};
+
+// Las marcas de mes bajo la gráfica: el índice del primer registro de cada mes (en UTC, como el
+// día del registro), con el mes en corto ("sept", "oct"). La gráfica las coloca bajo ese punto.
+export const mesesDeRegistros = (registros) => {
+  const marcas = [];
+  let anterior = null;
+  registros.forEach((r, indice) => {
+    const d = new Date(r.fecha);
+    const clave = `${d.getUTCFullYear()}-${d.getUTCMonth()}`;
+    if (clave === anterior) return;
+    anterior = clave;
+    marcas.push({ indice, mes: d.toLocaleDateString('es-ES', { timeZone: 'UTC', month: 'short' }).replace('.', '') });
+  });
+  return marcas;
+};
+
+// --- Textos de las fechas de los registros (web y app, 13b) ---
+// El registro es un día, no un instante: se lee en UTC (textoDia), nunca en la zona del móvil.
+
+// "27 nov" (y el año si no es el de `ahora`): la fecha corta de un registro.
+export const fechaRegistro = (fecha, ahora = new Date()) => {
+  const d = new Date(fecha);
+  const otroAnio = d.getUTCFullYear() !== ahora.getFullYear();
+  return d.toLocaleDateString('es-ES', { timeZone: 'UTC', day: 'numeric', month: 'short', ...(otroAnio && { year: 'numeric' }) }).replace('.', '');
+};
+
+// "vie": el día de la semana, en gris junto a la fecha de cada fila.
+export const diaSemanaRegistro = (fecha) =>
+  new Date(fecha).toLocaleDateString('es-ES', { timeZone: 'UTC', weekday: 'short' }).replace('.', '');
+
+// "Hoy", "Ayer" o "27 nov": lo que se lee en la fila.
+export const cuandoRegistro = (fecha, ahora = new Date()) => diaRelativo(fecha, ahora) ?? fechaRegistro(fecha, ahora);

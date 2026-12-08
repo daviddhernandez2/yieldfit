@@ -1,6 +1,6 @@
 // Pruebas de hayCambios. Desde la raíz: node compartido/cambios.test.js
 import assert from 'node:assert/strict';
-import { hayCambios } from './cambios.js';
+import { camposCambiados, hayCambios } from './cambios.js';
 
 // Cargando: sin foto inicial no hay cambios.
 assert.equal(hayCambios(null, { nombre: 'x' }), false);
@@ -31,5 +31,13 @@ assert.equal(hayCambios({ sel: new Set(['a', 'b']) }, { sel: new Set(['a']) }), 
 
 // Marcar y desmarcar el mismo vuelve a "sin cambios".
 assert.equal(hayCambios({ sel: new Set(['a']) }, { sel: new Set(['a']) }), false);
+
+// camposCambiados: solo lo que ha cambiado, por valor.
+const antes = { nombre: 'Remo', perfilResistencia: null, musculos: [{ musculo: 'dorsal', factor: 1 }], cargaPorLado: true };
+assert.deepEqual(camposCambiados(antes, { ...antes }), {}, 'sin tocar nada: no se envía nada');
+assert.deepEqual(camposCambiados(antes, { ...antes, musculos: [{ musculo: 'dorsal', factor: 1 }] }), {}, 'una lista igual pero nueva no es un cambio');
+assert.deepEqual(camposCambiados(antes, { ...antes, cargaPorLado: false, nombre: 'Remo bajo' }), { nombre: 'Remo bajo', cargaPorLado: false });
+assert.deepEqual(camposCambiados(antes, { ...antes, perfilResistencia: 'medio' }), { perfilResistencia: 'medio' });
+assert.deepEqual(camposCambiados({ ...antes, perfilResistencia: 'medio' }, antes), { perfilResistencia: null }, 'quitar el perfil sí se envía (null)');
 
 console.log('cambios: todas las pruebas pasan');

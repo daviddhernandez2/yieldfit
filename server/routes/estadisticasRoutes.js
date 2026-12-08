@@ -1,5 +1,5 @@
 import express from 'express';
-import { actividad, record } from '../controllers/estadisticasController.js';
+import { actividad, record, volumen } from '../controllers/estadisticasController.js';
 import { requireAuth } from '../middlewares/authMiddleware.js';
 
 const router = express.Router();
@@ -9,5 +9,7 @@ router.use(requireAuth);
 
 router.get('/actividad', actividad);
 router.get('/record', record);
+// La sección Volumen de Inicio (bloque 13d).
+router.get('/volumen', volumen);
 
 export default router;

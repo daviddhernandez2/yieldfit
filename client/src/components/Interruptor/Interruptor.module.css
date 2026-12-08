@@ -1,0 +1,90 @@
+/* Interruptor (design system, tarjeta Ejercicio): pista 44 × 26, círculo de 18; encendido en
+   color-accent-medium con el borde y el círculo verdes. El botón mide 48 de alto: la zona táctil. */
+
+.fila {
+  display: flex;
+  gap: var(--space-md);
+  align-items: flex-start;
+  padding: var(--space-sm) 0;
+}
+
+/* Dos o más seguidos, separados por una línea. */
+.fila + .fila {
+  border-top: 1px solid var(--color-border);
+}
+
+.texto {
+  flex: 1;
+  min-width: 0;
+  padding-top: var(--space-sm);
+}
+
+/* Título en base 500 (v3 de Ejercicio y Perfil, 2026-12-07): es la etiqueta de la fila, no una nota. */
+.titulo {
+  display: block;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+}
+
+.ayuda {
+  margin: var(--space-xs) 0 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+.interruptor {
+  --pista-ancho: 44px;
+  --pista-alto: 26px;
+  --circulo: 18px;
+  position: relative;
+  flex: none;
+  width: var(--pista-ancho);
+  height: 48px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.interruptor::before,
+.interruptor::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  border-radius: var(--radius-pill);
+  transition: var(--transition-control);
+}
+
+.interruptor::before {
+  left: 0;
+  width: var(--pista-ancho);
+  height: var(--pista-alto);
+  transform: translateY(-50%);
+  box-sizing: border-box;
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--surface-3);
+}
+
+.interruptor::after {
+  left: calc((var(--pista-alto) - var(--circulo)) / 2);
+  width: var(--circulo);
+  height: var(--circulo);
+  transform: translateY(-50%);
+  background-color: var(--color-text-muted);
+}
+
+.activo::before {
+  border-color: var(--color-border-accent);
+  background-color: var(--color-accent-medium);
+}
+
+.activo::after {
+  transform: translate(calc(var(--pista-ancho) - var(--pista-alto)), -50%);
+  background-color: var(--color-accent);
+}
+
+.interruptor:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

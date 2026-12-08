@@ -1,0 +1,139 @@
+/* Editar una sesión del historial (bloque 13-4c, tarjeta EditarSesion). Lo común con la sesión
+   activa (tarjetas, campos de serie, acciones) viene de ActiveSession.module.css; aquí solo lo
+   propio de editar. */
+
+/* Arriba: cerrar (Cancelar) y "Editar sesión" pequeño. El nombre va debajo, en grande. */
+.cabecera {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.titulo {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+/* Fecha y Hora en una fila y Duración debajo, a todo el ancho; desde 600 px, todo en una línea. */
+.cuando {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+  align-items: end;
+}
+
+.duracion {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+@media (min-width: 600px) {
+  .cuando {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.5fr);
+  }
+
+  .duracion {
+    grid-column: auto;
+  }
+}
+
+/* Mismo aspecto que la etiqueta de Input, para que "Duración" se alinee con "Fecha" y "Hora". */
+.etiqueta {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-medium);
+}
+
+.duracionCampos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+/* La unidad ("h", "min") en gris dentro del campo, a la derecha; el número deja sitio. */
+.conSufijo {
+  position: relative;
+  min-width: 0;
+}
+
+.conSufijo input {
+  padding-right: 2.75rem;
+  /* Sin las flechas de subir y bajar: en Safari se montaban con la unidad. Se escribe. */
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.conSufijo input::-webkit-inner-spin-button,
+.conSufijo input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.sufijo {
+  position: absolute;
+  right: var(--space-md);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  pointer-events: none;
+}
+
+/* Columnas de las series al editar: # · Peso · Reps · (Tipo) · papelera. Sin check ni descanso:
+   en el historial todo está hecho. En Lite, sin Tipo, peso y reps se ensanchan. */
+.columnas {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1fr) 28px;
+  gap: var(--space-sm);
+  align-items: center;
+  padding: 0 var(--space-xs);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.conTipo {
+  grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1fr) 80px 28px;
+}
+
+.fila {
+  padding: var(--space-sm) var(--space-xs);
+  color: var(--color-text);
+  font-weight: var(--font-weight-regular);
+}
+
+/* Tipo: píldora de 80 × 32 con "Serie" (gris) o "Calent." y un chevron pequeño. */
+.tipo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  width: 80px;
+  height: 32px;
+  background-color: var(--surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: var(--transition-base);
+}
+
+.tipo:hover {
+  border-color: var(--color-border-strong);
+}
+
+.tipoCalentamiento {
+  color: var(--color-text);
+}
+
+/* Avisos (sin conexión, 409, campos mal escritos): texto pequeño en rojo, sobre el botón. */
+.aviso {
+  color: var(--color-error);
+  font-size: var(--font-size-sm);
+}

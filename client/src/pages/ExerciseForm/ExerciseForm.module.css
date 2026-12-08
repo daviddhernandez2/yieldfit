@@ -1,5 +1,12 @@
-/* Los estilos comunes de las páginas de formulario (cabecera con botón de volver, título, aviso de error, botones de guardar y borrar)
-   están en styles/paginaFormulario.module.css. Aquí, solo lo propio de esta página. */
+/* Los estilos comunes de las páginas de formulario (título y aviso de error)
+   están en styles/paginaFormulario.module.css. Aquí, solo lo propio de esta página y de sus
+   secciones (CabeceraEjercicio, FichaPreset, QueTrabaja, CampoMarca, SeccionMusculos,
+   SeccionCarga, SeccionPerfil y BarraGuardar).
+   Medidas del design system, tarjeta Ejercicio, v3.1 (bloque 13b, aprobada el 2026-12-07):
+   24 px entre bloques de la página y 16 dentro de cada tarjeta; las tarjetas, de cristal
+   (.glassCard, global) con el relleno de los widgets (20 en el móvil, 24 en escritorio). Donde el
+   diseño pide 12 px y no hay token, se usa el más cercano (--space-sm o --space-md), nunca un
+   valor suelto. */
 
 .page {
   display: flex;
@@ -10,7 +17,8 @@
   width: 100%;
 }
 
-.form {
+.form,
+.panel {
   display: flex;
   flex-direction: column;
   gap: var(--space-lg);
@@ -27,7 +35,657 @@
   margin: 0;
   padding: var(--space-sm) var(--space-md);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
+}
+
+/* --- Tarjetas --- */
+
+.seccion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--widget-relleno);
+  border-radius: var(--radius-lg);
+  min-width: 0;
+}
+
+/* Título de tarjeta (lg 500) en una fila de 36 px con su acción; 4 px menos debajo, para que el
+   título no flote sobre el contenido. */
+.cabSeccion {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 36px;
+  margin-bottom: calc(var(--space-xs) * -1);
+}
+
+.tituloSeccion {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+}
+
+.cabAcciones {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.ayuda {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.textoApagado {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* metric-label: la etiqueta en mayúsculas de las cifras y de los apartados (Técnica, Primarios,
+   Torso…). Como h3 lleva su margen de 8 px debajo. */
+.metrica {
+  display: block;
+  margin: 0 0 var(--space-sm);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* Nota sobre fondo de nivel 2 (cambios respecto al preset, sin músculos…). */
+.nota,
+.notaVacia,
+.avisoCaja {
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.avisoCaja p {
+  margin: 0;
+}
+
+.avisoCaja p + p {
+  margin-top: var(--space-xs);
+}
+
+/* Botón de texto de la barra de guardar ("Descartar"). */
+.enlace {
+  min-height: 36px;
+  padding: 0 var(--space-md);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.enlace:hover {
+  color: var(--color-text);
+  background: var(--color-hover);
+}
+
+.enlaceVerde,
+.enlaceVerde:hover {
+  color: var(--color-accent);
+}
+
+.pieDerecha {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Texto a la izquierda y botón a la derecha ("Cambiados respecto al preset"). */
+.filaEntre {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+/* Solo para el lector de pantalla ("Primario: Pecho"). */
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- Cabecera --- */
+
+.cabecera {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+/* La Miniatura de 48, el nombre (page-title) y una línea gris con grupo, tipo y marca. */
+.hero {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.heroTexto {
+  min-width: 0;
+}
+
+.heroNombre {
+  margin: 0;
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.heroSubtitulo {
+  margin: 6px 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* Las cifras: Geist (no Mono) de 32 px, tabular, con su metric-label encima y una línea gris debajo. */
+.cifras {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-md);
+}
+
+.cifra {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cifraValor {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.cifraValor small {
+  margin-left: 6px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: 0;
+  color: var(--color-text-muted);
+}
+
+.cifraPie {
+  margin-top: var(--space-sm);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* Pestañas: a todo el ancho en el móvil; en escritorio, 360 px centradas. */
+@media (min-width: 768px) {
+  .pestanas {
+    width: 100%;
+    max-width: 360px;
+    margin: 0 auto;
+  }
+}
+
+/* --- Ficha: texto, sin cajas ni colores de más --- */
+
+.variante {
+  margin: 0;
+  font-size: var(--font-size-base);
+  line-height: 1.55;
+}
+
+/* Técnica (numerada) y errores (con guion): la marca en gris, Mono 12, en una columna de 20 px. */
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista li {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: var(--space-sm);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+.marcaLista {
+  padding-top: 2px;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.referencias {
+  margin: 0;
+  padding-left: var(--space-md);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+/* --- Qué trabaja: una fila por acción articular, separadas por una línea --- */
+
+.acciones {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acciones li {
+  padding: var(--space-md) 0;
+}
+
+.acciones li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.acciones li:first-child {
+  padding-top: 0;
+}
+
+.accionNombre {
+  display: block;
+  font-weight: var(--font-weight-medium);
+}
+
+.accionMeta {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+/* Los músculos que da la acción, con su letra P/S en Mono gris delante (sin pastillas). */
+.accionMusculos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-md);
+  margin-top: var(--space-sm);
+  font-size: var(--font-size-sm);
+}
+
+.accionMusculos i {
+  margin-right: 6px;
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+/* --- Músculos: el mapa son los propios chips P/S --- */
+
+.mapa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+/* En el mapa y en el editor, la etiqueta de su fila va pegada a los chips. */
+.mapaFila .metrica {
+  margin-bottom: var(--space-sm);
+}
+
+/* Los chips, bajo "Editar", separados por una línea. */
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border);
+}
+
+.contadorMusculos {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tope {
+  color: var(--color-accent);
+}
+
+/* Aviso de los límites: vacío no ocupa sitio; con texto, en rojo. */
+.avisoVivo {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-error);
+}
+
+.avisoVivo:empty {
+  display: none;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+/* Chip de 36 px con la zona táctil ampliada (::after) a 48. La letra va dentro: P rellena sobre
+   color-accent-medium, S con contorno sobre color-accent-soft; nunca solo el color. */
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 var(--space-md) 0 var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-1);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.chip::after {
+  content: '';
+  position: absolute;
+  inset: -6px -2px;
+}
+
+/* En el mapa no se tocan: sin zona táctil ni cursor. */
+.chipFijo {
+  cursor: default;
+}
+
+.chipFijo::after {
+  content: none;
+}
+
+.chipMarca {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+}
+
+.chipS {
+  border-color: var(--color-border-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.chipS .chipMarca {
+  border: 1px solid var(--color-accent);
+}
+
+.chipP {
+  border-color: var(--color-accent);
+  background: var(--color-accent-medium);
+}
+
+.chipP .chipMarca {
+  border: none;
+  background: var(--color-accent);
+  color: var(--surface-0);
+}
+
+.chip[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* --- Datos --- */
+
+/* Grupo y tipo en dos columnas en escritorio; una en el móvil. */
+.dosColumnas {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-md);
+}
+
+@media (min-width: 640px) {
+  .dosColumnas {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.contadorCampo {
+  align-self: flex-end;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+/* Sugerencias de la marca: lista bajo el campo, opciones de 44 px; la coincidencia, en verde. */
+.sugerencias {
+  margin: var(--space-xs) 0 0;
+  padding: 0;
+  list-style: none;
+  background: var(--surface-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--elevation-2);
+  overflow: hidden;
+}
+
+.sugerencia {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-md);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.sugerencia + .sugerencia {
+  border-top: 1px solid var(--color-border);
+}
+
+.sugerencia:hover,
+.sugerenciaActiva {
+  background: var(--color-hover);
+}
+
+.coincide {
+  background: none;
+  color: var(--color-accent);
+}
+
+/* --- Cómo se apunta el peso (Lite: los valores en filas de texto) --- */
+
+.fijos {
+  margin: 0;
+}
+
+.fijos > div {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--space-sm) 0;
+  font-size: var(--font-size-sm);
+}
+
+.fijos > div:first-child {
+  padding-top: 0;
+}
+
+.fijos > div + div {
+  border-top: 1px solid var(--color-border);
+}
+
+.fijos dd {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* --- Perfil de resistencia: lista de opciones de 72 px (dos columnas en escritorio) --- */
+
+.perfiles {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-sm);
+}
+
+@media (min-width: 768px) {
+  .perfiles {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* La curva en su recuadro, el texto y el círculo de radio. */
+.perfil {
+  display: grid;
+  grid-template-columns: 64px 1fr 20px;
+  gap: var(--space-md);
+  align-items: center;
+  min-height: 72px;
+  padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.curvaCaja {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 48px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.curva {
+  width: 44px;
+  height: 26px;
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.perfilTexto {
+  min-width: 0;
+}
+
+.perfilTexto b {
+  display: block;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+}
+
+.perfilTexto span {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}
+
+.radio {
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+}
+
+.perfilElegido {
+  border-color: var(--color-border-accent);
+  background: var(--color-accent-soft);
+}
+
+.perfilElegido .curva {
+  stroke: var(--color-accent);
+}
+
+/* Elegido: el círculo verde con un aro del color de la tarjeta dentro. */
+.perfilElegido .radio {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  box-shadow: inset 0 0 0 4px var(--surface-1);
+}
+
+/* --- Eliminar y guardar --- */
+
+.zonaPeligro {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+/* Barra de cristal pegada abajo. En el móvil, por encima de la TabBar y de "Reportar" (como
+   «Reemplazar»); con la MiniSession, por encima de ella. Sus alturas, en variables.css. */
+.barraGuardar {
+  position: sticky;
+  bottom: calc(var(--reportar-bottom-movil) + var(--reportar-alto-movil) + var(--space-sm));
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 6px 6px 6px var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-glass);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  box-shadow: var(--shadow-glass);
+}
+
+.barraElevada {
+  bottom: calc(var(--reportar-bottom-movil-elevado) + var(--reportar-alto-movil) + var(--space-sm));
+}
+
+.barraTexto {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.barraTexto b {
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+.barraGuardar button {
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .barraGuardar,
+  .barraElevada {
+    bottom: var(--space-lg);
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+  }
 }

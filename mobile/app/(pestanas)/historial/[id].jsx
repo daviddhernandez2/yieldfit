@@ -1,10 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { formatDuracion, formatKg } from '@compartido/formato.js';
 import { formatFechaSesion, pesoTotal, totalSeries } from '@compartido/historial.js';
 import { seMuestra, valorEsfuerzo } from '@compartido/esfuerzo.js';
+import { preferenciasEfectivas } from '@compartido/preferencias.js';
+import { esCalentamiento } from '@compartido/series.js';
+import { numerosDeSerie, ordenarPorTipo } from '@compartido/sesionActiva.js';
 import { elegirPictograma } from '@compartido/trazosPictograma.js';
 import BotonEliminar from '@/componentes/BotonEliminar.jsx';
 import BotonIcono from '@/componentes/BotonIcono.jsx';
@@ -17,11 +20,12 @@ import { useHuecoBarra } from '@/componentes/BarraPestanas.jsx';
 import { api } from '@/api/sesion.js';
 import { useUsuario } from '@/datos/usuario.js';
 import { actualizarWidget } from '@/widget/index.js';
+import { tocaRecargar } from '@/sesion/edicion.js';
 import { tokens, MAQUETA, fuente, fuenteMono } from '@/tema/index.js';
-import { FondoLuz, ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
+import { ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
 
-// Detalle de una sesión pasada (bloque 12c, paso 2): la página SessionDetail de la web. Solo lectura,
-// salvo borrarla. Los ejercicios llevan los datos de cuando se hizo (snapshots: nombre, pictograma,
+// Detalle de una sesión pasada (bloque 12c, paso 2): la página SessionDetail de la web. Se puede
+// borrar y, desde el 13-4c, editar (el lápiz de la cabecera abre app/editar-sesion.jsx). Los ejercicios llevan los datos de cuando se hizo (snapshots: nombre, pictograma,
 // grupo), así que si luego se renombra o se borra el ejercicio, aquí se ve lo que hiciste ese día.
 //   - Arriba: volver, nombre y fecha; debajo, duración, peso total y series.
 //   - Las notas, si las hay. Cada ejercicio con su Miniatura, la marca de récord y el 1RM que batió.
@@ -31,26 +35,40 @@ import { FondoLuz, ContornoCristal, estiloCristal } from '@/componentes/Cristal.
 export default function DetalleSesion() {
   const { id } = useLocalSearchParams();
   const usuario = useUsuario();
-  const modoEsfuerzo = usuario?.preferencias?.esfuerzo ?? 'no';
+  // Con las preferencias efectivas: en Lite, el esfuerzo es siempre "no" (FIJAS_EN_LITE).
+  const modoEsfuerzo = preferenciasEfectivas(usuario?.preferencias).esfuerzo;
+  // En Lite el calentamiento no se ve (13c-bis); sigue guardado y cuenta en el total de series.
+  const conCalentamiento = preferenciasEfectivas(usuario?.preferencias).tipoSerie;
   const hueco = useHuecoBarra();
   const [sesion, setSesion] = useState(null);
   const [error, setError] = useState('');
   const [borrando, setBorrando] = useState(false);
   const enviando = useRef(false); // un solo borrado aunque se toque dos veces
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const r = await api.pedir(`/sessions/${id}`);
-        if (r.status === 401) return router.replace('/login');
-        const datos = await r.json().catch(() => null);
-        if (!r.ok) throw new Error(datos?.message ?? 'No se pudo cargar la sesión.');
-        setSesion(datos.session);
-      } catch (e) {
-        setError(e.message || 'No se pudo cargar la sesión.');
-      }
-    })();
+  const cargar = useCallback(async () => {
+    try {
+      const r = await api.pedir(`/sessions/${id}`);
+      if (r.status === 401) return router.replace('/login');
+      const datos = await r.json().catch(() => null);
+      if (!r.ok) throw new Error(datos?.message ?? 'No se pudo cargar la sesión.');
+      setError('');
+      setSesion(datos.session);
+    } catch (e) {
+      setError(e.message || 'No se pudo cargar la sesión.');
+    }
   }, [id]);
+
+  useEffect(() => {
+    cargar();
+  }, [cargar]);
+
+  // Al volver de editarla y guardar (13-4c): se pide otra vez (1RM, récords y peso corporal los ha
+  // rehecho el servidor).
+  useFocusEffect(
+    useCallback(() => {
+      if (tocaRecargar('detalle')) cargar();
+    }, [cargar])
+  );
 
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/historial'));
 
@@ -84,8 +102,6 @@ export default function DetalleSesion() {
 
   return (
     <SafeAreaView style={estilos.pantalla} edges={['top', 'left', 'right']}>
-      {/* El fondo de luz detrás del cristal (paso 10). */}
-      <FondoLuz />
       {/* Volver delante y, a su lado, el nombre y la fecha (como la web). */}
       <View style={estilos.cabecera}>
         <BotonIcono icono="atras" etiqueta="Volver al historial" onPress={volver} />
@@ -97,6 +113,8 @@ export default function DetalleSesion() {
             </>
           ) : null}
         </View>
+        {/* Editar (13-4c), a la derecha, como en la web. */}
+        {sesion ? <BotonIcono icono="editar" etiqueta="Editar sesión" onPress={() => router.push({ pathname: '/editar-sesion', params: { id } })} /> : null}
       </View>
 
       {error && !sesion ? (
@@ -148,7 +166,7 @@ export default function DetalleSesion() {
                   </Text>
                 </Text>
               ) : null}
-              <TablaSeries sets={ej.sets} modoEsfuerzo={modoEsfuerzo} />
+              <TablaSeries sets={conCalentamiento ? ej.sets : ej.sets.filter((s) => !esCalentamiento(s))} modoEsfuerzo={modoEsfuerzo} />
               <ContornoCristal radio={tokens.radio.lg} />
             </View>
           ))}
@@ -179,8 +197,12 @@ function Cifra({ etiqueta, valor, unidad }) {
 }
 
 // Las series de un ejercicio, con una columna más para el esfuerzo solo si alguna serie lo tiene y
-// la preferencia no es "no mostrar"; "—" en las que no lo tienen (como en la web).
-function TablaSeries({ sets, modoEsfuerzo }) {
+// la preferencia no es "no mostrar"; "—" en las que no lo tienen (como en la web). Calentamientos
+// (13c): como en la sesión activa, en su grupo delante, con los rótulos y cada grupo numerado aparte.
+function TablaSeries({ sets: guardadas, modoEsfuerzo }) {
+  const sets = ordenarPorTipo(guardadas);
+  const numeros = numerosDeSerie(sets);
+  const conGrupos = sets.some(esCalentamiento);
   const conEsfuerzo = seMuestra(modoEsfuerzo) && sets.some((s) => s.rpe != null);
   return (
     <View style={estilos.tabla}>
@@ -190,9 +212,14 @@ function TablaSeries({ sets, modoEsfuerzo }) {
         <Text style={[estilos.col, estilos.textoCabecera]}>Reps</Text>
         {conEsfuerzo ? <Text style={[estilos.col, estilos.textoCabecera]}>{modoEsfuerzo.toUpperCase()}</Text> : null}
       </View>
-      {sets.map((set) => (
-        <View key={set._id} style={estilos.filaTabla}>
-          <Text style={[estilos.colSerie, estilos.numSerie]}>{set.numeroSerie}</Text>
+      {sets.map((set, i) => (
+        <View key={set._id}>
+        {conGrupos && i === 0 ? <Text style={estilos.grupoSeries} accessibilityRole="header">Calentamiento</Text> : null}
+        {conGrupos && i > 0 && !esCalentamiento(set) && esCalentamiento(sets[i - 1]) ? (
+          <Text style={estilos.grupoSeries} accessibilityRole="header">Series</Text>
+        ) : null}
+        <View style={estilos.filaTabla}>
+          <Text style={[estilos.colSerie, estilos.numSerie]}>{numeros[i]}</Text>
           <Text style={[estilos.col, estilos.valorSerie]}>{set.peso}</Text>
           <Text style={[estilos.col, estilos.valorSerie]}>{set.reps}</Text>
           {conEsfuerzo ? (
@@ -202,6 +229,7 @@ function TablaSeries({ sets, modoEsfuerzo }) {
               <Text style={[estilos.col, estilos.sinEsfuerzo]} accessibilityLabel="Sin esfuerzo">—</Text>
             )
           ) : null}
+        </View>
         </View>
       ))}
     </View>
@@ -242,6 +270,8 @@ const estilos = StyleSheet.create({
   colSerie: { width: 60 },
   col: { flex: 1, minWidth: 0 },
   textoCabecera: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
+  // "Calentamiento" y "Series" (13c), con el estilo de la cabecera de la tabla.
+  grupoSeries: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.sm, color: tokens.color.textMuted, paddingTop: tokens.espacio.sm },
   numSerie: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.base, color: tokens.color.textMuted },
   valorSerie: { ...fuente(), fontSize: tokens.letra.base, fontVariant: ['tabular-nums'], color: tokens.color.text },
   sinEsfuerzo: { ...fuente(), fontSize: tokens.letra.base, color: tokens.color.textMuted },

@@ -345,6 +345,9 @@ caso a caso.
 
 ### D9 — Aplicar a la rutina los cambios de la sesión
 
+> Hecha en el 13c-bis ([0079](../../DECISIONS.md)), con dos opciones: "Actualizar la rutina" y
+> "Mantener la original". Lo de abajo es el planteamiento inicial.
+
 **Cuándo se ofrece:** al pulsar "Terminar", si la sesión difiere de su rutina se abre una hoja (no
 una notificación push) que lista las diferencias:
 
@@ -575,7 +578,7 @@ siguiente.
      recálculo general con `migrar-1rm` y `migrar:pr`.
    - Borrar cuenta.
    - Pruebas, `DECISIONS.md` y `docs/modelo-datos.md`.
-- [ ] **13b — Ejercicio y perfil (web y app)**
+- [x] **13b — Ejercicio y perfil (web y app)** (2026-12-07; decisiones 0072–0076)
    - Formulario del ejercicio: músculos (primarios y secundarios), carga, marca con autocompletado
      y perfil de resistencia (si la preferencia está activa).
    - Perfil: preferencias de D7, y registro e historial de peso.
@@ -588,14 +591,136 @@ siguiente.
      `sumaPesoCorporalSnapshot` en sus sesiones y recalcular su 1RM y sus récords, con el mismo
      mecanismo que al cambiar un registro de peso (`utils/pesoCorporal.js`).
    - `docs/privacidad.md`.
-- [ ] **13c — Recoger en la sesión activa (web y app)**
+- [x] **13c — Recoger en la sesión activa (web y app)** (plan aprobado y cerrado el 2026-12-08;
+  [0077](../../DECISIONS.md) y [0078](../../DECISIONS.md))
    - Marcar una serie como calentamiento.
    - `completadaEn`.
-- [ ] **13-4c — Editar el historial (web y app), con D8.** Va antes de mostrar para poder marcar los
+   - Decisiones de David:
+     - **Cómo se marca:** tocar el número de la serie la pasa entre las normales y el
+       calentamiento; con VoiceOver, una acción de la fila. El calentamiento va en su propio grupo,
+       siempre al principio, con los rótulos "Calentamiento" y "Series" y cada grupo numerado por su
+       cuenta (una "C" sola no se entendía; diseño aprobado el 2026-12-08).
+     - **En Lite** no se marca (`tipoSerie` fijo en Lite); lo ya marcado se conserva.
+     - **La vez anterior** empareja calentamientos con calentamientos y normales con normales.
+     - **Al empezar** se añaden delante tantas series de calentamiento como hubo la vez anterior;
+       las series de la rutina no cambian.
+     - **El resumen** ("12 series") cuenta todas las hechas; el volumen del 13d no cuenta los
+       calentamientos.
+   - Pasos:
+     - [x] Diseño en el artefacto (SesionActiva, web e iOS), aprobado por David.
+     - [x] Fuera del plan, a petición de David: el cristal de la app "sobre negro" (tarjeta
+       Cristal), sin el fondo de halos; el de iOS solo en la barra de pestañas y los botones
+       redondos, y el resto como la tarjeta de la web.
+     - [x] `compartido/`: alternar el tipo, `completadaEn` al completar, el envío, la numeración,
+       la vez anterior por tipo y la herencia al empezar, con pruebas.
+     - [x] Servidor: `previous-sets` devuelve `tipoSerie`.
+     - [x] Web: sesión activa y detalle de la sesión.
+     - [x] App: sesión activa y detalle de la sesión.
+     - [x] Cierre: DECISIONS, esta página y NOW.md.
+- [x] **13c-bis — Calentamientos desde la rutina y cambios a la rutina (D9)** (plan aprobado y
+  cerrado el 2026-12-08, [0079](../../DECISIONS.md); sustituye en parte al 13c, que no convenció a
+  David al usarlo)
+   - Decisiones de David:
+     - **La rutina define los calentamientos:** por ejercicio, cuántos y su propio descanso (60 s por
+       defecto), junto a las series y su descanso.
+     - **En la sesión** se añaden series de los dos tipos ("+ Serie" y "+ Calentamiento"). Se quitan
+       tocar el número para cambiar el tipo y la herencia de la vez anterior.
+     - **D9 se adelanta del 13f:** al terminar, si la sesión difiere de la rutina, una hoja lista los
+       cambios y pregunta "Actualizar la rutina" o "Mantener la original". Se compara con una copia
+       del plan guardada al empezar, cuentan las series presentes (hechas o no) y el descanso
+       ajustado con −15/+15 no es un cambio.
+     - **En Lite** los calentamientos no se ven en ningún sitio (rutina, sesión, detalle y cambios),
+       pero se conservan: actualizar la rutina mantiene los que tenía.
+   - Pasos:
+     - [x] Diseño en el artefacto (SesionActiva y Rutina), aprobado por David el 2026-12-08: el pie
+       "+ Serie", "+ Calentamiento" y "Reemplazar"; el diálogo solo con las dos opciones (cerrarlo es
+       mantener la original); hasta 10 calentamientos por ejercicio.
+     - [x] Servidor: `Workout` con `numCalentamientos` (0–10) y `descansoCalentamientoSegundos` (60 s
+       por defecto), con pruebas. Si una petición no los manda (Lite o una app vieja), se conservan
+       los de la rutina (`utils/calentamientosRutina.js`).
+     - [x] `compartido/`: sesión desde la rutina con calentamientos, copia del plan (`plan` e
+       `indicePlan`), "+ Calentamiento", descanso por tipo y `cambiosRutina.js`, con pruebas; fuera el
+       alternar y la herencia. La serie añadida entra vacía, como siempre (el diseño decía copiar la
+       última: chocaba con el atajo de repetir).
+     - [x] Web: formulario de rutina, sesión activa ("+ Calentamiento", descanso por tipo y el
+       diálogo `CambiosRutina` tras guardar) y detalle de la sesión (en Lite, sin calentamientos).
+     - [x] App: rutina, sesión activa ("+ Calentamiento", descanso por tipo y "¿Actualizar la
+       rutina?" con el diálogo de siempre, que ahora admite una lista) y detalle de la sesión.
+       Comprobado contra `yieldfit-dev` con una cuenta temporal (borrada en el `finally`).
+     - [x] Cierre: DECISIONS (0079, sustituye partes de 0077), esta página y NOW.md.
+- [x] **13-4c — Editar el historial (web y app), con D8.** (cerrado el 2026-12-08; decisión 0080) Va antes de mostrar para poder marcar los
    calentamientos antiguos.
-- [ ] **13d — Sección Volumen.**
+   - Decisiones de David (2026-12-08):
+     - **Pasar una serie a calentamiento (o al revés):** una columna "Tipo" en cada fila, solo al
+       editar y solo en Pro. Cabe porque en modo edición no están el check ni la pastilla del
+       descanso.
+     - **Sin check de completada ni descanso** al editar: en el historial todas están hechas.
+     - **Sin cobertura (app)** no se edita: se avisa y no se guarda (la cola es el bloque 14).
+     - **El diálogo de terminar** dice "Se guardará en el historial" (antes, "y no podrás editarla").
+   - Pasos:
+     - [x] Diseño en el artefacto (EditarSesion: el botón en el detalle y el modo edición), aprobado
+       por David; la duración se escribe en horas y minutos.
+     - [x] Servidor: `construirEjercicios` compartido por `POST` y `PUT` (los ejercicios que ya
+       estaban, por su `_id`, conservan sus snapshots), `PUT /api/sessions/:id` con el 409 por
+       `updatedAt` dentro de la transacción y el recálculo de 1RM, récords y peso corporal.
+       Comprobado contra `yieldfit-dev` (cuentas temporales borradas en el `finally`).
+     - [x] `compartido/`: `edicionSesion.js` (de sesión guardada a estado editable con el mismo
+       reducer, lo que se envía al editar y los campos de fecha, hora y duración) y las acciones
+       `cambiarTipoSerie` y `editarDatos`, con pruebas. Una serie sin reps no se envía.
+     - [x] Web: el lápiz en el detalle y la página `EditSession` (`/history/:id/edit`), con el
+       borrador en `localStorage` para que reemplazar y añadir (la misma `ReplaceExercise`, en
+       `/history/:id/edit/replace/:index` y `/add`) no pierdan lo editado.
+     - [x] App: el lápiz en el detalle y la pantalla `editar-sesion` (fecha y hora escritas, sin
+       selector nativo), con `elegir` para reemplazar y añadir; sin cobertura avisa y no guarda. Al
+       guardar, el detalle y la lista se piden de nuevo.
+     - [x] App: si se cierra a medias, el borrador (en un archivo) se recupera al volver a pulsar el
+       lápiz de esa sesión (decisión de David al probarlo).
+     - [x] Cierre: DECISIONS (0080), esta página y NOW.md.
+- [x] **13d — Sección Volumen.** (0081)
+   - Decisiones de David (2026-12-08):
+     - **Dónde:** en Inicio, con pastillas arriba: **Resumen** (el dashboard de widgets de hoy) y
+       **Volumen**; Fuerza se añade en el 13e.
+     - **Volumen tiene un orden fijo**, no son widgets: semana, músculos, tonelaje y perfil.
+     - **Solo en Pro:** en Lite no hay pastillas e Inicio queda como hoy.
+     - **Los 16 músculos siempre**, también los que no tienen series esa semana (en gris).
+   - Propuesta de diseño (tarjeta Volumen del artefacto):
+     - Por debajo de 10 series, gris; de 10 a 20, verde; por encima, blanco (nunca rojo).
+     - El detalle del músculo (12 semanas y qué suma cada ejercicio) se abre debajo de la fila en
+       el móvil y a la derecha en escritorio.
+     - Semanas de lunes a domingo.
+   - Revisión de David (2026-12-08, tras verlo con el seed), aprobada en el artefacto:
+     - **Cerca o lejos de la referencia:** escala 0 · 10 · 20 · 25+ sobre la lista, guías en 10 y 20
+       que cruzan todas las filas y, junto a la cifra, lo que falta o sobra (−4, +1). Los días pasan
+       al detalle.
+     - **Un periodo para toda la sección:** Semana (con flechas) · 4S · 3M · 6M · 1A. Un rango son
+       las N semanas **completas** anteriores (la de hoy, a medias, bajaría la media): las series,
+       su **media semanal** (lo único comparable con 10–20); el perfil, su reparto; el tonelaje, su
+       total (pierde su selector propio). Como mucho un año, para que no crezca con el historial.
+   - El seed de desarrollo pasa a torso/pierna 4 días con calentamientos, perfil activado y un
+     ejercicio sin músculos, para ver todos los estados.
+   - Pasos:
+     - [x] Diseño en el artefacto (tarjeta Volumen: pastillas en Inicio y la sección), aprobado por
+       David.
+     - [x] El cálculo, puro y con pruebas: `server/utils/volumen.js` (series efectivas por músculo y
+       semana, días, tendencia de 12 semanas, qué aporta cada ejercicio, "sin detallar", reparto por
+       perfil y tonelaje con la convención de carga) y `compartido/volumen.js` (banda, estado y textos,
+       lo que enseñan la web y la app). Un ejercicio borrado no cuenta, como en el progreso (0020).
+     - [x] Servidor: `GET /api/estadisticas/volumen?zona&semanas&semana` (el periodo, su tendencia
+       de al menos 12 semanas y el tonelaje del periodo, todo en una respuesta; lee como mucho un
+       año), calculado al leer con el índice `{ userId, fecha }` (comprobado con `explain`) y probado
+       contra `yieldfit-dev` con una cuenta temporal. El `GET /tonelaje` de la primera versión se
+       quitó al unificar el periodo (no llegó a producción).
+     - [x] Web: pastillas en Inicio (solo en Pro; la elegida en la URL, `?seccion=volumen`, y Editar
+       solo en Resumen) y la sección Volumen (`pages/Dashboard/volumen/`): el detalle bajo la fila en
+       el móvil y a la derecha desde 1024 px. Con la revisión: el selector de periodo, la escala, las
+       guías y la diferencia. Comprobado a 375, 390, 1024, 1280 y WebKit.
+     - [x] App: las pastillas en Inicio (solo en Pro; la elegida se recuerda mientras la app está
+       abierta) y la sección (`mobile/src/inicio/volumen/`), con el detalle bajo la fila. Las guías
+       discontinuas, en SVG (en iOS un borde discontinuo solo sale con los cuatro lados).
+     - [x] Cierre: DECISIONS (0081), esta página y NOW.md.
 - [ ] **13e — Estadísticas de fuerza y peso corporal.**
-- [ ] **13f — Stats en la sesión activa (D10) y aplicar cambios a la rutina (D9).**
+- [ ] **13f — Stats en la sesión activa (D10).** (D9, aplicar cambios a la rutina, se hizo en el
+  13c-bis.)
 
 ## Hecho
 
@@ -675,12 +800,35 @@ lectura → backup → merge y despliegue → `migrar:musculos` → `migrar:nomb
 ir antes de la interfaz del 13b: el controlador que guarda `null` o `[]` al quitar (0072) llega a
 `main` con esa interfaz o antes, así que las migraciones no pisan lo quitado a propósito.
 
+**Hecha el 2026-12-07** (merge `a8d8ab0`):
+- Diagnóstico previo: ningún ejercicio con perfil, 0 fuera del enum.
+- Backup `2026-12-07_1626`, restauración verificada y copia en el NAS, donde se guarda al menos hasta
+  el 14 de diciembre.
+- `migrar:musculos`: 77 mapas actualizados (los 7 presets × 11 cuentas); ninguno sin mapa.
+- `migrar:nombres-preset`: 11 renombrados a "Crunch inverso colgado".
+- `migrar:perfiles`: 552 ejercicios con perfil (244 alargado, 110 medio, 88 acortado, 110 constante).
+- Segunda pasada: 0 cambios en las tres. Usuario temporal borrado de Atlas y del Llavero.
+
 ## Fuera de este bloque
 
-- **Drop sets**: quitados de momento.
+- **Técnicas de serie en Pro** (idea de David, 2026-12-08; aplazada, sin bloque). Análisis hecho:
+  - **Tradicionales y piramidales:** ya se pueden registrar (cada serie tiene su peso y sus reps);
+    nada que añadir.
+  - **Drop set y rest-pause:** una serie con `tipoSerie: 'drop'` o `'restPause'` y sus partes extra
+    (`segmentos: [{ peso, reps }]`). El 1RM y los récords, solo con la primera parte; el volumen en
+    kg suma todas; entre partes, sin descanso (drop) o una pastilla de 15 s (rest-pause).
+    Descartado: cada bajada como serie aparte (contaría de más y lanzaría el descanso normal).
+  - **Superseries, biseries, triseries y gigantes:** agrupan ejercicios, no son un tipo de serie;
+    cambian el descanso (solo al final de la ronda) y la navegación. Paso aparte, más grande.
+  - **Con pausas:** una variante del ejercicio ("Sentadilla con pausa"). **Isométricas:** series por
+    tiempo, con el tiempo del cardio (6b).
+  - **Por decidir:** cómo cuentan en las series efectivas (no hay un estudio con una cifra;
+    propuesta: 1 por serie, con las partes que tenga), si las define la rutina (como los
+    calentamientos) o solo la sesión, y cómo se añaden en la sesión (no tocando el número).
 - **Leer los calentamientos al importar de Strong**: quitado de momento.
 - **Predicción**: RPE de sesión (sRPE), carga aguda:crónica, readiness, sueño y energía.
 - **Cardio (6b)**: tiene su propio bloque.
-- **Lugar del entrenamiento**: aplazado (2026-12-04). Está apuntado en [vision.md](../vision.md).
+- **Lugar del entrenamiento**: aplazado (2026-12-04); bloque propio justo después de este, el
+  [19](19-lugar-del-entrenamiento.md) (2026-12-07).
 - **Carpetas y plantillas (16), uso sin conexión (14), web pública (17)**: en
   [vision.md](../vision.md).

@@ -45,12 +45,28 @@ const Degradado = ({ id, css, ancho, alto }) => {
   );
 };
 
+// El fondo del primario, por capas: se mide a sí mismo y ocupa toda la caja del padre (que tiene que
+// ser una píldora). Lo usan este botón y la opción Pro del selector de modo (Segmentado con cristal).
+export function FondoPrimario({ pulsado = false }) {
+  const [medida, setMedida] = useState({ ancho: 0, alto: 0 });
+  return (
+    <View
+      style={StyleSheet.absoluteFill}
+      pointerEvents="none"
+      onLayout={(e) => setMedida({ ancho: e.nativeEvent.layout.width, alto: e.nativeEvent.layout.height })}
+    >
+      <Degradado id="borde-primario" css={pulsado ? tokens.color.actionBorderHover : tokens.color.actionBorder} {...medida} />
+      <View style={estilos.cristalPrimario} />
+      {pulsado ? <Degradado id="relleno-primario" css={tokens.color.actionGlassHover} {...medida} /> : null}
+    </View>
+  );
+}
+
 // `estilo`: solo para colocarlo (p. ej. flexGrow en una fila de botones), nunca para cambiar su aspecto.
 // `delante(color)`: un dibujo pequeño antes del texto, del color del texto (p. ej. el ▶ de Empezar,
 // como el IconPlay de la web).
 export default function Boton({ texto, onPress, variante = 'primary', tam = 'md', desactivado = false, anchoCompleto = false, etiqueta, estilo, delante }) {
   const [pulsado, setPulsado] = useState(false);
-  const [medida, setMedida] = useState({ ancho: 0, alto: 0 });
   const primario = variante === 'primary';
   return (
     <Pressable
@@ -58,7 +74,6 @@ export default function Boton({ texto, onPress, variante = 'primary', tam = 'md'
       disabled={desactivado}
       onPressIn={() => setPulsado(true)}
       onPressOut={() => setPulsado(false)}
-      onLayout={primario ? (e) => setMedida({ ancho: e.nativeEvent.layout.width, alto: e.nativeEvent.layout.height }) : undefined}
       accessibilityRole="button"
       accessibilityLabel={etiqueta}
       accessibilityState={{ disabled: desactivado }}
@@ -75,13 +90,7 @@ export default function Boton({ texto, onPress, variante = 'primary', tam = 'md'
         estilo,
       ]}
     >
-      {primario ? (
-        <View style={StyleSheet.absoluteFill} pointerEvents="none">
-          <Degradado id="borde-primario" css={pulsado ? tokens.color.actionBorderHover : tokens.color.actionBorder} {...medida} />
-          <View style={estilos.cristalPrimario} />
-          {pulsado ? <Degradado id="relleno-primario" css={tokens.color.actionGlassHover} {...medida} /> : null}
-        </View>
-      ) : null}
+      {primario ? <FondoPrimario pulsado={pulsado} /> : null}
       {delante ? delante(primario && pulsado ? tokens.color.onActionHover : COLOR_TEXTO[variante]) : null}
       <Text
         style={[

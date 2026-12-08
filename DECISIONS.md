@@ -2580,3 +2580,268 @@ sesión de producción dependía de hacerse antes de esa interfaz.
   así que solo pudo pasar con una llamada directa a la API. Si ocurrió, esos ejercicios cuentan como
   "nunca se rellenó". No se corrige.
 - La sesión de producción del 13b deja de depender del orden frente a la interfaz.
+
+## 0073 — El modo Lite/Pro se ve siempre: control segmentado en el Perfil y pastilla junto al logo
+
+Fecha: 2026-12-07 · Estado: vigente · Bloque: 13b · Desarrolla: D7 del bloque 13
+
+**Contexto:** el modo (D7) cambia qué se ve en el ejercicio, el Perfil y la sesión. El primer diseño
+lo elegía con dos píldoras dentro del Perfil, y fuera de él no había forma de saber en qué modo
+estabas.
+
+**Decisión** (de David):
+- En el Perfil, un **control segmentado** bajo el nombre, con una línea que explica el elegido. Se
+  guarda al tocar, sin botón.
+- Una **pastilla del modo junto al logo**, en la cabecera móvil de la web (`CabeceraMovil`, nueva) y
+  en la de iOS (`CabeceraApp`), y en la barra lateral en escritorio. Lleva al Perfil, que es donde se
+  cambia. Pro en verde y Lite en gris: el verde es "todo activado", no "mejor".
+- `Segmentado` es un componente común (web y app): también lo usan las pestañas del ejercicio y el
+  día del registro de peso.
+
+**Alternativas descartadas:**
+- *Las dos píldoras dentro de una tarjeta:* ocupaban una tarjeta entera para una sola elección.
+- *Un interruptor "Modo Pro":* esconde que Lite es una opción con nombre propio.
+
+**Consecuencias:**
+- La cabecera móvil de la web es una versión ligera de la de iOS: los botones de cada página siguen
+  junto a su título y "Reportar" sigue flotando. Llevarlos a la cabecera, como en iOS, es otro paso.
+
+## 0074 — El ejercicio en pestañas y "Qué trabaja" en la Ficha; los diseños, con las medidas reales
+
+Fecha: 2026-12-07 · Estado: vigente · Bloque: 13b · Desarrolla: 0067, 0068
+
+**Contexto:** con la ficha, los músculos, la carga, el perfil y las notas, el formulario del
+ejercicio en una sola columna era muy largo. Además, la v2 del diseño se hizo en marcos de 16 px de
+margen sin la cabecera ni la TabBar: en la web real salió apelotonada, con elementos repetidos y
+colores fuera de la marca (David).
+
+**Decisión** (de David, design system, tarjeta Ejercicio, v3.1):
+- **Editar en Pro: tres pestañas** (Ficha, Músculos y Ajustes) que son **un solo formulario**:
+  cambiar de pestaña no pierde nada, y Guardar va en una barra de cristal abajo que solo sale con
+  cambios ("2 cambios", Descartar y Guardar). Lite y crear, en una sola columna.
+- **"Qué trabaja"** (los músculos del preset por acciones articulares, 0067) va en la **Ficha**, tras
+  "Cómo se hace", solo en Pro y con preset. La pestaña Músculos queda para ver y editar el mapa.
+- El perfil de resistencia, como una lista de opciones de 72 px con su curva y un círculo de radio.
+- **Los diseños se hacen en marcos con las medidas reales** de la web (24 px de margen en el móvil,
+  la cabecera y la TabBar; 48 y 700 en escritorio), con tarjetas de cristal con el relleno de los
+  widgets, 24 px entre bloques y 16 dentro. Cifras en Geist con tabular-nums, verde solo para datos
+  y selección, flechas diagonales ↗/↘ en gris para variaciones neutras.
+
+**Alternativas descartadas:**
+- *Una columna con secciones plegables:* se pierde de vista lo cambiado y Guardar queda lejos.
+- *"Qué trabaja" en la pestaña Músculos (v3):* repetía los músculos dos veces seguidas; en la Ficha
+  explica el movimiento junto a cómo se hace.
+
+**Consecuencias:**
+- La app (`app/ejercicio.jsx` y `mobile/src/ejercicio/`) tiene las mismas secciones; la lógica sigue
+  en `compartido/`.
+- Al editar solo se envía lo cambiado (`camposCambiados`), necesario para 0072.
+
+## 0075 — "Suma tu peso corporal" se puede activar sin ningún peso registrado
+
+Fecha: 2026-12-07 · Estado: vigente · Bloque: 13b · Desarrolla: D4 del bloque 13
+
+**Contexto:** el 1RM de un ejercicio con `sumaPesoCorporal` usa el peso del día de la sesión. Si el
+usuario no ha registrado nunca su peso, no hay con qué calcularlo.
+
+**Decisión** (de David): se permite activarlo. Hasta que haya un registro, el 1RM de esas sesiones
+queda vacío (`null`, no 0), y la tarjeta "Cómo se apunta el peso" lo avisa con un enlace a
+"Registrar mi peso" en el Perfil. Al registrar el primer peso, el servidor recalcula esas sesiones.
+
+**Alternativas descartadas:**
+- *Bloquear el interruptor hasta registrar un peso:* obliga a salir del formulario a mitad.
+- *Pedir el peso en ese momento:* mete un segundo formulario dentro del primero.
+
+**Consecuencias:** un ejercicio puede tener sesiones sin 1RM hasta que se registre un peso; el
+progreso y los récords ya ignoran los `null`.
+
+## 0076 — El lugar del entrenamiento es un bloque propio, el 19, justo después del 13
+
+Fecha: 2026-12-07 · Estado: vigente · Bloque: 13b
+
+**Contexto:** apuntar dónde se hizo cada sesión (gimnasio, casa, viaje…) se aplazó el 2026-12-04 sin
+sitio en el roadmap. Sirve para filtrar el volumen y la fuerza por lugar, que son el 13d y el 13e.
+
+**Decisión** (de David): un bloque propio, el **19**
+([página](docs/bloques/19-lugar-del-entrenamiento.md)), justo después del 13: lo que filtra ya
+existirá, y no se mezcla con el 13, que ya es el bloque más grande.
+
+**Alternativas descartadas:**
+- *Meterlo en el 13:* toca el modelo de la sesión y la sesión activa, y alarga un bloque ya largo.
+- *Dejarlo al final del roadmap:* el filtro llegaría mucho después que las gráficas que filtra.
+
+**Consecuencias:** los bloques que iban detrás del 13 se corren un puesto en el orden.
+
+## 0077 — El calentamiento es un grupo al principio del ejercicio y se marca tocando el número
+
+Fecha: 2026-12-08 · Estado: sustituida en parte por la [0079](#0079--los-calentamientos-los-define-la-rutina-y-al-terminar-se-ofrece-actualizarla) (cómo se marca, la herencia y Lite) · Bloque: 13c
+
+**Contexto:** el 13a añadió `tipoSerie` (hoy solo `calentamiento`) y `completadaEn` a las series;
+faltaba recogerlos en la sesión activa de la web y de la app. El calentamiento no cuenta para el 1RM,
+los récords ni el volumen.
+
+**Decisión** (de David, diseño SesionActiva aprobado en el artefacto):
+- **Cómo se marca:** un toque en el número de la serie la pasa entre las normales y el calentamiento;
+  con VoiceOver, una acción de la fila.
+- **Cómo se ve:** el calentamiento va siempre **delante, en su propio grupo**, con los rótulos
+  "Calentamiento" y "Series" y cada grupo numerado por su cuenta. Sin calentamiento, la tarjeta queda
+  como antes. El detalle de la sesión muestra los mismos grupos.
+- **La vez anterior** empareja calentamiento con calentamiento y normal con normal, cada uno por su
+  orden (`previous-sets` devuelve el tipo).
+- **Al empezar** se añaden delante tantos calentamientos como hubo la vez anterior; las series de la
+  rutina no cambian. Solo en un ejercicio sin tocar: si la respuesta llega con algo hecho, nada.
+- **En Lite** no se marca (`tipoSerie` en `FIJAS_EN_LITE`); lo ya marcado se ve igual.
+- **El resumen** cuenta todas las series hechas, también los calentamientos.
+- **`completadaEn`** se apunta al marcar y se quita al desmarcar; la hora la pone la pantalla, no el
+  reducer, para que siga siendo puro.
+
+**Alternativas descartadas:**
+- *Una "C" en el lugar del número (C, 1, 2, 3):* fue el primer diseño; solo con una letra no se
+  entendía qué era.
+- *Escribir "Cal." en la columna del número:* había que ensanchar la columna y estrechar peso y reps a
+  375 px.
+- *Heredar por posición* (la 1.ª serie de la rutina pasa a calentamiento): con los grupos, quitaba
+  series de trabajo.
+
+**Consecuencias:** una serie cambia de sitio al pasar de grupo, así que la pantalla sigue las series
+por su id (el descanso de la web, que iba por posición, ahora también). La Live Activity dice
+"calentamiento 1" o "serie 2".
+
+## 0078 — Cristal "sobre negro" en la app: el de iOS solo en la navegación, el resto como la web
+
+Fecha: 2026-12-08 · Estado: vigente · Bloque: 13c (a petición de David, fuera del plan)
+
+**Contexto:** el cristal de la app (opción B del 12c) pintaba dos halos de color detrás de cada
+pantalla para que se notara. A David no le convencía el fondo verde; quería el efecto de las barras de
+iOS sobre negro.
+
+**Decisión** (de David, tarjeta Cristal aprobada en el artefacto):
+- Fondo negro liso, sin halos (`FondoLuz` y los tokens `color-glow-*` fuera).
+- **Cristal de iOS** (`color-glass-nav`, contorno de luz vertical `color-glass-border`) solo en la
+  barra de pestañas, `BotonIcono` círculo y el selector de modo Lite/Pro. En la barra, la pestaña
+  elegida es un hueco oscuro (`color-glass-nav-selected`); en el selector, Pro elegido va como el
+  botón primario y Lite como una lente con el contorno de luz.
+- **El resto como `.glassCard` de la web:** tarjetas, widgets, crono, MiniSesion y descanso con
+  `color-glass` y borde liso `color-border`; lo que está en marcha o completo (también el ejercicio
+  4/4), con el verde tenue de la web (`color-border-accent-soft`, 35 %).
+
+**Alternativas descartadas:**
+- *El cristal nativo de iOS 26 (Liquid Glass):* dependencia nueva y compilación nativa, solo iOS 26, y
+  Apple lo reserva para la navegación, no para tarjetas de una lista. Se puede probar más adelante en
+  la barra de pestañas.
+- *El cristal de iOS en todo:* las tarjetas se veían pesadas; David prefirió las de la web.
+
+**Consecuencias:** quitados `color-glass-border-active`, `color-glass-active` y `color-glow-*`. La web
+sigue escribiendo a mano el verde de ActiveSession y MiniSession (pendiente de pasar al token).
+
+## 0079 — Los calentamientos los define la rutina y, al terminar, se ofrece actualizarla
+
+Fecha: 2026-12-08 · Estado: vigente · Bloque: 13c-bis
+
+**Contexto:** al usar el 13c, a David no le convenció marcar el calentamiento tocando el número
+([0077](#0077--el-calentamiento-es-un-grupo-al-principio-del-ejercicio-y-se-marca-tocando-el-número)):
+el calentamiento es parte del plan, no algo que se decide serie a serie.
+
+**Decisión** (de David, diseño SesionActiva y Rutina aprobado en el artefacto):
+- **La rutina define los calentamientos:** por ejercicio, `numCalentamientos` (0–10) y
+  `descansoCalentamientoSegundos` (60 s por defecto), con valores por defecto para no migrar.
+- **En la sesión** se añaden de los dos tipos ("+ Serie", "+ Calentamiento"), vacías, al final de su
+  grupo; cada tipo usa su descanso. Se quitan tocar el número y la herencia de la vez anterior.
+- **Al terminar (D9, adelantada del 13f):** tras guardar, si la sesión difiere de la copia del plan
+  guardada al empezar (`sesion.plan`, `indicePlan` en cada ejercicio), un diálogo lista los cambios
+  (añadidos, quitados, reemplazados, orden y número de series y calentamientos presentes) y pregunta
+  "Actualizar la rutina" o "Mantener la original"; cerrarlo es mantenerla. El descanso no cuenta.
+  Lógica pura en `compartido/cambiosRutina.js`.
+- **En Lite** los calentamientos no se ven en ningún sitio, pero se conservan: si una petición no
+  los manda, el servidor guarda los que tenía la rutina (`utils/calentamientosRutina.js`; también
+  protege de versiones viejas de la app).
+
+**Alternativas descartadas:**
+- *Tocar el número* (0077) y *heredar de la vez anterior:* lo primero no convenció y lo segundo
+  sobra si la rutina ya lo dice.
+- *Comparar con la rutina de hoy:* pudo editarse durante el entreno; lo que importa es lo planeado.
+- *"Guardar como rutina nueva" y "Solo esta vez" (D9 original):* David quiso solo dos opciones.
+- *Copiar peso y reps en la serie añadida:* chocaba con el atajo de repetir (0029).
+
+**Consecuencias:** `ConfirmDialog` no cambia; la web tiene `CambiosRutina` con sus estilos y el
+`Dialogo` de la app admite una lista. Una sesión empezada antes del 13c-bis no trae `plan` y no
+ofrece cambios.
+
+## 0080 — Editar una sesión del historial: la sesión activa en modo edición
+
+Fecha: 2026-12-08 · Estado: vigente · Bloque: 13-4c
+
+**Contexto:** el historial era de solo lectura. Para corregir errores y marcar como calentamiento
+las series antiguas (que el volumen del 13d no debe contar), hacía falta editarlo en la web y en la
+app sin perder snapshots, récords ni importaciones (D8 de la página del bloque 13).
+
+**Decisión** (de David; diseño EditarSesion aprobado en el artefacto):
+- **Servidor:** `PUT /api/sessions/:id` con el `updatedAt` leído; si ya no coincide, 409 (dentro de
+  la transacción). Los ejercicios que vuelven con su `_id` y el mismo `exerciseId` conservan sus
+  snapshots; los nuevos o reemplazados los toman de hoy. El servidor rehace `mejor1RM` (con el peso
+  corporal de la nueva fecha) y los récords de los ejercicios de antes y de después; `importacion`
+  se conserva. `POST` y `PUT` comparten `construirEjercicios`.
+- **Pantalla:** la de la sesión activa en "modo edición", con el mismo reducer y lo propio en
+  `compartido/edicionSesion.js`. Sin crono, check ni descanso; fecha, hora y duración (horas y
+  minutos) se escriben; una columna **Tipo** (solo Pro) pasa una serie a calentamiento o al revés.
+  Una serie sin reps no se envía. No se ofrece "¿Actualizar la rutina?".
+- **Sin cobertura (app)** no se guarda: se avisa y lo editado sigue en pantalla.
+- **Borrador:** en la web, en `localStorage` (reemplazar y añadir son otra página); en la app, en un
+  archivo, que se recupera al volver a pulsar el lápiz de esa sesión si la app se cerró a medias.
+- El diálogo de terminar dice "Se guardará en el historial".
+
+**Alternativas descartadas:**
+- *Un `PATCH` por serie:* muchas peticiones y recalcular récords en cada una.
+- *Que gane el último en escribir:* con web y app a la vez se perderían cambios.
+- *Tocar el número para cambiar el tipo* (como en el 13c): no convenció (0079); la columna cabe
+  porque al editar no están el check ni el descanso.
+- *Un selector nativo de fecha en la app:* una dependencia nativa más para dos campos.
+- *Abrir la app directamente en la edición tras un cierre* (como la sesión en curso): más intrusivo y
+  con casos raros si a la vez hay una sesión en curso.
+
+**Consecuencias:** `ReplaceExercise` (web) y `elegir` (app) sirven también para la edición; el
+detalle y la lista de la app se recargan tras guardar (`src/sesion/edicion.js`). `useAvisoSalir` de
+la app admite `alDescartar`. La cola sin cobertura sigue siendo el bloque 14.
+
+## 0081 — Volumen en Inicio: una sección fija con un periodo común y la media semanal
+
+Fecha: 2026-12-08 · Estado: vigente · Bloque: 13d
+
+**Contexto:** con los músculos de cada ejercicio (13a/13b) y los calentamientos marcados (13c),
+faltaba enseñar el volumen: cuántas series efectivas recibe cada músculo, qué ejercicios las suman,
+el tonelaje y el reparto por perfil de resistencia, en la web y en la app.
+
+**Decisión** (de David; tarjeta Volumen aprobada en el artefacto y revisada el mismo día):
+- **Dónde:** en Inicio, con pastillas **Resumen · Volumen** (Fuerza llegará en el 13e). Solo en Pro;
+  en Lite, Inicio sigue como antes. Volumen tiene un **orden fijo** (no son widgets) y Editar solo
+  existe en Resumen. La pastilla elegida va en la URL en la web y se recuerda mientras la app está
+  abierta.
+- **Qué cuenta:** las series de fuerza que no son calentamiento y tienen reps; el primario suma 1 y
+  el secundario 0,5. Músculos y perfil, del ejercicio de hoy (no de un snapshot). Un ejercicio sin
+  mapa va a "Sin detallar", por su grupo; uno borrado no cuenta (0020).
+- **Referencia orientativa 10–20 series a la semana:** gris por debajo, verde dentro, blanco por
+  encima; nunca rojo. Los 16 músculos siempre. Escala 0 · 10 · 20 · 25+, guías en 10 y 20 que cruzan
+  las filas y, junto a la cifra, lo que falta o sobra (−4, +1).
+- **Un periodo para toda la sección:** Semana (con flechas, de lunes a domingo en la zona del
+  usuario) o 4S · 3M · 6M · 1A, que son las N semanas **completas** anteriores. Con un rango, las
+  series son la **media semanal** (lo único comparable con la referencia), el perfil su reparto y el
+  tonelaje el total. Como mucho un año.
+- **Servidor:** `GET /api/estadisticas/volumen?zona&semanas&semana`, calculado al leer
+  (`server/utils/volumen.js`) con el índice `{ userId, fecha }`; trae también el tonelaje del periodo
+  (con la convención de carga, D3). Los textos y estados, en `compartido/volumen.js`.
+
+**Alternativas descartadas:**
+- *Volumen como widgets del Dashboard:* la sección se lee de arriba abajo y los widgets de tamaño
+  fijo no caben a los 16 músculos con su detalle.
+- *Guardar el volumen agregado:* músculos y perfil se editan, y cada cambio obligaría a rehacerlo.
+- *Total del rango en vez de la media:* no se puede comparar con una referencia semanal.
+- *Contar la semana en curso en los rangos:* a medias, bajaría la media.
+- *Un selector de rango por tarjeta, o fechas exactas:* más controles para lo mismo; en el móvil, un
+  calendario pesa demasiado.
+- *Un endpoint aparte para el tonelaje* (la primera versión, no llegó a producción): dos peticiones
+  por cada cambio de periodo, con el mismo periodo.
+
+**Consecuencias:** el seed de desarrollo pasa a torso/pierna 4 días, con calentamientos, el perfil
+activado y un ejercicio sin músculos, para ver todos los estados. En la app, las guías discontinuas
+van en SVG (en iOS un borde discontinuo solo sale con los cuatro lados). El 13e añadirá la pastilla
+Fuerza.

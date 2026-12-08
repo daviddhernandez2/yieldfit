@@ -41,6 +41,69 @@ export const errorMusculos = (musculos, validos) => {
   return null;
 };
 
+// --- Los chips del formulario (bloque 13b) ---
+// Cada músculo es un chip, y tocarlo lo hace avanzar: sin marcar → primario → secundario → sin
+// marcar. Un solo gesto para las tres opciones, que en el móvil cabe mejor que un selector por
+// músculo. La web y la app usan estas mismas funciones; la interfaz solo pinta.
+
+// Cómo está un músculo en el mapa: 'primario', 'secundario' o null (sin marcar).
+export const estadoMusculo = (musculos, musculo) => {
+  const m = (musculos ?? []).find((x) => x.musculo === musculo);
+  if (!m) return null;
+  return m.factor === FACTOR_PRIMARIO ? 'primario' : 'secundario';
+};
+
+// ¿Se pueden marcar más? Con el máximo, los chips sin marcar se desactivan.
+export const mapaLleno = (musculos) => (musculos ?? []).length >= LIMITES_MUSCULOS.totalMax;
+
+// El texto del chip: la etiqueta sin lo que va entre paréntesis ("Espalda alta (trapecio y
+// romboides)" → "Espalda alta"; "Pantorrilla (gemelos y sóleo)" → "Pantorrilla"). La etiqueta
+// completa queda para el lector de pantalla y la definición.
+export const etiquetaCorta = (label) => label.replace(/\s*\(.*\)\s*$/, '');
+
+// La línea de resumen: "P Pecho · S Deltoides anterior, Tríceps". Devuelve los nombres cortos de
+// primarios y secundarios en el orden del mapa. `opciones`: OPCIONES_MUSCULO (del servidor).
+export const resumenMusculos = (musculos, opciones) => {
+  const nombre = new Map(opciones.map((o) => [o.value, etiquetaCorta(o.label)]));
+  const de = (factor) => (musculos ?? []).filter((m) => m.factor === factor).map((m) => nombre.get(m.musculo) ?? m.musculo);
+  return { primarios: de(FACTOR_PRIMARIO), secundarios: de(FACTOR_SECUNDARIO) };
+};
+
+// ¿Son el mismo mapa, sin importar el orden? Para "Volver a los del preset" (solo si difieren).
+export const mismosMusculos = (a, b) => {
+  const clave = (lista) => (lista ?? []).map((m) => `${m.musculo}:${m.factor}`).sort().join(',');
+  return clave(a) === clave(b);
+};
+
+// Avisos de los chips, en el momento (design system, tarjeta Ejercicio).
+export const AVISO_MAPA_LLENO = `Máximo ${LIMITES_MUSCULOS.totalMax} músculos: quita uno para añadir otro`;
+export const AVISO_ULTIMO_PRIMARIO = 'Hace falta al menos un primario: marca otro como P antes';
+
+// El mapa tras tocar el chip de `musculo`: { musculos, aviso }. `musculos` es siempre una lista
+// nueva (no modifica la recibida); `aviso`, el texto si el toque no se aplica, o null.
+// - Sin marcar → primario, salvo con el mapa lleno (aviso).
+// - Primario → secundario, salvo que sea el único primario:
+//     · si es el único músculo, el toque lo quita (queda "sin detallar", que es válido);
+//     · si hay más músculos, no cambia (aviso): así el mapa nunca se queda sin primario mientras
+//       se edita, y el formulario nunca está en un estado que no se pueda guardar.
+// - Secundario → sin marcar.
+// - Un músculo nuevo va al final: el orden es el que eligió el usuario.
+export const alternarMusculo = (musculos, musculo) => {
+  const lista = musculos ?? [];
+  const estado = estadoMusculo(lista, musculo);
+  if (estado === null) {
+    if (mapaLleno(lista)) return { musculos: [...lista], aviso: AVISO_MAPA_LLENO };
+    return { musculos: [...lista, { musculo, factor: FACTOR_PRIMARIO }], aviso: null };
+  }
+  if (estado === 'primario') {
+    const primarios = lista.filter((m) => m.factor === FACTOR_PRIMARIO).length;
+    if (primarios === 1 && lista.length === 1) return { musculos: [], aviso: null };
+    if (primarios === 1) return { musculos: [...lista], aviso: AVISO_ULTIMO_PRIMARIO };
+    return { musculos: lista.map((m) => (m.musculo === musculo ? { musculo, factor: FACTOR_SECUNDARIO } : m)), aviso: null };
+  }
+  return { musculos: lista.filter((m) => m.musculo !== musculo), aviso: null };
+};
+
 // Qué músculos reales incluye cada uno de los 16 de la app (bloque 13, D2; revisión del 2026-12-07).
 // La lista de valores y sus etiquetas la da el servidor (OPCIONES_MUSCULO); aquí está la definición
 // para que la web, la app y las fichas digan lo mismo. Una prueba del servidor comprueba que las dos

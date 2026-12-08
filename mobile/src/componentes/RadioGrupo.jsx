@@ -34,7 +34,8 @@ export default function RadioGrupo({ etiqueta, opcional = false, opciones, valor
 }
 
 const estilos = StyleSheet.create({
-  grupo: { gap: tokens.espacio.xs },
+  // 8 entre la etiqueta y los botones (en la web, 4): en el iPhone quedaba pegada (David, 2026-12-08).
+  grupo: { gap: tokens.espacio.sm },
   etiqueta: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
   opcional: { color: tokens.color.textMuted },
   opciones: { flexDirection: 'row', gap: tokens.espacio.sm },

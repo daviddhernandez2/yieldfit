@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { DndContext, DragOverlay, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { listCharts } from '@/api/charts.js';
@@ -9,11 +9,13 @@ import { getProgress } from '@/api/progress.js';
 import { getRecordsRecientes, listSessions } from '@/api/sessions.js';
 import { getResumenRutinas } from '@/api/workouts.js';
 import Button from '@/components/Button/Button.jsx';
+import Chip from '@/components/Chip/Chip.jsx';
 import ConfirmDialog from '@/components/ConfirmDialog/ConfirmDialog.jsx';
 import GrupoBotones from '@/components/GrupoBotones/GrupoBotones.jsx';
 import Esqueleto, { ZonaCarga } from '@/components/Esqueleto/Esqueleto.jsx';
 import useColumnasDashboard from '@/hooks/useColumnasDashboard.js';
 import { useActiveSession } from '@/hooks/useActiveSession.js';
+import { useAuth } from '@/hooks/useAuth.js';
 import { useAvisoSalir } from '@/hooks/useAvisoSalir.js';
 import { useStartSession } from '@/hooks/useStartSession.js';
 import WidgetCifra from '@/pages/Dashboard/widgets/WidgetCifra.jsx';
@@ -26,6 +28,8 @@ import WidgetRecordEjercicio from '@/pages/Dashboard/widgets/WidgetRecordEjercic
 import WidgetUltimaSesion from '@/pages/Dashboard/widgets/WidgetUltimaSesion.jsx';
 import CatalogoWidgets from '@/pages/Dashboard/CatalogoWidgets.jsx';
 import CeldaEditable from '@/pages/Dashboard/CeldaEditable.jsx';
+import SeccionVolumen from '@/pages/Dashboard/volumen/SeccionVolumen.jsx';
+import { preferenciasEfectivas } from '@compartido/preferencias.js';
 import { hayCambios } from '@compartido/cambios.js';
 import {
   cambiarTamano,
@@ -133,6 +137,14 @@ export default function Dashboard() {
   const [confirmarCancelar, setConfirmarCancelar] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const conCambios = editando && hayCambios(inicial, borrador);
+  // Secciones de Inicio (bloque 13d): Resumen (los widgets) y Volumen, solo en Pro. La elegida va
+  // en la URL (?seccion=volumen) para que volver atrás o recargar no te saque de ella. Editar
+  // solo existe en Resumen: Volumen tiene un orden fijo.
+  const { user } = useAuth();
+  const prefs = preferenciasEfectivas(user?.preferencias);
+  const [params, setParams] = useSearchParams();
+  const enVolumen = prefs.modo !== 'lite' && !editando && params.get('seccion') === 'volumen';
+  const irASeccion = (volumen) => setParams(volumen ? { seccion: 'volumen' } : {}, { replace: true });
   const aviso = useAvisoSalir(conCambios);
   const sensores = useSensors(
     // distance: hay que mover 4 px antes de que empiece el arrastre (un toque sin querer no mueve).
@@ -353,7 +365,7 @@ export default function Dashboard() {
             </GrupoBotones>
           </div>
         ) : (
-          widgets && (
+          widgets && !enVolumen && (
             // Crear grupos pasa al catálogo del modo edición (Grupo de progreso → Crear grupo nuevo).
             <button type="button" className={styles.botonEditar} onClick={entrarEnEdicion} aria-label="Editar inicio">
               <IconLapiz />
@@ -363,14 +375,23 @@ export default function Dashboard() {
         )}
       </header>
 
-      {error && <p className={styles.feedbackError}>{error}</p>}
+      {prefs.modo !== 'lite' && !editando && (
+        <div className={styles.secciones} role="group" aria-label="Secciones de inicio">
+          <Chip label="Resumen" selected={!enVolumen} onClick={() => irASeccion(false)} />
+          <Chip label="Volumen" selected={enVolumen} onClick={() => irASeccion(true)} />
+        </div>
+      )}
+
+      {enVolumen && <SeccionVolumen conPerfil={prefs.perfilResistencia} />}
+
+      {!enVolumen && error && <p className={styles.feedbackError}>{error}</p>}
       {(errorGuardar || errorEmpezar) && (
         <p className={styles.errorGuardar} role="alert">
           {errorGuardar || errorEmpezar}
         </p>
       )}
 
-      {!error && !widgets && (
+      {!enVolumen && !error && !widgets && (
         <ZonaCarga etiqueta="Cargando tu progreso">
           <div ref={ref} className={styles.reticula} style={{ '--columnas': columnas }}>
             {colocados.map((c) => (
@@ -439,7 +460,7 @@ export default function Dashboard() {
         </>
       )}
 
-      {widgets && !editando && (
+      {widgets && !editando && !enVolumen && (
         // data-reticula: el grupo desplegado lee de aquí el alto de fila para pedir sus filas.
         <div ref={ref} className={styles.reticula} style={{ '--columnas': columnas }} data-reticula>
           {colocados.map((c) => (
@@ -450,7 +471,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      {widgets && !editando && visibles.length === 0 && (
+      {widgets && !editando && !enVolumen && visibles.length === 0 && (
         <p className={styles.vacio}>Tu inicio está vacío. Pulsa Editar para añadir widgets.</p>
       )}
 

@@ -4,6 +4,7 @@ import Exercise from '../models/Exercise.js';
 import Dashboard from '../models/Dashboard.js';
 import Session from '../models/Session.js';
 import { MAX_WIDGETS } from '../data/catalogoWidgets.js';
+import { conservarCalentamientos } from '../utils/calentamientosRutina.js';
 
 // Comprueba que todos los exerciseIds existan y pertenezcan al usuario.
 // Recibe la lista de objetos {exerciseId, numSeries, ...} del workout.
@@ -184,7 +185,8 @@ export const update = async (req, res, next) => {
           message: 'Alguno de los ejercicios no existe o no pertenece al usuario',
         });
       }
-      workout.ejercicios = reasignarOrden(ejercicios);
+      // Lo que no venga en la petición (los calentamientos en Lite) se queda como estaba.
+      workout.ejercicios = reasignarOrden(conservarCalentamientos(ejercicios, workout.ejercicios));
     }
 
     if (nombre !== undefined) workout.nombre = nombre;

@@ -68,6 +68,7 @@ cada bloque, en [roadmap.md](roadmap.md); el estado, en el frontmatter de cada p
 | 16 — Carpetas de rutinas y rutinas plantilla | [bloques/16-carpetas-de-rutinas.md](bloques/16-carpetas-de-rutinas.md) |
 | 17 — Web pública: contenido, calculadoras y captación | [bloques/17-web-publica.md](bloques/17-web-publica.md) |
 | 18 — Preparadores y asesorados | [bloques/18-preparadores-y-asesorados.md](bloques/18-preparadores-y-asesorados.md) |
+| 19 — Lugar del entrenamiento | [bloques/19-lugar-del-entrenamiento.md](bloques/19-lugar-del-entrenamiento.md) |
 
 ## Cómo mantener esta documentación
 

@@ -25,3 +25,12 @@ const normalizar = (valor) => {
 
 export const hayCambios = (inicial, actual) =>
   inicial !== null && JSON.stringify(normalizar(inicial)) !== JSON.stringify(normalizar(actual));
+
+// Solo los campos que han cambiado (bloque 13b): lo que se envía al guardar una edición. Hace falta
+// porque enviar un campo que no se ha tocado no siempre es inocuo: un perfil de resistencia que
+// nunca se rellenó (sin el campo) llegaría como null, que significa "quitado a propósito", y las
+// migraciones ya no lo rellenarían (DECISIONS 0072). Compara por valor, como hayCambios.
+export const camposCambiados = (inicial, actual) =>
+  Object.fromEntries(
+    Object.keys(actual).filter((clave) => hayCambios({ v: inicial?.[clave] }, { v: actual[clave] })).map((clave) => [clave, actual[clave]])
+  );

@@ -192,6 +192,15 @@
   text-align: center;
 }
 
+/* Rótulos "Calentamiento" y "Series" (13c), con el estilo de la cabecera de columnas. Solo
+   aparecen si el ejercicio tiene algún calentamiento. */
+.grupoSeries {
+  padding: var(--space-sm) var(--space-xs) 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
 .setInput {
   padding: var(--space-sm);
   background-color: rgba(0, 0, 0, 0.3);

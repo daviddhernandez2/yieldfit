@@ -12,18 +12,23 @@ import { tokens, fuente, fuenteMono } from '@/tema/index.js';
 //   - Vacíos, peso y reps muestran en gris lo de la vez anterior; al marcar la serie, se rellenan
 //     con eso (lo hace el reducer compartido, atajo de repetir).
 //   - Campos surface-2 sin borde; el borde verde solo con el foco.
-//   - La pastilla del descanso: el total en gris; al marcar la serie se enciende (cristal verde con
-//     su contorno) y se carga de izquierda a derecha mientras baja la cuenta (RellenoDescanso). Al
+//   - La pastilla del descanso: el total en gris; al marcar la serie se enciende (cristal con borde
+//     verde) y se carga de izquierda a derecha mientras baja la cuenta (RellenoDescanso). Al
 //     llegar a cero late una vez. Tocarla en una serie hecha vuelve a empezar el descanso.
 //   - Quitar la serie: deslizando la fila a la izquierda aparece "Quitar" (ya no hay una papelera
 //     en cada fila). Con VoiceOver es una acción de la fila.
-// Props: numero, serie, anterior, descansoSegundos, descanso ({ inicio, fin } si el de esta serie
-// está en marcha, o null), onCambiar(cambios), onAlternar, onDescanso, onQuitar.
+//   - El número, dentro de su grupo (13c). El del calentamiento no se pone verde al hacerla. Desde el
+//     13c-bis no se toca: el tipo viene de la rutina o de "+ Calentamiento".
+// Props: numero (dentro de su grupo), calentamiento, serie, anterior, descansoSegundos, descanso
+// ({ inicio, fin } si el de esta serie está en marcha, o null), onCambiar(cambios), onAlternar,
+// onDescanso, onQuitar.
 const ANCHO_PASTILLA = 64;
 const ANCHO_QUITAR = 88;
 
-export default function FilaSerie({ numero, serie, anterior, descansoSegundos, descanso, onCambiar, onAlternar, onDescanso, onQuitar }) {
+export default function FilaSerie({ numero, calentamiento = false, serie, anterior, descansoSegundos, descanso, onCambiar, onAlternar, onDescanso, onQuitar }) {
   const hecha = serie.completada;
+  // "de la serie 2" o "del calentamiento 1", para VoiceOver.
+  const deLaSerie = calentamiento ? `del calentamiento ${numero}` : `de la serie ${numero}`;
   const [foco, setFoco] = useState(null); // 'peso' | 'reps' | null
   const deslizar = useDeslizarParaQuitar();
 
@@ -34,18 +39,22 @@ export default function FilaSerie({ numero, serie, anterior, descansoSegundos, d
 
   return (
     <View
-      accessibilityActions={[{ name: 'quitar', label: `Quitar la serie ${numero}` }]}
-      onAccessibilityAction={(e) => e.nativeEvent.actionName === 'quitar' && onQuitar()}
+      accessibilityActions={[
+        { name: 'quitar', label: `Quitar ${calentamiento ? 'el calentamiento' : 'la serie'} ${numero}` },
+      ]}
+      onAccessibilityAction={(e) => {
+        if (e.nativeEvent.actionName === 'quitar') onQuitar();
+      }}
     >
       {/* "Quitar", detrás de la fila: aparece al deslizarla. */}
       <Animated.View style={[estilos.quitar, { opacity: deslizar.opacidadQuitar }]}>
-        <Pressable onPress={quitar} accessibilityRole="button" accessibilityLabel={`Quitar la serie ${numero}`} style={estilos.quitarBoton}>
+        <Pressable onPress={quitar} accessibilityRole="button" accessibilityLabel={`Quitar ${calentamiento ? 'el calentamiento' : 'la serie'} ${numero}`} style={estilos.quitarBoton}>
           <Text style={estilos.quitarTexto}>Quitar</Text>
         </Pressable>
       </Animated.View>
 
       <Animated.View {...deslizar.manejadores} style={[estilos.fila, hecha && estilos.filaHecha, { transform: [{ translateX: deslizar.x }] }]}>
-        <Text style={[estilos.numero, hecha && estilos.numeroHecha]}>{numero}</Text>
+        <Text style={[estilos.numero, hecha && !calentamiento && estilos.numeroHecha]}>{numero}</Text>
         <TextInput
           style={[estilos.campo, foco === 'peso' && estilos.campoFoco]}
           value={serie.peso}
@@ -55,7 +64,7 @@ export default function FilaSerie({ numero, serie, anterior, descansoSegundos, d
           keyboardType="decimal-pad"
           placeholder={anterior?.peso != null ? String(anterior.peso).replace('.', ',') : '—'}
           placeholderTextColor={tokens.color.textMuted}
-          accessibilityLabel={anterior?.peso != null ? `Peso de la serie ${numero}. La vez anterior: ${anterior.peso} kg` : `Peso de la serie ${numero}`}
+          accessibilityLabel={anterior?.peso != null ? `Peso ${deLaSerie}. La vez anterior: ${anterior.peso} kg` : `Peso ${deLaSerie}`}
           selectionColor={tokens.color.accent}
         />
         <TextInput
@@ -67,7 +76,7 @@ export default function FilaSerie({ numero, serie, anterior, descansoSegundos, d
           keyboardType="number-pad"
           placeholder={anterior?.reps != null ? String(anterior.reps) : '—'}
           placeholderTextColor={tokens.color.textMuted}
-          accessibilityLabel={anterior?.reps != null ? `Repeticiones de la serie ${numero}. La vez anterior: ${anterior.reps}` : `Repeticiones de la serie ${numero}`}
+          accessibilityLabel={anterior?.reps != null ? `Repeticiones ${deLaSerie}. La vez anterior: ${anterior.reps}` : `Repeticiones ${deLaSerie}`}
           selectionColor={tokens.color.accent}
         />
         {descansoSegundos > 0 || descanso ? (
@@ -87,7 +96,7 @@ export default function FilaSerie({ numero, serie, anterior, descansoSegundos, d
         ) : (
           <View style={{ width: ANCHO_PASTILLA }} />
         )}
-        <Pressable onPress={onAlternar} accessibilityRole="checkbox" accessibilityState={{ checked: hecha }} accessibilityLabel={`Serie ${numero} hecha`} style={estilos.zonaMarcar}>
+        <Pressable onPress={onAlternar} accessibilityRole="checkbox" accessibilityState={{ checked: hecha }} accessibilityLabel={`${calentamiento ? 'Calentamiento' : 'Serie'} ${numero} hecha`} style={estilos.zonaMarcar}>
           <View style={[estilos.marcar, hecha && estilos.marcada]}>{hecha ? <Icono nombre="hecho" tam={16} color={tokens.color.accentText} /> : null}</View>
         </Pressable>
       </Animated.View>
@@ -95,7 +104,7 @@ export default function FilaSerie({ numero, serie, anterior, descansoSegundos, d
   );
 }
 
-// La pastilla mientras cuenta: cristal verde con su contorno, el relleno que se carga y la cuenta
+// La pastilla mientras cuenta: cristal con borde verde, el relleno que se carga y la cuenta
 // en verde. Al llegar a cero, un latido (escala 1,08 y vuelta) que avisa sin sonido.
 function PastillaActiva({ descanso, onPress }) {
   const escala = useRef(new Animated.Value(1)).current;
@@ -135,7 +144,9 @@ function PastillaActiva({ descanso, onPress }) {
 
 // Deslizar la fila a la izquierda para ver "Quitar" (como las listas de iOS). Solo cuando el gesto
 // es claramente horizontal: si no, sigue el scroll de la sesión. Pasada la mitad, se queda abierta.
-function useDeslizarParaQuitar() {
+// También lo usa la fila de editar el historial (FilaEdicion, 13-4c).
+export const ANCHO_QUITAR_FILA = ANCHO_QUITAR;
+export function useDeslizarParaQuitar() {
   const x = useRef(new Animated.Value(0)).current;
   const abierta = useRef(false);
   const mover = (abrir) => {
@@ -175,6 +186,7 @@ const estilos = StyleSheet.create({
   filaHecha: { backgroundColor: tokens.color.accentSoft },
   numero: { ...fuenteMono, width: 24, fontSize: tokens.letra.sm, color: tokens.color.textMuted, textAlign: 'center' },
   numeroHecha: { color: tokens.color.accent },
+  // El número como botón: 24 de ancho en la fila y 44 de alto; hitSlop lo lleva a 44 de ancho.
   campo: {
     ...fuenteMono,
     flex: 1,
@@ -199,7 +211,7 @@ const estilos = StyleSheet.create({
     backgroundColor: tokens.color.surface2,
     overflow: 'hidden',
   },
-  pastillaActiva: { ...estiloCristal(true) },
+  pastillaActiva: { ...estiloCristal() },
   pastillaTexto: { ...fuenteMono, fontSize: tokens.letra.xs, color: tokens.color.textMuted, fontVariant: ['tabular-nums'] },
   pastillaTextoActiva: { color: tokens.color.accent },
   // 44 de zona táctil para un círculo de 28.

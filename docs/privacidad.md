@@ -10,6 +10,12 @@ documento explica cuándo hay que tocarlo.
 Es una nota informativa en lenguaje llano, no un texto legal. Si la app se abre al público, hay
 que revisarla con alguien que sepa de RGPD.
 
+**Datos de salud** (bloque 13): el historial de peso corporal es un dato de salud, no solo un dato
+de perfil. Por eso es opcional, no sale en el panel de `/developer`, se borra con la cuenta
+(`PesoCorporal` en `utils/borrarCuenta.js`) y en App Store va como *Salud*
+([app-store.md](app-store.md#privacidad-en-app-store-connect-borrador)). Es lo primero que habría
+que revisar con alguien de RGPD si la app se abre al público.
+
 ## Cuándo hay que actualizarla
 
 Cada vez que cambie algo de esto, se cambia la página **y su fecha** (`ACTUALIZADA`) en el mismo
@@ -25,3 +31,5 @@ commit que el código:
   ([operaciones.md](operaciones.md)).
 - **Analítica, publicidad o seguimiento:** hoy no hay ninguno, y la nota lo promete. Añadir
   cualquiera es una decisión de producto que pasa por `DECISIONS.md` antes que por el código.
+- **La etiqueta de privacidad de App Store** ([app-store.md](app-store.md)): se cambia a la vez que
+  la página, con los mismos datos.

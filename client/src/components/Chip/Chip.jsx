@@ -8,6 +8,8 @@ export default function Chip({ label, selected, onClick }) {
     <button
       type="button"
       onClick={onClick}
+      // Elegido o no, también para el lector de pantalla (los filtros y las pastillas de Inicio).
+      aria-pressed={Boolean(selected)}
       className={`${styles.chip} ${selected ? styles.selected : ''}`}
     >
       {label}

@@ -1,6 +1,8 @@
 import { prepararSesion } from '@compartido/sesionActiva.js';
 import { api } from '@/api/sesion.js';
 import { cargarOpciones } from '@/datos/opciones.js';
+import { leerUsuario } from '@/datos/usuario.js';
+import { preferenciasEfectivas } from '@compartido/preferencias.js';
 import { crearId, guardado } from './index.js';
 
 // Empezar una rutina (bloque 12): lo mismo que useStartSession en la web. Se piden a la vez la
@@ -16,7 +18,9 @@ export const empezarRutina = async (workoutId) => {
     if (!rRutina.ok || !rCatalogo.ok) throw new Error();
     const { workout } = await rRutina.json();
     const { exercises } = await rCatalogo.json();
-    const { sesion, error } = prepararSesion({ workout, catalogo: exercises, opciones, crearId });
+    // Con calentamiento (13c-bis), la sesión empieza con los de la rutina; en Lite, sin ellos.
+    const conCalentamiento = preferenciasEfectivas(leerUsuario()?.preferencias).tipoSerie;
+    const { sesion, error } = prepararSesion({ workout, catalogo: exercises, opciones, crearId, conCalentamiento });
     if (error) return { error };
     await guardado.escribirSesion(sesion);
     return { sesion };

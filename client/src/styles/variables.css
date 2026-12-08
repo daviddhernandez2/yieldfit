@@ -74,16 +74,14 @@
    --color-outline-border: rgba(62, 248, 126, 0.6);
    --shadow-outline: inset 0 1px 0 rgba(255, 255, 255, 0.06);
    --blur-glass-sutil: blur(12px) saturate(140%);
-   /* Cristal (12c.10, tarjeta Cristal): relleno translúcido, contorno de luz en diagonal (opción B)
-      y su versión verde para lo activo. Por ahora solo los usa la app; la web los tiene para que
-      los dos lados beban de los mismos tokens. */
+   /* Cristal (tarjeta Cristal, "sobre negro", 2026-12-08): el relleno de las tarjetas (el de .glassCard)
+      y el cristal de la navegación de la app (relleno, contorno de luz y pestaña elegida). La web solo
+      usa color-glass; los demás están para que los dos lados beban de los mismos tokens. */
    --color-glass: rgba(22, 24, 27, 0.55);
-   --color-glass-border: linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.03) 45%, rgba(255, 255, 255, 0.03) 60%, rgba(255, 255, 255, 0.1));
-   --color-glass-border-active: linear-gradient(135deg, rgba(62, 248, 126, 0.75), rgba(62, 248, 126, 0.12) 45%, rgba(62, 248, 126, 0.12) 60%, rgba(62, 248, 126, 0.35));
-   --color-glass-active: rgba(62, 248, 126, 0.1);
+   --color-glass-border: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.07) 35%, rgba(255, 255, 255, 0.07) 70%, rgba(255, 255, 255, 0.18));
+   --color-glass-nav: linear-gradient(180deg, rgba(44, 45, 48, 0.9), rgba(30, 31, 33, 0.9));
+   --color-glass-nav-selected: rgba(0, 0, 0, 0.6);
    --blur-glass-strong: blur(30px) saturate(180%);
-   --color-glow-accent: rgba(62, 248, 126, 0.16);
-   --color-glow-cool: rgba(120, 140, 170, 0.14);
 
    /* Rojo: error, pérdida y peligro. Más vivo que el del Premium original (#dc6b67): 80 % de
       saturación, 5,5:1 sobre surface-1 (DECISIONS 0048). Una señal, nunca un fondo sólido: los
@@ -104,6 +102,8 @@
    --color-border: rgba(255, 255, 255, 0.08);
    --color-border-strong: rgba(255, 255, 255, 0.14);
    --color-border-accent: var(--color-accent);
+   /* Verde tenue de lo que está en marcha o completo (la app; aquí, aún escrito a mano en ActiveSession y MiniSession). */
+   --color-border-accent-soft: rgba(62, 248, 126, 0.35);
    /* Fondo de hover de botones ghost y filas. */
    --color-hover: rgba(255, 255, 255, 0.05);
 

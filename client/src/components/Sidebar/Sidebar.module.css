@@ -31,6 +31,8 @@
 .logo {
   /* flex: evita el hueco de línea de texto que deja un inline-block dentro de un div. */
   display: flex;
+  align-items: center;
+  gap: var(--space-sm);
   align-self: flex-start;
   margin-top: var(--space-xl);
   padding-left: calc(var(--space-md) * 2 + 1px);

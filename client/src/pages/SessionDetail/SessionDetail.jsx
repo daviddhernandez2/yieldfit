@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { Fragment, useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { getSession, deleteSession } from '@/api/sessions.js';
 import BotonIcono from '@/components/BotonIcono/BotonIcono.jsx';
@@ -12,6 +12,9 @@ import { elegirPictograma } from '@compartido/trazosPictograma.js';
 import { formatKg, formatDuracion } from '@compartido/formato.js';
 import { useAuth } from '@/hooks/useAuth.js';
 import { seMuestra, valorEsfuerzo } from '@compartido/esfuerzo.js';
+import { preferenciasEfectivas } from '@compartido/preferencias.js';
+import { esCalentamiento } from '@compartido/series.js';
+import { numerosDeSerie, ordenarPorTipo } from '@compartido/sesionActiva.js';
 import { formatFechaSesion, pesoTotal as calcularPesoTotal, totalSeries } from '@compartido/historial.js';
 import styles from '@/pages/SessionDetail/SessionDetail.module.css';
 
@@ -22,7 +25,10 @@ import styles from '@/pages/SessionDetail/SessionDetail.module.css';
 export default function SessionDetail() {
   // Esfuerzo por serie (bloque 5c): con "no mostrar" en Perfil no sale, aunque haya datos.
   const { user } = useAuth();
-  const modoEsfuerzo = user?.preferencias?.esfuerzo ?? 'no';
+  // Con las preferencias efectivas: en Lite, el esfuerzo es siempre "no" (FIJAS_EN_LITE).
+  const modoEsfuerzo = preferenciasEfectivas(user?.preferencias).esfuerzo;
+  // En Lite el calentamiento no se ve (13c-bis); sigue guardado y cuenta en el total de series.
+  const conCalentamiento = preferenciasEfectivas(user?.preferencias).tipoSerie;
   const navigate = useNavigate();
   const { id } = useParams();
 
@@ -82,6 +88,14 @@ export default function SessionDetail() {
           <h1 className={styles.title}>{session.nombre}</h1>
           <p className={styles.subtitle}>{formatFechaSesion(session.fecha, { mesLargo: true })}</p>
         </div>
+        {/* Editar (bloque 13-4c): a la derecha, como "Editar inicio". `desdeDetalle` hace que la
+            edición parta de lo guardado y no de un borrador viejo. replace: al guardar o cancelar
+            se vuelve aquí, y "atrás" desde el detalle sigue llevando al historial. */}
+        <BotonIcono
+          icono="editar"
+          etiqueta="Editar sesión"
+          onClick={() => navigate(`/history/${id}/edit`, { replace: true, state: { desdeDetalle: true } })}
+        />
       </header>
 
       <div className={styles.statsRow}>
@@ -134,7 +148,7 @@ export default function SessionDetail() {
               </p>
             )}
 
-            <TablaSeries sets={ej.sets} modoEsfuerzo={modoEsfuerzo} />
+            <TablaSeries sets={conCalentamiento ? ej.sets : ej.sets.filter((s) => !esCalentamiento(s))} modoEsfuerzo={modoEsfuerzo} />
           </div>
         ))}
       </div>
@@ -164,8 +178,14 @@ export default function SessionDetail() {
 
 // Tabla de las series de un ejercicio. Con una columna más para el esfuerzo (bloque 5c) solo si
 // alguna serie lo tiene y la preferencia no es "no mostrar"; "—" en las que no lo tienen.
+// Calentamientos (13c): como en la sesión activa, en su grupo delante, con los rótulos
+// "Calentamiento" y "Series" y cada grupo numerado por su cuenta. Sin calentamientos, como siempre.
+// En Lite llegan ya sin ellos (13c-bis).
 // Props: sets (las del ejercicio), modoEsfuerzo ('no' | 'rpe' | 'rir').
-function TablaSeries({ sets, modoEsfuerzo }) {
+function TablaSeries({ sets: guardadas, modoEsfuerzo }) {
+  const sets = ordenarPorTipo(guardadas);
+  const numeros = numerosDeSerie(sets);
+  const conGrupos = sets.some(esCalentamiento);
   const conEsfuerzo = seMuestra(modoEsfuerzo) && sets.some((s) => s.rpe != null);
   const fila = conEsfuerzo ? styles.conEsfuerzo : '';
   return (
@@ -176,9 +196,12 @@ function TablaSeries({ sets, modoEsfuerzo }) {
         <span>Reps</span>
         {conEsfuerzo && <span>{modoEsfuerzo.toUpperCase()}</span>}
       </div>
-      {sets.map((set) => (
-        <div key={set._id} className={`${styles.setsRow} ${fila}`}>
-          <span className={styles.setNum}>{set.numeroSerie}</span>
+      {sets.map((set, i) => (
+        <Fragment key={set._id}>
+        {conGrupos && i === 0 && <div className={styles.grupoSeries}>Calentamiento</div>}
+        {conGrupos && i > 0 && !esCalentamiento(set) && esCalentamiento(sets[i - 1]) && <div className={styles.grupoSeries}>Series</div>}
+        <div className={`${styles.setsRow} ${fila}`}>
+          <span className={styles.setNum}>{numeros[i]}</span>
           <span className={styles.setValue}>{set.peso}</span>
           <span className={styles.setValue}>{set.reps}</span>
           {conEsfuerzo &&
@@ -190,6 +213,7 @@ function TablaSeries({ sets, modoEsfuerzo }) {
               </span>
             ))}
         </div>
+        </Fragment>
       ))}
     </div>
   );

@@ -11,8 +11,8 @@ import { api } from '@/api/sesion.js';
 import { useOpciones } from '@/datos/opciones.js';
 import { crearId, guardado } from '@/sesion/index.js';
 import { dejarAcciones } from '@/sesion/buzon.js';
+import { sesionPrestada } from '@/sesion/edicion.js';
 import { tokens, MAQUETA, fuente } from '@/tema/index.js';
-import { FondoLuz } from '@/componentes/Cristal.jsx';
 
 // Elegir ejercicios para la sesión activa (bloque 12), como ReplaceExercise en la web, en dos
 // modos según la dirección:
@@ -22,12 +22,15 @@ import { FondoLuz } from '@/componentes/Cristal.jsx';
 // mismos que en la web); no se aplican aquí sino en la sesión al volver (src/sesion/buzon.js).
 // Elegir no cambia nada: hace falta pulsar el botón de abajo (un toque al hacer scroll no basta).
 // Si lo buscado no existe, se puede crear ahí mismo (como en la web).
+// Con `edicion=1` (13-4c) es para la sesión del historial que se está editando
+// (app/editar-sesion.jsx): la lee de memoria (src/sesion/edicion.js) y no pide la vez anterior.
 
 // Lo que se espera a la "vez anterior" de los nuevos antes de volver (como en la web).
 const ESPERA_ANTERIOR_MS = 4000;
 
 export default function Elegir() {
-  const { indice } = useLocalSearchParams();
+  const { indice, edicion } = useLocalSearchParams();
+  const editando = edicion === '1';
   const añadiendo = indice === undefined;
   const exerciseIndex = Number(indice);
   const opciones = useOpciones();
@@ -38,7 +41,8 @@ export default function Elegir() {
   const [guardando, setGuardando] = useState(false);
 
   useEffect(() => {
-    guardado.leer().then((g) => setSesion(g?.sesion ?? null));
+    if (editando) setSesion(sesionPrestada());
+    else guardado.leer().then((g) => setSesion(g?.sesion ?? null));
     api
       .pedir('/exercises')
       .then(async (r) => {
@@ -59,6 +63,7 @@ export default function Elegir() {
 
   // La vez anterior de los nuevos, con poca espera: con mala cobertura se vuelve sin ella.
   const anterioresDe = async (ids) => {
+    if (editando) return []; // en el historial no hay "vez anterior" que mostrar
     try {
       const r = await Promise.race([
         api.pedir(`/sessions/previous-sets?exerciseIds=${ids.join(',')}`),
@@ -104,10 +109,8 @@ export default function Elegir() {
 
   return (
     <SafeAreaView style={estilos.pantalla} edges={['top', 'left', 'right', 'bottom']}>
-      {/* El fondo de luz detrás del cristal (paso 10). */}
-      <FondoLuz />
       <View style={estilos.cabecera}>
-        <BotonIcono icono="atras" etiqueta="Volver a la sesión" onPress={() => router.back()} />
+        <BotonIcono icono="atras" etiqueta={editando ? 'Volver a la edición' : 'Volver a la sesión'} onPress={() => router.back()} />
         <View style={estilos.flex}>
           <Text style={estilos.titulo} accessibilityRole="header">{añadiendo ? 'Añadir ejercicios' : 'Reemplazar ejercicio'}</Text>
           <Text style={estilos.subtitulo} numberOfLines={2}>

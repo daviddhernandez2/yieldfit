@@ -111,3 +111,45 @@ export const errorAcciones = ({ principales, secundarias = [], excepciones = [] 
   if (!principales.some((id) => ACCIONES[id].motor)) return 'Hace falta una principal con motor (si no, no hay primario)';
   return null;
 };
+
+// "Qué trabaja" (13b, revisión del 2026-12-07): el mapa explicado acción por acción, para
+// la pestaña Músculos del ejercicio. Recibe lo mismo que derivarMusculos (las acciones del preset,
+// que el servidor manda en el detalle) y devuelve:
+//   - acciones: [{ id, nombre, plano, rol: 'principal' | 'secundaria', da: [{ musculo, factor }] }].
+//     `da` sigue las mismas reglas que derivarMusculos (motor de las principales 1, sus asistentes
+//     0,5, motor de las secundarias 0,5), sin los músculos que la regla de los biarticulares quita:
+//     así lo que se lee por acción nunca contradice el mapa.
+//   - quitados: músculos que una acción daría pero quita la regla de los biarticulares (los isquios
+//     de la sentadilla). La interfaz explica por qué no están.
+//   - excepciones: las del preset tal cual ({ musculo, factor, ref }), para citar el estudio.
+// Que un mismo músculo salga en dos acciones (con factores distintos) es correcto: en el mapa se
+// queda con el mayor, como en derivarMusculos.
+export const explicarMusculos = ({ principales = [], secundarias = [], excepciones = [] }) => {
+  const declaradas = new Set([...principales, ...secundarias]);
+  const quitadosPorRegla = new Set(
+    Object.entries(BIARTICULARES)
+      .filter(([, pares]) => pares.some(([acorta, alarga]) => declaradas.has(acorta) && declaradas.has(alarga)))
+      .map(([musculo]) => musculo),
+  );
+  // Una excepción fija el músculo después de las reglas: si lo vuelve a poner, ya no está "quitado".
+  const conExcepcion = new Set(excepciones.map((e) => e.musculo));
+  const quitados = new Set();
+  const filtrar = (lista) => lista.filter(({ musculo }) => {
+    if (!quitadosPorRegla.has(musculo) || conExcepcion.has(musculo)) return true;
+    quitados.add(musculo);
+    return false;
+  });
+
+  const accion = (id, rol) => {
+    const { nombre, plano, motor, asistentes } = ACCIONES[id];
+    const da = rol === 'principal'
+      ? [...(motor ? [{ musculo: motor, factor: 1 }] : []), ...asistentes.map((m) => ({ musculo: m, factor: 0.5 }))]
+      : (motor ? [{ musculo: motor, factor: 0.5 }] : []);
+    return { id, nombre, plano, rol, da: filtrar(da) };
+  };
+  return {
+    acciones: [...principales.map((id) => accion(id, 'principal')), ...secundarias.map((id) => accion(id, 'secundaria'))],
+    quitados: [...quitados],
+    excepciones,
+  };
+};

@@ -1,7 +1,8 @@
 /* Barra flotante inferior. Fixed al viewport para acompañar al usuario
    en cualquier scroll o navegación. En escritorio tiene ancho mínimo
-   y va centrada; en móvil se estira lateralmente para aprovechar el
-   ancho de la pantalla sin robar bordes. */
+   y va abajo a la izquierda (David, 2026-12-08; el botón de reportar va a la
+   derecha); en móvil se estira lateralmente para aprovechar el ancho de la
+   pantalla sin robar bordes. */
 .bar {
   position: fixed;
   bottom: var(--space-md);
@@ -30,20 +31,19 @@
   padding-bottom: max(10px, env(safe-area-inset-bottom));
 }
 
-/* Desde 768px pasamos a modo escritorio: la barra vuelve a estar centrada
-   con un ancho fijo cómodo, no estirada. */
+/* Desde 768px pasamos a modo escritorio: la barra va a la izquierda con un
+   ancho fijo cómodo, no estirada. */
 @media (min-width: 768px) {
   .bar {
-    left: 50%;
+    left: var(--space-md);
     right: auto;
-    transform: translateX(-50%);
     min-width: 360px;
     max-width: 480px;
     padding: 10px var(--space-md);
     padding-bottom: 10px;
   }
   .bar:hover {
-    transform: translateX(-50%) translateY(-2px);
+    transform: translateY(-2px);
     border-color: rgba(62, 248, 126, 0.5);
   }
 }

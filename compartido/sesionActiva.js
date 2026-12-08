@@ -8,8 +8,9 @@
 // sesionActiva.test.js (desde la raíz: node compartido/sesionActiva.test.js).
 
 import { moverElemento } from './orden.js';
+import { esCalentamiento } from './series.js';
 import { tipoDisponible } from './opciones.js';
-import { DESCANSO_POR_DEFECTO, SERIES_POR_DEFECTO } from './porDefecto.js';
+import { DESCANSO_CALENTAMIENTO_POR_DEFECTO, DESCANSO_POR_DEFECTO, SERIES_POR_DEFECTO } from './porDefecto.js';
 
 // Construye el objeto inicial de una sesión activa a partir de una rutina.
 //
@@ -25,18 +26,22 @@ import { DESCANSO_POR_DEFECTO, SERIES_POR_DEFECTO } from './porDefecto.js';
 // la sesión: así la sesión sabe qué filas bloquear aunque se recargue sin cobertura.
 // crearId (bloque 12): quién genera el id local de cada serie. En el navegador, crypto.randomUUID;
 // la app móvil pasa el suyo (React Native no trae crypto.randomUUID).
+// conCalentamiento (bloque 13c-bis): la preferencia efectiva. Con ella, cada ejercicio empieza con
+// los calentamientos de su rutina delante de sus series; en Lite, solo con las series.
+//
+// plan (13c-bis): una copia de lo que decía la rutina al empezar, para comparar al terminar
+// (cambiosRutina.js). Se copia aquí, y no se vuelve a pedir la rutina al final, porque la rutina
+// pudo editarse durante el entreno y lo que importa es qué se planeó y qué se hizo. Cada ejercicio
+// guarda en `indicePlan` su posición en esa copia: así se sabe cuál se reemplazó o se movió.
 export const buildActiveSessionFromWorkout = (
   workout,
   exerciseNombreById = null,
   bloqueados = new Set(),
   detalleById = new Map(),
   crearId = () => crypto.randomUUID(),
+  { conCalentamiento = false } = {},
 ) => {
-  return {
-    startTime: Date.now(),
-    workoutId: workout._id,
-    nombre: workout.nombre,
-    ejercicios: workout.ejercicios.map((ej) => {
+  const ejercicios = workout.ejercicios.map((ej, indicePlan) => {
       // Normalizamos el exerciseId a string (viene como objeto si el
       // backend hizo populate, o como string plano si no).
       const exerciseIdStr =
@@ -59,6 +64,7 @@ export const buildActiveSessionFromWorkout = (
       const bloqueado = bloqueados.has(exerciseIdStr);
 
       const detalle = detalleById.get(exerciseIdStr);
+      const numCalentamientos = conCalentamiento && !bloqueado ? ej.numCalentamientos ?? 0 : 0;
 
       return {
         exerciseId: exerciseIdStr,
@@ -71,18 +77,44 @@ export const buildActiveSessionFromWorkout = (
         ...(detalle?.presetId && { presetId: detalle.presetId }),
         bloqueado,
         descansoSegundos: ej.descansoSegundos,
+        descansoCalentamientoSegundos: ej.descansoCalentamientoSegundos ?? DESCANSO_CALENTAMIENTO_POR_DEFECTO,
+        indicePlan,
         // Cada set recibe un id local estable (no confundir con el _id de Mongo,
         // que solo existe tras persistir). Se usa como key de React para que
         // añadir/quitar series en medio de la lista no desincronice el estado
-        // interno de los inputs de las filas siguientes.
-        sets: Array.from({ length: bloqueado ? 0 : ej.numSeries }, () => ({
-          id: crearId(),
-          peso: "",
-          reps: "",
-          completada: false,
-        })),
+        // interno de los inputs de las filas siguientes. Los calentamientos, delante.
+        sets: [
+          ...Array.from({ length: numCalentamientos }, () => ({
+            id: crearId(),
+            peso: "",
+            reps: "",
+            completada: false,
+            tipoSerie: "calentamiento",
+          })),
+          ...Array.from({ length: bloqueado ? 0 : ej.numSeries }, () => ({
+            id: crearId(),
+            peso: "",
+            reps: "",
+            completada: false,
+          })),
+        ],
+        // Para la copia del plan (se quita abajo, no va en el ejercicio de la sesión).
+        _plan: {
+          exerciseId: exerciseIdStr,
+          exerciseNombre,
+          numSeries: ej.numSeries,
+          descansoSegundos: ej.descansoSegundos,
+          numCalentamientos: ej.numCalentamientos ?? 0,
+          descansoCalentamientoSegundos: ej.descansoCalentamientoSegundos ?? DESCANSO_CALENTAMIENTO_POR_DEFECTO,
+        },
       };
-    }),
+    });
+  return {
+    startTime: Date.now(),
+    workoutId: workout._id,
+    nombre: workout.nombre,
+    plan: ejercicios.map((ej) => ej._plan),
+    ejercicios: ejercicios.map(({ _plan, ...ej }) => ej),
   };
 };
 
@@ -92,7 +124,7 @@ export const buildActiveSessionFromWorkout = (
 //   - Una rutina puede apuntar a un ejercicio que ya no existe (rutinas de antes de que el borrado
 //     las limpiara): se descarta sin aviso, aún no se ha registrado nada.
 //   - Los de un tipo no disponible (cardio, 0030) entran bloqueados, sin series.
-export const prepararSesion = ({ workout, catalogo, opciones, crearId }) => {
+export const prepararSesion = ({ workout, catalogo, opciones, crearId, conCalentamiento = false }) => {
   const nombreById = new Map(catalogo.map((ex) => [ex._id, ex.nombre]));
   const disponibles = workout.ejercicios.filter((ej) =>
     nombreById.has(String(typeof ej.exerciseId === "object" ? ej.exerciseId._id : ej.exerciseId)),
@@ -109,7 +141,7 @@ export const prepararSesion = ({ workout, catalogo, opciones, crearId }) => {
   }
   const detalle = new Map(catalogo.map((ex) => [ex._id, { grupoMuscular: ex.grupoMuscular, tipo: ex.tipo, presetId: ex.presetId }]));
   return {
-    sesion: buildActiveSessionFromWorkout({ ...workout, ejercicios: disponibles }, nombreById, bloqueados, detalle, crearId),
+    sesion: buildActiveSessionFromWorkout({ ...workout, ejercicios: disponibles }, nombreById, bloqueados, detalle, crearId, { conCalentamiento }),
   };
 };
 
@@ -143,15 +175,49 @@ export const contar = (n, singular, plural) => `${n} ${n === 1 ? singular : plur
 // { <exerciseId>: { fecha, sets } }. Se guarda dentro de la sesión (localStorage) para que
 // siga disponible si se recarga o se pierde la cobertura en mitad del entreno.
 
-// Peso, reps y esfuerzo de la vez anterior para una serie, emparejando por posición (la 2.ª
-// serie con la 2.ª). null si ese ejercicio no se ha hecho nunca o la vez anterior tuvo menos
-// series. El rpe (bloque 5c) es solo una referencia en gris: el atajo de repetir no lo copia.
+// Peso, reps y esfuerzo de la vez anterior para una serie, emparejando por posición DENTRO DE SU
+// TIPO (13c, decisión C): el 2.º calentamiento con el 2.º calentamiento y la 2.ª serie normal con la
+// 2.ª normal. Sin calentamientos en ninguna de las dos, es la posición de siempre. null si ese
+// ejercicio no se ha hecho nunca o la vez anterior tuvo menos series de ese tipo. El rpe (bloque 5c)
+// es solo una referencia en gris: el atajo de repetir no lo copia.
 export const serieAnterior = (session, exerciseIndex, setIndex) => {
   const ej = session.ejercicios[exerciseIndex];
-  const anterior = session.anteriores?.[ej.exerciseId]?.sets?.[setIndex];
+  const serie = ej.sets[setIndex];
+  if (!serie) return null;
+  const calentamiento = esCalentamiento(serie);
+  const posicion = ej.sets.slice(0, setIndex).filter((s) => esCalentamiento(s) === calentamiento).length;
+  const delMismoTipo = (session.anteriores?.[ej.exerciseId]?.sets ?? []).filter((s) => esCalentamiento(s) === calentamiento);
+  const anterior = delMismoTipo[posicion];
   if (!anterior) return null;
   return { peso: anterior.peso ?? null, reps: anterior.reps ?? null, rpe: anterior.rpe ?? null };
 };
+
+// ---------------------------------------------------------------------------
+// Calentamiento (bloques 13c y 13c-bis). Las series de calentamiento van siempre al principio del
+// ejercicio, en su propio grupo, y cada grupo se numera por su cuenta (diseño SesionActiva). Vienen
+// de la rutina (numCalentamientos) y se añaden con "+ Calentamiento".
+
+// Deja los calentamientos delante sin cambiar el orden dentro de cada grupo (sort es estable).
+// Así, un calentamiento añadido queda el último de su grupo, antes de las series.
+export const ordenarPorTipo = (sets) =>
+  [...sets].sort((a, b) => (esCalentamiento(a) ? 0 : 1) - (esCalentamiento(b) ? 0 : 1));
+
+// El número que se ve en cada serie: su posición dentro de su grupo (1, 2… y 1, 2, 3…).
+export const numerosDeSerie = (sets) => {
+  let calentamientos = 0;
+  let normales = 0;
+  return sets.map((s) => (esCalentamiento(s) ? ++calentamientos : ++normales));
+};
+
+// El descanso tras una serie (13c-bis): el calentamiento tiene el suyo. Una sesión empezada antes
+// no trae `descansoCalentamientoSegundos` y usa el de por defecto.
+export const descansoDeSerie = (ej, set) =>
+  esCalentamiento(set) ? ej.descansoCalentamientoSegundos ?? DESCANSO_CALENTAMIENTO_POR_DEFECTO : ej.descansoSegundos;
+
+// Las series que se ven: en Lite (conCalentamiento false) el calentamiento no aparece, aunque siga
+// en la sesión. Cada una con su posición real (setIndex), que es la que usan las acciones.
+export const seriesVisibles = (ej, conCalentamiento) =>
+  ej.sets.map((set, setIndex) => ({ set, setIndex })).filter(({ set }) => conCalentamiento || !esCalentamiento(set));
 
 // Atajo de repetir: al marcar como completada una serie, cada campo que esté VACÍO se
 // rellena con el valor de la vez anterior. Lo que el usuario haya escrito no se toca.
@@ -220,25 +286,61 @@ export const sesionReducer = (sesion, accion) => {
       }));
 
     // Marcar o desmarcar una serie. Al marcarla, los campos vacíos se rellenan con la vez
-    // anterior (atajo de repetir, 0029); al desmarcarla, lo rellenado se queda.
+    // anterior (atajo de repetir, 0029) y se apunta cuándo (`completadaEn`, 13c: la hora la pone
+    // el componente en `ahora`, en ms); al desmarcarla, lo rellenado se queda y la hora se quita.
     case 'alternarCompletada':
-      return cambiarSerie(sesion, accion.exerciseIndex, accion.setIndex, (set) =>
-        set.completada
-          ? { ...set, completada: false }
-          : {
-              ...set,
-              completada: true,
-              ...rellenarConAnterior(set, serieAnterior(sesion, accion.exerciseIndex, accion.setIndex)),
-            },
-      );
+      return cambiarSerie(sesion, accion.exerciseIndex, accion.setIndex, (set) => {
+        if (set.completada) {
+          const { completadaEn: _completadaEn, ...resto } = set;
+          return { ...resto, completada: false };
+        }
+        return {
+          ...set,
+          completada: true,
+          ...(accion.ahora != null && { completadaEn: new Date(accion.ahora).toISOString() }),
+          ...rellenarConAnterior(set, serieAnterior(sesion, accion.exerciseIndex, accion.setIndex)),
+        };
+      });
 
-    // Añadir una serie vacía al final. El id lo genera el componente (crypto.randomUUID)
-    // para que el reducer siga siendo puro.
-    case 'añadirSerie':
+    // Cambiar el tipo de una serie al EDITAR el historial (13-4c, columna Tipo): { exerciseIndex,
+    // setIndex }. Normal es no tener el campo, como en el servidor. La serie pasa a su grupo
+    // (ordenarPorTipo): la pantalla la sigue por su id. En la sesión en curso no se usa (13c-bis:
+    // el tipo viene de la rutina o de "+ Calentamiento").
+    case 'cambiarTipoSerie':
       return cambiarEjercicio(sesion, accion.exerciseIndex, (ej) => ({
         ...ej,
-        sets: [...ej.sets, { id: accion.id, peso: '', reps: '', completada: false }],
+        sets: ordenarPorTipo(
+          ej.sets.map((set, j) => {
+            if (j !== accion.setIndex) return set;
+            if (esCalentamiento(set)) {
+              const { tipoSerie: _tipoSerie, ...resto } = set;
+              return resto;
+            }
+            return { ...set, tipoSerie: 'calentamiento' };
+          }),
+        ),
       }));
+
+    // Fecha y duración al editar el historial (13-4c): { startTime?, duracionSegundos? }, ya
+    // validados por la pantalla (edicionSesion.js).
+    case 'editarDatos':
+      return {
+        ...sesion,
+        ...(accion.startTime != null && { startTime: accion.startTime }),
+        ...(accion.duracionSegundos != null && { duracionSegundos: accion.duracionSegundos }),
+      };
+
+    // Añadir una serie vacía al final de su grupo: { exerciseIndex, id, calentamiento? }. Con
+    // `calentamiento` (13c-bis, "+ Calentamiento") va al final del calentamiento, antes de las
+    // series. El id lo genera el componente (crypto.randomUUID) para que el reducer siga siendo puro.
+    // Vacía, como siempre: al marcarla se rellena con la vez anterior de su tipo.
+    case 'añadirSerie': {
+      const nueva = { id: accion.id, peso: '', reps: '', completada: false, ...(accion.calentamiento && { tipoSerie: 'calentamiento' }) };
+      return cambiarEjercicio(sesion, accion.exerciseIndex, (ej) => ({
+        ...ej,
+        sets: ordenarPorTipo([...ej.sets, nueva]),
+      }));
+    }
 
     case 'quitarSerie':
       return cambiarEjercicio(sesion, accion.exerciseIndex, (ej) => ({
@@ -246,7 +348,8 @@ export const sesionReducer = (sesion, accion) => {
         sets: ej.sets.filter((_, j) => j !== accion.setIndex),
       }));
 
-    // Lo que devuelve GET /api/sessions/previous-sets (bloque 5).
+    // Lo que devuelve GET /api/sessions/previous-sets (bloque 5): { anteriores }. (En el 13c también
+    // heredaba calentamientos de la vez anterior; desde el 13c-bis vienen de la rutina.)
     case 'guardarAnteriores':
       return { ...sesion, anteriores: accion.anteriores };
 
@@ -259,8 +362,9 @@ export const sesionReducer = (sesion, accion) => {
       return { ...sesion, anteriores: { ...sesion.anteriores, ...accion.anteriores } };
 
     // Reemplazar un ejercicio por otro (bloque 6, 0031): el nuevo ocupa el mismo sitio, con
-    // el mismo número de series (al menos 1) y el mismo descanso, y los campos vacíos. Lo
-    // hecho del ejercicio anterior se pierde (la pantalla lo confirma antes).
+    // el mismo número de series (al menos 1), de cada tipo (13c-bis), y los mismos descansos, y los
+    // campos vacíos. Lo hecho del ejercicio anterior se pierde (la pantalla lo confirma antes).
+    // Conserva `indicePlan`: al terminar se lee como "Remo en lugar de Jalón".
     // { exerciseIndex, exerciseId, exerciseNombre, grupoMuscular?, tipo?, presetId?, ids: [uno por serie] }
     case 'reemplazarEjercicio':
       return cambiarEjercicio(sesion, accion.exerciseIndex, (ej) => ({
@@ -273,11 +377,19 @@ export const sesionReducer = (sesion, accion) => {
         // Solo se puede elegir un ejercicio disponible (el catálogo no deja otros).
         bloqueado: false,
         descansoSegundos: ej.descansoSegundos,
-        sets: accion.ids.map((id) => ({ id, peso: '', reps: '', completada: false })),
+        ...(ej.descansoCalentamientoSegundos != null && { descansoCalentamientoSegundos: ej.descansoCalentamientoSegundos }),
+        ...(ej.indicePlan != null && { indicePlan: ej.indicePlan }),
+        sets: accion.ids.map((id, j) => ({
+          id,
+          peso: '',
+          reps: '',
+          completada: false,
+          ...(esCalentamiento(ej.sets[j]) && { tipoSerie: 'calentamiento' }),
+        })),
       }));
 
-    // Añadir ejercicios al final de la sesión (bloque 11d), solo para esta sesión: la rutina no
-    // cambia. Cada uno entra con las series vacías que digan sus ids (la pantalla genera
+    // Añadir ejercicios al final de la sesión (bloque 11d). La rutina no cambia, salvo que al
+    // terminar se elija "Actualizar la rutina" (13c-bis). Sin `indicePlan`: no estaban en el plan. Cada uno entra con las series vacías que digan sus ids (la pantalla genera
     // SERIES_POR_DEFECTO) y el descanso que traiga la acción.
     // { ejercicios: [{ exerciseId, exerciseNombre, grupoMuscular?, tipo?, presetId?, descansoSegundos, ids }] }
     case 'añadirEjercicios':
@@ -340,7 +452,8 @@ export const calcularResumen = (session) => {
 
 // Lo que se envía a POST /api/sessions: solo las series hechas de los ejercicios que siguen
 // existiendo (idsBorrados: Set de los que ya no), con peso y reps como números y el RPE solo si se
-// eligió. `ahora` (ms) da la duración. Las notas vacías no se envían.
+// eligió. El tipo y la hora de completarla (13c), solo si los tiene: una serie normal no lleva
+// tipoSerie. `ahora` (ms) da la duración. Las notas vacías no se envían.
 export const construirEnvio = (session, { idsBorrados = new Set(), ahora }) => ({
   nombre: session.nombre,
   workoutId: session.workoutId,
@@ -360,6 +473,8 @@ export const construirEnvio = (session, { idsBorrados = new Set(), ahora }) => (
           reps: Number(s.reps) || 0,
           // Solo si se eligió (bloque 5c): vacío no se envía y el servidor no guarda nada.
           ...(s.rpe != null && { rpe: s.rpe }),
+          ...(s.tipoSerie && { tipoSerie: s.tipoSerie }),
+          ...(s.completadaEn && { completadaEn: s.completadaEn }),
           completada: s.completada,
         }))
         .filter((s) => s.completada)

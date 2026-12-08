@@ -24,7 +24,8 @@ export const diaLocal = (fecha, zona) => {
 };
 
 // Suma días a un día de calendario 'YYYY-MM-DD' (en UTC, así no hay cambios de hora por medio).
-const sumarDias = (dia, n) => {
+// También la usa el volumen (utils/volumen.js, 13d).
+export const sumarDias = (dia, n) => {
   const d = new Date(`${dia}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);

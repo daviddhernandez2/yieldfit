@@ -17,23 +17,27 @@ tres funciones —recoger, mostrar y predecir— y los principios con los que se
 
 1. **13 — Datos de entrenamiento y volumen** ([página](bloques/13-datos-y-volumen.md)): recoger
    (13a–13c y el antiguo 4c) y mostrar (13d–13f).
-2. **16 — Carpetas de rutinas y rutinas plantilla** ([página](bloques/16-carpetas-de-rutinas.md)).
+2. **19 — Lugar del entrenamiento** ([página](bloques/19-lugar-del-entrenamiento.md)). Puesto aquí
+   por David el 2026-12-07: filtra el volumen y la fuerza del 13. Antes del 14, por la misma razón
+   que el 13: cambia el modelo de la sesión.
+3. **16 — Carpetas de rutinas y rutinas plantilla** ([página](bloques/16-carpetas-de-rutinas.md)).
    Pequeño; desbloquea el 17.
-3. **14 — Uso sin conexión** ([página](bloques/14-uso-sin-conexion.md); solo la app). Después del
+4. **14 — Uso sin conexión** ([página](bloques/14-uso-sin-conexion.md); solo la app). Después del
    13 a propósito: la caché y la cola guardan el modelo de datos definitivo.
-4. **12b — App móvil en Android** ([página](bloques/12b-app-android.md)). Hereda el modo sin
+5. **12b — App móvil en Android** ([página](bloques/12b-app-android.md)). Hereda el modo sin
    conexión.
-5. **6b — Cardio** en la sesión activa ([página](bloques/6b-cardio-sesion-activa.md)).
-6. **17 — Web pública: contenido, calculadoras y captación** ([página](bloques/17-web-publica.md)).
+6. **6b — Cardio** en la sesión activa ([página](bloques/6b-cardio-sesion-activa.md)).
+7. **17 — Web pública: contenido, calculadoras y captación** ([página](bloques/17-web-publica.md)).
    Antes del lanzamiento: el posicionamiento tarda meses en dar fruto.
-7. **12d — Publicar en la App Store** ([página](bloques/12d-publicar-app-store.md)) y
+8. **12d — Publicar en la App Store** ([página](bloques/12d-publicar-app-store.md)) y
    **15 — Lanzamiento** ([página](bloques/15-lanzamiento.md)), juntos: la ficha y las capturas son
    las mismas. Mientras, la app sigue en TestFlight.
 
 Sin fecha: **7 — Exportar CSV** ([página](bloques/7-exportar-csv.md)), **10b — Pictogramas
 animados** ([página](bloques/10b-pictogramas-animados.md)), **18 — Preparadores y asesorados**
-([página](bloques/18-preparadores-y-asesorados.md)) y el **modo mantenimiento** (una idea de la
-[visión](vision.md), sin bloque).
+([página](bloques/18-preparadores-y-asesorados.md)), el **modo mantenimiento** (una idea de la
+[visión](vision.md), sin bloque) y las **técnicas de serie en Pro** (drop, rest-pause y superseries;
+análisis en [Fuera de este bloque](bloques/13-datos-y-volumen.md#fuera-de-este-bloque) del 13).
 
 ## Deuda técnica
 

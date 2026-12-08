@@ -167,7 +167,7 @@ const estilos = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: tokens.radio.pill,
     overflow: 'hidden',
-    ...estiloCristal(true),
+    ...estiloCristal(),
   },
   cronoTexto: { ...fuenteMono, fontSize: tokens.letra.sm, color: tokens.color.accent, fontVariant: ['tabular-nums'] },
   textos: { flex: 1, minWidth: 0 },

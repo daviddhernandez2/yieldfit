@@ -83,8 +83,8 @@ qué. Según la nota de privacidad (`/privacidad`):
 |---|---|---|---|
 | Información de contacto → Nombre | Nombre completo | Sí | Funcionalidad de la app |
 | Información de contacto → Correo electrónico | Email de la cuenta | Sí | Funcionalidad de la app |
-| Salud y forma física → Forma física | Entrenamientos, series, pesos, esfuerzo, notas | Sí | Funcionalidad de la app |
-| Salud y forma física → Salud | Peso, altura (opcionales) | Sí | Funcionalidad de la app |
+| Salud y forma física → Forma física | Entrenamientos, series (con su hora), pesos, esfuerzo, notas, músculos y perfil de cada ejercicio | Sí | Funcionalidad de la app |
+| Salud y forma física → Salud | Peso con su historial (un registro al día) y altura, opcionales | Sí | Funcionalidad de la app |
 | Otros datos | Fecha de nacimiento, género (opcional) | Sí | Funcionalidad de la app |
 | Identificadores → ID de usuario | El id de tu cuenta | Sí | Funcionalidad de la app |
 

@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { ICONOS_RUTINA } from '../../compartido/pictogramas.js';
+import { DESCANSO_CALENTAMIENTO_POR_DEFECTO } from '../../compartido/porDefecto.js';
 
 // Subschema embebido: cada ejercicio dentro de una rutina
 // No genera modelo propio, vive solo dentro de Workout
@@ -19,6 +20,22 @@ const workoutExerciseSchema = new mongoose.Schema(
     descansoSegundos: {
       type: Number,
       required: [true, 'El descanso entre series es obligatorio'],
+      min: [0, 'El descanso no puede ser negativo'],
+      max: [900, 'El descanso máximo es 15 minutos (900 segundos)'],
+    },
+    // Calentamiento (bloque 13c-bis): cuántas series de calentamiento trae el ejercicio al empezar
+    // la sesión y su propio descanso. Con default, las rutinas de antes valen sin migrar (0 y 60 s).
+    // Si una petición no los manda (Lite o una versión vieja de la app), el controlador conserva los
+    // que ya tenía la rutina (utils/calentamientosRutina.js).
+    numCalentamientos: {
+      type: Number,
+      default: 0,
+      min: [0, 'Las series de calentamiento no pueden ser negativas'],
+      max: [10, 'No se permiten más de 10 series de calentamiento por ejercicio'],
+    },
+    descansoCalentamientoSegundos: {
+      type: Number,
+      default: DESCANSO_CALENTAMIENTO_POR_DEFECTO,
       min: [0, 'El descanso no puede ser negativo'],
       max: [900, 'El descanso máximo es 15 minutos (900 segundos)'],
     },

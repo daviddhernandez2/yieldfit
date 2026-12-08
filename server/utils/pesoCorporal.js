@@ -95,3 +95,73 @@ export const recalcular1RMPorPeso = async ({ userId, fecha, session }) => {
   }
   return { sesionesCambiadas: cambios.length };
 };
+
+// Qué cambia en las sesiones de un ejercicio al activar o desactivar su sumaPesoCorporal (D3). Pura,
+// con pruebas. El snapshot existe para que cambiar la opción no cambie lo registrado; pero si el
+// usuario la cambia a propósito en el formulario (después de un aviso con el número de sesiones),
+// es que se equivocó al crearlo, y lo coherente es corregir también el historial.
+//   sesiones: [{ _id, fecha, ejercicios: [{ exerciseId, trackingSnapshot, sumaPesoCorporalSnapshot, sets, mejor1RM }] }]
+// Solo toca el ejercicio `exerciseId` de cada sesión y solo si su snapshot no dice ya `suma` (se
+// puede repetir sin efecto). El snapshot solo existe si es true (Session.js), así que al desactivar
+// se quita. Devuelve [{ _id, set, unset }] de las sesiones que cambian.
+export const cambiosPorSumaPeso = (sesiones, exerciseId, suma, registros) => {
+  const cambios = [];
+  for (const s of sesiones) {
+    const kg = pesoEnFecha(registros, s.fecha)?.kg ?? null;
+    const set = {};
+    const unset = {};
+    s.ejercicios.forEach((ej, i) => {
+      if (String(ej.exerciseId) !== String(exerciseId) || ej.trackingSnapshot !== '1RM') return;
+      if (Boolean(ej.sumaPesoCorporalSnapshot) === suma) return;
+      if (suma) set[`ejercicios.${i}.sumaPesoCorporalSnapshot`] = true;
+      else unset[`ejercicios.${i}.sumaPesoCorporalSnapshot`] = '';
+      // Sin ningún registro de peso, el 1RM de un ejercicio que suma el peso corporal es null, igual
+      // que al guardar una sesión (D4): no se inventa un peso.
+      set[`ejercicios.${i}.mejor1RM`] = mejor1RMDeEjercicio({ ...ej, sumaPesoCorporalSnapshot: suma }, kg);
+    });
+    if (Object.keys(set).length || Object.keys(unset).length) cambios.push({ _id: s._id, set, unset });
+  }
+  return cambios;
+};
+
+const TAMANO_LOTE = 500; // operaciones por bulkWrite
+
+// Aplica cambiosPorSumaPeso a todo el historial del ejercicio y le recalcula los récords. Lo llama
+// el controlador de ejercicios, en la misma transacción que guarda el ejercicio.
+// Coste: recorre con un cursor (la memoria no crece con el historial) las sesiones del ejercicio,
+// con el índice { userId, ejercicios.exerciseId, fecha }. Es una acción rara: se hace una vez,
+// cuando alguien corrige cómo se mide un ejercicio.
+export const recalcularPorSumaPeso = async ({ userId, exerciseId, suma, session }) => {
+  const registros = suma ? await registrosDePeso(userId, session) : [];
+  const cursor = Session.find({ userId, 'ejercicios.exerciseId': exerciseId }, {
+    fecha: 1,
+    'ejercicios.exerciseId': 1,
+    'ejercicios.trackingSnapshot': 1,
+    'ejercicios.sumaPesoCorporalSnapshot': 1,
+    'ejercicios.sets': 1,
+    'ejercicios.mejor1RM': 1,
+  }, { session }).lean().cursor();
+
+  let sesionesCambiadas = 0;
+  let lote = [];
+  const escribirLote = async () => {
+    if (lote.length) await Session.bulkWrite(lote, { ordered: false, session });
+    lote = [];
+  };
+  for await (const sesion of cursor) {
+    for (const { _id, set, unset } of cambiosPorSumaPeso([sesion], exerciseId, suma, registros)) {
+      const update = {};
+      if (Object.keys(set).length) update.$set = set;
+      if (Object.keys(unset).length) update.$unset = unset;
+      lote.push({ updateOne: { filter: { _id, userId }, update } });
+      sesionesCambiadas++;
+    }
+    if (lote.length >= TAMANO_LOTE) await escribirLote();
+  }
+  await escribirLote();
+
+  if (sesionesCambiadas) {
+    await recalcularRecords({ db: mongoose.connection.db, userId, exerciseIds: [exerciseId], session });
+  }
+  return { sesionesCambiadas };
+};

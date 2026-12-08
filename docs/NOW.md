@@ -10,15 +10,13 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 
 ## Bloque en curso
 
-[13 — Datos de entrenamiento y volumen](bloques/13-datos-y-volumen.md): sus
-[pasos](bloques/13-datos-y-volumen.md#pasos-en-este-orden).
-Hecho hasta el 13d (sección Volumen en Inicio, con pastillas Resumen · Volumen, 0081). En curso,
-el 13e (estadísticas de fuerza y peso corporal): hechos la sección Fuerza (web y app) y el widget
-Peso corporal; falta el cierre (DECISIONS 0082 y repensar el modo por defecto).
+[13 — Datos de entrenamiento y volumen](bloques/13-datos-y-volumen.md): hecho hasta el 13e
+(sección Fuerza y widget Peso corporal, 0082). El 13f va después del 9e y el 8c.
 
 ## Siguiente
 
-[19 — Lugar del entrenamiento](bloques/19-lugar-del-entrenamiento.md).
+[9e — Fondo más claro](bloques/9e-fondo-mas-claro.md): las variantes en el artefacto. Después,
+[8c — Calendario: historial y planificador](bloques/8c-planificador.md).
 
 ## Pendiente en producción
 

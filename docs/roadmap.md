@@ -15,21 +15,25 @@ el código citan los números).
 Revisado por David el 2026-12-04, con la [visión del producto](vision.md) (para quién es la app, sus
 tres funciones —recoger, mostrar y predecir— y los principios con los que se filtra cada bloque):
 
-1. **13 — Datos de entrenamiento y volumen** ([página](bloques/13-datos-y-volumen.md)): recoger
-   (13a–13c y el antiguo 4c) y mostrar (13d–13f).
-2. **19 — Lugar del entrenamiento** ([página](bloques/19-lugar-del-entrenamiento.md)). Puesto aquí
+1. **9e — Fondo más claro** ([página](bloques/9e-fondo-mas-claro.md)). Pedido por David el
+   2026-12-08, junto con el 8c; pequeño.
+2. **8c — Calendario: historial y planificador** ([página](bloques/8c-planificador.md)).
+3. **13 — Datos de entrenamiento y volumen** ([página](bloques/13-datos-y-volumen.md)): recoger
+   (13a–13c y el antiguo 4c) y mostrar (13d–13f). Hecho hasta el 13e; el 13f va después del 9e y
+   el 8c.
+4. **19 — Lugar del entrenamiento** ([página](bloques/19-lugar-del-entrenamiento.md)). Puesto aquí
    por David el 2026-12-07: filtra el volumen y la fuerza del 13. Antes del 14, por la misma razón
    que el 13: cambia el modelo de la sesión.
-3. **16 — Carpetas de rutinas y rutinas plantilla** ([página](bloques/16-carpetas-de-rutinas.md)).
+5. **16 — Carpetas de rutinas y rutinas plantilla** ([página](bloques/16-carpetas-de-rutinas.md)).
    Pequeño; desbloquea el 17.
-4. **14 — Uso sin conexión** ([página](bloques/14-uso-sin-conexion.md); solo la app). Después del
+6. **14 — Uso sin conexión** ([página](bloques/14-uso-sin-conexion.md); solo la app). Después del
    13 a propósito: la caché y la cola guardan el modelo de datos definitivo.
-5. **12b — App móvil en Android** ([página](bloques/12b-app-android.md)). Hereda el modo sin
+7. **12b — App móvil en Android** ([página](bloques/12b-app-android.md)). Hereda el modo sin
    conexión.
-6. **6b — Cardio** en la sesión activa ([página](bloques/6b-cardio-sesion-activa.md)).
-7. **17 — Web pública: contenido, calculadoras y captación** ([página](bloques/17-web-publica.md)).
+8. **6b — Cardio** en la sesión activa ([página](bloques/6b-cardio-sesion-activa.md)).
+9. **17 — Web pública: contenido, calculadoras y captación** ([página](bloques/17-web-publica.md)).
    Antes del lanzamiento: el posicionamiento tarda meses en dar fruto.
-8. **12d — Publicar en la App Store** ([página](bloques/12d-publicar-app-store.md)) y
+10. **12d — Publicar en la App Store** ([página](bloques/12d-publicar-app-store.md)) y
    **15 — Lanzamiento** ([página](bloques/15-lanzamiento.md)), juntos: la ficha y las capturas son
    las mismas. Mientras, la app sigue en TestFlight.
 

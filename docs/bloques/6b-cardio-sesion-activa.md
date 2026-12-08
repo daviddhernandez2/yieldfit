@@ -2,7 +2,7 @@
 id: "6b"
 titulo: "Cardio en la sesión activa"
 estado: pendiente
-orden: 6
+orden: 8
 inicio:
 cierre:
 tags: [bloque]

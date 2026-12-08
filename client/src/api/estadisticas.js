@@ -23,3 +23,14 @@ export const getVolumen = (semanas = 1, semana = 0) => {
   const zona = Intl.DateTimeFormat().resolvedOptions().timeZone;
   return apiClient.get('/estadisticas/volumen', { params: { zona, semanas, semana } });
 };
+
+// GET /api/estadisticas/fuerza?desde=… → { fuerza: [...] }: la lista de la sección Fuerza de Inicio
+// (bloque 13e), los más entrenados del periodo primero. desde (ISO) lo calcula el cliente con su
+// reloj (compartido/rangos.js); sin él, todo el historial.
+export const getFuerza = (desde) => apiClient.get('/estadisticas/fuerza', { params: desde ? { desde } : {} });
+
+// GET /api/estadisticas/fuerza/:exerciseId?desde=… → { fuerza }: el detalle de un ejercicio (récords
+// por repeticiones, intensidad, fuerza relativa y esfuerzo), o { fuerza: null } sin sesiones en el
+// periodo.
+export const getFuerzaEjercicio = (exerciseId, desde) =>
+  apiClient.get(`/estadisticas/fuerza/${exerciseId}`, { params: desde ? { desde } : {} });

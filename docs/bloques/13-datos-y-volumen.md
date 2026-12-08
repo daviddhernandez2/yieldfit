@@ -755,7 +755,8 @@ siguiente.
          Con el seed, la lista tarda 130–340 ms y el detalle unos 150 ms.
        - `leerFecha` pasa a `utils/parametros.js`.
        - El seed ya traía RPE en las series desde el 5c: no hace falta tocarlo.
-     - [ ] Web: la pastilla Fuerza y la sección.
+     - [x] Web: la pastilla Fuerza y la sección (lista y detalle; en escritorio, la lista a la derecha
+       de la gráfica principal). El servidor devuelve también la recta de la tendencia.
      - [ ] App: la pastilla Fuerza y la sección.
      - [ ] Widget Peso corporal (catálogo, web y app).
      - [ ] Cierre: DECISIONS (0082), esta página, NOW.md y repensar el modo por defecto (Pro).

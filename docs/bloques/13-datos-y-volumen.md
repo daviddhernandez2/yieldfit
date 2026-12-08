@@ -588,7 +588,8 @@ siguiente.
      `sumaPesoCorporalSnapshot` en sus sesiones y recalcular su 1RM y sus récords, con el mismo
      mecanismo que al cambiar un registro de peso (`utils/pesoCorporal.js`).
    - `docs/privacidad.md`.
-- [ ] **13c — Recoger en la sesión activa (web y app)** (plan aprobado el 2026-12-08)
+- [x] **13c — Recoger en la sesión activa (web y app)** (plan aprobado y cerrado el 2026-12-08;
+  [0077](../../DECISIONS.md) y [0078](../../DECISIONS.md))
    - Marcar una serie como calentamiento.
    - `completadaEn`.
    - Decisiones de David:
@@ -612,7 +613,7 @@ siguiente.
      - [x] Servidor: `previous-sets` devuelve `tipoSerie`.
      - [x] Web: sesión activa y detalle de la sesión.
      - [x] App: sesión activa y detalle de la sesión.
-     - [ ] Cierre: DECISIONS, esta página y NOW.md.
+     - [x] Cierre: DECISIONS, esta página y NOW.md.
 - [ ] **13-4c — Editar el historial (web y app), con D8.** Va antes de mostrar para poder marcar los
    calentamientos antiguos.
 - [ ] **13d — Sección Volumen.**

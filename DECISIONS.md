@@ -2671,3 +2671,65 @@ existirá, y no se mezcla con el 13, que ya es el bloque más grande.
 - *Dejarlo al final del roadmap:* el filtro llegaría mucho después que las gráficas que filtra.
 
 **Consecuencias:** los bloques que iban detrás del 13 se corren un puesto en el orden.
+
+## 0077 — El calentamiento es un grupo al principio del ejercicio y se marca tocando el número
+
+Fecha: 2026-12-08 · Estado: vigente · Bloque: 13c
+
+**Contexto:** el 13a añadió `tipoSerie` (hoy solo `calentamiento`) y `completadaEn` a las series;
+faltaba recogerlos en la sesión activa de la web y de la app. El calentamiento no cuenta para el 1RM,
+los récords ni el volumen.
+
+**Decisión** (de David, diseño SesionActiva aprobado en el artefacto):
+- **Cómo se marca:** un toque en el número de la serie la pasa entre las normales y el calentamiento;
+  con VoiceOver, una acción de la fila.
+- **Cómo se ve:** el calentamiento va siempre **delante, en su propio grupo**, con los rótulos
+  "Calentamiento" y "Series" y cada grupo numerado por su cuenta. Sin calentamiento, la tarjeta queda
+  como antes. El detalle de la sesión muestra los mismos grupos.
+- **La vez anterior** empareja calentamiento con calentamiento y normal con normal, cada uno por su
+  orden (`previous-sets` devuelve el tipo).
+- **Al empezar** se añaden delante tantos calentamientos como hubo la vez anterior; las series de la
+  rutina no cambian. Solo en un ejercicio sin tocar: si la respuesta llega con algo hecho, nada.
+- **En Lite** no se marca (`tipoSerie` en `FIJAS_EN_LITE`); lo ya marcado se ve igual.
+- **El resumen** cuenta todas las series hechas, también los calentamientos.
+- **`completadaEn`** se apunta al marcar y se quita al desmarcar; la hora la pone la pantalla, no el
+  reducer, para que siga siendo puro.
+
+**Alternativas descartadas:**
+- *Una "C" en el lugar del número (C, 1, 2, 3):* fue el primer diseño; solo con una letra no se
+  entendía qué era.
+- *Escribir "Cal." en la columna del número:* había que ensanchar la columna y estrechar peso y reps a
+  375 px.
+- *Heredar por posición* (la 1.ª serie de la rutina pasa a calentamiento): con los grupos, quitaba
+  series de trabajo.
+
+**Consecuencias:** una serie cambia de sitio al pasar de grupo, así que la pantalla sigue las series
+por su id (el descanso de la web, que iba por posición, ahora también). La Live Activity dice
+"calentamiento 1" o "serie 2".
+
+## 0078 — Cristal "sobre negro" en la app: el de iOS solo en la navegación, el resto como la web
+
+Fecha: 2026-12-08 · Estado: vigente · Bloque: 13c (a petición de David, fuera del plan)
+
+**Contexto:** el cristal de la app (opción B del 12c) pintaba dos halos de color detrás de cada
+pantalla para que se notara. A David no le convencía el fondo verde; quería el efecto de las barras de
+iOS sobre negro.
+
+**Decisión** (de David, tarjeta Cristal aprobada en el artefacto):
+- Fondo negro liso, sin halos (`FondoLuz` y los tokens `color-glow-*` fuera).
+- **Cristal de iOS** (`color-glass-nav`, contorno de luz vertical `color-glass-border`) solo en la
+  barra de pestañas, `BotonIcono` círculo y el selector de modo Lite/Pro. En la barra, la pestaña
+  elegida es un hueco oscuro (`color-glass-nav-selected`); en el selector, Pro elegido va como el
+  botón primario y Lite como una lente con el contorno de luz.
+- **El resto como `.glassCard` de la web:** tarjetas, widgets, crono, MiniSesion y descanso con
+  `color-glass` y borde liso `color-border`; lo que está en marcha o completo (también el ejercicio
+  4/4), con el verde tenue de la web (`color-border-accent-soft`, 35 %).
+
+**Alternativas descartadas:**
+- *El cristal nativo de iOS 26 (Liquid Glass):* dependencia nueva y compilación nativa, solo iOS 26, y
+  Apple lo reserva para la navegación, no para tarjetas de una lista. Se puede probar más adelante en
+  la barra de pestañas.
+- *El cristal de iOS en todo:* las tarjetas se veían pesadas; David prefirió las de la web.
+
+**Consecuencias:** quitados `color-glass-border-active`, `color-glass-active` y `color-glow-*`. La web
+sigue escribiendo a mano el verde de ActiveSession y MiniSession (pendiente de pasar al token).

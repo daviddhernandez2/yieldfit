@@ -18,6 +18,7 @@ export const tokens = {
     "overlay": "rgba(4, 5, 6, 0.72)",
     "border": "rgba(255, 255, 255, 0.08)",
     "borderAccent": "#3ef87e",
+    "borderAccentSoft": "rgba(62, 248, 126, 0.35)",
     "surface0": "#08090a",
     "surface1": "#0f1012",
     "surface2": "#16181b",

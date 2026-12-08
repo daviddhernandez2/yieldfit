@@ -356,8 +356,9 @@ export default function Sesion() {
             const linea = lineaGrupoTipo(ej, opciones, etiquetaDe);
             return (
               <View style={[estilos.tarjeta, ej.bloqueado && estilos.tarjetaBloqueada]}>
-                {/* Abierta: el contorno en verde (lo activo); completa: también, más suave en la cuenta. */}
-                <ContornoCristal radio={tokens.radio.lg} activo={estaAbierto} />
+                {/* Abierta (lo activo) o con todas sus series hechas (como exerciseCardCompleted en la
+                    web): el borde en verde tenue. */}
+                <ContornoCristal radio={tokens.radio.lg} activo={estaAbierto || completo} />
                 <View style={estilos.tarjetaCabecera}>
                   <Asa {...asa} accessibilityLabel={`Mover ${ej.exerciseNombre}`} />
                   {/* Con los pictogramas apagados no hay nada que ver en grande: la Miniatura sola. */}

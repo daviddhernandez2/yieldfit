@@ -8,7 +8,8 @@ import { tokens } from '@/tema/index.js';
 // Sustituye a la versión B del 12c, que pintaba dos halos de color detrás de cada pantalla para que
 // el cristal se notara. Ahora el fondo es negro liso y hay dos familias que no se mezclan:
 //   - Tarjeta (como .glassCard de la web): relleno color-glass y borde liso de 1 px, color-border; lo
-//     que está en marcha, color-border-accent. Tarjetas, widgets, crono, MiniSesion y descanso.
+//     que está en marcha o completo, el verde tenue de la web (color-border-accent-soft). Tarjetas,
+//     widgets, crono, MiniSesion y descanso.
 //   - Navegación (como el cristal de iOS sobre negro): relleno casi opaco que se aclara arriba
 //     (color-glass-nav) y un contorno de luz con la luz arriba y un reflejo abajo (color-glass-border).
 //     Solo la barra de pestañas, BotonIcono círculo y el selector de modo del Perfil (Lite/Pro).
@@ -21,7 +22,7 @@ export function ContornoCristal({ radio, activo = false }) {
   return (
     <View
       pointerEvents="none"
-      style={[StyleSheet.absoluteFill, { borderRadius: radio, borderWidth: 1, borderColor: activo ? tokens.color.borderAccent : tokens.color.border }]}
+      style={[StyleSheet.absoluteFill, { borderRadius: radio, borderWidth: 1, borderColor: activo ? tokens.color.borderAccentSoft : tokens.color.border }]}
     />
   );
 }

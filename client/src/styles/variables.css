@@ -102,6 +102,8 @@
    --color-border: rgba(255, 255, 255, 0.08);
    --color-border-strong: rgba(255, 255, 255, 0.14);
    --color-border-accent: var(--color-accent);
+   /* Verde tenue de lo que está en marcha o completo (la app; aquí, aún escrito a mano en ActiveSession y MiniSession). */
+   --color-border-accent-soft: rgba(62, 248, 126, 0.35);
    /* Fondo de hover de botones ghost y filas. */
    --color-hover: rgba(255, 255, 255, 0.05);
 

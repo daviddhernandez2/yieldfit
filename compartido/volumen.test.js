@@ -1,7 +1,7 @@
 // Pruebas de compartido/volumen.js (bloque 13d). Desde la raíz:
 //   node compartido/volumen.test.js
 
-import { estadoVolumen, textoEstadoVolumen, formatSeries, fraccionBarra, textoSemanaVolumen, textoFechasSemana, textoLunes, textoAccesibleMusculo, musculosPorZona, musculosEntrenados, nombrePerfil, repartoPerfiles, textoPerfilesMusculo } from './volumen.js';
+import { estadoVolumen, textoEstadoVolumen, formatSeries, fraccionBarra, textoSemanaVolumen, textoFechasSemana, textoLunes, textoAccesibleMusculo, musculosPorZona, PERIODOS_VOLUMEN, MARCAS_ESCALA, diferenciaReferencia, textoEstadoConDiferencia, textoFechasRango, textoMediaRango, textoDias, textoSeriesEjercicio, musculosEntrenados, nombrePerfil, repartoPerfiles, textoPerfilesMusculo } from './volumen.js';
 
 let fallos = 0;
 const ok = (desc, real, esperado) => {
@@ -18,8 +18,19 @@ ok('semanas en texto', [0, 1, 3].map(textoSemanaVolumen), ['Esta semana', 'La se
 ok('fechas del mismo mes', textoFechasSemana('2026-12-07', '2026-12-13'), 'lun 7 – dom 13 dic');
 ok('fechas que cruzan de mes', textoFechasSemana('2026-11-30', '2026-12-06'), 'lun 30 nov – dom 6 dic');
 ok('lunes para el eje', textoLunes('2026-09-15'), '15 sept');
-ok('VoiceOver', textoAccesibleMusculo('Pecho', 14, 2), 'Pecho: 14 series efectivas, 2 días. En la referencia');
-ok('VoiceOver con un día', textoAccesibleMusculo('Bíceps', 4.5, 1), 'Bíceps: 4,5 series efectivas, 1 día. Por debajo de la referencia');
+ok('VoiceOver', textoAccesibleMusculo('Pecho', 14), 'Pecho: 14 series efectivas. En la referencia');
+ok('VoiceOver por debajo, con lo que falta', textoAccesibleMusculo('Deltoides lateral', 8.5), 'Deltoides lateral: 8,5 series efectivas. Por debajo de la referencia (−1,5)');
+ok('VoiceOver con un rango', textoAccesibleMusculo('Glúteo', 21, 4), 'Glúteo: 21 series efectivas de media a la semana. Por encima de la referencia (+1)');
+ok('periodos: semana y rangos de hasta un año', PERIODOS_VOLUMEN.map((p) => [p.semanas, p.etiqueta]), [[1, 'Semana'], [4, '4S'], [13, '3M'], [26, '6M'], [52, '1A']]);
+ok('marcas de la escala', MARCAS_ESCALA.map((m) => [m.texto, m.posicion]), [['0', 0], ['10', 0.4], ['20', 0.8], ['25+', 1]]);
+ok('diferencia: sin series, falta, dentro, en los bordes y sobra', [0, 6, 8.5, 10, 20, 21.5].map(diferenciaReferencia), ['—', '−4', '−1,5', '', '', '+1,5']);
+ok('diferencia con decimales de una media', diferenciaReferencia(11.333 - 5), '−3,7');
+ok('estado con diferencia', [textoEstadoConDiferencia(7), textoEstadoConDiferencia(14), textoEstadoConDiferencia(0)], ['Por debajo de la referencia (−3)', 'En la referencia', 'Sin series']);
+ok('fechas de un rango del mismo año', textoFechasRango('2026-11-09', '2026-12-06'), '9 nov – 6 dic');
+ok('fechas de un rango que cruza de año', textoFechasRango('2025-12-08', '2026-12-06'), '8 dic 2025 – 6 dic 2026');
+ok('texto de la media', textoMediaRango(4), 'Media semanal de las 4 semanas completas');
+ok('días', [textoDias(1), textoDias(3)], ['1 día de entrenamiento', '3 días de entrenamiento']);
+ok('series de un ejercicio: semana y rango', [textoSeriesEjercicio(1), textoSeriesEjercicio(3), textoSeriesEjercicio(2.5, 4)], ['1 serie', '3 series', '2,5 series/sem']);
 
 const OPC = [
   { value: 'pecho', label: 'Pecho', zona: 'Torso' },

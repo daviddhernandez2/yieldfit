@@ -10,6 +10,26 @@ export const BANDA_VOLUMEN = { min: 10, max: 20 };
 // Hasta dónde llega la barra de cada músculo: 25 series. Más, la barra va llena y la cifra lo dice.
 export const ESCALA_VOLUMEN = 25;
 
+// Los periodos de la sección (revisión del 13d): uno para las tres tarjetas. "Semana" se recorre
+// con flechas; los demás son las N semanas COMPLETAS anteriores, con las series como media semanal.
+// Como mucho un año: el volumen se calcula al leer y así no crece con el historial. El servidor
+// valida `semanas` con esta misma lista.
+export const PERIODOS_VOLUMEN = [
+  { semanas: 1, etiqueta: 'Semana', titulo: 'Una semana' },
+  { semanas: 4, etiqueta: '4S', titulo: 'Las últimas 4 semanas' },
+  { semanas: 13, etiqueta: '3M', titulo: 'Los últimos 3 meses' },
+  { semanas: 26, etiqueta: '6M', titulo: 'Los últimos 6 meses' },
+  { semanas: 52, etiqueta: '1A', titulo: 'El último año' },
+];
+
+// Las marcas de la escala que va sobre la lista: 0, 10, 20 y "25+", con su posición de 0 a 1.
+export const MARCAS_ESCALA = [
+  { texto: '0', posicion: 0 },
+  { texto: String(BANDA_VOLUMEN.min), posicion: BANDA_VOLUMEN.min / ESCALA_VOLUMEN },
+  { texto: String(BANDA_VOLUMEN.max), posicion: BANDA_VOLUMEN.max / ESCALA_VOLUMEN },
+  { texto: `${ESCALA_VOLUMEN}+`, posicion: 1 },
+];
+
 // 'sin' (ninguna serie) | 'bajo' | 'en' | 'sobre'. Gris, verde y blanco en la pantalla; nunca rojo,
 // que en la app es pérdida o peligro.
 export const estadoVolumen = (series) => {
@@ -29,6 +49,23 @@ export const textoEstadoVolumen = (series) => TEXTOS_ESTADO[estadoVolumen(series
 
 // 12,5 (las series fraccionadas van de 0,5 en 0,5; por si acaso, como mucho un decimal).
 export const formatSeries = (n) => (Math.round(n * 10) / 10).toLocaleString('es-ES', { maximumFractionDigits: 1 });
+
+// Lo que falta o sobra hasta la banda, junto a la cifra: "−4", "+1,5". Dentro de la banda, nada
+// (""); sin series, "—". El menos es el signo de verdad (U+2212), como en las variaciones.
+export const diferenciaReferencia = (series) => {
+  const estado = estadoVolumen(series);
+  if (estado === 'sin') return '—';
+  if (estado === 'bajo') return `−${formatSeries(BANDA_VOLUMEN.min - series)}`;
+  if (estado === 'sobre') return `+${formatSeries(series - BANDA_VOLUMEN.max)}`;
+  return '';
+};
+
+// El estado con la diferencia, para el detalle: "Por debajo de la referencia (−1,5)".
+export const textoEstadoConDiferencia = (series) => {
+  const estado = estadoVolumen(series);
+  const texto = textoEstadoVolumen(series);
+  return estado === 'bajo' || estado === 'sobre' ? `${texto} (${diferenciaReferencia(series)})` : texto;
+};
 
 // Lo que mide la barra: de 0 a 1, lleno a partir de ESCALA_VOLUMEN.
 export const fraccionBarra = (series) => Math.min(Math.max(series, 0), ESCALA_VOLUMEN) / ESCALA_VOLUMEN;
@@ -60,9 +97,29 @@ export const textoLunes = (dia) => {
   return `${d} ${mes}`;
 };
 
-// Lo que lee VoiceOver en la fila de un músculo: "Pecho: 14 series efectivas, 2 días. En la referencia".
-export const textoAccesibleMusculo = (nombre, series, dias) =>
-  `${nombre}: ${formatSeries(series)} series efectivas, ${dias} ${dias === 1 ? 'día' : 'días'}. ${textoEstadoVolumen(series)}`;
+// Las fechas de un rango, de su primer lunes a su último domingo: "9 nov – 6 dic"; si cruza de
+// año, con los dos: "8 dic 2025 – 6 dic 2026".
+export const textoFechasRango = (inicio, fin) => {
+  const a = partes(inicio);
+  const b = partes(fin);
+  const [anioA, anioB] = [inicio.slice(0, 4), fin.slice(0, 4)];
+  return anioA === anioB ? `${a.d} ${a.mes} – ${b.d} ${b.mes}` : `${a.d} ${a.mes} ${anioA} – ${b.d} ${b.mes} ${anioB}`;
+};
+
+// La línea bajo el selector con un rango: "Media semanal de las 4 semanas completas".
+export const textoMediaRango = (semanas) => `Media semanal de las ${semanas} semanas completas`;
+
+// "2 días de entrenamiento" (en el detalle, solo con una semana).
+export const textoDias = (dias) => `${dias} ${dias === 1 ? 'día' : 'días'} de entrenamiento`;
+
+// "3 series" o, con un rango, "2,5 series/sem" (lo que aporta cada ejercicio, en el detalle).
+export const textoSeriesEjercicio = (series, semanas = 1) =>
+  semanas > 1 ? `${formatSeries(series)} series/sem` : `${formatSeries(series)} ${series === 1 ? 'serie' : 'series'}`;
+
+// Lo que lee VoiceOver en la fila de un músculo: "Deltoides lateral: 8,5 series efectivas. Por
+// debajo de la referencia (−1,5)"; con un rango, "… series efectivas de media a la semana. …".
+export const textoAccesibleMusculo = (nombre, series, semanas = 1) =>
+  `${nombre}: ${formatSeries(series)} series efectivas${semanas > 1 ? ' de media a la semana' : ''}. ${textoEstadoConDiferencia(series)}`;
 
 // Los músculos de la respuesta agrupados por zona, en el orden del servidor, con su nombre corto
 // ("Espalda alta", sin el paréntesis): [{ zona, filas: [{ ...musculo, nombre }] }].

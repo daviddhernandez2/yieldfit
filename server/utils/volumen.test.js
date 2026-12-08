@@ -41,7 +41,7 @@ const sesiones = [
 ];
 const v = calcularVolumen({ sesiones, ejercicios, musculos: MUSCULOS, perfiles: PERFILES, zona: M, ahora });
 const de = (m) => v.musculos.find((x) => x.musculo === m);
-ok('semana: fechas, sesiones con algo que cuenta y series de verdad', v.semana, { inicio: '2026-12-07', fin: '2026-12-13', sesiones: 2, series: 7 });
+ok('periodo: fechas, sesiones con algo que cuenta y series de verdad', v.periodo, { semanas: 1, inicio: '2026-12-07', fin: '2026-12-13', sesiones: 2, series: 7 });
 ok('12 semanas, la última es la que se ve', [v.semanas.length, v.semanas.at(-1), v.semanas[0]], [SEMANAS_TENDENCIA, '2026-12-07', '2026-09-21']);
 ok('los 4 músculos, en su orden, también sin series', v.musculos.map((m) => m.musculo), MUSCULOS);
 // Pecho: press 3 series × 1 + fondos 2 × 0,5 = 4. Tríceps: press 3 × 0,5 + fondos 2 × 1 = 3,5.
@@ -59,7 +59,27 @@ ok('reparto por perfil de la semana', v.perfiles, { alargado: 6, medio: 0, acort
 ok('reparto por perfil del pecho', de('pecho').perfiles, { alargado: 3, medio: 0, acortado: 0, constante: 0, sinClasificar: 1 });
 
 const hace3 = calcularVolumen({ sesiones, ejercicios, musculos: MUSCULOS, perfiles: PERFILES, zona: M, semana: 1, ahora });
-ok('la semana pasada', [hace3.semana.inicio, hace3.musculos[0].series], ['2026-11-30', 1]);
+ok('la semana pasada', [hace3.periodo.inicio, hace3.musculos[0].series], ['2026-11-30', 1]);
+ok('tonelaje de la semana a la vista (sin peso corporal: solo el lastre)', v.tonelaje.map((f) => [f.exerciseId, f.kg]), [['press', 1775], ['curl', 560], ['fondos', 160]]);
+
+// Un rango de 4 semanas: las 4 COMPLETAS anteriores (del 9 nov al 6 dic), sin la de hoy.
+const masSesiones = [
+  ...sesiones,
+  sesion('2026-11-10T17:00:00Z', [ej('press', [serie(80, 8), serie(80, 8), serie(80, 8)])]),
+  sesion('2026-11-02T17:00:00Z', [ej('press', [serie(80, 8)])]), // fuera del rango (semana del 2 nov)
+];
+const r4 = calcularVolumen({ sesiones: masSesiones, ejercicios, musculos: MUSCULOS, perfiles: PERFILES, zona: M, semanas: 4, ahora, pesoEn: () => 80 });
+const de4 = (m) => r4.musculos.find((x) => x.musculo === m);
+ok('rango: del 9 nov al 6 dic, sin esta semana', [r4.periodo.inicio, r4.periodo.fin, r4.periodo.semanas], ['2026-11-09', '2026-12-06', 4]);
+// Pecho en el rango: 1 (domingo 6) + 3 (10 nov) = 4 series → media 1 a la semana.
+ok('rango: media semanal y sesiones del rango', [de4('pecho').series, r4.periodo.sesiones, r4.periodo.series], [1, 2, 1]);
+ok('rango: lo que aporta cada ejercicio, de media', de4('pecho').ejercicios, [{ exerciseId: 'press', nombre: 'Press banca', series: 1, factor: 1, aporte: 1 }]);
+ok('rango corto: 12 semanas de tendencia, hasta la pasada', [r4.semanas.length, r4.semanas.at(-1), de4('pecho').tendencia.slice(-5)], [12, '2026-11-30', [1, 3, 0, 0, 1]]);
+ok('rango: perfil de media', r4.perfiles.alargado, 2);
+ok('rango: tonelaje total', r4.tonelaje, [{ exerciseId: 'press', nombre: 'Press banca', kg: 2560 }]);
+const r52 = calcularVolumen({ sesiones: masSesiones, ejercicios, musculos: MUSCULOS, perfiles: PERFILES, zona: M, semanas: 52, ahora });
+ok('rango de un año: 52 semanas de tendencia', [r52.semanas.length, r52.semanas[0], r52.periodo.inicio], [52, '2025-12-08', '2025-12-08']);
+ok('ventana de un año', ventanaDeLectura(0, M, ahora, 52).desde.toISOString().slice(0, 10), '2025-12-07');
 
 // Tonelaje: press 80×8×2 + 82,5×6 = 1775; curl (por lado) 14×2×10×2 = 560; fondos (80 kg + 10) × 8 × 2 = 1440.
 const t = calcularTonelaje({ sesiones: sesiones.slice(0, 2), ejercicios, pesoEn: () => 80 });

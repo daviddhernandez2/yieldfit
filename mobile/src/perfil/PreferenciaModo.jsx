@@ -25,6 +25,7 @@ export default function PreferenciaModo() {
 }
 
 const estilos = StyleSheet.create({
-  modo: { alignSelf: 'stretch', alignItems: 'center', gap: tokens.espacio.sm, marginTop: tokens.espacio.sm },
+  // 16 entre el selector y su explicación: con 8 quedaba pegada (David, 2026-12-08).
+  modo: { alignSelf: 'stretch', alignItems: 'center', gap: tokens.espacio.md, marginTop: tokens.espacio.sm },
   centrado: { textAlign: 'center' },
 });

@@ -609,7 +609,7 @@ siguiente.
        redondos, y el resto como la tarjeta de la web.
      - [x] `compartido/`: alternar el tipo, `completadaEn` al completar, el envío, la numeración,
        la vez anterior por tipo y la herencia al empezar, con pruebas.
-     - [ ] Servidor: `previous-sets` devuelve `tipoSerie`.
+     - [x] Servidor: `previous-sets` devuelve `tipoSerie`.
      - [ ] Web: sesión activa y detalle de la sesión.
      - [ ] App: sesión activa y detalle de la sesión.
      - [ ] Cierre: DECISIONS, esta página y NOW.md.

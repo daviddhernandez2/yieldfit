@@ -6,6 +6,7 @@ import { mejor1RMDeEjercicio } from '../../compartido/unaRM.js';
 import { evaluarEjercicioEnSesion, recalcularRecords } from '../utils/records.js';
 import { pesoCorporalEn } from '../utils/pesoCorporal.js';
 import { zonaValida } from '../utils/zona.js';
+import { seriesAnteriores } from '../utils/seriesAnteriores.js';
 
 // Verifica que el workoutId (si viene) pertenezca al usuario.
 const verificarOwnershipDeWorkout = async (workoutId, userId) => {
@@ -311,15 +312,8 @@ export const previousSets = async (req, res, next) => {
       if (!sesion) return;
       anteriores[ids[i]] = {
         fecha: sesion.fecha,
-        // rpe (bloque 5c): el esfuerzo de la vez anterior, si lo tenía.
-        sets: sesion.ejercicios[0].sets.map(({ numeroSerie, peso, reps, tiempoSegundos, distanciaMetros, rpe }) => ({
-          numeroSerie,
-          peso,
-          reps,
-          tiempoSegundos,
-          distanciaMetros,
-          rpe,
-        })),
+        // Qué se envía de cada serie (con el rpe y el tipo, 13c), en utils/seriesAnteriores.js.
+        sets: seriesAnteriores(sesion.ejercicios[0].sets),
       };
     });
 

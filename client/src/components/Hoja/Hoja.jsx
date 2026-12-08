@@ -11,15 +11,22 @@ let siguienteId = 0;
 export default function Hoja({ titulo, subtitulo, onCerrar, children }) {
   const tituloRef = useRef(null);
   const id = useRef(`hoja-${siguienteId++}`).current;
+  // onCerrar suele llegar como función nueva en cada repintado. Si fuera dependencia del efecto,
+  // el foco volvería al título cada vez (p. ej. mientras se escribe la nota). Se guarda en una ref
+  // y el efecto corre una vez, al abrirse.
+  const cerrarRef = useRef(onCerrar);
+  useEffect(() => {
+    cerrarRef.current = onCerrar;
+  });
   useEffect(() => {
     tituloRef.current?.focus();
-    const alPulsar = (e) => e.key === 'Escape' && onCerrar();
+    const alPulsar = (e) => e.key === 'Escape' && cerrarRef.current();
     window.addEventListener('keydown', alPulsar);
     return () => window.removeEventListener('keydown', alPulsar);
-  }, [onCerrar]);
+  }, []);
 
   return createPortal(
-    <div className={styles.velo} onClick={onCerrar}>
+    <div className={styles.velo} onClick={() => cerrarRef.current()}>
       <div className={styles.hoja} role="dialog" aria-modal="true" aria-labelledby={id} onClick={(e) => e.stopPropagation()}>
         <div className={styles.cabecera}>
           <div className={styles.titulos}>

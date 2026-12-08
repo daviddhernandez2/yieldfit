@@ -58,21 +58,27 @@ futuros), `PATCH` (mover o nota) y `DELETE`. Detalle y diagrama en
 
 ## Web
 
-La página `/history` se llama Calendario (la ruta no cambia): arriba **Próximos** (los cuatro
-siguientes; filas en el móvil, baldosas en escritorio), en medio el calendario y abajo **Hechos**.
-El calendario se ve también sin sesiones. Las piezas nuevas están en `components/Calendario/`:
-`SeccionPlan` (junta `DetalleDia` y `FormPlanificar`), `ElegirDia` (mover en el móvil) y la hoja
-genérica `components/Hoja`. El estado de cada día lo da `estadoDia` de `compartido/planificador.js`.
+La página `/history` se llama Calendario (la ruta no cambia). En el móvil, de arriba abajo:
+**Próximos**, el mes y **Hechos**; el día tocado se abre en una hoja (`components/Hoja`).
 
-- **Mover en escritorio es con clic, no arrastrando:** el mes pasa a "elige el nuevo día" y un clic
-  lo mueve (Esc o Cancelar lo dejan). Arrastrar con dnd-kit queda pendiente de que David decida si
-  hace falta.
+**Escritorio (propuesta C, 2026-12-08).** La primera versión (celdas altas con píldoras, panel con
+Select y la comparación con el mes anterior) se alejaba demasiado del móvil y David la descartó.
+Ahora son las mismas piezas en dos columnas de tarjetas: a la izquierda el mes y Hechos; a la
+derecha el día elegido y Próximos. La página decide las columnas por su propio ancho (`useAncho`,
+900 px) y le pasa al calendario el hueco del panel; el calendario pinta ahí el día con un portal,
+con el mismo contenido que la hoja (`cuerpoDia` y `cuerpoMover`). Mover es igual que en el móvil
+(su mes y "Mover al…"), sin arrastrar.
+
+- **Descartado:** subir el estado de los planes a la página (un hook compartido por el mes y el
+  panel): más código movido para lo mismo; el portal deja el contenido en el calendario y el sitio
+  en la página.
 
 ## Pasos
 
 - [x] Diseño en el artefacto (tarjetas Calendario y Widget), aprobado por David.
 - [x] Modelo, API y pruebas (con ownership de la rutina y límite de copias).
 - [x] Web: pestaña Calendario, Próximos y planificar desde el calendario.
+- [x] Web: escritorio como el móvil, en dos columnas de tarjetas (propuesta C).
 - [ ] App: lo mismo.
 - [ ] Widget Próximo entrenamiento (sustituye a Empezar rutina), en la web y en la app.
 - [ ] Cierre: DECISIONS, esta página, NOW.md y navegador.

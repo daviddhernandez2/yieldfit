@@ -8,8 +8,7 @@ import { diaCorto, proximos } from '@compartido/planificador.js';
 import { contar } from '@compartido/sesionActiva.js';
 import styles from '@/pages/History/Proximos.module.css';
 
-// Cuántos se enseñan: una fila de cuatro en escritorio. Se piden uno más por si el de hoy ya está
-// hecho (proximos lo quita).
+// Cuántos se enseñan. Se piden uno más por si el de hoy ya está hecho (proximos lo quita).
 const CUANTOS = 4;
 
 const IconPlay = () => (
@@ -18,13 +17,14 @@ const IconPlay = () => (
   </svg>
 );
 
-// Lo próximo planificado (bloque 8c, tarjeta Calendario), encima del calendario: filas en el móvil y
-// cuatro baldosas en escritorio (lo decide el CSS). El de hoy lleva Empezar; tocar cualquiera abre
-// su día en el calendario. Lo ya hecho hoy no sale (compartido/planificador.js → proximos).
+// Lo próximo planificado (bloque 8c, tarjeta Calendario). El de hoy lleva Empezar; tocar cualquiera
+// abre su día en el calendario. Lo ya hecho hoy no sale (compartido/planificador.js → proximos).
+// En el móvil, encima del calendario y cada fila en su tarjeta; en escritorio (enTarjeta), en la
+// columna derecha, como una tarjeta de widget con las filas dentro (propuesta C).
 //
-// Props: version (cambia cuando cambian los planes: se vuelven a pedir), onEmpezar(plan) y
-// onAbrir(dia).
-export default function Proximos({ version = 0, onEmpezar, onAbrir }) {
+// Props: version (cambia cuando cambian los planes: se vuelven a pedir), onEmpezar(plan),
+// onAbrir(dia) y enTarjeta.
+export default function Proximos({ version = 0, onEmpezar, onAbrir, enTarjeta = false }) {
   const [lista, setLista] = useState(null);
   const [error, setError] = useState('');
   const hoy = claveDia(new Date());
@@ -54,15 +54,18 @@ export default function Proximos({ version = 0, onEmpezar, onAbrir }) {
   }, [hoy, version]);
 
   return (
-    <section className={styles.proximos} aria-labelledby="titulo-proximos">
-      <h2 id="titulo-proximos" className={styles.titulo}>
+    <section
+      className={enTarjeta ? `${styles.proximos} ${styles.enTarjeta} glassCard` : styles.proximos}
+      aria-labelledby="titulo-proximos"
+    >
+      <h2 id="titulo-proximos" className={enTarjeta ? styles.etiqueta : styles.titulo}>
         Próximos
       </h2>
       {error && <p className={styles.error}>{error}</p>}
       {!error && lista === null && (
         <ZonaCarga etiqueta="Cargando lo planificado" className={styles.lista}>
           {[0, 1].map((i) => (
-            <div key={i} className={`${styles.fila} glassCard`}>
+            <div key={i} className={`${styles.fila} ${enTarjeta ? '' : 'glassCard'}`}>
               <Esqueleto ancho="36px" alto="36px" />
               <Esqueleto ancho="50%" alto="1rem" />
             </div>
@@ -78,7 +81,7 @@ export default function Proximos({ version = 0, onEmpezar, onAbrir }) {
             const { semana, numero } = diaCorto(plan.fecha);
             const esHoy = plan.fecha === hoy;
             return (
-              <li key={plan._id} className={`${styles.fila} glassCard ${esHoy ? styles.hoy : ''}`}>
+              <li key={plan._id} className={`${styles.fila} ${enTarjeta ? '' : 'glassCard'} ${esHoy ? styles.hoy : ''}`}>
                 <button type="button" className={styles.abrir} onClick={() => onAbrir(plan.fecha)}>
                   <span className={styles.fecha}>
                     <span className={styles.semana}>{esHoy ? 'Hoy' : semana}</span>

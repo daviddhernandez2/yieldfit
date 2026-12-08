@@ -11,14 +11,13 @@ import styles from '@/components/Calendario/Planificador.module.css';
 //   - sin planes y ya pasado: nada (los días pasados no se planifican).
 // Quien lo usa le pone key={dia}: al cambiar de día, el formulario vuelve a estar plegado.
 //
-// Props: dia, hoy, planes, sesiones, compacto (Select en vez de lista de rutinas), ocupado y las
+// Props: dia, hoy, planes, sesiones, ocupado y las
 // acciones onEmpezar, onMover, onQuitar y onPlanificado (las de DetalleDia y FormPlanificar).
 export default function SeccionPlan({
   dia,
   hoy,
   planes,
   sesiones,
-  compacto = false,
   ocupado = false,
   onEmpezar,
   onMover,
@@ -29,12 +28,11 @@ export default function SeccionPlan({
   const sePuedePlanificar = dia >= hoy;
 
   if (planes.length === 0) {
-    return sePuedePlanificar ? <FormPlanificar dia={dia} compacto={compacto} onPlanificado={onPlanificado} /> : null;
+    return sePuedePlanificar ? <FormPlanificar dia={dia} onPlanificado={onPlanificado} /> : null;
   }
 
   return (
     <section className={styles.seccion} aria-label="Planificado">
-      {compacto && <h3 className={styles.etiqueta}>Planificado</h3>}
       <DetalleDia
         dia={dia}
         hoy={hoy}
@@ -49,7 +47,6 @@ export default function SeccionPlan({
         (conFormulario ? (
           <FormPlanificar
             dia={dia}
-            compacto={compacto}
             onPlanificado={() => {
               setConFormulario(false);
               onPlanificado();

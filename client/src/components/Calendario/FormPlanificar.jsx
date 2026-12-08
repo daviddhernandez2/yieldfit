@@ -5,7 +5,6 @@ import Button from '@/components/Button/Button.jsx';
 import Input from '@/components/Input/Input.jsx';
 import Interruptor from '@/components/Interruptor/Interruptor.jsx';
 import Miniatura from '@/components/Miniatura/Miniatura.jsx';
-import Select from '@/components/Select/Select.jsx';
 import SelectorPasos from '@/components/SelectorPasos/SelectorPasos.jsx';
 import Esqueleto, { ZonaCarga } from '@/components/Esqueleto/Esqueleto.jsx';
 import { diasRepetidos, fraseDias, MAX_NOTA_PLAN, SEMANAS_REPETIR } from '@compartido/planificador.js';
@@ -15,13 +14,12 @@ import styles from '@/components/Calendario/Planificador.module.css';
 
 // Planificar un día (bloque 8c, tarjeta Calendario): qué rutina, si se repite cada semana y durante
 // cuántas, y una nota. Antes de crear, dice las fechas exactas ("Los jueves 10, 17, 24 y 31 de
-// diciembre"). Va en la hoja del móvil y en el panel de escritorio.
+// diciembre"). Va en la hoja del móvil y en el panel de escritorio, igual en los dos (propuesta C).
 //
 // Props:
 //   - dia: 'AAAA-MM-DD', de hoy en adelante.
-//   - compacto: en el panel de escritorio, la rutina en un Select; en la hoja, una lista de opciones.
 //   - onPlanificado(): después de crear (para volver a pedir el calendario y Próximos).
-export default function FormPlanificar({ dia, compacto = false, onPlanificado }) {
+export default function FormPlanificar({ dia, onPlanificado }) {
   const [rutinas, setRutinas] = useState(null);
   const [errorRutinas, setErrorRutinas] = useState('');
   const [workoutId, setWorkoutId] = useState('');
@@ -74,35 +72,25 @@ export default function FormPlanificar({ dia, compacto = false, onPlanificado })
 
   return (
     <form className={styles.form} onSubmit={planificar}>
-      {compacto ? (
-        <Select
-          id={`planificar-rutina-${dia}`}
-          label="Rutina"
-          value={workoutId}
-          onChange={(e) => setWorkoutId(e.target.value)}
-          options={rutinas.map((r) => ({ value: r._id, label: r.nombre }))}
-        />
-      ) : (
-        <div className={styles.opciones} role="radiogroup" aria-label="Rutina">
-          {rutinas.map((r) => (
-            <button
-              key={r._id}
-              type="button"
-              role="radio"
-              aria-checked={r._id === workoutId}
-              className={`${styles.opcion} ${r._id === workoutId ? styles.opcionElegida : ''}`}
-              onClick={() => setWorkoutId(r._id)}
-            >
-              <Miniatura id={pictogramaDeRutina(r.icono)} tam={32} />
-              <span className={styles.opcionTexto}>
-                <span className={styles.nombre}>{r.nombre}</span>
-                <span className={styles.dato}>{contar(r.ejercicios.length, 'ejercicio', 'ejercicios')}</span>
-              </span>
-              <span className={styles.radio} aria-hidden="true" />
-            </button>
-          ))}
-        </div>
-      )}
+      <div className={styles.opciones} role="radiogroup" aria-label="Rutina">
+        {rutinas.map((r) => (
+          <button
+            key={r._id}
+            type="button"
+            role="radio"
+            aria-checked={r._id === workoutId}
+            className={`${styles.opcion} ${r._id === workoutId ? styles.opcionElegida : ''}`}
+            onClick={() => setWorkoutId(r._id)}
+          >
+            <Miniatura id={pictogramaDeRutina(r.icono)} tam={32} />
+            <span className={styles.opcionTexto}>
+              <span className={styles.nombre}>{r.nombre}</span>
+              <span className={styles.dato}>{contar(r.ejercicios.length, 'ejercicio', 'ejercicios')}</span>
+            </span>
+            <span className={styles.radio} aria-hidden="true" />
+          </button>
+        ))}
+      </div>
 
       <Interruptor titulo="Repetir cada semana" activo={repetir} onCambiar={setRepetir} />
       {repetir && (

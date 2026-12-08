@@ -114,25 +114,42 @@
   color: var(--color-error);
 }
 
-/* Escritorio: cuatro baldosas; el botón Empezar baja debajo del nombre. */
-@media (min-width: 860px) {
-  .lista {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
+/* Escritorio (enTarjeta): una tarjeta de widget con las filas dentro, separadas por una línea. */
+.enTarjeta {
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+}
 
-  .fila {
-    flex-direction: column;
-    align-items: stretch;
-    padding: var(--space-md);
-  }
+.etiqueta {
+  align-self: flex-start;
+  height: var(--widget-alto-cabecera);
+  margin: 0;
+  padding: 0 var(--space-sm);
+  background-color: var(--surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: calc(var(--widget-alto-cabecera) - 2px);
+  white-space: nowrap;
+}
 
-  /* Arriba, como en las baldosas de hoy (si no, crece con la fila y se centra). */
-  .abrir {
-    flex: 0 0 auto;
-  }
+.enTarjeta .lista {
+  gap: 0;
+}
 
-  .fila > button:last-child:not(.abrir) {
-    align-self: flex-start;
-  }
+.enTarjeta .fila {
+  padding: var(--space-xs) 0;
+  border-top: 1px solid var(--color-border);
+  border-radius: 0;
+}
+
+.enTarjeta .fila:first-child {
+  border-top: none;
+}
+
+/* Dentro de la tarjeta, hoy se distingue por "Hoy" en verde, no por el borde. */
+.enTarjeta .hoy {
+  border-color: var(--color-border);
 }

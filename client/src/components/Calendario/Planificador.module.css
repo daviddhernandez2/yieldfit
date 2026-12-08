@@ -270,18 +270,9 @@
   outline-offset: 2px;
 }
 
-/* Sección de lo planificado (SeccionPlan): en el panel, con la misma etiqueta que "Sesiones". */
+/* Sección de lo planificado (SeccionPlan). */
 .seccion {
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
-}
-
-.etiqueta {
-  margin: 0;
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
 }

@@ -35,7 +35,7 @@ const DIAS = [
 ];
 
 // Flecha de variación de trazo (design system: ↗ sube, ↘ baja, en gris; nunca solo el color). La
-// misma que en PanelDia y en la Variacion de los widgets.
+// misma que en la Variacion de los widgets.
 const Flecha = ({ sube }) => (
   <svg className={styles.pesoFlecha} viewBox="0 0 12 12" aria-hidden="true">
     <path d={sube ? 'M3 9 9 3M4.5 3H9v4.5' : 'M3 3l6 6M9 4.5V9H4.5'} />

@@ -1,10 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { getTrainedDays } from "@/api/sessions.js";
 import Chip from "@/components/Chip/Chip.jsx";
 import Button from "@/components/Button/Button.jsx";
 import MarcaPR from "@/components/MarcaPR/MarcaPR.jsx";
-import PanelDia from "@/components/Calendario/PanelDia.jsx";
 import SeccionPlan from "@/components/Calendario/SeccionPlan.jsx";
 import ElegirDia from "@/components/Calendario/ElegirDia.jsx";
 import Hoja from "@/components/Hoja/Hoja.jsx";
@@ -21,40 +21,12 @@ import {
   rangoDelAnio,
   rejillaDelAnio,
   rejillaDelMes,
-  resumenDelMes,
-  semanaDelAnio,
 } from "@compartido/calendario.js";
 import styles from "@/components/Calendario/Calendario.module.css";
 import BotonIcono from "@/components/BotonIcono/BotonIcono.jsx";
 
 const DIAS_SEMANA = ["L", "M", "X", "J", "V", "S", "D"];
 const MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
-
-// Ancho del propio calendario a partir del cual va en dos columnas (mes + panel del día).
-// Es el ancho del componente, no de la pantalla: en escritorio la barra lateral ocupa 260 px,
-// y a 1024 px de pantalla no quedan ni 700 para el calendario (las celdas no cabrían). Con
-// 860 px las dos columnas aparecen desde unos 1220 px de pantalla (bloque 8b).
-const ANCHO_DOS_COLUMNAS = 860;
-// Píldoras de sesión que caben en una celda de escritorio; el resto, "+N".
-const PILDORAS_POR_DIA = 2;
-
-// Mide el ancho de un elemento y lo actualiza al cambiar (girar la tableta, redimensionar).
-// Con ResizeObserver, no con el ancho de la pantalla: funciona igual dentro de Capacitor.
-// Se mide la caja EXTERIOR (borderBoxSize), no el contenido: la forma ancha tiene más relleno,
-// y si se midiera el contenido, al pasar a ancha el ancho bajaría, volvería a estrecha, y así
-// sin parar. El ancho exterior lo decide la página, no el calendario.
-const useAncho = (ref) => {
-  const [ancho, setAncho] = useState(0);
-  useLayoutEffect(() => {
-    if (!ref.current) return undefined;
-    const observador = new ResizeObserver(([entrada]) =>
-      setAncho(entrada.borderBoxSize?.[0]?.inlineSize ?? entrada.target.getBoundingClientRect().width),
-    );
-    observador.observe(ref.current);
-    return () => observador.disconnect();
-  }, [ref]);
-  return ancho;
-};
 
 const IconChevron = ({ direccion }) => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -68,24 +40,23 @@ const IconChevron = ({ direccion }) => (
 // semana). Las dos leen del mismo dato: los días de un año natural, pedidos una vez por año
 // (GET /api/sessions/days).
 //
-// Dos formas, según el ancho que tenga (bloque 8b):
-//   - Estrecha (móvil, tableta, escritorio pequeño): como siempre. Tocar un día entrenado:
-//     con una sesión, abre su detalle; con varias, las lista encima (con hora y duración).
-//   - Ancha (escritorio): dos columnas. A la izquierda, el mes con celdas altas y el nombre
-//     de las sesiones; a la derecha, el panel del día seleccionado (PanelDia). Tocar
-//     cualquier día lo selecciona.
-// Desde el 8c (tarjeta Calendario), también lo planificado: los días de hoy en adelante se tocan para
-// planificar, y cada día enseña su estado (hecho en verde, planificado con un aro discontinuo, no hecho
-// en gris; compartido/planificador.js → estadoDia). En la forma estrecha, un día con plan o por llegar
-// abre una hoja; en la ancha, el panel del día. Mover, en la estrecha, elige el día en la hoja; en la
-// ancha, el mes pasa a "elige el nuevo día" y un clic lo mueve.
+// Desde el 8c (tarjeta Calendario, propuesta C) el mes es el mismo en el móvil y en escritorio:
+// círculos con el estado de cada día (hecho en verde, planificado con un aro discontinuo, no hecho
+// en gris; compartido/planificador.js → estadoDia). Los días de hoy en adelante se tocan para
+// planificar. Lo que cambia es dónde sale el día tocado:
+//   - Estrecha (sin `panel`): en una hoja que sube desde abajo (Hoja).
+//   - Ancha (con `panel`): en la columna de la derecha de la página, siempre abierto (al entrar,
+//     hoy). Se pinta ahí con un portal: el contenido es de este componente (sus datos y acciones),
+//     pero el sitio lo pone la página (History), que es la que decide las columnas.
+// El contenido es el mismo en los dos casos (cuerpoDia y cuerpoMover, abajo).
 //
 // Props:
 //   - version: cambia cuando cambian los planes (aquí o en Próximos): se vuelven a pedir.
 //   - onCambio(): después de planificar, mover o quitar.
 //   - onEmpezar(plan): empezar la rutina de un plan de hoy (lo hace la página, con useStartSession).
 //   - pedido: { dia, n } para abrir un día desde fuera (Próximos); n cambia en cada petición.
-export default function Calendario({ version = 0, onCambio = () => {}, onEmpezar = () => {}, pedido = null }) {
+//   - panel: el elemento de la página donde va el día en escritorio; null en la forma estrecha.
+export default function Calendario({ version = 0, onCambio = () => {}, onEmpezar = () => {}, pedido = null, panel = null }) {
   const navigate = useNavigate();
   const hoy = new Date();
   const claveHoy = claveDia(hoy);
@@ -98,31 +69,20 @@ export default function Calendario({ version = 0, onCambio = () => {}, onEmpezar
   const [diaAbierto, setDiaAbierto] = useState(null);
   // Planes por año, como los días, y la versión con la que se pidieron: si cambia, se olvidan.
   const [planes, setPlanes] = useState({ version, porAnio: {} });
-  // Forma estrecha: la hoja abierta ({ dia } o { dia, mover: plan, elegido }).
+  // El día abierto: { dia } o, moviendo un plan, { dia, mover: plan, elegido }. En la forma
+  // estrecha es la hoja (null, cerrada); en la ancha, el panel, que nunca se cierra: sin nada
+  // elegido enseña hoy.
   const [hoja, setHoja] = useState(null);
-  // Forma ancha: el plan que se está moviendo (el mes espera el clic en el nuevo día).
-  const [moviendo, setMoviendo] = useState(null);
   const [ocupado, setOcupado] = useState(false);
   const [errorAccion, setErrorAccion] = useState("");
-  // Escritorio: día que enseña el panel. Empieza en hoy.
-  const [seleccionado, setSeleccionado] = useState(claveHoy);
   const mapaAnualRef = useRef(null);
   const calendarioRef = useRef(null);
-  const ancho = useAncho(calendarioRef);
-  const ancha = ancho >= ANCHO_DOS_COLUMNAS;
-  // El panel del día solo acompaña a la vista de mes. En la de año, el mapa ocupa todo el
-  // ancho para que quepa el año entero (bloque 8b); tocar un día lleva a su mes.
-  const conPanel = ancha && vista === "mes";
+  const ancha = Boolean(panel);
+  const abierto = hoja ?? (ancha ? { dia: claveHoy } : null);
 
   const dias = porAnio[mes.anio];
-  // Mes anterior al que se ve, para comparar en el panel. En enero es diciembre del año
-  // anterior, que puede no estar pedido todavía.
-  const mesAnterior = moverMes(mes, -1);
-
-  // Años que hacen falta: el que se ve y, en la forma ancha, el del mes anterior. Cada año se
-  // pide una sola vez y se guarda (porAnio).
-  const aniosNecesarios = ancha && mesAnterior.anio !== mes.anio ? [mes.anio, mesAnterior.anio] : [mes.anio];
-  const clavePeticion = aniosNecesarios.join(",");
+  // Se pide un año cada vez (el del mes que se ve) y se guarda (porAnio).
+  const clavePeticion = String(mes.anio);
 
   useEffect(() => {
     const pendientes = clavePeticion.split(",").map(Number).filter((anio) => !porAnio[anio]);
@@ -178,13 +138,8 @@ export default function Calendario({ version = 0, onCambio = () => {}, onEmpezar
     const [anio, mesDelDia] = pedido.dia.split("-").map(Number);
     setVista("mes");
     setMes({ anio, mes: mesDelDia - 1 });
-    setMoviendo(null);
-    if (ancha) {
-      setSeleccionado(pedido.dia);
-      calendarioRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    } else {
-      setHoja({ dia: pedido.dia });
-    }
+    setHoja({ dia: pedido.dia });
+    if (ancha) calendarioRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     // Solo cuando llega otra petición (n), no cuando cambia el ancho.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pedido?.n]);
@@ -208,25 +163,15 @@ export default function Calendario({ version = 0, onCambio = () => {}, onEmpezar
     accion(
       () => cambiarPlanificado(plan._id, { fecha: dia }),
       () => {
-        setMoviendo(null);
         const [anio, mesDelDia] = dia.split("-").map(Number);
         setMes({ anio, mes: mesDelDia - 1 });
-        if (ancha) setSeleccionado(dia);
-        else setHoja({ dia });
+        setHoja({ dia });
       },
     );
   const empezarMover = (plan) => {
     setErrorAccion("");
-    if (ancha) setMoviendo(plan);
-    else setHoja({ dia: plan.fecha, mover: plan, elegido: null });
+    setHoja({ dia: plan.fecha, mover: plan, elegido: null });
   };
-  // Esc cancela mover en la forma ancha.
-  useEffect(() => {
-    if (!moviendo) return undefined;
-    const alPulsar = (e) => e.key === "Escape" && setMoviendo(null);
-    window.addEventListener("keydown", alPulsar);
-    return () => window.removeEventListener("keydown", alPulsar);
-  }, [moviendo]);
 
   // En la vista anual, el mapa no cabe entero en un móvil: se desplaza hasta el final para
   // que lo primero que se vea sea lo más reciente (como GitHub en el móvil).
@@ -255,37 +200,30 @@ export default function Calendario({ version = 0, onCambio = () => {}, onEmpezar
     setDiaAbierto(null);
   };
 
-  // Escritorio: vuelve al mes actual (vista de mes) y selecciona hoy.
-  const irAHoy = () => {
-    setVista("mes");
-    setMes({ anio: hoy.getFullYear(), mes: hoy.getMonth() });
-    setSeleccionado(claveHoy);
-  };
-
   const tocarDia = (dia) => {
-    if (ancha) {
-      // Moviendo un plan: el clic elige el nuevo día (de hoy en adelante, y no el que ya tiene).
-      if (moviendo) {
-        if (dia >= claveHoy && dia !== moviendo.fecha) moverPlan(moviendo, dia);
-        return;
-      }
-      setSeleccionado(dia);
-      if (vista === "anio") {
-        // Del mapa del año al mes de ese día, con el día seleccionado en el panel.
-        const [anio, mesDelDia] = dia.split("-").map(Number);
-        setMes({ anio, mes: mesDelDia - 1 });
-        setVista("mes");
-      }
+    if (vista === "anio") {
+      // Del mapa del año al mes de ese día.
+      const [anio, mesDelDia] = dia.split("-").map(Number);
+      setMes({ anio, mes: mesDelDia - 1 });
+      setVista("mes");
+      if (ancha) setHoja({ dia });
+      else if (planesDe(dia).length === 0) abrirSesiones(dia);
       return;
     }
-    // Un día con plan, o de hoy en adelante: su hoja (planificar, empezar, mover o quitar).
-    if (vista === "mes" && (planesDe(dia).length > 0 || dia >= claveHoy)) {
+    // Escritorio: cualquier día que se toca va al panel (también los pasados con sesiones).
+    // Móvil: un día con plan, o de hoy en adelante, abre su hoja; uno pasado, sus sesiones.
+    if (ancha || planesDe(dia).length > 0 || dia >= claveHoy) {
+      setDiaAbierto(null);
       setHoja({ dia });
       return;
     }
-    const sesiones = dias[dia];
+    abrirSesiones(dia);
+  };
+  // Un día pasado en el móvil: con una sesión, su detalle; con varias, la lista encima del mes.
+  const abrirSesiones = (dia) => {
+    const sesiones = dias?.[dia] ?? [];
     if (sesiones.length === 1) navigate(`/history/${sesiones[0]._id}`);
-    else setDiaAbierto((actual) => (actual === dia ? null : dia));
+    else if (sesiones.length > 1) setDiaAbierto((actual) => (actual === dia ? null : dia));
   };
 
   // Una celda de día, en cualquiera de las dos vistas. Los días entrenados son botones.
@@ -304,7 +242,8 @@ export default function Calendario({ version = 0, onCambio = () => {}, onEmpezar
       estado === "nohecho" && styles.noHecho,
       tocable && !sesiones && styles.tocable,
       celda.dia === claveHoy && styles.diaHoy,
-      celda.dia === diaAbierto && styles.diaAbierto,
+      // El día abierto: el de la lista del móvil o, en escritorio, el del panel.
+      (celda.dia === diaAbierto || (ancha && conNumero && celda.dia === abierto?.dia)) && styles.diaAbierto,
     ]
       .filter(Boolean)
       .join(" ");
@@ -346,74 +285,11 @@ export default function Calendario({ version = 0, onCambio = () => {}, onEmpezar
     );
   };
 
-  // Celda del mes en la forma ancha: alta, con el número arriba y las sesiones en píldoras.
-  // Todos los días se pueden seleccionar (también los de descanso), para verlos en el panel.
-  const celdaEscritorio = (celda) => {
-    const sesiones = dias?.[celda.dia] ?? [];
-    // Una píldora por cosa: las sesiones en verde y, detrás, lo planificado que no está hecho
-    // (discontinua) o que se quedó sin hacer (gris).
-    const pendientes = planesDe(celda.dia)
-      .map((p) => ({ ...p, estado: estadoPlan(p, sesiones, claveHoy) }))
-      .filter((p) => p.estado !== "hecho");
-    const pildoras = [
-      ...sesiones.map((s) => ({ id: s._id, nombre: s.nombre, clase: styles.pildora })),
-      ...pendientes.map((p) => ({ id: p._id, nombre: p.nombre, clase: `${styles.pildora} ${p.estado === "nohecho" ? styles.pildoraNoHecho : styles.pildoraPlan}` })),
-    ];
-    const sobran = pildoras.length - PILDORAS_POR_DIA;
-    // Moviendo un plan, los días pasados se apagan: no se puede mover ahí.
-    const apagada = moviendo && (celda.dia < claveHoy || celda.dia === moviendo.fecha);
-    const clases = [
-      styles.celda,
-      celda.dia === seleccionado && !moviendo && styles.celdaSeleccionada,
-      moviendo && !apagada && styles.celdaDestino,
-      apagada && styles.celdaApagada,
-    ]
-      .filter(Boolean)
-      .join(" ");
-    const textoPlanes = pendientes.map((p) => `${p.nombre} ${p.estado === "nohecho" ? "no hecho" : "planificado"}`);
-    return (
-      <button
-        key={celda.dia}
-        type="button"
-        className={clases}
-        onClick={() => tocarDia(celda.dia)}
-        aria-pressed={moviendo ? undefined : celda.dia === seleccionado}
-        disabled={Boolean(apagada) || ocupado}
-        aria-label={`${moviendo ? "Mover aquí: " : ""}${celda.dia}${pildoras.length ? `: ${[...sesiones.map((s) => s.nombre), ...textoPlanes].join(", ")}` : ""}${sesiones.some((s) => s.tienePR) ? " · con récord" : ""}`}
-      >
-        {/* La marca de récord va junto al número del día, no dentro de las píldoras: dentro
-            dejaba el nombre de la sesión en "T…". */}
-        <span className={styles.celdaCabecera}>
-          <span className={`${styles.numero} ${celda.dia === claveHoy ? styles.numeroHoy : ""} ${sesiones.length ? styles.numeroEntrenado : ""}`}>
-            {celda.numero}
-          </span>
-          {sesiones.some((s) => s.tienePR) && <MarcaPR tamano="xs" />}
-        </span>
-        {pildoras.slice(0, PILDORAS_POR_DIA).map((p) => (
-          <span key={p.id} className={p.clase}>
-            {p.nombre}
-          </span>
-        ))}
-        {sobran > 0 && <span className={styles.mas}>+{sobran}</span>}
-      </button>
-    );
-  };
-
   // Lo planificado del periodo que se ve que aún está por hacer (para las cabeceras).
   const planificadosPeriodo = Object.entries(planesPorAnio[mes.anio] ?? {})
     .filter(([dia]) => dia.startsWith(prefijo) && dia >= claveHoy)
     .reduce((n, [dia, lista]) => n + lista.filter((p) => estadoPlan(p, sesionesDe(dia), claveHoy) === "planificado").length, 0);
   const textoPlanificados = planificadosPeriodo > 0 ? ` · ${contar(planificadosPeriodo, "planificado", "planificados")}` : "";
-
-  // Datos del panel y de la cabecera ancha.
-  const fechaSeleccionada = new Date(`${seleccionado}T00:00:00`);
-  const nombreMes = (anio, m) => new Date(anio, m, 1).toLocaleDateString("es-ES", { month: "long" });
-  const resumenMes = {
-    nombre: nombreMes(mes.anio, mes.mes),
-    actual: resumenDelMes(dias, mes.anio, mes.mes),
-    anteriorNombre: nombreMes(mesAnterior.anio, mesAnterior.mes),
-    anterior: resumenDelMes(porAnio[mesAnterior.anio], mesAnterior.anio, mesAnterior.mes) ?? undefined,
-  };
 
   // Las dos vistas se pintan siempre, una encima de otra en el mismo hueco, y se oculta la
   // que no toca: así la tarjeta mide siempre lo que la más alta y no "salta" al cambiar de
@@ -422,47 +298,9 @@ export default function Calendario({ version = 0, onCambio = () => {}, onEmpezar
   while (semanasDelMes.length < 6) semanasDelMes.push(Array(7).fill(null));
   const semanasDelAnio = rejillaDelAnio(mes.anio);
 
-  // Cabecera de la forma ancha: el mes en grande, debajo la semana del día seleccionado y las
-  // sesiones del periodo; a la derecha Mes / Año y ‹ Hoy ›.
-  const cabeceraAncha = () => (
-    <div className={styles.cabeceraAncha}>
-      <div>
-        <h2 className={styles.mesGrande}>
-          {vista === "mes" ? `${nombreMes(mes.anio, mes.mes)} ${mes.anio}` : mes.anio}
-        </h2>
-        <p className={styles.resumen}>
-          Semana {semanaDelAnio(fechaSeleccionada)} ·{" "}
-          {totalSesiones === null ? "…" : contar(totalSesiones, "sesión", "sesiones")}
-          {textoPlanificados} {vista === "mes" ? `en ${nombreMes(mes.anio, mes.mes)}` : `en ${mes.anio}`}
-        </p>
-      </div>
-      <div className={styles.controles}>
-        <div className={styles.selector} role="group" aria-label="Vista del calendario">
-          <Chip label="Mes" selected={vista === "mes"} onClick={() => cambiarVista("mes")} />
-          <Chip label="Año" selected={vista === "anio"} onClick={() => cambiarVista("anio")} />
-        </div>
-        <div className={styles.navegacionAncha}>
-          <BotonIcono
-            icono="atras"
-            etiqueta={vista === "mes" ? "Mes anterior" : "Año anterior"}
-            onClick={() => mover(-1)}
-          />
-          <Button variant="ghost" size="sm" onClick={irAHoy}>
-            Hoy
-          </Button>
-          <BotonIcono
-            icono="adelante"
-            etiqueta={vista === "mes" ? "Mes siguiente" : "Año siguiente"}
-            onClick={() => mover(1)}
-          />
-        </div>
-      </div>
-    </div>
-  );
-
-  // Cabecera de la forma estrecha (como siempre): título y dato a la izquierda, Mes / Año a
+  // Cabecera (como siempre): título y dato a la izquierda, Mes / Año a
   // la derecha, y debajo ‹ periodo ›.
-  const cabeceraEstrecha = () => (
+  const cabecera = () => (
     <>
       {/* Cabecera como la de las tarjetas del Dashboard: título y dato a la izquierda,
           controles a la derecha. */}
@@ -497,31 +335,107 @@ export default function Calendario({ version = 0, onCambio = () => {}, onEmpezar
     </>
   );
 
+  // Lo que va en la hoja o en el panel, igual en los dos.
+  const listaSesiones = (sesiones) => (
+    <ul className={styles.listaDia}>
+      {sesiones.map((s) => (
+        <li key={s._id}>
+          <button type="button" className={styles.sesionDia} onClick={() => navigate(`/history/${s._id}`)}>
+            <span className={styles.sesionDiaTexto}>
+              <span className={styles.sesionDiaNombre}>
+                <span className={styles.sesionDiaNombreTexto}>{s.nombre}</span>
+                {s.tienePR && <MarcaPR />}
+              </span>
+              {/* Hora y duración (bloque 8b). Si el servidor aún no las manda, no se ven. */}
+              {s.fecha && (
+                <span className={styles.sesionDiaDato}>
+                  {formatHora(s.fecha)}
+                  {s.duracionSegundos !== undefined && ` · ${formatDuracion(s.duracionSegundos)}`}
+                </span>
+              )}
+            </span>
+            <IconChevron direccion="derecha" />
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+
+  // Título del día: "Hoy" o la fecha si tiene algo; "Planificar" si está libre y aún no ha pasado.
+  const titulosDia = (dia) => {
+    const tieneAlgo = planesDe(dia).length > 0 || sesionesDe(dia).length > 0;
+    if (tieneAlgo) return dia === claveHoy ? { titulo: "Hoy", subtitulo: fechaLarga(dia) } : { titulo: fechaLarga(dia) };
+    return dia >= claveHoy ? { titulo: "Planificar", subtitulo: fechaLarga(dia) } : { titulo: fechaLarga(dia) };
+  };
+
+  // Un día: sus sesiones y lo planificado. En el móvil, empezar o planificar cierran la hoja.
+  const cuerpoDia = (dia) => (
+    <>
+      {sesionesDe(dia).length > 0 && listaSesiones(sesionesDe(dia))}
+      {sesionesDe(dia).length === 0 && planesDe(dia).length === 0 && dia < claveHoy && (
+        <p className={styles.descanso}>Día de descanso.</p>
+      )}
+      <SeccionPlan
+        key={dia}
+        dia={dia}
+        hoy={claveHoy}
+        planes={planesDe(dia)}
+        sesiones={sesionesDe(dia)}
+        ocupado={ocupado}
+        onEmpezar={(plan) => {
+          if (!ancha) setHoja(null);
+          onEmpezar(plan);
+        }}
+        onMover={empezarMover}
+        onQuitar={quitar}
+        onPlanificado={() => {
+          if (!ancha) setHoja(null);
+          onCambio();
+        }}
+      />
+      {errorAccion && <p className={styles.error}>{errorAccion}</p>}
+    </>
+  );
+
+  // Mover un plan: el mes, solo días de hoy en adelante, y el botón dice adónde.
+  const titulosMover = ({ mover }) => ({
+    titulo: `Mover ${mover.nombre}`,
+    subtitulo: `Estaba el ${diaConSemana(mover.fecha)}${estadoPlan(mover, sesionesDe(mover.fecha), claveHoy) === "nohecho" ? " · No hecho" : ""}`,
+  });
+  const cuerpoMover = ({ dia, mover, elegido }) => (
+    <>
+      <ElegirDia hoy={claveHoy} desde={mover.fecha} elegido={elegido} onElegir={(nuevo) => setHoja({ dia, mover, elegido: nuevo })} />
+      <p className={styles.notaMover}>Solo hoy o más adelante. El día que dejas queda libre.</p>
+      {errorAccion && <p className={styles.error}>{errorAccion}</p>}
+      <Button onClick={() => moverPlan(mover, elegido)} disabled={!elegido || ocupado} fullWidth>
+        {elegido ? `Mover al ${diaConSemana(elegido)}` : "Elige un día"}
+      </Button>
+      {/* En el panel no hay X para cerrar: Cancelar vuelve al día. */}
+      {ancha && (
+        <Button variant="outline" onClick={() => setHoja({ dia })} fullWidth>
+          Cancelar
+        </Button>
+      )}
+    </>
+  );
+
+  const titulos = abierto ? (abierto.mover ? titulosMover(abierto) : titulosDia(abierto.dia)) : null;
+  const cuerpo = abierto ? (abierto.mover ? cuerpoMover(abierto) : cuerpoDia(abierto.dia)) : null;
+
   return (
     <section
       ref={calendarioRef}
-      className={`${styles.calendario} ${ancha ? styles.ancha : ""} ${conPanel ? styles.conPanel : ""} glassCard`}
+      className={`${styles.calendario} ${ancha ? styles.conPanel : ""} glassCard`}
     >
       <div className={styles.columnaMes}>
-        {ancha ? cabeceraAncha() : cabeceraEstrecha()}
+        {cabecera()}
 
         {error && <p className={styles.error}>{error}</p>}
 
         <div className={styles.vistas}>
           {/* inert: la vista oculta no se puede tocar ni recibe el foco del teclado. */}
           <div className={`${styles.vista} ${vista === "mes" ? "" : styles.oculta}`} inert={vista !== "mes"}>
-            {/* Mover en escritorio: el mes espera el clic en el nuevo día. Esc o Cancelar lo dejan. */}
-            {moviendo && (
-              <div className={styles.aviso} role="status">
-                <span>
-                  Elige el nuevo día para <strong>{moviendo.nombre}</strong> ({diaConSemana(moviendo.fecha)})
-                </span>
-                <Button variant="outline" size="sm" onClick={() => setMoviendo(null)}>
-                  Cancelar
-                </Button>
-              </div>
-            )}
-            <div className={`${styles.rejillaMes} ${ancha ? styles.rejillaAncha : styles.anchoMes}`}>
+            <div className={`${styles.rejillaMes} ${styles.anchoMes}`}>
               {DIAS_SEMANA.map((d) => (
                 <span key={d} className={styles.diaSemana} aria-hidden="true">
                   {d}
@@ -532,19 +446,14 @@ export default function Calendario({ version = 0, onCambio = () => {}, onEmpezar
                 // Los huecos miden como los días: una fila entera de huecos (los meses de 5
                 // semanas, rellenados a 6) mide lo mismo que una de días.
                 .map((celda, i) =>
-                  celda ? (
-                    ancha ? celdaEscritorio(celda) : celdaDia(celda, styles.dia, true)
-                  ) : (
-                    <span key={`hueco-${i}`} className={ancha ? styles.huecoAncho : styles.huecoMes} />
-                  ),
+                  celda ? celdaDia(celda, styles.dia, true) : <span key={`hueco-${i}`} className={styles.huecoMes} />,
                 )}
             </div>
-            <div className={`${styles.leyendaMes} ${ancha ? "" : styles.anchoMes}`} aria-hidden="true">
+            <div className={`${styles.leyendaMes} ${styles.anchoMes}`} aria-hidden="true">
               <span><i className={styles.muestraHecho} />Hecho</span>
               <span><i className={styles.muestraPlan} />Planificado</span>
               <span><i className={styles.muestraNoHecho} />No hecho</span>
             </div>
-            {errorAccion && <p className={styles.error}>{errorAccion}</p>}
           </div>
 
           <div className={`${styles.vista} ${styles.vistaAnio} ${vista === "anio" ? "" : styles.oculta}`} inert={vista !== "anio"}>
@@ -586,120 +495,31 @@ export default function Calendario({ version = 0, onCambio = () => {}, onEmpezar
                 <span>{diaAbierto.split("-").reverse().join("/")}</span>
                 <BotonIcono variante="sinFondo" icono="cerrar" etiqueta="Cerrar" onClick={() => setDiaAbierto(null)} />
               </div>
-              <ul className={styles.listaDia}>
-                {dias[diaAbierto].map((s) => (
-                  <li key={s._id}>
-                    <button type="button" className={styles.sesionDia} onClick={() => navigate(`/history/${s._id}`)}>
-                      <span className={styles.sesionDiaTexto}>
-                        <span className={styles.sesionDiaNombre}>
-                          <span className={styles.sesionDiaNombreTexto}>{s.nombre}</span>
-                          {s.tienePR && <MarcaPR />}
-                        </span>
-                        {/* Hora y duración (bloque 8b). Si el servidor aún no las manda, no se ven. */}
-                        {s.fecha && (
-                          <span className={styles.sesionDiaDato}>
-                            {formatHora(s.fecha)}
-                            {s.duracionSegundos !== undefined && ` · ${formatDuracion(s.duracionSegundos)}`}
-                          </span>
-                        )}
-                      </span>
-                      <IconChevron direccion="derecha" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              {listaSesiones(dias[diaAbierto])}
             </div>
           )}
         </div>
       </div>
 
-      {conPanel && (
-        <PanelDia
-          dia={seleccionado}
-          sesiones={porAnio[fechaSeleccionada.getFullYear()]?.[seleccionado]}
-          esFuturo={seleccionado > claveHoy}
-          mes={resumenMes}
-          onAbrir={(id) => navigate(`/history/${id}`)}
-        >
-          <SeccionPlan
-            key={seleccionado}
-            dia={seleccionado}
-            hoy={claveHoy}
-            planes={planesDe(seleccionado)}
-            sesiones={sesionesDe(seleccionado)}
-            compacto
-            ocupado={ocupado}
-            onEmpezar={onEmpezar}
-            onMover={empezarMover}
-            onQuitar={quitar}
-            onPlanificado={onCambio}
-          />
-        </PanelDia>
-      )}
-
-      {/* Forma estrecha: la hoja de un día (sus sesiones y lo planificado) o la de mover un plan. */}
-      {hoja && !hoja.mover && (
+      {/* El día abierto: en escritorio, en el panel de la página; en el móvil, en la hoja. */}
+      {ancha &&
+        createPortal(
+          <section className={`${styles.panelDia} glassCard`} aria-label="Día elegido">
+            <h2 className={styles.panelTitulo}>{titulos.titulo}</h2>
+            {titulos.subtitulo && <p className={styles.panelSubtitulo}>{titulos.subtitulo}</p>}
+            {cuerpo}
+          </section>,
+          panel,
+        )}
+      {!ancha && abierto && (
         <Hoja
-          titulo={planesDe(hoja.dia).length || sesionesDe(hoja.dia).length ? (hoja.dia === claveHoy ? "Hoy" : fechaLarga(hoja.dia)) : "Planificar"}
-          subtitulo={planesDe(hoja.dia).length || sesionesDe(hoja.dia).length ? (hoja.dia === claveHoy ? fechaLarga(hoja.dia) : undefined) : fechaLarga(hoja.dia)}
-          onCerrar={() => setHoja(null)}
+          // Otra hoja al pasar de día a mover: el foco va a su título.
+          key={abierto.mover ? "mover" : "dia"}
+          titulo={titulos.titulo}
+          subtitulo={titulos.subtitulo}
+          onCerrar={() => setHoja(abierto.mover ? { dia: abierto.dia } : null)}
         >
-          {sesionesDe(hoja.dia).length > 0 && (
-            <ul className={styles.listaDia}>
-              {sesionesDe(hoja.dia).map((s) => (
-                <li key={s._id}>
-                  <button type="button" className={styles.sesionDia} onClick={() => navigate(`/history/${s._id}`)}>
-                    <span className={styles.sesionDiaTexto}>
-                      <span className={styles.sesionDiaNombre}>
-                        <span className={styles.sesionDiaNombreTexto}>{s.nombre}</span>
-                        {s.tienePR && <MarcaPR />}
-                      </span>
-                      {s.fecha && (
-                        <span className={styles.sesionDiaDato}>
-                          {formatHora(s.fecha)}
-                          {s.duracionSegundos !== undefined && ` · ${formatDuracion(s.duracionSegundos)}`}
-                        </span>
-                      )}
-                    </span>
-                    <IconChevron direccion="derecha" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          <SeccionPlan
-            key={hoja.dia}
-            dia={hoja.dia}
-            hoy={claveHoy}
-            planes={planesDe(hoja.dia)}
-            sesiones={sesionesDe(hoja.dia)}
-            ocupado={ocupado}
-            onEmpezar={(plan) => {
-              setHoja(null);
-              onEmpezar(plan);
-            }}
-            onMover={empezarMover}
-            onQuitar={quitar}
-            onPlanificado={() => {
-              setHoja(null);
-              onCambio();
-            }}
-          />
-          {errorAccion && <p className={styles.error}>{errorAccion}</p>}
-        </Hoja>
-      )}
-      {hoja?.mover && (
-        <Hoja
-          titulo={`Mover ${hoja.mover.nombre}`}
-          subtitulo={`Estaba el ${diaConSemana(hoja.mover.fecha)}${estadoPlan(hoja.mover, sesionesDe(hoja.mover.fecha), claveHoy) === "nohecho" ? " · No hecho" : ""}`}
-          onCerrar={() => setHoja({ dia: hoja.dia })}
-        >
-          <ElegirDia hoy={claveHoy} desde={hoja.mover.fecha} elegido={hoja.elegido} onElegir={(dia) => setHoja({ ...hoja, elegido: dia })} />
-          <p className={styles.notaMover}>Solo hoy o más adelante. El día que dejas queda libre.</p>
-          {errorAccion && <p className={styles.error}>{errorAccion}</p>}
-          <Button onClick={() => moverPlan(hoja.mover, hoja.elegido)} disabled={!hoja.elegido || ocupado} fullWidth>
-            {hoja.elegido ? `Mover al ${diaConSemana(hoja.elegido)}` : "Elige un día"}
-          </Button>
+          {cuerpo}
         </Hoja>
       )}
     </section>

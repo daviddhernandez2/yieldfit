@@ -22,6 +22,22 @@ const workoutExerciseSchema = new mongoose.Schema(
       min: [0, 'El descanso no puede ser negativo'],
       max: [900, 'El descanso máximo es 15 minutos (900 segundos)'],
     },
+    // Calentamiento (bloque 13c-bis): cuántas series de calentamiento trae el ejercicio al empezar
+    // la sesión y su propio descanso. Con default, las rutinas de antes valen sin migrar (0 y 60 s).
+    // Si una petición no los manda (Lite o una versión vieja de la app), el controlador conserva los
+    // que ya tenía la rutina (utils/calentamientosRutina.js).
+    numCalentamientos: {
+      type: Number,
+      default: 0,
+      min: [0, 'Las series de calentamiento no pueden ser negativas'],
+      max: [10, 'No se permiten más de 10 series de calentamiento por ejercicio'],
+    },
+    descansoCalentamientoSegundos: {
+      type: Number,
+      default: 60,
+      min: [0, 'El descanso no puede ser negativo'],
+      max: [900, 'El descanso máximo es 15 minutos (900 segundos)'],
+    },
     orden: {
       type: Number,
       required: true,

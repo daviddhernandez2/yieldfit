@@ -631,7 +631,9 @@ siguiente.
      - [x] Diseño en el artefacto (SesionActiva y Rutina), aprobado por David el 2026-12-08: el pie
        "+ Serie", "+ Calentamiento" y "Reemplazar"; el diálogo solo con las dos opciones (cerrarlo es
        mantener la original); hasta 10 calentamientos por ejercicio.
-     - [ ] Servidor: `Workout` con `numCalentamientos` y `descansoCalentamientoSegundos`, con pruebas.
+     - [x] Servidor: `Workout` con `numCalentamientos` (0–10) y `descansoCalentamientoSegundos` (60 s
+       por defecto), con pruebas. Si una petición no los manda (Lite o una app vieja), se conservan
+       los de la rutina (`utils/calentamientosRutina.js`).
      - [ ] `compartido/`: sesión desde la rutina con calentamientos, copia del plan, añadir
        calentamiento, descanso por tipo, `cambiosRutina.js`, con pruebas; fuera el alternar y la
        herencia.

@@ -634,9 +634,10 @@ siguiente.
      - [x] Servidor: `Workout` con `numCalentamientos` (0–10) y `descansoCalentamientoSegundos` (60 s
        por defecto), con pruebas. Si una petición no los manda (Lite o una app vieja), se conservan
        los de la rutina (`utils/calentamientosRutina.js`).
-     - [ ] `compartido/`: sesión desde la rutina con calentamientos, copia del plan, añadir
-       calentamiento, descanso por tipo, `cambiosRutina.js`, con pruebas; fuera el alternar y la
-       herencia.
+     - [x] `compartido/`: sesión desde la rutina con calentamientos, copia del plan (`plan` e
+       `indicePlan`), "+ Calentamiento", descanso por tipo y `cambiosRutina.js`, con pruebas; fuera el
+       alternar y la herencia. La serie añadida entra vacía, como siempre (el diseño decía copiar la
+       última: chocaba con el atajo de repetir).
      - [ ] Web: formulario de rutina y sesión activa.
      - [ ] App: rutina y sesión activa.
      - [ ] Cierre: DECISIONS (sustituye partes de 0077), esta página y NOW.md.

@@ -11,7 +11,6 @@ import {
   serieAnterior,
   sesionReducer,
   numerosDeSerie,
-  accionGuardarAnteriores,
 } from '@compartido/sesionActiva.js';
 import { esCalentamiento } from '@compartido/series.js';
 import { preferenciasEfectivas } from '@compartido/preferencias.js';
@@ -168,8 +167,7 @@ export default function Sesion() {
     if (ids.length === 0) return;
     api
       .pedir(`/sessions/previous-sets?exerciseIds=${ids.join(',')}`)
-      // Con los calentamientos heredados de la vez anterior (13c, decisión D).
-      .then(async (r) => r.ok && dispatch(accionGuardarAnteriores(sesion, (await r.json()).anteriores, { conCalentamiento, crearId })))
+      .then(async (r) => r.ok && dispatch({ type: 'guardarAnteriores', anteriores: (await r.json()).anteriores }))
       .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [faltanAnteriores]);
@@ -431,7 +429,7 @@ export default function Sesion() {
                           <FilaSerie
                             numero={numero}
                             calentamiento={calentamiento}
-                            onAlternarTipo={conCalentamiento ? () => dispatch({ type: 'alternarTipoSerie', exerciseIndex, setIndex }) : null}
+                            onAlternarTipo={null}
                             serie={serie}
                             anterior={anterior}
                             descansoSegundos={ej.descansoSegundos}

@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { ICONOS_RUTINA } from '../../compartido/pictogramas.js';
+import { DESCANSO_CALENTAMIENTO_POR_DEFECTO } from '../../compartido/porDefecto.js';
 
 // Subschema embebido: cada ejercicio dentro de una rutina
 // No genera modelo propio, vive solo dentro de Workout
@@ -34,7 +35,7 @@ const workoutExerciseSchema = new mongoose.Schema(
     },
     descansoCalentamientoSegundos: {
       type: Number,
-      default: 60,
+      default: DESCANSO_CALENTAMIENTO_POR_DEFECTO,
       min: [0, 'El descanso no puede ser negativo'],
       max: [900, 'El descanso máximo es 15 minutos (900 segundos)'],
     },

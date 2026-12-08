@@ -1,7 +1,7 @@
 import { Fragment, useCallback, useState, useEffect, useReducer, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { readActiveSession, writeActiveSession, clearActiveSession } from "@/utils/activeSession.js";
-import { ejerciciosBorradosConSeries, serieAnterior, avisoEjerciciosBorrados, contar, calcularResumen, construirEnvio, sesionReducer, numerosDeSerie, accionGuardarAnteriores } from "@compartido/sesionActiva.js";
+import { ejerciciosBorradosConSeries, serieAnterior, avisoEjerciciosBorrados, contar, calcularResumen, construirEnvio, sesionReducer, numerosDeSerie } from "@compartido/sesionActiva.js";
 import { esCalentamiento } from "@compartido/series.js";
 import { preferenciasEfectivas } from "@compartido/preferencias.js";
 import { createSession, getPreviousSets, getPreviousNote } from "@/api/sessions.js";
@@ -162,8 +162,7 @@ export default function ActiveSession() {
     if (ids.length === 0) return;
     getPreviousSets(ids)
       .then((response) => {
-        // Con los calentamientos heredados de la vez anterior (13c, decisión D).
-        if (montado) dispatch(accionGuardarAnteriores(session, response.data.anteriores, { conCalentamiento, crearId: () => crypto.randomUUID() }));
+        if (montado) dispatch({ type: "guardarAnteriores", anteriores: response.data.anteriores });
       })
       .catch(() => {
         // Sin "anterior" no se rompe nada: se ignora a propósito.
@@ -220,12 +219,6 @@ export default function ActiveSession() {
     } else if (restTimer && restTimer.setId === set.id) {
       setRestTimer(null);
     }
-  };
-
-  // Pasar una serie de normal a calentamiento o al revés (13c). Cambia de sitio; el descanso la
-  // sigue porque va por su id.
-  const handleAlternarTipo = (exerciseIndex, setIndex) => {
-    dispatch({ type: "alternarTipoSerie", exerciseIndex, setIndex });
   };
 
   // Reactivar el timer de una serie ya completada (nuevo comportamiento del PDF).
@@ -469,7 +462,7 @@ export default function ActiveSession() {
                       <SetRow
                         numero={numerosDeSerie(ej.sets)[setIndex]}
                         calentamiento={calentamiento}
-                        onAlternarTipo={conCalentamiento ? () => handleAlternarTipo(exerciseIndex, setIndex) : null}
+                        onAlternarTipo={null}
                         set={set}
                         anterior={serieAnterior(session, exerciseIndex, setIndex)}
                         descansoSegundos={ej.descansoSegundos}

@@ -62,6 +62,15 @@
 
 .conSufijo input {
   padding-right: 2.75rem;
+  /* Sin las flechas de subir y bajar: en Safari se montaban con la unidad. Se escribe. */
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.conSufijo input::-webkit-inner-spin-button,
+.conSufijo input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 .sufijo {

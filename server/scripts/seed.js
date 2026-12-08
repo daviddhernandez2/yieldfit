@@ -5,7 +5,8 @@
 //   npm run seed -- --anios 5    → 5 años (para probar el principio de estabilidad, 0015)
 //
 // Qué hace: BORRA todo el contenido de la base y crea un usuario de prueba con sus
-// presets, tres rutinas, un grupo de progreso y sesiones sintéticas (~3 por semana).
+// presets, un ejercicio propio, cuatro rutinas (torso/pierna), un grupo de progreso y sesiones
+// sintéticas (4 por semana), más su peso corporal semanal.
 // Los datos son siempre los mismos: el azar sale de un generador con semilla fija,
 // así que dos ejecuciones con los mismos argumentos producen el mismo historial.
 //
@@ -26,7 +27,7 @@ import { mejor1RMDeEjercicio } from '../../compartido/unaRM.js';
 import { recalcularRecords } from '../utils/records.js';
 import { MODELOS_DEL_USUARIO } from '../utils/borrarCuenta.js';
 import { actualizarCopiaPeso } from '../utils/pesoCorporal.js';
-import { diaUTCDe } from '../../compartido/pesoCorporal.js';
+import { diaUTCDe, pesoEnFecha } from '../../compartido/pesoCorporal.js';
 
 // Credenciales del usuario de prueba. Pueden estar en un repo público: solo
 // existen en la base de desarrollo, que se regenera con este script.
@@ -38,36 +39,73 @@ const USUARIO_PRUEBA = {
   peso: 78,
   altura: 178,
   genero: 'prefiero-no-decirlo',
+  // Con el perfil de resistencia activado, para ver su reparto en Volumen (bloque 13d).
+  preferencias: { perfilResistencia: true },
 };
 
-// Rutinas del seed. Cada ejercicio se busca por nombre y grupo, porque hay nombres
-// repetidos entre grupos (p. ej. "Press en máquina" en Pecho y en Hombros).
-// pesoInicial es el peso de trabajo del primer día; a partir de ahí progresa.
+// Un ejercicio propio, sin músculos indicados: en Volumen cuenta por su grupo ("Sin detallar"),
+// como le pasaría a cualquiera que cree uno y no rellene el mapa.
+const EJERCICIO_PROPIO = { nombre: 'Aductores en máquina', grupoMuscular: 'Piernas', tipo: 'Maquinas' };
+
+// Rutinas del seed: torso/pierna 4 días (bloque 13d), un programa habitual que reparte el volumen
+// de forma realista. Con él, en Volumen hay músculos en la referencia (10–20 series a la semana),
+// alguno por debajo (abdomen, antebrazo) y alguno por encima. Cada ejercicio se busca por nombre y
+// grupo, porque hay nombres repetidos entre grupos (p. ej. "Press en máquina" en Pecho y en Hombros).
+//   - dia: getDay() del día en que se hace (1 lunes … 5 viernes).
+//   - pesoInicial: el peso de trabajo del primer día (por lado en mancuernas; el lastre en
+//     dominadas y fondos); a partir de ahí progresa.
+//   - reps: el rango de repeticiones (por defecto 6–10; los de aislamiento, más altas).
+//   - calentamiento: el primero de cada día lleva dos series de calentamiento, que no cuentan.
+const AISLAMIENTO = [10, 15];
 const RUTINAS = [
   {
-    nombre: 'Empuje',
+    nombre: 'Torso A',
+    dia: 1,
     ejercicios: [
-      { nombre: 'Press banca con barra', grupo: 'Pecho', series: 4, pesoInicial: 60 },
+      { nombre: 'Press banca con barra', grupo: 'Pecho', series: 4, pesoInicial: 60, calentamiento: true },
+      { nombre: 'Remo con barra', grupo: 'Espalda', series: 4, pesoInicial: 50 },
       { nombre: 'Press militar con mancuernas', grupo: 'Hombros', series: 3, pesoInicial: 16 },
-      { nombre: 'Press inclinado con mancuernas', grupo: 'Pecho', series: 3, pesoInicial: 22 },
-      { nombre: 'Extensión de tríceps en polea', grupo: 'Brazos', series: 3, pesoInicial: 20 },
-    ],
-  },
-  {
-    nombre: 'Tirón',
-    ejercicios: [
-      { nombre: 'Peso muerto', grupo: 'Espalda', series: 3, pesoInicial: 90 },
-      { nombre: 'Jalón al pecho', grupo: 'Espalda', series: 4, pesoInicial: 50 },
-      { nombre: 'Remo con barra', grupo: 'Espalda', series: 3, pesoInicial: 50 },
+      { nombre: 'Jalón al pecho', grupo: 'Espalda', series: 3, pesoInicial: 50 },
+      { nombre: 'Elevaciones laterales con mancuernas', grupo: 'Hombros', series: 4, pesoInicial: 7, reps: AISLAMIENTO },
+      { nombre: 'Extensión de tríceps en polea', grupo: 'Brazos', series: 3, pesoInicial: 20, reps: AISLAMIENTO },
       { nombre: 'Curl con mancuernas', grupo: 'Brazos', series: 3, pesoInicial: 12 },
     ],
   },
   {
-    nombre: 'Pierna',
+    nombre: 'Pierna A',
+    dia: 2,
     ejercicios: [
-      { nombre: 'Sentadilla libre', grupo: 'Piernas', series: 4, pesoInicial: 70 },
+      { nombre: 'Sentadilla libre', grupo: 'Piernas', series: 4, pesoInicial: 70, calentamiento: true },
+      { nombre: 'Peso muerto rumano', grupo: 'Piernas', series: 3, pesoInicial: 60 },
       { nombre: 'Prensa de piernas', grupo: 'Piernas', series: 3, pesoInicial: 120 },
-      { nombre: 'Curl femoral tumbado', grupo: 'Piernas', series: 3, pesoInicial: 35 },
+      { nombre: 'Curl femoral tumbado', grupo: 'Piernas', series: 3, pesoInicial: 35, reps: AISLAMIENTO },
+      { nombre: 'Elevación de talones de pie', grupo: 'Piernas', series: 4, pesoInicial: 60, reps: AISLAMIENTO },
+      { nombre: 'Crunch en polea', grupo: 'Core', series: 3, pesoInicial: 30, reps: AISLAMIENTO },
+    ],
+  },
+  {
+    nombre: 'Torso B',
+    dia: 4,
+    ejercicios: [
+      { nombre: 'Press inclinado con mancuernas', grupo: 'Pecho', series: 4, pesoInicial: 22, calentamiento: true },
+      { nombre: 'Dominadas', grupo: 'Espalda', series: 4, pesoInicial: 5 },
+      { nombre: 'Fondos en paralelas', grupo: 'Pecho', series: 3, pesoInicial: 5 },
+      { nombre: 'Remo en polea baja', grupo: 'Espalda', series: 3, pesoInicial: 45 },
+      { nombre: 'Elevaciones laterales en polea', grupo: 'Hombros', series: 3, pesoInicial: 5, reps: AISLAMIENTO },
+      { nombre: 'Pájaros con mancuernas', grupo: 'Hombros', series: 3, pesoInicial: 6, reps: AISLAMIENTO },
+      { nombre: 'Curl martillo', grupo: 'Brazos', series: 3, pesoInicial: 12 },
+    ],
+  },
+  {
+    nombre: 'Pierna B',
+    dia: 5,
+    ejercicios: [
+      { nombre: 'Peso muerto', grupo: 'Espalda', series: 3, pesoInicial: 90, calentamiento: true },
+      { nombre: 'Sentadilla búlgara', grupo: 'Piernas', series: 4, pesoInicial: 14 },
+      { nombre: 'Hip thrust', grupo: 'Piernas', series: 4, pesoInicial: 60 },
+      { nombre: 'Extensión de cuádriceps', grupo: 'Piernas', series: 3, pesoInicial: 40, reps: AISLAMIENTO },
+      { nombre: 'Curl femoral sentado', grupo: 'Piernas', series: 3, pesoInicial: 35, reps: AISLAMIENTO },
+      { nombre: EJERCICIO_PROPIO.nombre, grupo: EJERCICIO_PROPIO.grupoMuscular, series: 3, pesoInicial: 40, reps: AISLAMIENTO },
       { nombre: 'Cinta de correr', grupo: 'Cardio', series: 1 },
     ],
   },
@@ -97,17 +135,26 @@ const leerAnios = () => {
 };
 
 // Series de un ejercicio de fuerza. `progreso` va de 0 (primer día) a 1 (hoy):
-// el peso sube hasta un ~45 % a lo largo del periodo, con descargas cada 8 semanas
-// y ruido de ±5 %, para que la gráfica de progreso tenga subidas y bajadas.
-const seriesDeFuerza = (pesoInicial, numSeries, progreso, semana) => {
-  const descarga = semana % 8 === 7 ? 0.85 : 1;
-  const pesoDia = pesoInicial * (1 + 0.45 * progreso) * descarga * entre(0.95, 1.05);
-  return Array.from({ length: numSeries }, (_, i) => ({
-    numeroSerie: i + 1,
+// el peso sube hasta un ~45 % a lo largo del periodo, con ruido de ±5 %, para que la gráfica de
+// progreso tenga subidas y bajadas. Cada 8 semanas, una de descarga: menos peso y una serie menos
+// (se ve como un bache en la tendencia de Volumen). Con `calentamiento`, dos series antes (al
+// 40 y al 60 %), sin RPE: no cuentan ni en el 1RM ni en el volumen.
+const seriesDeFuerza = ({ pesoInicial, series, reps = [6, 10], calentamiento }, progreso, semana) => {
+  const descarga = semana % 8 === 7;
+  const numSeries = descarga ? Math.max(series - 1, 1) : series;
+  const pesoDia = pesoInicial * (1 + 0.45 * progreso) * (descarga ? 0.85 : 1) * entre(0.95, 1.05);
+  const previas = calentamiento
+    ? [
+        { peso: redondearPeso(pesoDia * 0.4), reps: 10, tipoSerie: 'calentamiento' },
+        { peso: redondearPeso(pesoDia * 0.6), reps: 5, tipoSerie: 'calentamiento' },
+      ]
+    : [];
+  const efectivas = Array.from({ length: numSeries }, (_, i) => ({
     peso: redondearPeso(pesoDia),
-    reps: Math.round(entre(6, 10)) - (i === numSeries - 1 ? 1 : 0), // la última serie cuesta más
+    reps: Math.round(entre(reps[0], reps[1])) - (i === numSeries - 1 ? 1 : 0), // la última cuesta más
     rpe: Math.round(entre(7, 9.5) * 2) / 2,
   }));
+  return [...previas, ...efectivas].map((set, i) => ({ numeroSerie: i + 1, ...set }));
 };
 
 // Cardio: una sola "serie" con tiempo y distancia, que mejora con el tiempo.
@@ -138,6 +185,7 @@ const main = async () => {
   // save() (y no insertMany) para que pre('save') hashee la contraseña.
   const user = await new User(USUARIO_PRUEBA).save();
   await clonarPresetsAUsuario(user._id);
+  await Exercise.create({ userId: user._id, ...EJERCICIO_PROPIO });
   const ejercicios = await Exercise.find({ userId: user._id });
   const buscar = (nombre, grupo) => {
     const ex = ejercicios.find((e) => e.nombre === nombre && e.grupoMuscular === grupo);
@@ -166,7 +214,7 @@ const main = async () => {
     ),
   });
 
-  // Sesiones: lunes, miércoles y viernes, rotando las rutinas, desde hace `anios`
+  // Sesiones: lunes, martes, jueves y viernes, cada día su rutina, desde hace `anios`
   // años hasta ayer. Se salta ~10 % de los días (vacaciones, enfermedad...).
   const hoy = new Date();
   const inicio = new Date(hoy);
@@ -174,15 +222,14 @@ const main = async () => {
   const totalMs = hoy - inicio;
 
   const sesiones = [];
-  let turno = 0;
   for (let dia = new Date(inicio); dia < hoy; dia.setDate(dia.getDate() + 1)) {
-    if (![1, 3, 5].includes(dia.getDay()) || azar() < 0.1) continue;
+    const indice = RUTINAS.findIndex((r) => r.dia === dia.getDay());
+    if (indice === -1 || azar() < 0.1) continue;
 
     const progreso = (dia - inicio) / totalMs;
     const semana = Math.floor((dia - inicio) / (7 * 24 * 3600 * 1000));
-    const rutina = RUTINAS[turno % RUTINAS.length];
-    const workout = workouts[turno % RUTINAS.length];
-    turno++;
+    const rutina = RUTINAS[indice];
+    const workout = workouts[indice];
 
     const fecha = new Date(dia);
     fecha.setHours(18, Math.round(entre(0, 59)), 0, 0);
@@ -198,7 +245,7 @@ const main = async () => {
         const sets =
           ex.tracking === 'tiempo_distancia'
             ? serieDeCardio(progreso)
-            : seriesDeFuerza(e.pesoInicial, e.series, progreso, semana);
+            : seriesDeFuerza(e, progreso, semana);
         return {
           exerciseId: ex._id,
           // Snapshots y mejor1RM, igual que hace sessionController al crear una sesión.
@@ -206,26 +253,20 @@ const main = async () => {
           trackingSnapshot: ex.tracking,
           presetIdSnapshot: ex.presetId,
           grupoMuscularSnapshot: ex.grupoMuscular,
+          sumaPesoCorporalSnapshot: ex.sumaPesoCorporal || undefined,
           descansoSegundos: e.series === 1 ? 0 : 120,
           orden,
-          mejor1RM: mejor1RMDeEjercicio({ trackingSnapshot: ex.tracking, sets }),
+          // Los que suman el peso corporal (dominadas, fondos) se calculan abajo, con el peso.
+          mejor1RM: ex.sumaPesoCorporal ? null : mejor1RMDeEjercicio({ trackingSnapshot: ex.tracking, sets }),
           sets,
         };
       }),
     });
   }
 
-  // insertMany sí ejecuta las validaciones del schema (no así los pre('save')).
-  await Session.insertMany(sesiones);
-
-  // Récords (bloque 4b): las sesiones se insertan de golpe, sin pasar por el controlador,
-  // así que se marcan después con la misma función que usa la app al borrar una sesión.
-  const ids1RM = ejercicios.filter((ex) => ex.tracking === '1RM').map((ex) => ex._id);
-  const records = await recalcularRecords({ db: mongoose.connection.db, userId: user._id, exerciseIds: ids1RM });
-
   // Peso corporal (bloque 13, D4): un registro a la semana (los lunes que entrena), de 80 a 76 kg
   // con medio kilo de ruido, y User.peso con el último. Con su propio azar, para no cambiar las
-  // sesiones de arriba respecto a los seeds anteriores.
+  // sesiones de arriba. Va antes de guardar las sesiones: dominadas y fondos lo necesitan.
   const azarPeso = crearAzar(7);
   const lunes = sesiones.filter((s) => s.fecha.getDay() === 1);
   const pesos = lunes.map((s, i) => ({
@@ -235,6 +276,21 @@ const main = async () => {
   }));
   await PesoCorporal.insertMany(pesos);
   await actualizarCopiaPeso(user._id);
+
+  // 1RM de dominadas y fondos: lastre + el peso corporal de ese día, como hace el controlador.
+  for (const sesion of sesiones) {
+    for (const ej of sesion.ejercicios) {
+      if (ej.sumaPesoCorporalSnapshot) ej.mejor1RM = mejor1RMDeEjercicio(ej, pesoEnFecha(pesos, sesion.fecha));
+    }
+  }
+
+  // insertMany sí ejecuta las validaciones del schema (no así los pre('save')).
+  await Session.insertMany(sesiones);
+
+  // Récords (bloque 4b): las sesiones se insertan de golpe, sin pasar por el controlador,
+  // así que se marcan después con la misma función que usa la app al borrar una sesión.
+  const ids1RM = ejercicios.filter((ex) => ex.tracking === '1RM').map((ex) => ex._id);
+  const records = await recalcularRecords({ db: mongoose.connection.db, userId: user._id, exerciseIds: ids1RM });
 
   console.log('Seed completado:');
   console.log(`  usuario:    ${USUARIO_PRUEBA.email} / ${USUARIO_PRUEBA.password}`);

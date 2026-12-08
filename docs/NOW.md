@@ -13,8 +13,8 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 [13 — Datos de entrenamiento y volumen](bloques/13-datos-y-volumen.md): sus
 [pasos](bloques/13-datos-y-volumen.md#pasos-en-este-orden).
 Hecho hasta el 13b (ejercicio y perfil, web y app). En el 13c (recoger en la sesión activa), hecho
-el diseño, el cristal de la app "sobre negro", `compartido/`, el servidor y la web; el siguiente
-paso es la app.
+el diseño, el cristal de la app "sobre negro", `compartido/`, el servidor, la web y la app; queda
+el cierre.
 
 ## Siguiente
 

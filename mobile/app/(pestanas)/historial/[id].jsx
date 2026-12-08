@@ -5,6 +5,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { formatDuracion, formatKg } from '@compartido/formato.js';
 import { formatFechaSesion, pesoTotal, totalSeries } from '@compartido/historial.js';
 import { seMuestra, valorEsfuerzo } from '@compartido/esfuerzo.js';
+import { esCalentamiento } from '@compartido/series.js';
+import { numerosDeSerie, ordenarPorTipo } from '@compartido/sesionActiva.js';
 import { elegirPictograma } from '@compartido/trazosPictograma.js';
 import BotonEliminar from '@/componentes/BotonEliminar.jsx';
 import BotonIcono from '@/componentes/BotonIcono.jsx';
@@ -177,8 +179,12 @@ function Cifra({ etiqueta, valor, unidad }) {
 }
 
 // Las series de un ejercicio, con una columna más para el esfuerzo solo si alguna serie lo tiene y
-// la preferencia no es "no mostrar"; "—" en las que no lo tienen (como en la web).
-function TablaSeries({ sets, modoEsfuerzo }) {
+// la preferencia no es "no mostrar"; "—" en las que no lo tienen (como en la web). Calentamientos
+// (13c): como en la sesión activa, en su grupo delante, con los rótulos y cada grupo numerado aparte.
+function TablaSeries({ sets: guardadas, modoEsfuerzo }) {
+  const sets = ordenarPorTipo(guardadas);
+  const numeros = numerosDeSerie(sets);
+  const conGrupos = sets.some(esCalentamiento);
   const conEsfuerzo = seMuestra(modoEsfuerzo) && sets.some((s) => s.rpe != null);
   return (
     <View style={estilos.tabla}>
@@ -188,9 +194,14 @@ function TablaSeries({ sets, modoEsfuerzo }) {
         <Text style={[estilos.col, estilos.textoCabecera]}>Reps</Text>
         {conEsfuerzo ? <Text style={[estilos.col, estilos.textoCabecera]}>{modoEsfuerzo.toUpperCase()}</Text> : null}
       </View>
-      {sets.map((set) => (
-        <View key={set._id} style={estilos.filaTabla}>
-          <Text style={[estilos.colSerie, estilos.numSerie]}>{set.numeroSerie}</Text>
+      {sets.map((set, i) => (
+        <View key={set._id}>
+        {conGrupos && i === 0 ? <Text style={estilos.grupoSeries} accessibilityRole="header">Calentamiento</Text> : null}
+        {conGrupos && i > 0 && !esCalentamiento(set) && esCalentamiento(sets[i - 1]) ? (
+          <Text style={estilos.grupoSeries} accessibilityRole="header">Series</Text>
+        ) : null}
+        <View style={estilos.filaTabla}>
+          <Text style={[estilos.colSerie, estilos.numSerie]}>{numeros[i]}</Text>
           <Text style={[estilos.col, estilos.valorSerie]}>{set.peso}</Text>
           <Text style={[estilos.col, estilos.valorSerie]}>{set.reps}</Text>
           {conEsfuerzo ? (
@@ -200,6 +211,7 @@ function TablaSeries({ sets, modoEsfuerzo }) {
               <Text style={[estilos.col, estilos.sinEsfuerzo]} accessibilityLabel="Sin esfuerzo">—</Text>
             )
           ) : null}
+        </View>
         </View>
       ))}
     </View>
@@ -240,6 +252,8 @@ const estilos = StyleSheet.create({
   colSerie: { width: 60 },
   col: { flex: 1, minWidth: 0 },
   textoCabecera: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
+  // "Calentamiento" y "Series" (13c), con el estilo de la cabecera de la tabla.
+  grupoSeries: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.sm, color: tokens.color.textMuted, paddingTop: tokens.espacio.sm },
   numSerie: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.base, color: tokens.color.textMuted },
   valorSerie: { ...fuente(), fontSize: tokens.letra.base, fontVariant: ['tabular-nums'], color: tokens.color.text },
   sinEsfuerzo: { ...fuente(), fontSize: tokens.letra.base, color: tokens.color.textMuted },

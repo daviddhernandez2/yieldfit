@@ -10,7 +10,11 @@ import {
   ejerciciosBorradosConSeries,
   serieAnterior,
   sesionReducer,
+  numerosDeSerie,
+  accionGuardarAnteriores,
 } from '@compartido/sesionActiva.js';
+import { esCalentamiento } from '@compartido/series.js';
+import { preferenciasEfectivas } from '@compartido/preferencias.js';
 import { formatCronometro, formatFechaRelativa } from '@compartido/formato.js';
 import { seMuestra } from '@compartido/esfuerzo.js';
 import { etiquetaDe } from '@compartido/opciones.js';
@@ -91,6 +95,9 @@ export default function Sesion() {
   const modoEsfuerzo = usuario?.preferencias?.esfuerzo ?? 'no';
   const rangoEsfuerzo = opciones?.esfuerzo?.rpe ?? null;
   const conEsfuerzo = seMuestra(modoEsfuerzo) && rangoEsfuerzo !== null;
+  // Calentamientos (13c): se marcan si la preferencia está activada; en Lite, nunca (las que ya había
+  // se siguen viendo en su grupo).
+  const conCalentamiento = preferenciasEfectivas(usuario?.preferencias).tipoSerie;
 
   const [abierto, setAbierto] = useState(0);
   const [esfuerzoAbierto, setEsfuerzoAbierto] = useState(null);
@@ -160,7 +167,8 @@ export default function Sesion() {
     if (ids.length === 0) return;
     api
       .pedir(`/sessions/previous-sets?exerciseIds=${ids.join(',')}`)
-      .then(async (r) => r.ok && dispatch({ type: 'guardarAnteriores', anteriores: (await r.json()).anteriores }))
+      // Con los calentamientos heredados de la vez anterior (13c, decisión D).
+      .then(async (r) => r.ok && dispatch(accionGuardarAnteriores(sesion, (await r.json()).anteriores, { conCalentamiento, crearId })))
       .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [faltanAnteriores]);
@@ -191,7 +199,8 @@ export default function Sesion() {
 
   const alternar = (exerciseIndex, setIndex) => {
     const marcando = !sesion.ejercicios[exerciseIndex].sets[setIndex].completada;
-    const accion = { type: 'alternarCompletada', exerciseIndex, setIndex };
+    // `ahora`: la hora de completarla (completadaEn, 13c), que pone la pantalla y no el reducer.
+    const accion = { type: 'alternarCompletada', exerciseIndex, setIndex, ahora: Date.now() };
     dispatch(accion);
     if (marcando) empezarDescanso(exerciseIndex, setIndex, sesionReducer(sesion, accion));
     else if (esDeLaSerie(exerciseIndex, setIndex)) saltarDescanso();
@@ -404,10 +413,24 @@ export default function Sesion() {
                     {ej.sets.map((serie, setIndex) => {
                       const anterior = serieAnterior(sesion, exerciseIndex, setIndex);
                       const activa = enDescanso?.serieId != null && enDescanso.serieId === serie.id;
+                      const calentamiento = esCalentamiento(serie);
+                      const numero = numerosDeSerie(ej.sets)[setIndex];
+                      // Rótulos de grupo (13c): solo si hay algún calentamiento, que va siempre delante.
+                      const conGrupos = ej.sets.some(esCalentamiento);
+                      const rotulo = !conGrupos
+                        ? null
+                        : setIndex === 0
+                          ? 'Calentamiento'
+                          : !calentamiento && esCalentamiento(ej.sets[setIndex - 1])
+                            ? 'Series'
+                            : null;
                       return (
                         <View key={serie.id}>
+                          {rotulo ? <Text style={estilos.grupo} accessibilityRole="header">{rotulo}</Text> : null}
                           <FilaSerie
-                            numero={setIndex + 1}
+                            numero={numero}
+                            calentamiento={calentamiento}
+                            onAlternarTipo={conCalentamiento ? () => dispatch({ type: 'alternarTipoSerie', exerciseIndex, setIndex }) : null}
                             serie={serie}
                             anterior={anterior}
                             descansoSegundos={ej.descansoSegundos}
@@ -423,7 +446,7 @@ export default function Sesion() {
                               rpeAnterior={anterior?.rpe ?? null}
                               modo={modoEsfuerzo}
                               rango={rangoEsfuerzo}
-                              numeroSerie={setIndex + 1}
+                              numeroSerie={calentamiento ? `${numero} de calentamiento` : numero}
                               abierta={esfuerzoAbierto === serie.id}
                               onAbrir={() => setEsfuerzoAbierto(serie.id)}
                               onCerrar={() => setEsfuerzoAbierto(null)}
@@ -509,6 +532,8 @@ const estilos = StyleSheet.create({
   series: { gap: tokens.espacio.xs, marginTop: tokens.espacio.xs, paddingTop: tokens.espacio.md, borderTopWidth: 1, borderTopColor: tokens.color.border },
   columnas: { flexDirection: 'row', gap: tokens.espacio.sm, paddingHorizontal: 6, paddingBottom: tokens.espacio.xs },
   columna: { ...fuente(tokens.peso.medium), fontSize: 11, letterSpacing: 0.6, textTransform: 'uppercase', color: tokens.color.textMuted, textAlign: 'center' },
+  // "Calentamiento" y "Series" (13c): el estilo de las columnas, a la izquierda.
+  grupo: { ...fuente(tokens.peso.medium), fontSize: 11, letterSpacing: 0.6, textTransform: 'uppercase', color: tokens.color.textMuted, paddingHorizontal: 6, paddingTop: tokens.espacio.sm, paddingBottom: tokens.espacio.xs },
   // A los dos lados; si no caben en una fila, se apilan.
   accionesEjercicio: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginTop: tokens.espacio.sm },
   accionTexto: { minHeight: 44, justifyContent: 'center', paddingHorizontal: tokens.espacio.sm },

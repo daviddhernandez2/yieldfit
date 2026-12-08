@@ -3,6 +3,9 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { listSessions } from '@/api/sessions.js';
 import Button from '@/components/Button/Button.jsx';
 import Calendario from '@/components/Calendario/Calendario.jsx';
+import ConfirmDialog from '@/components/ConfirmDialog/ConfirmDialog.jsx';
+import Proximos from '@/pages/History/Proximos.jsx';
+import { useStartSession } from '@/hooks/useStartSession.js';
 import Icono from '@/components/Icono/Icono.jsx';
 import { formatDuracion } from '@compartido/formato.js';
 import Esqueleto, { ZonaCarga } from '@/components/Esqueleto/Esqueleto.jsx';
@@ -30,7 +33,8 @@ const IconChevronRight = () => (
   </svg>
 );
 
-// Pantalla de historial de sesiones.
+// Pantalla Calendario (antes Historial; la ruta sigue siendo /history). Desde el 8c: arriba, lo
+// próximo planificado; en medio, el calendario con lo hecho y lo planificado; abajo, las sesiones hechas.
 // Lista las sesiones completadas del usuario ordenadas por fecha descendente, de 20
 // en 20: el botón "Cargar más" pide las siguientes (paginación por cursor, 0027).
 // El borrado se hace desde el detalle de cada sesión, no desde esta lista.
@@ -54,6 +58,17 @@ export default function History() {
   const [error, setError] = useState('');
   // Error al cargar más, separado de `error`: no debe ocultar las sesiones ya cargadas.
   const [errorMas, setErrorMas] = useState('');
+
+  // Planificador (bloque 8c). version sube cada vez que se planifica, mueve o quita algo, para que
+  // Próximos y el calendario vuelvan a pedir lo suyo. pedido abre un día del calendario desde Próximos.
+  const [version, setVersion] = useState(0);
+  const [pedido, setPedido] = useState(null);
+  const subirVersion = () => setVersion((v) => v + 1);
+  const abrirDia = (dia) => setPedido((actual) => ({ dia, n: (actual?.n ?? 0) + 1 }));
+  // Empezar la rutina de un plan de hoy: igual que desde Rutinas (con el aviso si ya hay una sesión
+  // en marcha). El plan queda hecho solo, al guardar la sesión de esa rutina hoy.
+  const { start, conflicto, confirmarDescartar, cancelarConflicto, error: errorEmpezar } = useStartSession();
+  const empezar = (plan) => start(plan.workoutId);
 
   useEffect(() => {
     const cargar = async () => {
@@ -93,7 +108,7 @@ export default function History() {
           también en el móvil: una flecha sola es ambigua (diseño de la tarjeta Importar).
           Exportar se queda en icono en el móvil mientras siga sin hacer. */}
       <header className={styles.header}>
-        <h1 className={styles.title}>Historial</h1>
+        <h1 className={styles.title}>Calendario</h1>
         <div className={styles.acciones}>
           <button type="button" className={styles.exportButton} onClick={() => navigate('/history/importar')}>
             <IconUpload />
@@ -118,9 +133,18 @@ export default function History() {
         <AvisoRecords records={avisoRecords} onCerrar={() => setAvisoRecords([])} />
       )}
 
-      {/* Días entrenados (bloque 8): vista de mes o de año, arriba de la lista. En escritorio
-          va en dos columnas (bloque 8b). */}
-      {!loading && !error && sessions.length > 0 && <Calendario />}
+      {errorEmpezar && <p className={styles.feedbackError}>{errorEmpezar}</p>}
+
+      {/* Lo próximo planificado y el calendario (bloques 8, 8b y 8c). Se ven también sin
+          sesiones: se puede planificar antes de haber entrenado. */}
+      {!loading && !error && (
+        <>
+          <Proximos version={version} onEmpezar={empezar} onAbrir={abrirDia} />
+          <Calendario version={version} onCambio={subirVersion} onEmpezar={empezar} pedido={pedido} />
+        </>
+      )}
+
+      {!loading && !error && sessions.length > 0 && <h2 className={styles.subtitulo}>Hechos</h2>}
 
       {/* Mientras llegan las sesiones: cuatro tarjetas con la forma de las de verdad. */}
       {loading && (
@@ -208,6 +232,17 @@ export default function History() {
           </Button>
         </div>
       )}
+
+      <ConfirmDialog
+        open={conflicto}
+        title="¿Descartar la sesión activa?"
+        message="Tienes una sesión de entrenamiento sin terminar. Si continúas, la perderás."
+        confirmLabel="Descartar y empezar nueva"
+        cancelLabel="Cancelar"
+        confirmVariant="danger"
+        onConfirm={confirmarDescartar}
+        onCancel={cancelarConflicto}
+      />
     </div>
   );
 }

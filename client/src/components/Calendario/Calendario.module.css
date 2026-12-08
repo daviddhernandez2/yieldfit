@@ -760,3 +760,129 @@
 .sesionDia > svg {
   flex-shrink: 0;
 }
+
+/* ===================================================================================
+   Planificador (bloque 8c, tarjeta Calendario). Tres estados que no dependen solo del color:
+   hecho, verde (lo de siempre); planificado, aro discontinuo; no hecho, gris de nivel 3.
+   =================================================================================== */
+
+/* Mes estrecho: el círculo del día. */
+.planificado .circulo {
+  border: 1px dashed var(--color-text-muted);
+  color: var(--color-text);
+}
+
+/* Hoy con plan: el aro discontinuo, pero en verde, para no perder dónde está hoy. */
+.diaHoy.planificado .circulo {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.noHecho .circulo {
+  background-color: var(--surface-3);
+  color: var(--color-text-muted);
+}
+
+/* Días que se tocan para planificar aunque no tengan sesiones (de hoy en adelante). */
+.tocable {
+  cursor: pointer;
+}
+
+.dia.tocable:hover .circulo {
+  border-color: var(--color-border-strong);
+}
+
+.dia.planificado:hover .circulo {
+  border-color: var(--color-text);
+}
+
+/* Mes ancho: píldoras de lo planificado, con el mismo tamaño que las de las sesiones. */
+.pildoraPlan {
+  background-color: transparent;
+  outline: 1px dashed var(--color-text-muted);
+  outline-offset: -1px;
+  color: var(--color-text);
+}
+
+.pildoraNoHecho {
+  background-color: var(--surface-3);
+  color: var(--color-text-muted);
+}
+
+/* Moviendo un plan: los días a los que se puede llevar se marcan; los demás se apagan. */
+.celdaDestino {
+  border-style: dashed;
+  border-color: var(--color-border-strong);
+}
+
+.celdaDestino:hover {
+  border-color: var(--color-border-accent);
+}
+
+.celdaApagada {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.celdaApagada:hover {
+  background-color: transparent;
+}
+
+/* Aviso de mover (escritorio), encima del mes. */
+.aviso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  background-color: var(--surface-3);
+  border: 1px solid var(--color-border-accent);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+}
+
+/* Leyenda de los tres estados, debajo del mes. */
+.leyendaMes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  width: 100%;
+  margin: var(--space-md) auto 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.leyendaMes > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.leyendaMes i {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+}
+
+.muestraHecho {
+  background-color: var(--color-accent-medium);
+  border: 1px solid var(--color-accent);
+}
+
+.muestraPlan {
+  border: 1px dashed var(--color-text-muted);
+}
+
+.muestraNoHecho {
+  background-color: var(--surface-3);
+  border: 1px solid var(--color-border-strong);
+}
+
+/* Hoja de mover: la aclaración debajo del mes. */
+.notaMover {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}

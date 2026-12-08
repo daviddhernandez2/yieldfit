@@ -1,7 +1,7 @@
 // Pruebas del planificador (bloque 8c). Sin dependencias: desde la raíz,
 //   node compartido/planificador.test.js
 
-import { diasRepetidos, estadoDia, estadoPlan, proximos, sumarDias } from './planificador.js';
+import { diaConSemana, diaCorto, diasRepetidos, estadoDia, estadoPlan, fechaLarga, fraseDias, proximos, rangoPlanesDelAnio, sumarDias } from './planificador.js';
 
 let fallos = 0;
 const ok = (desc, real, esperado) => {
@@ -39,6 +39,16 @@ const planes = [
 ];
 ok('próximos: de hoy en adelante, por fecha, tres', proximos(planes, {}, HOY).map((p) => p._id), ['a', 'b', 'c']);
 ok('lo de hoy ya hecho no sale', proximos(planes, { [HOY]: [{ workoutId: 'pierna' }] }, HOY).map((p) => p._id), ['b', 'c', 'd']);
+
+ok('día corto', diaCorto('2026-12-10'), { semana: 'Jue', numero: 10 });
+ok('fecha larga', fechaLarga('2026-12-09'), 'Miércoles, 9 de diciembre');
+ok('día con semana', diaConSemana('2026-12-09'), 'miércoles 9');
+ok('un día', fraseDias(['2026-12-10']), 'El jueves 10 de diciembre.');
+ok('cuatro jueves', fraseDias(diasRepetidos('2026-12-10', 4)), 'Los jueves 10, 17, 24 y 31 de diciembre.');
+ok('cruza de mes, uno', fraseDias(diasRepetidos('2026-12-15', 4)), 'Los martes 15, 22 y 29 de diciembre y el 5 de enero.');
+ok('cruza de mes, varios', fraseDias(diasRepetidos('2026-12-19', 4)), 'Los sábados 19 y 26 de diciembre y los 2 y 9 de enero.');
+ok('dos domingos', fraseDias(diasRepetidos('2026-12-06', 2)), 'Los domingos 6 y 13 de diciembre.');
+ok('el rango de un año', rangoPlanesDelAnio(2026), { desde: '2026-01-01', hasta: '2027-01-01' });
 
 console.log(fallos === 0 ? '\nTODO CORRECTO' : `\n${fallos} FALLOS`);
 if (fallos > 0) process.exitCode = 1;

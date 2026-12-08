@@ -8,7 +8,9 @@
 // El icono es un nombre de compartido/iconos.js (un concepto, un icono).
 export const NAV_ITEMS = [
   { path: '/dashboard', pantalla: 'inicio', label: 'Inicio', icono: 'inicio' },
-  { path: '/history', pantalla: 'historial', label: 'Historial', icono: 'historial' },
+  // Calendario (bloque 8c): lo hecho y lo planificado. La ruta y la pantalla siguen siendo las del
+  // Historial, para no romper enlaces (/history/<id> es el detalle de una sesión).
+  { path: '/history', pantalla: 'historial', label: 'Calendario', icono: 'calendario' },
   { path: '/workouts', pantalla: 'rutinas', label: 'Entrenar', icono: 'entrenar' },
   { path: '/exercises', pantalla: 'ejercicios', label: 'Ejercicios', icono: 'ejercicios' },
   { path: '/profile', pantalla: 'perfil', label: 'Perfil', icono: 'perfil' },

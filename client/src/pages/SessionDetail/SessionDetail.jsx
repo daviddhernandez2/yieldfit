@@ -83,7 +83,7 @@ export default function SessionDetail() {
           Es un patrón más convencional para pantallas de detalle: la
           navegación queda pegada al inicio de la línea de lectura. */}
       <header className={styles.header}>
-        <BotonIcono icono="atras" etiqueta="Volver al historial" onClick={() => navigate('/history')} />
+        <BotonIcono icono="atras" etiqueta="Volver al calendario" onClick={() => navigate('/history')} />
         <div className={styles.headerText}>
           <h1 className={styles.title}>{session.nombre}</h1>
           <p className={styles.subtitle}>{formatFechaSesion(session.fecha, { mesLargo: true })}</p>

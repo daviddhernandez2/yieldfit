@@ -56,11 +56,23 @@ futuros), `PATCH` (mover o nota) y `DELETE`. Detalle y diagrama en
 - **Fuera de este bloque:** recordatorios (notificaciones), programas de varias semanas y planes en
   el widget de iOS.
 
+## Web
+
+La página `/history` se llama Calendario (la ruta no cambia): arriba **Próximos** (los cuatro
+siguientes; filas en el móvil, baldosas en escritorio), en medio el calendario y abajo **Hechos**.
+El calendario se ve también sin sesiones. Las piezas nuevas están en `components/Calendario/`:
+`SeccionPlan` (junta `DetalleDia` y `FormPlanificar`), `ElegirDia` (mover en el móvil) y la hoja
+genérica `components/Hoja`. El estado de cada día lo da `estadoDia` de `compartido/planificador.js`.
+
+- **Mover en escritorio es con clic, no arrastrando:** el mes pasa a "elige el nuevo día" y un clic
+  lo mueve (Esc o Cancelar lo dejan). Arrastrar con dnd-kit queda pendiente de que David decida si
+  hace falta.
+
 ## Pasos
 
 - [x] Diseño en el artefacto (tarjetas Calendario y Widget), aprobado por David.
 - [x] Modelo, API y pruebas (con ownership de la rutina y límite de copias).
-- [ ] Web: pestaña Calendario, Próximos y planificar desde el calendario.
+- [x] Web: pestaña Calendario, Próximos y planificar desde el calendario.
 - [ ] App: lo mismo.
 - [ ] Widget Próximo entrenamiento (sustituye a Empezar rutina), en la web y en la app.
 - [ ] Cierre: DECISIONS, esta página, NOW.md y navegador.

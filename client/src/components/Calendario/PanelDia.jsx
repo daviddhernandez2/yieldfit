@@ -38,7 +38,8 @@ const Variacion = ({ actual, anterior, formato = String }) => {
 //   - mes: { nombre: "noviembre", actual, anteriorNombre: "octubre", anterior } con los
 //     resúmenes de resumenDelMes (anterior undefined mientras carga).
 //   - onAbrir(id): abrir el detalle de una sesión.
-export default function PanelDia({ dia, sesiones, esFuturo, mes, onAbrir }) {
+//   - children: lo planificado del día (SeccionPlan, bloque 8c), debajo de las sesiones.
+export default function PanelDia({ dia, sesiones, esFuturo, mes, onAbrir, children }) {
   const fecha = new Date(`${dia}T00:00:00`);
   // "jueves, noviembre de 2026" (la primera letra se pone en mayúscula por CSS).
   const diaSemana = `${fecha.toLocaleDateString("es-ES", { weekday: "long" })}, ${fecha.toLocaleDateString("es-ES", { month: "long", year: "numeric" })}`;
@@ -50,6 +51,8 @@ export default function PanelDia({ dia, sesiones, esFuturo, mes, onAbrir }) {
         <span className={styles.panelDiaSemana}>{diaSemana}</span>
       </div>
 
+      {/* Un día por llegar sin sesiones no tiene nada que contar aquí: solo lo planificado. */}
+      {!(esFuturo && !sesiones?.length) && (
       <section className={styles.panelSeccion}>
         <h3 className={styles.panelEtiqueta}>Sesiones</h3>
         {sesiones?.length ? (
@@ -73,9 +76,12 @@ export default function PanelDia({ dia, sesiones, esFuturo, mes, onAbrir }) {
             ))}
           </ul>
         ) : (
-          <p className={styles.panelVacio}>{esFuturo ? "Todavía no ha llegado." : "Día de descanso."}</p>
+          <p className={styles.panelVacio}>Día de descanso.</p>
         )}
       </section>
+      )}
+
+      {children}
 
       <section className={styles.panelSeccion}>
         <h3 className={styles.panelEtiqueta}>

@@ -12,6 +12,9 @@
 export const ICONOS = {
   inicio: [["rect",{"x":3,"y":3,"width":7,"height":9,"rx":1.5}],["rect",{"x":14,"y":3,"width":7,"height":5,"rx":1.5}],["rect",{"x":14,"y":12,"width":7,"height":9,"rx":1.5}],["rect",{"x":3,"y":16,"width":7,"height":5,"rx":1.5}]],
   historial: [["path",{"d":"M3 12a9 9 0 1 0 3-6.7"}],["polyline",{"points":"3 4 3 9 8 9"}],["polyline",{"points":"12 7 12 12 16 14"}]],
+  // La pestaña Calendario (bloque 8c, tarjeta Calendario): un concepto, un icono. "historial" se queda
+  // para lo que siga siendo historial.
+  calendario: [["rect",{"x":3.5,"y":5,"width":17,"height":15.5,"rx":3}],["path",{"d":"M8 3v4"}],["path",{"d":"M16 3v4"}],["path",{"d":"M3.5 10h17"}]],
   entrenar: [["path",{"d":"M6 9v6"}],["path",{"d":"M18 9v6"}],["rect",{"x":2,"y":8,"width":4,"height":8,"rx":1}],["rect",{"x":18,"y":8,"width":4,"height":8,"rx":1}],["line",{"x1":6,"y1":12,"x2":18,"y2":12}]],
   ejercicios: [["line",{"x1":8,"y1":6,"x2":21,"y2":6}],["line",{"x1":8,"y1":12,"x2":21,"y2":12}],["line",{"x1":8,"y1":18,"x2":21,"y2":18}],["line",{"x1":3,"y1":6,"x2":3.01,"y2":6}],["line",{"x1":3,"y1":12,"x2":3.01,"y2":12}],["line",{"x1":3,"y1":18,"x2":3.01,"y2":18}]],
   perfil: [["path",{"d":"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"}],["circle",{"cx":12,"cy":7,"r":4}]],

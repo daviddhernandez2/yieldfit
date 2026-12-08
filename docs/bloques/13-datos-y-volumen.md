@@ -614,6 +614,30 @@ siguiente.
      - [x] Web: sesión activa y detalle de la sesión.
      - [x] App: sesión activa y detalle de la sesión.
      - [x] Cierre: DECISIONS, esta página y NOW.md.
+- [ ] **13c-bis — Calentamientos desde la rutina y cambios a la rutina (D9)** (plan aprobado el
+  2026-12-08; sustituye en parte al 13c, que no convenció a David al usarlo)
+   - Decisiones de David:
+     - **La rutina define los calentamientos:** por ejercicio, cuántos y su propio descanso (60 s por
+       defecto), junto a las series y su descanso.
+     - **En la sesión** se añaden series de los dos tipos ("+ Serie" y "+ Calentamiento"). Se quitan
+       tocar el número para cambiar el tipo y la herencia de la vez anterior.
+     - **D9 se adelanta del 13f:** al terminar, si la sesión difiere de la rutina, una hoja lista los
+       cambios y pregunta "Actualizar la rutina" o "Mantener la original". Se compara con una copia
+       del plan guardada al empezar, cuentan las series presentes (hechas o no) y el descanso
+       ajustado con −15/+15 no es un cambio.
+     - **En Lite** los calentamientos no se ven en ningún sitio (rutina, sesión, detalle y cambios),
+       pero se conservan: actualizar la rutina mantiene los que tenía.
+   - Pasos:
+     - [x] Diseño en el artefacto (SesionActiva y Rutina), aprobado por David el 2026-12-08: el pie
+       "+ Serie", "+ Calentamiento" y "Reemplazar"; el diálogo solo con las dos opciones (cerrarlo es
+       mantener la original); hasta 10 calentamientos por ejercicio.
+     - [ ] Servidor: `Workout` con `numCalentamientos` y `descansoCalentamientoSegundos`, con pruebas.
+     - [ ] `compartido/`: sesión desde la rutina con calentamientos, copia del plan, añadir
+       calentamiento, descanso por tipo, `cambiosRutina.js`, con pruebas; fuera el alternar y la
+       herencia.
+     - [ ] Web: formulario de rutina y sesión activa.
+     - [ ] App: rutina y sesión activa.
+     - [ ] Cierre: DECISIONS (sustituye partes de 0077), esta página y NOW.md.
 - [ ] **13-4c — Editar el historial (web y app), con D8.** Va antes de mostrar para poder marcar los
    calentamientos antiguos.
 - [ ] **13d — Sección Volumen.**

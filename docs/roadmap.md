@@ -35,8 +35,9 @@ tres funciones —recoger, mostrar y predecir— y los principios con los que se
 
 Sin fecha: **7 — Exportar CSV** ([página](bloques/7-exportar-csv.md)), **10b — Pictogramas
 animados** ([página](bloques/10b-pictogramas-animados.md)), **18 — Preparadores y asesorados**
-([página](bloques/18-preparadores-y-asesorados.md)) y el **modo mantenimiento** (una idea de la
-[visión](vision.md), sin bloque).
+([página](bloques/18-preparadores-y-asesorados.md)), el **modo mantenimiento** (una idea de la
+[visión](vision.md), sin bloque) y las **técnicas de serie en Pro** (drop, rest-pause y superseries;
+análisis en [Fuera de este bloque](bloques/13-datos-y-volumen.md#fuera-de-este-bloque) del 13).
 
 ## Deuda técnica
 

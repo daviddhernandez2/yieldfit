@@ -744,7 +744,20 @@ ir antes de la interfaz del 13b: el controlador que guarda `null` o `[]` al quit
 
 ## Fuera de este bloque
 
-- **Drop sets**: quitados de momento.
+- **Técnicas de serie en Pro** (idea de David, 2026-12-08; aplazada, sin bloque). Análisis hecho:
+  - **Tradicionales y piramidales:** ya se pueden registrar (cada serie tiene su peso y sus reps);
+    nada que añadir.
+  - **Drop set y rest-pause:** una serie con `tipoSerie: 'drop'` o `'restPause'` y sus partes extra
+    (`segmentos: [{ peso, reps }]`). El 1RM y los récords, solo con la primera parte; el volumen en
+    kg suma todas; entre partes, sin descanso (drop) o una pastilla de 15 s (rest-pause).
+    Descartado: cada bajada como serie aparte (contaría de más y lanzaría el descanso normal).
+  - **Superseries, biseries, triseries y gigantes:** agrupan ejercicios, no son un tipo de serie;
+    cambian el descanso (solo al final de la ronda) y la navegación. Paso aparte, más grande.
+  - **Con pausas:** una variante del ejercicio ("Sentadilla con pausa"). **Isométricas:** series por
+    tiempo, con el tiempo del cardio (6b).
+  - **Por decidir:** cómo cuentan en las series efectivas (no hay un estudio con una cifra;
+    propuesta: 1 por serie, con las partes que tenga), si las define la rutina (como los
+    calentamientos) o solo la sesión, y cómo se añaden en la sesión (no tocando el número).
 - **Leer los calentamientos al importar de Strong**: quitado de momento.
 - **Predicción**: RPE de sesión (sRPE), carga aguda:crónica, readiness, sueño y energía.
 - **Cardio (6b)**: tiene su propio bloque.

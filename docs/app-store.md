@@ -51,8 +51,9 @@ open ios/YieldFit.xcworkspace
 
 **Número de compilación:** cada subida necesita un `buildNumber` mayor en `mobile/app.config.js`
 (`ios.buildNumber`), aunque la versión (`version`, 1.0.0) no cambie. Subidas: 1 (no sirve, con la
-API de desarrollo dentro), 2 y 3 (bloque 12c: la app con todo lo que tiene la web) y 4 (bloque 12e: espaciados y botón
-primario como la web).
+API de desarrollo dentro), 2 y 3 (bloque 12c: la app con todo lo que tiene la web), 4 (bloque 12e: espaciados y botón
+primario como la web), 5 (bloque 13 hasta el 13d: modo Lite/Pro, peso corporal, músculos,
+calentamientos y la sección Volumen) y 6 (13e: la sección Fuerza).
 
 ## Ficha de la app (borrador)
 

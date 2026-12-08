@@ -551,8 +551,9 @@ que puedan contradecirse.
     vale para el 1RM, los grupos, el volumen y el peso.
   - **Descartado:** el gráfico de dos ejes, que engaña según la escala.
 - **Fuerza relativa** (1RM / peso corporal) como serie derivada.
-- **Por decidir en 13e:** si el 1RM usa reps + RIR cuando hay RPE. Cambia récords ya guardados, así
-  que necesita su propia decisión y su migración.
+- **Decidido en el 13e (David, 2026-12-08):** el 1RM **no** usa reps + RIR. El esfuerzo se enseña
+  aparte, en su propia gráfica y junto al 1RM en base 100, para ver si sube la fuerza con el mismo
+  esfuerzo.
 
 ### Cómo se calcula
 
@@ -718,7 +719,48 @@ siguiente.
        abierta) y la sección (`mobile/src/inicio/volumen/`), con el detalle bajo la fila. Las guías
        discontinuas, en SVG (en iOS un borde discontinuo solo sale con los cuatro lados).
      - [x] Cierre: DECISIONS (0081), esta página y NOW.md.
-- [ ] **13e — Estadísticas de fuerza y peso corporal.**
+- [ ] **13e — Estadísticas de fuerza y peso corporal** (en curso)
+   - Decidido por David (2026-12-08):
+     - **Sección Fuerza** en Inicio, tercera pastilla (Resumen · Volumen · Fuerza), **solo en Pro**.
+       Lista para elegir el ejercicio y su detalle; en escritorio manda la gráfica del ejercicio
+       elegido, con la lista a la derecha.
+     - **Récord, no "máximo":** la distancia se mide contra `Exercise.record1RM`, la marca de la
+       píldora PR.
+     - **El 1RM no cambia con el RPE** (arriba, en "Fuerza y peso corporal").
+     - **Un periodo para toda la sección: 1M · 3M (por defecto) · 6M · 1A · Total.** No son los de
+       los grupos (1S … 10A): con una semana no hay tendencia y entre 1M y 1A faltaba lo que dura un
+       bloque de entrenamiento (`PERIODOS_FUERZA`; 3M y 6M se añaden a `desdeDeRango`).
+     - **Widget Peso corporal** (P, M y G), en Lite y en Pro.
+   - Pasos:
+     - [x] Diseño en el artefacto (tarjeta Fuerza, revisión 1, y el widget Peso corporal en la
+       tarjeta Widget), aprobado por David.
+     - [x] El cálculo, puro y con pruebas:
+       - `server/utils/fuerza.js` calcula la lista y el detalle:
+         - el 1RM actual: el mejor de las 3 últimas sesiones, para que una descarga no parezca una caída;
+         - la tendencia: la recta de mínimos cuadrados, en kg/mes y en % del periodo;
+         - la distancia al récord;
+         - los récords reales de 1, 3, 5, 8 y 10 reps;
+         - la intensidad, en % del mejor 1RM que tenías ese día;
+         - el RPE medio por sesión;
+         - la fuerza relativa.
+       - `compartido/fuerza.js` tiene las zonas, la base 100, la forma común
+         `{ id, etiqueta, unidad, puntos }` y los textos.
+     - [x] Servidor: `GET /api/estadisticas/fuerza?desde` y `GET /api/estadisticas/fuerza/:exerciseId?desde`.
+       - **La lista** lee solo `mejor1RM` del periodo, con el índice `{ userId, fecha }`. Cada serie
+         vuelve reducida a 60 puntos para Comparar.
+       - **El detalle** lee las sesiones de ese ejercicio con `{ userId, ejercicios.exerciseId, fecha }`,
+         con `$filter` para quedarse con todas sus apariciones.
+       - **Las fechas de récord** salen del índice parcial de los récords.
+       - **Comprobado** con `explain` y contra `yieldfit-dev`, con una cuenta temporal para los errores.
+         Con el seed, la lista tarda 130–340 ms y el detalle unos 150 ms.
+       - `leerFecha` pasa a `utils/parametros.js`.
+       - El seed ya traía RPE en las series desde el 5c: no hace falta tocarlo.
+     - [x] Web: la pastilla Fuerza y la sección (lista y detalle; en escritorio, la lista a la derecha
+       de la gráfica principal). El servidor devuelve también la recta de la tendencia.
+     - [x] App: la pastilla Fuerza y la sección (versión de móvil de la web; gráficas con
+       react-native-svg y el mismo eje que la web, en compartido/grafica.js).
+     - [ ] Widget Peso corporal (catálogo, web y app).
+     - [ ] Cierre: DECISIONS (0082), esta página, NOW.md y repensar el modo por defecto (Pro).
 - [ ] **13f — Stats en la sesión activa (D10).** (D9, aplicar cambios a la rutina, se hizo en el
   13c-bis.)
 

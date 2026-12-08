@@ -29,6 +29,7 @@ import WidgetUltimaSesion from '@/pages/Dashboard/widgets/WidgetUltimaSesion.jsx
 import CatalogoWidgets from '@/pages/Dashboard/CatalogoWidgets.jsx';
 import CeldaEditable from '@/pages/Dashboard/CeldaEditable.jsx';
 import SeccionVolumen from '@/pages/Dashboard/volumen/SeccionVolumen.jsx';
+import SeccionFuerza from '@/pages/Dashboard/fuerza/SeccionFuerza.jsx';
 import { preferenciasEfectivas } from '@compartido/preferencias.js';
 import { hayCambios } from '@compartido/cambios.js';
 import {
@@ -91,6 +92,12 @@ const useCarga = (activo, cargar) => {
   return estado;
 };
 
+// Secciones de Inicio además de Resumen (solo Pro). El valor es el de ?seccion= en la URL.
+const SECCIONES = [
+  { valor: 'volumen', etiqueta: 'Volumen' },
+  { valor: 'fuerza', etiqueta: 'Fuerza' },
+];
+
 const TIPOS_ACTIVIDAD = ['racha', 'frecuenciaSemanal'];
 const cargarActividad = () => getActividad().then((res) => res.data.actividad);
 // 6: los que caben en el tamaño G (en M se ven 2).
@@ -137,14 +144,16 @@ export default function Dashboard() {
   const [confirmarCancelar, setConfirmarCancelar] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const conCambios = editando && hayCambios(inicial, borrador);
-  // Secciones de Inicio (bloque 13d): Resumen (los widgets) y Volumen, solo en Pro. La elegida va
-  // en la URL (?seccion=volumen) para que volver atrás o recargar no te saque de ella. Editar
-  // solo existe en Resumen: Volumen tiene un orden fijo.
+  // Secciones de Inicio (bloques 13d y 13e): Resumen (los widgets), Volumen y Fuerza, solo en Pro.
+  // La elegida va en la URL (?seccion=volumen o ?seccion=fuerza) para que volver atrás o recargar no
+  // te saque de ella. Editar solo existe en Resumen: Volumen y Fuerza tienen un orden fijo.
   const { user } = useAuth();
   const prefs = preferenciasEfectivas(user?.preferencias);
   const [params, setParams] = useSearchParams();
-  const enVolumen = prefs.modo !== 'lite' && !editando && params.get('seccion') === 'volumen';
-  const irASeccion = (volumen) => setParams(volumen ? { seccion: 'volumen' } : {}, { replace: true });
+  const pedida = params.get('seccion');
+  const seccion = prefs.modo !== 'lite' && !editando && SECCIONES.some((s) => s.valor === pedida) ? pedida : null;
+  const enResumen = seccion === null;
+  const irASeccion = (valor) => setParams(valor ? { seccion: valor } : {}, { replace: true });
   const aviso = useAvisoSalir(conCambios);
   const sensores = useSensors(
     // distance: hay que mover 4 px antes de que empiece el arrastre (un toque sin querer no mueve).
@@ -365,7 +374,7 @@ export default function Dashboard() {
             </GrupoBotones>
           </div>
         ) : (
-          widgets && !enVolumen && (
+          widgets && enResumen && (
             // Crear grupos pasa al catálogo del modo edición (Grupo de progreso → Crear grupo nuevo).
             <button type="button" className={styles.botonEditar} onClick={entrarEnEdicion} aria-label="Editar inicio">
               <IconLapiz />
@@ -377,21 +386,24 @@ export default function Dashboard() {
 
       {prefs.modo !== 'lite' && !editando && (
         <div className={styles.secciones} role="group" aria-label="Secciones de inicio">
-          <Chip label="Resumen" selected={!enVolumen} onClick={() => irASeccion(false)} />
-          <Chip label="Volumen" selected={enVolumen} onClick={() => irASeccion(true)} />
+          <Chip label="Resumen" selected={enResumen} onClick={() => irASeccion(null)} />
+          {SECCIONES.map((s) => (
+            <Chip key={s.valor} label={s.etiqueta} selected={seccion === s.valor} onClick={() => irASeccion(s.valor)} />
+          ))}
         </div>
       )}
 
-      {enVolumen && <SeccionVolumen conPerfil={prefs.perfilResistencia} />}
+      {seccion === 'volumen' && <SeccionVolumen conPerfil={prefs.perfilResistencia} />}
+      {seccion === 'fuerza' && <SeccionFuerza esfuerzo={prefs.esfuerzo} />}
 
-      {!enVolumen && error && <p className={styles.feedbackError}>{error}</p>}
+      {enResumen && error && <p className={styles.feedbackError}>{error}</p>}
       {(errorGuardar || errorEmpezar) && (
         <p className={styles.errorGuardar} role="alert">
           {errorGuardar || errorEmpezar}
         </p>
       )}
 
-      {!enVolumen && !error && !widgets && (
+      {enResumen && !error && !widgets && (
         <ZonaCarga etiqueta="Cargando tu progreso">
           <div ref={ref} className={styles.reticula} style={{ '--columnas': columnas }}>
             {colocados.map((c) => (
@@ -460,7 +472,7 @@ export default function Dashboard() {
         </>
       )}
 
-      {widgets && !editando && !enVolumen && (
+      {widgets && !editando && enResumen && (
         // data-reticula: el grupo desplegado lee de aquí el alto de fila para pedir sus filas.
         <div ref={ref} className={styles.reticula} style={{ '--columnas': columnas }} data-reticula>
           {colocados.map((c) => (
@@ -471,7 +483,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      {widgets && !editando && !enVolumen && visibles.length === 0 && (
+      {widgets && !editando && enResumen && visibles.length === 0 && (
         <p className={styles.vacio}>Tu inicio está vacío. Pulsa Editar para añadir widgets.</p>
       )}
 

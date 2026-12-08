@@ -2,6 +2,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { getVolumen } from '@/api/estadisticas.js';
 import Esqueleto, { ZonaCarga } from '@/components/Esqueleto/Esqueleto.jsx';
 import Icono from '@/components/Icono/Icono.jsx';
+import useEscritorio from '@/hooks/useEscritorio.js';
 import useOpcionesEjercicio from '@/hooks/useOpcionesEjercicio.js';
 import { etiquetaDe } from '@compartido/opciones.js';
 import {
@@ -40,20 +41,7 @@ import styles from '@/pages/Dashboard/volumen/SeccionVolumen.module.css';
 // Props: conPerfil (la preferencia "Perfil de resistencia").
 
 const TONELAJE_VISIBLES = 5;
-const ANCHO_ESCRITORIO = '(min-width: 1024px)';
 const pct = (fraccion) => `${fraccion * 100}%`;
-
-// ¿Escritorio? Cambia al girar o estrechar la ventana.
-function useEscritorio() {
-  const [es, setEs] = useState(() => window.matchMedia(ANCHO_ESCRITORIO).matches);
-  useEffect(() => {
-    const consulta = window.matchMedia(ANCHO_ESCRITORIO);
-    const alCambiar = (e) => setEs(e.matches);
-    consulta.addEventListener('change', alCambiar);
-    return () => consulta.removeEventListener('change', alCambiar);
-  }, []);
-  return es;
-}
 
 export default function SeccionVolumen({ conPerfil }) {
   const escritorio = useEscritorio();

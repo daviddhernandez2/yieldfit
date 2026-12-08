@@ -8,6 +8,8 @@ import { calcularVolumen, ventanaDeLectura } from '../utils/volumen.js';
 import { PERIODOS_VOLUMEN } from '../../compartido/volumen.js';
 import { zonaValida } from '../utils/zona.js';
 import { pesoEnFecha } from '../../compartido/pesoCorporal.js';
+import { calcularListaFuerza, calcularDetalleFuerza } from '../utils/fuerza.js';
+import { leerFecha } from '../utils/parametros.js';
 
 // GET /api/estadisticas/actividad?zona=Europe/Madrid
 // Datos de los widgets Frecuencia semanal y Racha del Dashboard (bloque 9d):
@@ -166,6 +168,132 @@ export const volumen = async (req, res, next) => {
     const pesoEn = (fecha) => pesoEnFecha(registros, fecha)?.kg ?? null;
     const perfiles = OPCIONES_PERFIL_RESISTENCIA.map((o) => o.value);
     res.status(200).json({ volumen: calcularVolumen({ sesiones, ejercicios, musculos: MUSCULOS, perfiles, zona, semana, semanas, ahora, pesoEn }) });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// --- Sección Fuerza de Inicio (bloque 13e) ---
+
+// El `desde` del periodo: el cliente lo calcula con su reloj (compartido/rangos.js), como en el
+// progreso. Sin él, todo el historial. Devuelve la fecha, null (todo) o undefined si no es válida.
+const desdeDelPeriodo = (valor) => {
+  const fecha = leerFecha(valor);
+  if (fecha === null) return undefined;
+  return fecha ?? null;
+};
+const desdeNoValido = (res) =>
+  res.status(400).json({ error: 'Validation Error', message: 'desde tiene que ser una fecha válida (p. ej. 2026-09-08)' });
+
+// La fecha del último récord de cada ejercicio: Map(exerciseId → fecha). Lee solo las sesiones con
+// algún récord, con el índice parcial { userId, 'ejercicios.esPR', fecha } (por eso la condición
+// 'ejercicios.esPR': true va en el primer $match): no crece con cada entreno sino con cada récord.
+const fechasDeRecord = async (userId) => {
+  const filas = await Session.aggregate([
+    { $match: { userId, 'ejercicios.esPR': true } },
+    { $unwind: '$ejercicios' },
+    { $match: { 'ejercicios.esPR': true } },
+    { $group: { _id: '$ejercicios.exerciseId', fecha: { $max: '$fecha' } } },
+  ]);
+  return new Map(filas.map((f) => [String(f._id), f.fecha]));
+};
+
+// GET /api/estadisticas/fuerza?desde=…
+// La lista de la sección: { fuerza: [{ exerciseId, nombre, presetId, grupoMuscular, sesiones,
+// actual, kgMes, cambio, record, distanciaRecord, enRecord, fechaRecord, puntos }] }, los más
+// entrenados del periodo primero. El cálculo, en utils/fuerza.js.
+//
+// Lee de cada sesión del periodo solo la fecha y, de cada ejercicio, su id y su mejor1RM (sin las
+// series), con el índice { userId, fecha }. Con "Total" son todas las sesiones, pero con tan pocos
+// campos que años de historial siguen siendo poco; cada serie vuelve reducida a 60 puntos.
+export const fuerza = async (req, res, next) => {
+  try {
+    const desde = desdeDelPeriodo(req.query.desde);
+    if (desde === undefined) return desdeNoValido(res);
+    const userId = req.user._id;
+    const [ejercicios, sesiones, fechasRecord] = await Promise.all([
+      Exercise.find({ userId, tracking: '1RM' }, { nombre: 1, presetId: 1, grupoMuscular: 1, record1RM: 1 }).lean(),
+      Session.find(
+        { userId, ...(desde && { fecha: { $gte: desde } }) },
+        { _id: 0, fecha: 1, 'ejercicios.exerciseId': 1, 'ejercicios.mejor1RM': 1 }
+      )
+        .sort({ fecha: 1 })
+        .lean(),
+      fechasDeRecord(userId),
+    ]);
+    res.status(200).json({ fuerza: calcularListaFuerza({ sesiones, ejercicios, fechasRecord }) });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// GET /api/estadisticas/fuerza/:exerciseId?desde=…
+// El detalle de un ejercicio: { fuerza: { …lo de la lista, recordsPorReps, intensidad, relativa,
+// esfuerzo } }, o { fuerza: null } si no tiene sesiones en el periodo. Un ejercicio ajeno o
+// inexistente, 404; uno de cardio, 400 (no tiene 1RM).
+//
+// Lee TODAS las sesiones con este ejercicio (los récords por repeticiones son de todo el historial y
+// la intensidad necesita el mejor 1RM de antes del periodo), con el índice { userId,
+// 'ejercicios.exerciseId', fecha }, y de cada una solo ese ejercicio ($filter, que se queda con
+// todas sus apariciones; $elemMatch solo devolvería la primera). Crece con las veces que se ha
+// hecho ESTE ejercicio, no con todo el historial: ~100 al año entrenándolo dos veces por semana.
+export const fuerzaEjercicio = async (req, res, next) => {
+  try {
+    const { exerciseId } = req.params;
+    if (!mongoose.isValidObjectId(exerciseId)) {
+      return res.status(404).json({ error: 'Not Found', message: 'Ejercicio no encontrado' });
+    }
+    const desde = desdeDelPeriodo(req.query.desde);
+    if (desde === undefined) return desdeNoValido(res);
+    const userId = req.user._id;
+    const ejercicio = await Exercise.findOne(
+      { _id: exerciseId, userId },
+      { nombre: 1, presetId: 1, grupoMuscular: 1, record1RM: 1, tracking: 1 }
+    ).lean();
+    if (!ejercicio) {
+      return res.status(404).json({ error: 'Not Found', message: 'Ejercicio no encontrado' });
+    }
+    if (ejercicio.tracking !== '1RM') {
+      return res.status(400).json({ error: 'Validation Error', message: 'Solo los ejercicios de fuerza tienen estas estadísticas' });
+    }
+    const [sesiones, registros] = await Promise.all([
+      Session.aggregate([
+        { $match: { userId, 'ejercicios.exerciseId': ejercicio._id } },
+        { $sort: { fecha: 1 } },
+        {
+          $project: {
+            _id: 0,
+            fecha: 1,
+            ejercicios: {
+              $map: {
+                input: { $filter: { input: '$ejercicios', cond: { $eq: ['$$this.exerciseId', ejercicio._id] } } },
+                in: {
+                  exerciseId: '$$this.exerciseId',
+                  mejor1RM: '$$this.mejor1RM',
+                  esPR: '$$this.esPR',
+                  sumaPesoCorporalSnapshot: '$$this.sumaPesoCorporalSnapshot',
+                  sets: {
+                    $map: {
+                      input: '$$this.sets',
+                      as: 's',
+                      in: { peso: '$$s.peso', reps: '$$s.reps', rpe: '$$s.rpe', tipoSerie: '$$s.tipoSerie' },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      ]),
+      // El peso corporal, para la fuerza relativa y la carga de dominadas y fondos. Pocos registros
+      // (uno al día como mucho).
+      PesoCorporal.find({ userId }, { _id: 0, fecha: 1, kg: 1 }).sort({ fecha: 1 }).lean(),
+    ]);
+    const pesoEn = (fecha) => pesoEnFecha(registros, fecha)?.kg ?? null;
+    const conRecord = sesiones.findLast((s) => s.ejercicios.some((ej) => ej.esPR));
+    res.status(200).json({
+      fuerza: calcularDetalleFuerza({ sesiones, ejercicio, desde, fechaRecord: conRecord?.fecha ?? null, pesoEn }),
+    });
   } catch (error) {
     next(error);
   }

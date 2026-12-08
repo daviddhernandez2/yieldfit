@@ -12,8 +12,9 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 
 [13 — Datos de entrenamiento y volumen](bloques/13-datos-y-volumen.md): sus
 [pasos](bloques/13-datos-y-volumen.md#pasos-en-este-orden).
-Hecho hasta el 13d (sección Volumen en Inicio, con pastillas Resumen · Volumen, 0081). Lo
-siguiente del bloque, el 13e (estadísticas de fuerza y peso corporal).
+Hecho hasta el 13d (sección Volumen en Inicio, con pastillas Resumen · Volumen, 0081). En curso,
+el 13e (estadísticas de fuerza y peso corporal): con el diseño aprobado, el cálculo, los endpoints,
+la web y la app hechos, lo siguiente es el widget Peso corporal.
 
 ## Siguiente
 

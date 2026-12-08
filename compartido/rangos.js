@@ -17,6 +17,13 @@ export const desdeDeRango = (valor, ahora = new Date()) => {
     case '1M':
       fecha.setMonth(fecha.getMonth() - 1);
       break;
+    // 3M y 6M solo los usa la sección Fuerza (13e; compartido/fuerza.js → PERIODOS_FUERZA).
+    case '3M':
+      fecha.setMonth(fecha.getMonth() - 3);
+      break;
+    case '6M':
+      fecha.setMonth(fecha.getMonth() - 6);
+      break;
     case '1A':
       fecha.setFullYear(fecha.getFullYear() - 1);
       break;

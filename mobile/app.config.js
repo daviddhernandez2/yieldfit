@@ -70,7 +70,7 @@ module.exports = {
     // porque el repo es público; Expo carga ese .env antes de leer este archivo. Sin él, hay que
     // elegir el equipo a mano en Xcode cada vez que se regenera la carpeta ios/.
     appleTeamId: process.env.APPLE_TEAM_ID,
-    buildNumber: '4',
+    buildNumber: '6',
     supportsTablet: false,
     // Español como idioma de la app: sin esto, lo que pinta el sistema dentro de ella (el selector de
     // fechas, los botones de los avisos, el permiso de notificaciones) sale en inglés aunque el

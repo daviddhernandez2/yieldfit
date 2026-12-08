@@ -3,14 +3,7 @@ import mongoose from 'mongoose';
 import Exercise from '../models/Exercise.js';
 import Chart from '../models/Chart.js';
 import { calcularProgreso, reducirSerie } from '../utils/progreso.js';
-
-// Convierte un parámetro de fecha (ISO, p. ej. 2026-01-31 o 2026-01-31T00:00:00Z).
-// Devuelve undefined si no viene, o null si viene pero no es una fecha válida.
-const leerFecha = (valor) => {
-  if (valor === undefined) return undefined;
-  const fecha = new Date(valor);
-  return Number.isNaN(fecha.getTime()) ? null : fecha;
-};
+import { leerFecha } from '../utils/parametros.js';
 
 // GET /api/progress?desde=…&hasta=…&grupo=…
 // Progreso del usuario en un rango de fechas (los dos extremos son opcionales: sin

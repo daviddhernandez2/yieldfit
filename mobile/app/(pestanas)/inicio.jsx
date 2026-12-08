@@ -16,6 +16,7 @@ import { useHuecoBarra } from '@/componentes/BarraPestanas.jsx';
 import { api } from '@/api/sesion.js';
 import { useUsuario } from '@/datos/usuario.js';
 import SeccionVolumen from '@/inicio/volumen/SeccionVolumen.jsx';
+import SeccionFuerza from '@/inicio/fuerza/SeccionFuerza.jsx';
 import { crearId, guardado } from '@/sesion/index.js';
 import { empezarConPregunta } from '@/sesion/empezarConPregunta.js';
 import { MEDIDAS } from '@/inicio/medidas.js';
@@ -61,8 +62,12 @@ const ESQUELETO = [
 ];
 const TIPOS_ACTIVIDAD = ['racha', 'frecuenciaSemanal'];
 
-// La sección elegida (bloque 13d: Resumen o Volumen) se recuerda mientras la app está abierta,
-// aunque la pestaña se vuelva a montar.
+// Secciones de Inicio además de Resumen (solo Pro; bloques 13d y 13e). La elegida se recuerda
+// mientras la app está abierta, aunque la pestaña se vuelva a montar.
+const SECCIONES = [
+  { valor: 'volumen', etiqueta: 'Volumen' },
+  { valor: 'fuerza', etiqueta: 'Fuerza' },
+];
 let ultimaSeccion = 'resumen';
 
 
@@ -104,13 +109,13 @@ const cargarUltima = () => pedir('/sessions?limite=1').then((d) => d.sessions[0]
 export default function Inicio() {
   const params = useLocalSearchParams();
   const hueco = useHuecoBarra();
-  // Secciones de Inicio (bloque 13d): Resumen (los widgets) y Volumen, solo en Pro. Editar solo
-  // existe en Resumen: Volumen tiene un orden fijo. En desarrollo, /inicio?seccion=volumen entra
-  // en Volumen (capturas del simulador).
+  // Secciones de Inicio (bloques 13d y 13e): Resumen (los widgets), Volumen y Fuerza, solo en Pro.
+  // Editar solo existe en Resumen: las otras tienen un orden fijo. En desarrollo,
+  // /inicio?seccion=volumen o =fuerza entra en ella (capturas del simulador).
   const usuario = useUsuario();
   const prefs = preferenciasEfectivas(usuario?.preferencias);
   const pro = prefs.modo !== 'lite';
-  const [seccion, setSeccion] = useState(() => (__DEV__ && params.seccion === 'volumen' ? 'volumen' : ultimaSeccion));
+  const [seccion, setSeccion] = useState(() => (__DEV__ && SECCIONES.some((s) => s.valor === params.seccion) ? params.seccion : ultimaSeccion));
   const irASeccion = (s) => {
     ultimaSeccion = s;
     setSeccion(s);
@@ -391,7 +396,9 @@ export default function Inicio() {
     }
   };
 
-  const enVolumen = pro && !editando && seccion === 'volumen';
+  // La sección que se ve: null es Resumen (también en Lite y editando).
+  const seccionVisible = pro && !editando && SECCIONES.some((s) => s.valor === seccion) ? seccion : null;
+  const enResumen = seccionVisible === null;
 
   return (
     // La cabecera de la app (CabeceraApp): a la izquierda, editar el inicio (solo en Resumen); editando, Cancelar a la
@@ -401,7 +408,7 @@ export default function Inicio() {
       izquierda={
         editando ? (
           <Boton variante="ghost" tam="sm" texto="Cancelar" onPress={cancelar} />
-        ) : widgets && !enVolumen ? (
+        ) : widgets && enResumen ? (
           <BotonIcono icono="editar" etiqueta="Editar inicio" onPress={entrar} />
         ) : null
       }
@@ -413,14 +420,19 @@ export default function Inicio() {
         <Cabecera titulo={editando ? 'Editar inicio' : 'Inicio'} />
         {pro && !editando ? (
           <View style={estilos.secciones} accessibilityLabel="Secciones de inicio">
-            <Chip texto="Resumen" seleccionado={!enVolumen} onPress={() => irASeccion('resumen')} />
-            <Chip texto="Volumen" seleccionado={enVolumen} onPress={() => irASeccion('volumen')} />
+            <Chip texto="Resumen" seleccionado={enResumen} onPress={() => irASeccion('resumen')} />
+            {SECCIONES.map((s) => (
+              <Chip key={s.valor} texto={s.etiqueta} seleccionado={seccionVisible === s.valor} onPress={() => irASeccion(s.valor)} />
+            ))}
           </View>
         ) : null}
-        {enVolumen ? <SeccionVolumen conPerfil={prefs.perfilResistencia} version={version} pedir={pedir} /> : null}
-        {!enVolumen && error ? <Text style={estilos.error} accessibilityRole="alert">{error}</Text> : null}
-        {!enVolumen && errorGuardar ? <Text style={estilos.error} accessibilityRole="alert">{errorGuardar}</Text> : null}
-        {enVolumen ? null : (
+        {seccionVisible === 'volumen' ? <SeccionVolumen conPerfil={prefs.perfilResistencia} version={version} pedir={pedir} /> : null}
+        {seccionVisible === 'fuerza' ? (
+          <SeccionFuerza esfuerzo={prefs.esfuerzo} version={version} pedir={pedir} alAbrir={() => scroll.current?.scrollTo({ y: 0, animated: false })} />
+        ) : null}
+        {enResumen && error ? <Text style={estilos.error} accessibilityRole="alert">{error}</Text> : null}
+        {enResumen && errorGuardar ? <Text style={estilos.error} accessibilityRole="alert">{errorGuardar}</Text> : null}
+        {!enResumen ? null : (
         <View ref={reticula} style={{ height: altoReticula }} onLayout={(ev) => setAncho(ev.nativeEvent.layout.width)}>
           {ancho > 0 && !widgets && !error ? (
             <ZonaCarga etiqueta="Cargando tu progreso">
@@ -490,7 +502,7 @@ export default function Inicio() {
             </Pressable>
           )
         ) : null}
-        {widgets && !editando && !enVolumen && visibles.length === 0 ? <Text style={estilos.vacio}>Tu inicio está vacío. Pulsa Editar para añadir widgets.</Text> : null}
+        {widgets && !editando && enResumen && visibles.length === 0 ? <Text style={estilos.vacio}>Tu inicio está vacío. Pulsa Editar para añadir widgets.</Text> : null}
       </ScrollView>
       {insertarEn !== null && catalogo ? (
         <CatalogoWidgets

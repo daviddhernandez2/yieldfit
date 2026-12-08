@@ -26,10 +26,10 @@ import {
   textoSeriesEjercicio,
 } from '@compartido/volumen.js';
 import BotonIcono from '@/componentes/BotonIcono.jsx';
-import { ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
 import Esqueleto, { ZonaCarga } from '@/componentes/Esqueleto.jsx';
 import { useOpciones } from '@/datos/opciones.js';
 import { MEDIDAS } from '@/inicio/medidas.js';
+import Tarjeta from '@/inicio/TarjetaSeccion.jsx';
 import { tokens, fuente, fuenteMono } from '@/tema/index.js';
 
 // La sección Volumen de Inicio en la app (bloque 13d, tarjeta Volumen del design system), como
@@ -146,29 +146,6 @@ export default function SeccionVolumen({ conPerfil, version, pedir }) {
 
       <Tonelaje filas={datos?.tonelaje} rango={rango} error={estado.error} />
       <Perfiles perfiles={datos?.perfiles} rango={rango} semanas={datos?.periodo.semanas} conPerfil={conPerfil} />
-    </View>
-  );
-}
-
-// La tarjeta con la anatomía de los widgets (cristal, cabecera de 20 px con la etiqueta en una
-// pastilla y el dato), pero del alto de su contenido: no va en la retícula.
-function Tarjeta({ etiqueta, dato, children }) {
-  return (
-    <View style={estilos.tarjeta}>
-      <ContornoCristal radio={tokens.radio.lg} />
-      <View style={estilos.cabecera}>
-        <View style={estilos.pastilla}>
-          <Text style={estilos.etiqueta} numberOfLines={1} accessibilityRole="header">
-            {etiqueta}
-          </Text>
-        </View>
-        {dato ? (
-          <Text style={estilos.dato} numberOfLines={1}>
-            {dato}
-          </Text>
-        ) : null}
-      </View>
-      <View style={estilos.contenidoTarjeta}>{children}</View>
     </View>
   );
 }
@@ -427,24 +404,6 @@ const estilos = StyleSheet.create({
   error: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.error },
   huesos: { gap: tokens.espacio.sm },
   pulsado: { opacity: 0.7 },
-
-  // Tarjeta (anatomía Widget)
-  tarjeta: { padding: MEDIDAS.relleno, borderRadius: tokens.radio.lg, ...estiloCristal() },
-  cabecera: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tokens.espacio.sm, minHeight: MEDIDAS.cabecera },
-  pastilla: {
-    flexShrink: 1,
-    minWidth: 0,
-    height: MEDIDAS.cabecera,
-    justifyContent: 'center',
-    paddingHorizontal: tokens.espacio.sm,
-    backgroundColor: tokens.color.surface2,
-    borderWidth: 1,
-    borderColor: tokens.color.border,
-    borderRadius: tokens.radio.pill,
-  },
-  etiqueta: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.xs, color: tokens.color.textMuted },
-  dato: { ...fuente(), flexShrink: 0, fontSize: 13, fontVariant: ['tabular-nums'], color: tokens.color.textMuted },
-  contenidoTarjeta: { marginTop: tokens.espacio.md },
 
   // Periodo
   periodo: { gap: MEDIDAS.separacion },

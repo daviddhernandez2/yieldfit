@@ -75,3 +75,46 @@ export const formatoFechasGrafica = (serie) => {
   return abarca > UN_ANIO_MS ? { month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' };
 };
 export const FECHA_COMPLETA = { day: 'numeric', month: 'short', year: 'numeric' };
+
+// --- Gráficas de la sección Fuerza (bloque 13e) ---
+// En ellas el eje X es el TIEMPO, no una lista de puntos repartidos: en Comparar cada ejercicio
+// trae sus propias fechas. La web las dibuja con Recharts y la app con react-native-svg; las dos
+// usan dominioFuerza para el eje Y, así se ven iguales.
+
+// El eje Y: el de los datos (y las líneas de referencia) con más margen abajo que arriba, para que
+// la línea quede en la parte alta y una semana de descarga no toque el borde. Con un dominio fijo
+// (el RPE va de 6 a 10), ese.
+export const dominioFuerza = (valores, fijo) => {
+  if (fijo) return fijo;
+  const min = Math.min(...valores);
+  const max = Math.max(...valores);
+  const amplitud = max - min || 1;
+  return [min - amplitud * 0.4, max + amplitud * 0.25];
+};
+
+// Las series ({ puntos: [{ fecha, valor }] }) en píxeles de una caja de ancho × alto, con `margen`
+// libre por los cuatro lados (para que los puntos de los extremos no se corten). Devuelve cada
+// serie con sus `xy`, la función `y` (para las líneas de referencia) y las fechas de los extremos.
+export const escalarTiempo = (series, ancho, alto, { referencias = [], dominio, margen = 6 } = {}) => {
+  const todos = series.flatMap((s) => s.puntos.map((p) => ({ t: new Date(p.fecha).getTime(), valor: p.valor })));
+  if (todos.length === 0) return null;
+  const t0 = Math.min(...todos.map((p) => p.t));
+  const t1 = Math.max(...todos.map((p) => p.t));
+  const [min, max] = dominioFuerza([...todos.map((p) => p.valor), ...referencias.map((r) => r.valor)], dominio);
+  const x = (t) => (t1 === t0 ? ancho / 2 : margen + ((t - t0) / (t1 - t0)) * (ancho - 2 * margen));
+  const y = (v) => margen + (1 - (v - min) / (max - min)) * (alto - 2 * margen);
+  return {
+    t0,
+    t1,
+    y,
+    series: series.map((s) => ({ ...s, xy: s.puntos.map((p) => ({ x: x(new Date(p.fecha).getTime()), y: y(p.valor) })) })),
+  };
+};
+
+// Trazo de rectas entre los puntos (como type="linear" en Recharts): en Fuerza cada punto es una
+// sesión y una curva sugeriría valores entre sesiones que no existen.
+export const trazoLineal = (puntos) => puntos.map((p, i) => `${i === 0 ? 'M' : 'L'}${r(p.x)} ${r(p.y)}`).join(' ');
+
+// Su área, cerrada contra el borde de abajo de la caja.
+export const areaLineal = (puntos, alto) =>
+  puntos.length < 2 ? '' : `${trazoLineal(puntos)} L${r(puntos.at(-1).x)} ${alto} L${r(puntos[0].x)} ${alto} Z`;

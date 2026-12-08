@@ -757,7 +757,8 @@ siguiente.
        - El seed ya traía RPE en las series desde el 5c: no hace falta tocarlo.
      - [x] Web: la pastilla Fuerza y la sección (lista y detalle; en escritorio, la lista a la derecha
        de la gráfica principal). El servidor devuelve también la recta de la tendencia.
-     - [ ] App: la pastilla Fuerza y la sección.
+     - [x] App: la pastilla Fuerza y la sección (versión de móvil de la web; gráficas con
+       react-native-svg y el mismo eje que la web, en compartido/grafica.js).
      - [ ] Widget Peso corporal (catálogo, web y app).
      - [ ] Cierre: DECISIONS (0082), esta página, NOW.md y repensar el modo por defecto (Pro).
 - [ ] **13f — Stats en la sesión activa (D10).** (D9, aplicar cambios a la rutina, se hizo en el

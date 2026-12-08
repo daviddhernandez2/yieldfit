@@ -1,6 +1,7 @@
 import { useId, useMemo } from 'react';
 import { ComposedChart, Area, Line, XAxis, YAxis, Tooltip, ReferenceLine, ResponsiveContainer } from 'recharts';
 import { textoFechaCorta } from '@compartido/fuerza.js';
+import { dominioFuerza } from '@compartido/grafica.js';
 import styles from '@/pages/Dashboard/fuerza/SeccionFuerza.module.css';
 
 // Gráfica de series temporales de la sección Fuerza (bloque 13e, tarjeta Fuerza del design system):
@@ -31,13 +32,8 @@ export default function GraficaFuerza({ series, referencias = [], alto = 120, do
   const todos = datos.flatMap((s) => s.puntos);
   if (todos.length === 0) return null;
 
-  // El margen de abajo es mayor que el de arriba: la línea queda en la parte alta, como en el diseño,
-  // y una semana de descarga no toca el borde.
-  const valores = [...todos.map((p) => p.valor), ...referencias.map((r) => r.valor)];
-  const min = Math.min(...valores);
-  const max = Math.max(...valores);
-  const amplitud = max - min || 1;
-  const yDominio = dominio ?? [min - amplitud * 0.4, max + amplitud * 0.25];
+  // El eje Y, el mismo que en la app (compartido/grafica.js explica el margen).
+  const yDominio = dominioFuerza([...todos.map((p) => p.valor), ...referencias.map((r) => r.valor)], dominio);
   const t0 = Math.min(...todos.map((p) => p.t));
   const t1 = Math.max(...todos.map((p) => p.t));
 

@@ -638,7 +638,8 @@ siguiente.
        `indicePlan`), "+ Calentamiento", descanso por tipo y `cambiosRutina.js`, con pruebas; fuera el
        alternar y la herencia. La serie añadida entra vacía, como siempre (el diseño decía copiar la
        última: chocaba con el atajo de repetir).
-     - [ ] Web: formulario de rutina y sesión activa.
+     - [x] Web: formulario de rutina, sesión activa ("+ Calentamiento", descanso por tipo y el
+       diálogo `CambiosRutina` tras guardar) y detalle de la sesión (en Lite, sin calentamientos).
      - [ ] App: rutina y sesión activa.
      - [ ] Cierre: DECISIONS (sustituye partes de 0077), esta página y NOW.md.
 - [ ] **13-4c — Editar el historial (web y app), con D8.** Va antes de mostrar para poder marcar los

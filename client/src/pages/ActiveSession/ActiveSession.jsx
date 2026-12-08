@@ -1,12 +1,15 @@
 import { Fragment, useCallback, useState, useEffect, useReducer, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { readActiveSession, writeActiveSession, clearActiveSession } from "@/utils/activeSession.js";
-import { ejerciciosBorradosConSeries, serieAnterior, avisoEjerciciosBorrados, contar, calcularResumen, construirEnvio, sesionReducer, numerosDeSerie } from "@compartido/sesionActiva.js";
+import { ejerciciosBorradosConSeries, serieAnterior, avisoEjerciciosBorrados, contar, calcularResumen, construirEnvio, sesionReducer, numerosDeSerie, descansoDeSerie, seriesVisibles } from "@compartido/sesionActiva.js";
+import { cambiosRutina, rutinaActualizada } from "@compartido/cambiosRutina.js";
 import { esCalentamiento } from "@compartido/series.js";
 import { preferenciasEfectivas } from "@compartido/preferencias.js";
 import { createSession, getPreviousSets, getPreviousNote } from "@/api/sessions.js";
 import { recordsDeSesion } from "@compartido/records.js";
 import { listExercises } from "@/api/exercises.js";
+import { updateWorkout } from "@/api/workouts.js";
+import CambiosRutina from "@/components/CambiosRutina/CambiosRutina.jsx";
 import Button from "@/components/Button/Button.jsx";
 import DeleteButton from "@/components/DeleteButton/DeleteButton.jsx";
 import ConfirmDialog from "@/components/ConfirmDialog/ConfirmDialog.jsx";
@@ -107,12 +110,12 @@ export default function ActiveSession() {
   const rangoEsfuerzo = opciones?.esfuerzo?.rpe ?? null;
   const conEsfuerzo = seMuestra(modoEsfuerzo) && rangoEsfuerzo !== null;
   const [esfuerzoAbierto, setEsfuerzoAbierto] = useState(null);
-  // Calentamientos (13c): se pueden marcar si la preferencia está activada; en Lite, nunca (las que
-  // ya había se siguen viendo en su grupo).
+  // Calentamientos (13c-bis): vienen de la rutina y se añaden con "+ Calentamiento". En Lite no se
+  // ven en ningún sitio (seriesVisibles), aunque sigan en la sesión.
   const conCalentamiento = preferenciasEfectivas(user?.preferencias).tipoSerie;
   const cerrarEsfuerzo = useCallback(() => setEsfuerzoAbierto(null), []);
   // El descanso en marcha: { exerciseIndex, setId, completedAt }. La serie va por su id y no por su
-  // posición: al pasar una serie a calentamiento (13c) cambia de sitio.
+  // posición: un calentamiento añadido (13c-bis) mueve las series de detrás.
   const [restTimer, setRestTimer] = useState(null);
   // Si la nota de la última vez se ve entera o recortada a 2 líneas (bloque 11d).
   const [notaAbierta, setNotaAbierta] = useState(false);
@@ -127,6 +130,11 @@ export default function ActiveSession() {
   // Ejercicios con series hechas que ya no existen: se calculan al pulsar
   // "Terminar sesión" y no se envían al guardar.
   const [borrados, setBorrados] = useState([]);
+  // Tras guardar, si la sesión difiere de su rutina (13c-bis, D9): { lista, ejercicios, records }.
+  // La sesión ya está guardada; solo queda decidir si la rutina cambia.
+  const [cambiosPendientes, setCambiosPendientes] = useState(null);
+  const [actualizando, setActualizando] = useState(false);
+  const [errorRutina, setErrorRutina] = useState("");
 
   const [, setTick] = useState(0);
 
@@ -230,8 +238,9 @@ export default function ActiveSession() {
 
   // El id se genera aquí y no en el reducer, que tiene que ser puro (mismo resultado para
   // la misma acción). Es el id local estable que usa React como key de la fila.
-  const handleAñadirSerie = (exerciseIndex) => {
-    dispatch({ type: "añadirSerie", exerciseIndex, id: crypto.randomUUID() });
+  // `calentamiento` (13c-bis): "+ Calentamiento" la pone al final del calentamiento.
+  const handleAñadirSerie = (exerciseIndex, calentamiento = false) => {
+    dispatch({ type: "añadirSerie", exerciseIndex, id: crypto.randomUUID(), calentamiento });
   };
 
   const handleQuitarSerie = (exerciseIndex, setIndex) => {
@@ -311,10 +320,20 @@ export default function ActiveSession() {
       const payload = construirEnvio(session, { idsBorrados, ahora: Date.now() });
 
       const { data } = await createSession(payload);
+      // Cambios respecto a la rutina (13c-bis), sin los ejercicios que ya no existen: se calculan
+      // antes de borrar la sesión de este dispositivo.
+      const sinBorrados = { ...session, ejercicios: session.ejercicios.filter((ej) => !idsBorrados.has(ej.exerciseId)) };
+      const lista = cambiosRutina(sinBorrados, { conCalentamiento });
       clearActiveSession();
       // Récords del entreno (bloque 4b): el servidor los marca al guardar y vienen en la
       // respuesta. Viajan al Historial en el estado de la navegación, que los muestra en un aviso.
-      navigate("/history", { state: { records: recordsDeSesion(data.session) } });
+      const records = recordsDeSesion(data.session);
+      if (lista.length > 0) {
+        setConfirmTerminar(false);
+        setCambiosPendientes({ lista, ejercicios: rutinaActualizada(sinBorrados, { conCalentamiento }), records });
+        return;
+      }
+      navigate("/history", { state: { records } });
     } catch (err) {
       const data = err.response?.data;
       const message =
@@ -325,6 +344,28 @@ export default function ActiveSession() {
       enviando.current = false;
       setSubmitting(false);
     }
+  };
+
+  // "Actualizar la rutina": solo los ejercicios; el nombre y el icono no cambian. Si falla, la
+  // sesión sigue guardada y se puede reintentar o mantener la original.
+  const handleActualizarRutina = async () => {
+    setActualizando(true);
+    setErrorRutina("");
+    try {
+      await updateWorkout(session.workoutId, { ejercicios: cambiosPendientes.ejercicios });
+      navigate("/history", { state: { records: cambiosPendientes.records } });
+    } catch (err) {
+      setErrorRutina(
+        err.response?.status === 404
+          ? "Esa rutina ya no existe. La sesión está guardada."
+          : "No se ha podido actualizar la rutina. La sesión está guardada; inténtalo de nuevo.",
+      );
+      setActualizando(false);
+    }
+  };
+
+  const handleMantenerRutina = () => {
+    navigate("/history", { state: { records: cambiosPendientes.records } });
   };
 
   // Descartar la sesión: abandona el entrenamiento en curso sin guardarlo.
@@ -382,7 +423,9 @@ export default function ActiveSession() {
           const exerciseIndex = session.ejercicios.findIndex((e) => e.exerciseId === id);
           const ej = session.ejercicios[exerciseIndex];
           const isExpanded = expandedIndex === exerciseIndex;
-          const setsCompletados = ej.sets.filter((s) => s.completada).length;
+          // En Lite, el calentamiento no se ve ni cuenta en "2/4" (13c-bis).
+          const visibles = seriesVisibles(ej, conCalentamiento);
+          const setsCompletados = visibles.filter(({ set }) => set.completada).length;
 
           // Ejercicio bloqueado (cardio, 0030): se ve en la sesión pero no se abre ni se
           // registra. No tiene series, así que tampoco cuenta ni se envía al guardar.
@@ -407,7 +450,7 @@ export default function ActiveSession() {
           return (
             <div
               key={ej.exerciseId}
-              className={`${styles.exerciseCard} glassCard ${setsCompletados === ej.sets.length && ej.sets.length > 0 ? styles.exerciseCardCompleted : ""}`}
+              className={`${styles.exerciseCard} glassCard ${setsCompletados === visibles.length && visibles.length > 0 ? styles.exerciseCardCompleted : ""}`}
             >
               {/* El asa y el pictograma (bloque 10, botón de ver en grande) van fuera del botón de
                   abrir/cerrar: no se pueden anidar botones. */}
@@ -421,7 +464,7 @@ export default function ActiveSession() {
                 >
                   <NombreEjercicio className={styles.exerciseName} nombre={ej.exerciseNombre} grupoMuscular={ej.grupoMuscular} tipo={ej.tipo} opciones={opciones} />
                   <span className={styles.exerciseMeta}>
-                    {setsCompletados}/{ej.sets.length}
+                    {setsCompletados}/{visibles.length}
                   </span>
                   <span
                     className={`${styles.chevron} ${isExpanded ? styles.chevronOpen : ""}`}
@@ -442,17 +485,18 @@ export default function ActiveSession() {
                     <span></span>
                   </div>
 
-                  {ej.sets.map((set, setIndex) => {
+                  {visibles.map(({ set, setIndex }, posicion) => {
                     const timerActivoEnEsta = restTimer && restTimer.setId === set.id;
                     const calentamiento = esCalentamiento(set);
-                    // Rótulos de grupo (13c): solo si el ejercicio tiene algún calentamiento, que va
-                    // siempre delante. "Series" antes de la primera normal.
-                    const conGrupos = ej.sets.some(esCalentamiento);
+                    // Rótulos de grupo (13c): solo si se ve algún calentamiento, que va siempre
+                    // delante. "Series" antes de la primera normal. setIndex es la posición real en
+                    // la sesión (la de las acciones); posicion, la de lo que se ve.
+                    const conGrupos = visibles.some(({ set: s }) => esCalentamiento(s));
                     const rotulo = !conGrupos
                       ? null
-                      : setIndex === 0
+                      : posicion === 0
                         ? "Calentamiento"
-                        : !calentamiento && esCalentamiento(ej.sets[setIndex - 1])
+                        : !calentamiento && esCalentamiento(visibles[posicion - 1].set)
                           ? "Series"
                           : null;
 
@@ -460,12 +504,11 @@ export default function ActiveSession() {
                       <Fragment key={set.id}>
                       {rotulo && <div className={styles.grupoSeries}>{rotulo}</div>}
                       <SetRow
-                        numero={numerosDeSerie(ej.sets)[setIndex]}
+                        numero={numerosDeSerie(visibles.map(({ set: s }) => s))[posicion]}
                         calentamiento={calentamiento}
-                        onAlternarTipo={null}
                         set={set}
                         anterior={serieAnterior(session, exerciseIndex, setIndex)}
-                        descansoSegundos={ej.descansoSegundos}
+                        descansoSegundos={descansoDeSerie(ej, set)}
                         timerActivo={timerActivoEnEsta ? restTimer : null}
                         onChangePeso={(v) =>
                           updateSet(exerciseIndex, setIndex, { peso: v })
@@ -503,16 +546,27 @@ export default function ActiveSession() {
                       className={styles.accionEjercicio}
                       onClick={() => handleAñadirSerie(exerciseIndex)}
                     >
-                      + Añadir serie
+                      + Serie
                     </button>
+                    {/* 13c-bis: en Lite no hay calentamiento que añadir. */}
+                    {conCalentamiento && (
+                      <button
+                        type="button"
+                        className={styles.accionEjercicio}
+                        onClick={() => handleAñadirSerie(exerciseIndex, true)}
+                      >
+                        + Calentamiento
+                      </button>
+                    )}
                     <button
                       type="button"
                       className={styles.accionEjercicio}
                       // Página propia (en el iPhone no cabía una ventana): lee la
                       // sesión de localStorage, la cambia y vuelve aquí (0032).
                       onClick={() => navigate(`/sessions/active/replace/${exerciseIndex}`)}
+                      aria-label="Reemplazar ejercicio"
                     >
-                      Reemplazar ejercicio
+                      {conCalentamiento ? "Reemplazar" : "Reemplazar ejercicio"}
                     </button>
                   </div>
                 </div>
@@ -588,6 +642,17 @@ export default function ActiveSession() {
         onCancel={() => setConfirmTerminar(false)}
       />
 
+      {cambiosPendientes && (
+        <CambiosRutina
+          nombreRutina={session.nombre}
+          cambios={cambiosPendientes.lista}
+          onActualizar={handleActualizarRutina}
+          onMantener={handleMantenerRutina}
+          ocupado={actualizando}
+          error={errorRutina}
+        />
+      )}
+
       {/* Diálogo de descarte. Verbo intencionadamente distinto al de
           SessionDetail ("Eliminar"): allí se borra un registro histórico ya
           guardado en la base de datos; aquí se tira un entrenamiento que
@@ -615,7 +680,6 @@ export default function ActiveSession() {
 function SetRow({
   numero,
   calentamiento,
-  onAlternarTipo,
   set,
   anterior,
   descansoSegundos,
@@ -668,21 +732,9 @@ function SetRow({
         className={`${styles.setRow} ${set.completada ? styles.setRowCompleted : ""}`}
         onClick={handleRowClick}
       >
-        {/* El número (13c): un toque pasa la serie entre las normales y el calentamiento. Sin
-            onAlternarTipo (Lite, o la preferencia apagada), solo el número. */}
-        {onAlternarTipo ? (
-          <button
-            type="button"
-            className={`${styles.setIndex} ${styles.setIndexBoton}`}
-            onClick={onAlternarTipo}
-            aria-label={calentamiento ? `Calentamiento ${numero}. Pasar a series` : `Serie ${numero}. Pasar a calentamiento`}
-            title={calentamiento ? "Pasar a series" : "Pasar a calentamiento"}
-          >
-            {numero}
-          </button>
-        ) : (
-          <span className={styles.setIndex}>{numero}</span>
-        )}
+        {/* El número dentro de su grupo (13c). Desde el 13c-bis no se toca: el tipo viene de la
+            rutina o de "+ Calentamiento". */}
+        <span className={styles.setIndex}>{numero}</span>
         <input
           type="number"
           inputMode="decimal"

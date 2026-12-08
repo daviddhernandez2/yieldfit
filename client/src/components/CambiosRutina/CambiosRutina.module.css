@@ -1,0 +1,60 @@
+/* La caja y el velo son los de ConfirmDialog; aquí solo lo propio de la lista (diseño SesionActiva). */
+
+.guardada {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-sm);
+  font-size: var(--font-size-xs);
+  color: var(--color-accent);
+}
+
+.intro {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+/* Una fila por cambio, con líneas finas; si son muchos, la lista se desplaza dentro del diálogo. */
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 40vh;
+  overflow-y: auto;
+  border-top: 1px solid var(--color-border);
+}
+
+.fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-md);
+  padding: var(--space-md) 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--font-size-sm);
+}
+
+.que {
+  min-width: 0;
+  font-weight: var(--font-weight-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.como {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  text-align: right;
+}
+
+.cifras {
+  font-family: var(--font-mono);
+  color: var(--color-text);
+}
+
+.error {
+  color: var(--color-error);
+  font-size: var(--font-size-sm);
+}

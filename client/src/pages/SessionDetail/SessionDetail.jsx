@@ -27,6 +27,8 @@ export default function SessionDetail() {
   const { user } = useAuth();
   // Con las preferencias efectivas: en Lite, el esfuerzo es siempre "no" (FIJAS_EN_LITE).
   const modoEsfuerzo = preferenciasEfectivas(user?.preferencias).esfuerzo;
+  // En Lite el calentamiento no se ve (13c-bis); sigue guardado y cuenta en el total de series.
+  const conCalentamiento = preferenciasEfectivas(user?.preferencias).tipoSerie;
   const navigate = useNavigate();
   const { id } = useParams();
 
@@ -138,7 +140,7 @@ export default function SessionDetail() {
               </p>
             )}
 
-            <TablaSeries sets={ej.sets} modoEsfuerzo={modoEsfuerzo} />
+            <TablaSeries sets={conCalentamiento ? ej.sets : ej.sets.filter((s) => !esCalentamiento(s))} modoEsfuerzo={modoEsfuerzo} />
           </div>
         ))}
       </div>
@@ -170,6 +172,7 @@ export default function SessionDetail() {
 // alguna serie lo tiene y la preferencia no es "no mostrar"; "—" en las que no lo tienen.
 // Calentamientos (13c): como en la sesión activa, en su grupo delante, con los rótulos
 // "Calentamiento" y "Series" y cada grupo numerado por su cuenta. Sin calentamientos, como siempre.
+// En Lite llegan ya sin ellos (13c-bis).
 // Props: sets (las del ejercicio), modoEsfuerzo ('no' | 'rpe' | 'rir').
 function TablaSeries({ sets: guardadas, modoEsfuerzo }) {
   const sets = ordenarPorTipo(guardadas);

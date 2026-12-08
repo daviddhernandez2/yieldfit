@@ -27,7 +27,9 @@ import { tipoDisponible } from '@compartido/opciones.js';
 import Proximamente from '@/components/Proximamente/Proximamente.jsx';
 import formulario from '@/styles/paginaFormulario.module.css';
 import styles from '@/pages/WorkoutForm/WorkoutForm.module.css';
-import { SERIES_POR_DEFECTO, DESCANSO_POR_DEFECTO } from '@compartido/porDefecto.js';
+import { SERIES_POR_DEFECTO, DESCANSO_POR_DEFECTO, CALENTAMIENTOS_POR_DEFECTO, DESCANSO_CALENTAMIENTO_POR_DEFECTO } from '@compartido/porDefecto.js';
+import { preferenciasEfectivas } from '@compartido/preferencias.js';
+import { useAuth } from '@/hooks/useAuth.js';
 
 const IconClose = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -48,6 +50,10 @@ export default function WorkoutForm() {
 
   const [nombre, setNombre] = useState('');
   const [ejercicios, setEjercicios] = useState([]);
+  // Calentamiento (13c-bis): en Lite no se ve, pero los que tenga la rutina viajan en `ejercicios`
+  // tal cual llegaron y se guardan igual.
+  const { user } = useAuth();
+  const conCalentamiento = preferenciasEfectivas(user?.preferencias).tipoSerie;
   // Clave del icono ("empuje") o null: sin icono (bloque 10).
   const [icono, setIcono] = useState(null);
 
@@ -109,6 +115,8 @@ export default function WorkoutForm() {
           exerciseId,
           numSeries: SERIES_POR_DEFECTO,
           descansoSegundos: DESCANSO_POR_DEFECTO,
+          numCalentamientos: CALENTAMIENTOS_POR_DEFECTO,
+          descansoCalentamientoSegundos: DESCANSO_CALENTAMIENTO_POR_DEFECTO,
         },
       ]);
     }
@@ -275,6 +283,42 @@ export default function WorkoutForm() {
                         textoMenos="Quitar 15 segundos"
                         textoMas="Añadir 15 segundos"
                       />
+                      {/* Calentamiento (13c-bis): cuántos y su propio descanso, que solo aparece con
+                          1 o más. La línea separa las filas para que cada "Descanso" se lea con lo de
+                          su izquierda. En Lite no se ve. */}
+                      {conCalentamiento && (
+                        <>
+                          <hr className={styles.separadorControles} />
+                          <SelectorPasos
+                            id={`calentamiento-${ej.exerciseId}`}
+                            etiqueta="Calentamiento"
+                            valor={ej.numCalentamientos ?? CALENTAMIENTOS_POR_DEFECTO}
+                            onCambiar={(v) => handleUpdateEjercicio(ej.exerciseId, 'numCalentamientos', v)}
+                            min={0}
+                            max={10}
+                            textoAccesible={(v) => `${v} ${v === 1 ? 'serie' : 'series'} de calentamiento`}
+                            textoMenos="Un calentamiento menos"
+                            textoMas="Un calentamiento más"
+                          />
+                          {(ej.numCalentamientos ?? 0) > 0 ? (
+                            <SelectorPasos
+                              id={`descanso-calentamiento-${ej.exerciseId}`}
+                              etiqueta="Descanso"
+                              valor={ej.descansoCalentamientoSegundos ?? DESCANSO_CALENTAMIENTO_POR_DEFECTO}
+                              onCambiar={(v) => handleUpdateEjercicio(ej.exerciseId, 'descansoCalentamientoSegundos', v)}
+                              paso={15}
+                              min={0}
+                              max={900}
+                              formato={minutosYSegundos}
+                              textoAccesible={(v) => `Descanso del calentamiento: ${duracionHablada(v)}`}
+                              textoMenos="Quitar 15 segundos al calentamiento"
+                              textoMas="Añadir 15 segundos al calentamiento"
+                            />
+                          ) : (
+                            <span />
+                          )}
+                        </>
+                      )}
                     </div>
                   </div>
                 );

@@ -5,12 +5,17 @@ import { listExercises } from '@/api/exercises.js';
 import { readActiveSession, writeActiveSession, clearActiveSession } from '@/utils/activeSession.js';
 import { prepararSesion } from '@compartido/sesionActiva.js';
 import { cargarOpciones } from '@/hooks/useOpcionesEjercicio.js';
+import { preferenciasEfectivas } from '@compartido/preferencias.js';
+import { useAuth } from '@/hooks/useAuth.js';
 
 // Hook para arrancar una sesión de entrenamiento desde una rutina.
 // Encapsula todo el flujo, incluyendo la carga del catálogo de ejercicios
 // para poder resolver los nombres si la rutina viene sin populate.
 export function useStartSession() {
   const navigate = useNavigate();
+  // Con calentamiento (13c-bis), la sesión empieza con los de la rutina; en Lite, sin ellos.
+  const { user } = useAuth();
+  const conCalentamiento = preferenciasEfectivas(user?.preferencias).tipoSerie;
   const [conflicto, setConflicto] = useState(false);
   const [pendingWorkoutId, setPendingWorkoutId] = useState(null);
   const [error, setError] = useState('');
@@ -32,6 +37,7 @@ export function useStartSession() {
         workout: woRes.data.workout,
         catalogo: catRes.data.exercises,
         opciones,
+        conCalentamiento,
       });
       if (motivo) {
         setError(motivo);

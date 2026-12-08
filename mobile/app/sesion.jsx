@@ -92,7 +92,8 @@ export default function Sesion() {
   const [sesion, dispatch] = useReducer(sesionReducer, null);
   const opciones = useOpciones();
   const usuario = useUsuario();
-  const modoEsfuerzo = usuario?.preferencias?.esfuerzo ?? 'no';
+  // Con las preferencias efectivas: en Lite, el esfuerzo es siempre "no" (FIJAS_EN_LITE).
+  const modoEsfuerzo = preferenciasEfectivas(usuario?.preferencias).esfuerzo;
   const rangoEsfuerzo = opciones?.esfuerzo?.rpe ?? null;
   const conEsfuerzo = seMuestra(modoEsfuerzo) && rangoEsfuerzo !== null;
   // Calentamientos (13c): se marcan si la preferencia está activada; en Lite, nunca (las que ya había

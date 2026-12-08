@@ -102,7 +102,8 @@ export default function ActiveSession() {
   // manda el servidor. `esfuerzoAbierto` es el id de la serie con los valores abiertos: uno solo,
   // así que abrir otra cierra la anterior.
   const { user } = useAuth();
-  const modoEsfuerzo = user?.preferencias?.esfuerzo ?? "no";
+  // Con las preferencias efectivas: en Lite, el esfuerzo es siempre "no" (FIJAS_EN_LITE).
+  const modoEsfuerzo = preferenciasEfectivas(user?.preferencias).esfuerzo;
   const rangoEsfuerzo = opciones?.esfuerzo?.rpe ?? null;
   const conEsfuerzo = seMuestra(modoEsfuerzo) && rangoEsfuerzo !== null;
   const [esfuerzoAbierto, setEsfuerzoAbierto] = useState(null);

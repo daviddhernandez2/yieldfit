@@ -12,6 +12,7 @@ import { elegirPictograma } from '@compartido/trazosPictograma.js';
 import { formatKg, formatDuracion } from '@compartido/formato.js';
 import { useAuth } from '@/hooks/useAuth.js';
 import { seMuestra, valorEsfuerzo } from '@compartido/esfuerzo.js';
+import { preferenciasEfectivas } from '@compartido/preferencias.js';
 import { esCalentamiento } from '@compartido/series.js';
 import { numerosDeSerie, ordenarPorTipo } from '@compartido/sesionActiva.js';
 import { formatFechaSesion, pesoTotal as calcularPesoTotal, totalSeries } from '@compartido/historial.js';
@@ -24,7 +25,8 @@ import styles from '@/pages/SessionDetail/SessionDetail.module.css';
 export default function SessionDetail() {
   // Esfuerzo por serie (bloque 5c): con "no mostrar" en Perfil no sale, aunque haya datos.
   const { user } = useAuth();
-  const modoEsfuerzo = user?.preferencias?.esfuerzo ?? 'no';
+  // Con las preferencias efectivas: en Lite, el esfuerzo es siempre "no" (FIJAS_EN_LITE).
+  const modoEsfuerzo = preferenciasEfectivas(user?.preferencias).esfuerzo;
   const navigate = useNavigate();
   const { id } = useParams();
 

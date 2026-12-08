@@ -5,6 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { formatDuracion, formatKg } from '@compartido/formato.js';
 import { formatFechaSesion, pesoTotal, totalSeries } from '@compartido/historial.js';
 import { seMuestra, valorEsfuerzo } from '@compartido/esfuerzo.js';
+import { preferenciasEfectivas } from '@compartido/preferencias.js';
 import { esCalentamiento } from '@compartido/series.js';
 import { numerosDeSerie, ordenarPorTipo } from '@compartido/sesionActiva.js';
 import { elegirPictograma } from '@compartido/trazosPictograma.js';
@@ -33,7 +34,8 @@ import { ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
 export default function DetalleSesion() {
   const { id } = useLocalSearchParams();
   const usuario = useUsuario();
-  const modoEsfuerzo = usuario?.preferencias?.esfuerzo ?? 'no';
+  // Con las preferencias efectivas: en Lite, el esfuerzo es siempre "no" (FIJAS_EN_LITE).
+  const modoEsfuerzo = preferenciasEfectivas(usuario?.preferencias).esfuerzo;
   const hueco = useHuecoBarra();
   const [sesion, setSesion] = useState(null);
   const [error, setError] = useState('');

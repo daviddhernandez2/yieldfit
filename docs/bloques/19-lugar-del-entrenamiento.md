@@ -2,7 +2,7 @@
 id: "19"
 titulo: "Lugar del entrenamiento"
 estado: pendiente
-orden: 4
+orden: 3
 inicio:
 cierre:
 tags: [bloque]

@@ -2,7 +2,7 @@
 id: "8c"
 titulo: "Calendario: historial y planificador"
 estado: pendiente
-orden: 2
+orden: 1
 inicio:
 cierre:
 tags: [bloque]

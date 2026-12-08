@@ -2884,3 +2884,29 @@ faltaba enseñar cómo evoluciona la fuerza de cada ejercicio y el peso, en la w
 `{ userId, fecha }` y `{ userId, ejercicios.exerciseId, fecha }`. Las gráficas de la app usan el
 mismo eje de tiempo que la web (`compartido/grafica.js`). `GET /api/peso-corporal` acepta `desde`
 (ya lo hacía) y el cliente lo usa para el widget.
+
+## 0083 — Contorno de cristal en el icono de la intro, con el fondo negro
+
+Fecha: 2026-12-08 · Estado: vigente · Bloque: 9e
+
+**Contexto:** David pidió un fondo algo más claro en la app y en la pantalla del icono al abrir, porque
+el icono de la intro (baldosa #0d0d0d) se perdía sobre el negro.
+
+**Decisión** (de David, tarjeta Fondo del artefacto, variante A): el fondo de la app, de la intro y
+de la pantalla de arranque de iOS **siguen negros**, y la baldosa del icono, igual que antes, lleva el
+**contorno de luz de la navegación** (`color-glass-border`: 1 px, luz arriba, tenue a los lados y un
+reflejo abajo), por dentro del borde. Solo en la intro (web y app) y el arranque; el icono de la App
+Store no cambia.
+
+**Alternativas descartadas** (cuatro revisiones en el artefacto):
+- *Un fondo de app más claro* (+6, +10, +14 sobre `surface-0`): a David le gusta el negro.
+- *Contenedores más claros* (+4, +8): prefiere los de ahora.
+- *Un halo o degradado detrás del icono:* no convence.
+- *La intro más clara y la baldosa más oscura* (fondos `surface-1..3`, baldosas #000 y #050505): no.
+- *La baldosa con el relleno de la navegación* (`color-glass-nav`) *o negra:* A cambia lo mínimo.
+
+**Consecuencias:** `ICONO_MARCA.contorno` en `compartido/marca.js` nombra el token y el grosor, sin
+copiar sus colores. La web lo pinta con un `::after` y una máscara (un borde de CSS no admite
+degradados); la app, con un trazo en el SVG y el token leído con `tema/degradado.js`.
+`mobile/assets/arranque.png` se regenera si cambian el icono o el token, y el arranque nuevo se ve con
+la próxima compilación de TestFlight. La línea de CLAUDE.md sobre el negro de la intro sigue vigente.

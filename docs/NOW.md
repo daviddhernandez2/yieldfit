@@ -11,14 +11,13 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 ## Bloque en curso
 
 [13 — Datos de entrenamiento y volumen](bloques/13-datos-y-volumen.md): hecho hasta el 13e
-(sección Fuerza y widget Peso corporal, 0082). El 13f va después del 9e y el 8c.
+(sección Fuerza y widget Peso corporal, 0082). El 13f va después del 8c.
 
-[9e — Contorno del icono de la intro](bloques/9e-fondo-mas-claro.md): hecho el contorno en la
-intro de la web, la de la app y el arranque de iOS (variante A); falta el cierre.
+Cerrado el 2026-12-08: [9e — Contorno del icono de la intro](bloques/9e-fondo-mas-claro.md) (0083).
 
 ## Siguiente
 
-[8c — Calendario: historial y planificador](bloques/8c-planificador.md).
+[8c — Calendario: historial y planificador](bloques/8c-planificador.md): el diseño en el artefacto.
 
 ## Pendiente en producción
 

@@ -2,7 +2,7 @@
 id: "12b"
 titulo: "App móvil en Android"
 estado: pendiente
-orden: 7
+orden: 6
 inicio:
 cierre:
 tags: [bloque]

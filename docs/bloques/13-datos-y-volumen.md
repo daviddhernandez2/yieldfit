@@ -2,7 +2,7 @@
 id: "13"
 titulo: "Datos de entrenamiento y volumen"
 estado: en curso
-orden: 3
+orden: 2
 inicio: 2026-12-02
 cierre:
 tags: [bloque]

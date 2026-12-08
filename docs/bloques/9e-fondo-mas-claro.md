@@ -1,10 +1,10 @@
 ---
 id: "9e"
 titulo: "Contorno del icono de la intro"
-estado: en curso
-orden: 1
+estado: cerrado
+orden:
 inicio: 2026-12-08
-cierre:
+cierre: 2026-12-08
 tags: [bloque]
 ---
 # Bloque 9e — Contorno del icono de la intro
@@ -50,4 +50,5 @@ siendo cierta y no se toca. El icono de la App Store no cambia (es otro archivo,
 
 - [x] Diseño: variantes en el artefacto (tarjeta Fondo). Elige David: A.
 - [x] Intro de la web y de la app y `arranque.png`, con el contorno.
-- [ ] Cierre: DECISIONS, esta página, NOW.md y navegador (375, 390, 1024, 1280 y WebKit).
+- [x] Cierre: [0083](../../DECISIONS.md), esta página, NOW.md y navegador (375, 390, 1024, 1280 y
+  WebKit; la intro de la web). La de la app, compilada; el arranque, en la próxima de TestFlight.

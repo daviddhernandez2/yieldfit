@@ -419,7 +419,9 @@ export default function Inicio() {
           <BotonIcono icono="editar" etiqueta="Editar inicio" onPress={entrar} />
         ) : null
       }
-      derecha={editando ? <Boton tam="sm" texto={guardando ? 'Guardando…' : 'Hecho'} onPress={guardar} desactivado={guardando} /> : undefined}
+      // Mientras guarda, "Hecho" desactivado y no "Guardando…": en la cabecera, cada lado tiene unos
+      // 95 px a 375 de ancho y "Guardando…" no cabía, se montaba sobre el logotipo. VoiceOver sí lo dice.
+      derecha={editando ? <Boton tam="sm" texto="Hecho" etiqueta={guardando ? 'Guardando…' : undefined} onPress={guardar} desactivado={guardando} /> : undefined}
     >
       {({ arriba, alDesplazar }) => (
       <>

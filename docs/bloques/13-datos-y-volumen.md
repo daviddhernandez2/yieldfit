@@ -588,9 +588,31 @@ siguiente.
      `sumaPesoCorporalSnapshot` en sus sesiones y recalcular su 1RM y sus récords, con el mismo
      mecanismo que al cambiar un registro de peso (`utils/pesoCorporal.js`).
    - `docs/privacidad.md`.
-- [ ] **13c — Recoger en la sesión activa (web y app)**
+- [ ] **13c — Recoger en la sesión activa (web y app)** (plan aprobado el 2026-12-08)
    - Marcar una serie como calentamiento.
    - `completadaEn`.
+   - Decisiones de David:
+     - **Cómo se marca:** tocar el número de la serie la pasa entre las normales y el
+       calentamiento; con VoiceOver, una acción de la fila. El calentamiento va en su propio grupo,
+       siempre al principio, con los rótulos "Calentamiento" y "Series" y cada grupo numerado por su
+       cuenta (una "C" sola no se entendía; diseño aprobado el 2026-12-08).
+     - **En Lite** no se marca (`tipoSerie` fijo en Lite); lo ya marcado se conserva.
+     - **La vez anterior** empareja calentamientos con calentamientos y normales con normales.
+     - **Al empezar** se añaden delante tantas series de calentamiento como hubo la vez anterior;
+       las series de la rutina no cambian.
+     - **El resumen** ("12 series") cuenta todas las hechas; el volumen del 13d no cuenta los
+       calentamientos.
+   - Pasos:
+     - [x] Diseño en el artefacto (SesionActiva, web e iOS), aprobado por David.
+     - [x] Fuera del plan, a petición de David: el cristal de la app "sobre negro" (tarjeta
+       Cristal), sin el fondo de halos; el de iOS solo en la barra de pestañas y los botones
+       redondos, y el resto como la tarjeta de la web.
+     - [ ] `compartido/`: alternar el tipo, `completadaEn` al completar, el envío, la numeración,
+       la vez anterior por tipo y la herencia al empezar, con pruebas.
+     - [ ] Servidor: `previous-sets` devuelve `tipoSerie`.
+     - [ ] Web: sesión activa y detalle de la sesión.
+     - [ ] App: sesión activa y detalle de la sesión.
+     - [ ] Cierre: DECISIONS, esta página y NOW.md.
 - [ ] **13-4c — Editar el historial (web y app), con D8.** Va antes de mostrar para poder marcar los
    calentamientos antiguos.
 - [ ] **13d — Sección Volumen.**

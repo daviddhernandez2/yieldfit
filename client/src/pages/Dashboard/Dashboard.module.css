@@ -12,6 +12,17 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-md);
+  /* El alto del botón Editar: no salta al pasar a Volumen, donde no está. */
+  min-height: 44px;
+}
+
+/* Pastillas de sección (bloque 13d): Resumen · Volumen, bajo el título. Pegadas a la cabecera
+   (el hueco de la página es de 24 px; aquí basta con la mitad). */
+.secciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: calc(var(--space-sm) - var(--space-lg));
 }
 
 .title {

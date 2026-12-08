@@ -699,7 +699,9 @@ siguiente.
        semanas) y `GET /api/estadisticas/tonelaje?desde` (el rango lo calcula el cliente, como los
        grupos), calculados al leer con el índice `{ userId, fecha }` (comprobado con `explain`) y
        probados contra `yieldfit-dev` con una cuenta temporal.
-     - [ ] Web: pastillas en Inicio y la sección Volumen.
+     - [x] Web: pastillas en Inicio (solo en Pro; la elegida en la URL, `?seccion=volumen`, y Editar
+       solo en Resumen) y la sección Volumen (`pages/Dashboard/volumen/`): el detalle bajo la fila en
+       el móvil y a la derecha desde 1024 px. Comprobado a 375, 390, 1024, 1280 y WebKit.
      - [ ] App: lo mismo.
      - [ ] Cierre: DECISIONS, esta página y NOW.md.
 - [ ] **13e — Estadísticas de fuerza y peso corporal.**

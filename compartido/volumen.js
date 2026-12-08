@@ -63,3 +63,46 @@ export const textoLunes = (dia) => {
 // Lo que lee VoiceOver en la fila de un músculo: "Pecho: 14 series efectivas, 2 días. En la referencia".
 export const textoAccesibleMusculo = (nombre, series, dias) =>
   `${nombre}: ${formatSeries(series)} series efectivas, ${dias} ${dias === 1 ? 'día' : 'días'}. ${textoEstadoVolumen(series)}`;
+
+// Los músculos de la respuesta agrupados por zona, en el orden del servidor, con su nombre corto
+// ("Espalda alta", sin el paréntesis): [{ zona, filas: [{ ...musculo, nombre }] }].
+// `opciones`: OPCIONES_MUSCULO (GET /api/exercises/opciones → musculos). Uno sin opción (no
+// debería pasar) sale con su valor.
+export const musculosPorZona = (musculos, opciones = []) => {
+  const porValor = new Map(opciones.map((o) => [o.value, o]));
+  const zonas = [];
+  for (const m of musculos) {
+    const opcion = porValor.get(m.musculo);
+    const zona = opcion?.zona ?? 'Otros';
+    let grupo = zonas.find((z) => z.zona === zona);
+    if (!grupo) zonas.push((grupo = { zona, filas: [] }));
+    grupo.filas.push({ ...m, nombre: opcion ? opcion.label.replace(/\s*\(.*\)\s*$/, '') : m.musculo });
+  }
+  return zonas;
+};
+
+// Cuántos de los músculos tienen alguna serie esa semana.
+export const musculosEntrenados = (musculos) => musculos.filter((m) => m.series > 0).length;
+
+// "Alargado", "Medio"… (el valor con mayúscula; la etiqueta larga del servidor es para el
+// formulario) y "Sin clasificar".
+export const nombrePerfil = (valor) => (valor === 'sinClasificar' ? 'Sin clasificar' : valor.charAt(0).toUpperCase() + valor.slice(1));
+
+// El reparto por perfil en %, sin los que no tienen series: [{ perfil, nombre, series, porcentaje }]
+// en el orden recibido ("sin clasificar", al final). Los % suman 100 (el último absorbe el redondeo).
+export const repartoPerfiles = (perfiles) => {
+  const total = Object.values(perfiles ?? {}).reduce((s, n) => s + n, 0);
+  if (!total) return [];
+  const filas = Object.entries(perfiles)
+    .filter(([, n]) => n > 0)
+    .map(([perfil, series]) => ({ perfil, nombre: nombrePerfil(perfil), series, porcentaje: Math.round((series / total) * 100) }));
+  const resto = 100 - filas.reduce((s, f) => s + f.porcentaje, 0);
+  if (filas.length) filas[filas.length - 1].porcentaje += resto;
+  return filas;
+};
+
+// "70 % alargado · 30 % constante" (el reparto de un músculo, en su detalle).
+export const textoPerfilesMusculo = (perfiles) =>
+  repartoPerfiles(perfiles)
+    .map((f) => `${f.porcentaje} % ${f.nombre.toLowerCase()}`)
+    .join(' · ');

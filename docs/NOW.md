@@ -13,8 +13,8 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 [13 — Datos de entrenamiento y volumen](bloques/13-datos-y-volumen.md): sus
 [pasos](bloques/13-datos-y-volumen.md#pasos-en-este-orden).
 Hecho hasta el 13-4c (editar una sesión del historial en la web y en la app, 0080). En curso el
-13d (sección Volumen en Inicio, con pastillas Resumen · Volumen): diseño propuesto en el artefacto,
-pendiente de aprobar.
+13d (sección Volumen en Inicio, con pastillas Resumen · Volumen): hechos el cálculo, el servidor
+y la web; falta la app.
 
 ## Siguiente
 

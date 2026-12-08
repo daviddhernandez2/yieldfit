@@ -2,7 +2,7 @@
 //   node compartido/sesionActiva.test.js
 // Repetirlas siempre que se cambie el reducer.
 
-import { sesionReducer, seriesAlReemplazar, construirEnvio, calcularResumen, buildActiveSessionFromWorkout, prepararSesion, accionReemplazar, accionAñadir } from './sesionActiva.js';
+import { sesionReducer, seriesAlReemplazar, construirEnvio, calcularResumen, buildActiveSessionFromWorkout, prepararSesion, accionReemplazar, accionAñadir, serieAnterior, ordenarPorTipo, numerosDeSerie, calentamientosAnteriores, accionGuardarAnteriores } from './sesionActiva.js';
 
 let fallos = 0;
 const ok = (desc, real, esperado) => {
@@ -214,6 +214,74 @@ ok('acción desconocida: error explícito', error, 'Acción desconocida en sesio
   ok('reemplazar: mismas series y descanso, con su pictograma', [reemplazada.ejercicios[0].sets.map((s) => s.id), reemplazada.ejercicios[0].descansoSegundos, reemplazada.ejercicios[0].presetId], [['n1', 'n2'], 120, 'remo-barra']);
   const añadida = sesionReducer(sesion, accionAñadir([nuevo], crearId));
   ok('añadir: al final, 3 series y 90 s por defecto', [añadida.ejercicios.length, añadida.ejercicios[1].sets.length, añadida.ejercicios[1].descansoSegundos], [2, 3, 90]);
+}
+
+// --- Calentamiento y hora de completar (bloque 13c) ---
+{
+  const C = 'calentamiento';
+  const serie = (id, extra = {}) => ({ id, peso: '', reps: '', completada: false, ...extra });
+  const conSets = (sets, anteriores) => congelar({ ejercicios: [{ exerciseId: 'e1', exerciseNombre: 'Press', descansoSegundos: 90, sets }], ...(anteriores && { anteriores }) });
+  const ids = (sesion) => sesion.ejercicios[0].sets.map((x) => x.id);
+  const tipos = (sesion) => sesion.ejercicios[0].sets.map((x) => x.tipoSerie ?? 'normal');
+
+  // Hora de completar: la pone el componente (ahora, en ms) y se quita al desmarcar.
+  let t = sesionReducer(conSets([serie('a')]), { type: 'alternarCompletada', exerciseIndex: 0, setIndex: 0, ahora: Date.UTC(2026, 11, 8, 18, 30) });
+  ok('marcar con ahora: apunta completadaEn en ISO', t.ejercicios[0].sets[0].completadaEn, '2026-12-08T18:30:00.000Z');
+  t = sesionReducer(t, { type: 'alternarCompletada', exerciseIndex: 0, setIndex: 0 });
+  ok('desmarcar: quita completadaEn', 'completadaEn' in t.ejercicios[0].sets[0], false);
+
+  // Pasar de grupo: el calentamiento va delante y cada grupo conserva su orden.
+  const cuatro = conSets([serie('a'), serie('b'), serie('c'), serie('d')]);
+  t = sesionReducer(cuatro, { type: 'alternarTipoSerie', exerciseIndex: 0, setIndex: 2 });
+  ok('normal → calentamiento: pasa delante', [ids(t), tipos(t)], [['c', 'a', 'b', 'd'], [C, 'normal', 'normal', 'normal']]);
+  t = sesionReducer(t, { type: 'alternarTipoSerie', exerciseIndex: 0, setIndex: 3 });
+  ok('otra a calentamiento: queda la última de su grupo', ids(t), ['c', 'd', 'a', 'b']);
+  t = sesionReducer(t, { type: 'alternarTipoSerie', exerciseIndex: 0, setIndex: 0 });
+  ok('calentamiento → normal: la primera de las normales, sin el campo', [ids(t), 'tipoSerie' in t.ejercicios[0].sets[1]], [['d', 'c', 'a', 'b'], false]);
+  ok('ordenarPorTipo es estable', ordenarPorTipo([serie('x'), serie('y', { tipoSerie: C }), serie('z'), serie('w', { tipoSerie: C })]).map((x) => x.id), ['y', 'w', 'x', 'z']);
+  ok('numerosDeSerie: cada grupo por su cuenta', numerosDeSerie([serie('y', { tipoSerie: C }), serie('w', { tipoSerie: C }), serie('x'), serie('z')]), [1, 2, 1, 2]);
+
+  // La vez anterior, emparejando dentro del tipo (decisión C).
+  const anteriores = { e1: { sets: [{ peso: 40, reps: 10, tipoSerie: C }, { peso: 100, reps: 8 }, { peso: 100, reps: 6 }] } };
+  const mezcla = conSets([serie('w', { tipoSerie: C }), serie('n1'), serie('n2'), serie('n3')], anteriores);
+  ok('vez anterior: calentamiento con calentamiento', serieAnterior(mezcla, 0, 0), { peso: 40, reps: 10, rpe: null });
+  ok('vez anterior: la 1.ª normal con la 1.ª normal', serieAnterior(mezcla, 0, 1), { peso: 100, reps: 8, rpe: null });
+  ok('vez anterior: sin una 3.ª normal, nada', serieAnterior(mezcla, 0, 3), null);
+  const sinCal = conSets([serie('n1'), serie('n2')], anteriores);
+  ok('vez anterior: si hoy no hay calentamiento, la 1.ª normal sigue con la 1.ª normal', serieAnterior(sinCal, 0, 0), { peso: 100, reps: 8, rpe: null });
+  t = sesionReducer(mezcla, { type: 'alternarCompletada', exerciseIndex: 0, setIndex: 0 });
+  ok('atajo de repetir con el calentamiento de la vez anterior', [t.ejercicios[0].sets[0].peso, t.ejercicios[0].sets[0].reps], ['40', '10']);
+
+  // Herencia al empezar (decisión D): se añaden delante, solo si el ejercicio está sin tocar.
+  ok('calentamientosAnteriores', [calentamientosAnteriores(anteriores.e1), calentamientosAnteriores(undefined)], [1, 0]);
+  let n = 0;
+  const crearId = () => `h${++n}`;
+  const nueva = conSets([serie('n1'), serie('n2'), serie('n3')]);
+  t = sesionReducer(nueva, accionGuardarAnteriores(nueva, anteriores, { conCalentamiento: true, crearId }));
+  ok('herencia: 1 calentamiento delante y las 3 de la rutina igual', [ids(t), tipos(t)], [['h1', 'n1', 'n2', 'n3'], [C, 'normal', 'normal', 'normal']]);
+  ok('herencia: guarda también los anteriores', t.anteriores, anteriores);
+  t = sesionReducer(nueva, accionGuardarAnteriores(nueva, anteriores, { conCalentamiento: false, crearId }));
+  ok('herencia en Lite (o sin la preferencia): no añade nada', ids(t), ['n1', 'n2', 'n3']);
+  const empezada = conSets([serie('n1', { completada: true }), serie('n2')]);
+  t = sesionReducer(empezada, accionGuardarAnteriores(empezada, anteriores, { conCalentamiento: true, crearId }));
+  ok('herencia: con algo hecho (anteriores que llegan tarde), no añade nada', ids(t), ['n1', 'n2']);
+  const conSuyo = conSets([serie('w', { tipoSerie: C }), serie('n1')]);
+  t = sesionReducer(conSuyo, accionGuardarAnteriores(conSuyo, anteriores, { conCalentamiento: true, crearId }));
+  ok('herencia: si ya tiene calentamiento, no añade otro', ids(t), ['w', 'n1']);
+  t = sesionReducer(nueva, { type: 'guardarAnteriores', anteriores });
+  ok('guardarAnteriores sin calentamientos (pantallas de antes): no cambia las series', ids(t), ['n1', 'n2', 'n3']);
+
+  // Envío: tipo y hora solo si los hay; el resumen cuenta todas las hechas (decisión E).
+  const hecha = conSets([
+    serie('w', { tipoSerie: C, peso: '40', reps: '10', completada: true, completadaEn: '2026-12-08T18:00:00.000Z' }),
+    serie('n1', { peso: '100', reps: '8', completada: true }),
+  ]);
+  const envio = construirEnvio({ ...hecha, nombre: 'R', startTime: 0 }, { ahora: 60000 });
+  ok('envío: calentamiento con su tipo y su hora; la normal sin tipoSerie', envio.ejercicios[0].sets, [
+    { numeroSerie: 1, peso: 40, reps: 10, tipoSerie: C, completadaEn: '2026-12-08T18:00:00.000Z' },
+    { numeroSerie: 2, peso: 100, reps: 8 },
+  ]);
+  ok('resumen: cuenta también los calentamientos', calcularResumen(hecha).setsCompletados, 2);
 }
 
 console.log(fallos === 0 ? '\nTODO CORRECTO' : `\n${fallos} FALLOS`);

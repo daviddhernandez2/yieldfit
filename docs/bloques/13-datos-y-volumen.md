@@ -607,7 +607,7 @@ siguiente.
      - [x] Fuera del plan, a petición de David: el cristal de la app "sobre negro" (tarjeta
        Cristal), sin el fondo de halos; el de iOS solo en la barra de pestañas y los botones
        redondos, y el resto como la tarjeta de la web.
-     - [ ] `compartido/`: alternar el tipo, `completadaEn` al completar, el envío, la numeración,
+     - [x] `compartido/`: alternar el tipo, `completadaEn` al completar, el envío, la numeración,
        la vez anterior por tipo y la herencia al empezar, con pruebas.
      - [ ] Servidor: `previous-sets` devuelve `tipoSerie`.
      - [ ] Web: sesión activa y detalle de la sesión.

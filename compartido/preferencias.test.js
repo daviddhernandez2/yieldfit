@@ -23,7 +23,7 @@ const enPro = { modo: 'pro', esfuerzo: 'rir', tipoSerie: false, perfilResistenci
 ok('en Pro se ven las guardadas', preferenciasEfectivas(enPro), enPro);
 ok('en Lite: sin esfuerzo ni perfil; los calentamientos, como estén (se decide en el 13c)',
   preferenciasEfectivas({ ...enPro, modo: 'lite' }), { modo: 'lite', esfuerzo: 'no', tipoSerie: false, perfilResistencia: false });
-ok('las fijas de Lite son esfuerzo y perfil', FIJAS_EN_LITE, { esfuerzo: 'no', perfilResistencia: false });
+ok('las fijas de Lite son esfuerzo, calentamientos y perfil', FIJAS_EN_LITE, { esfuerzo: 'no', tipoSerie: false, perfilResistencia: false });
 const guardadas = { ...enPro, modo: 'lite' };
 preferenciasEfectivas(guardadas);
 ok('calcular lo que se ve no toca lo guardado (al volver a Pro se recupera)', guardadas, { ...enPro, modo: 'lite' });

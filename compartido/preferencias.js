@@ -31,9 +31,9 @@ export const PREFERENCIAS_POR_DEFECTO = {
   perfilResistencia: false,
 };
 
-// En Lite: sin RPE/RIR y sin perfil de resistencia (tabla de vision.md). Los calentamientos en Lite
-// se deciden en el 13c; hasta entonces, tipoSerie se queda como esté guardado.
-export const FIJAS_EN_LITE = { esfuerzo: 'no', perfilResistencia: false };
+// En Lite: sin RPE/RIR, sin marcar calentamientos (13c, decisión B) y sin perfil de resistencia
+// (tabla de vision.md). Lo ya marcado se conserva: en Lite solo no se puede marcar.
+export const FIJAS_EN_LITE = { esfuerzo: 'no', tipoSerie: false, perfilResistencia: false };
 
 // Lo que ve el usuario: las guardadas (con sus valores por defecto) y, en Lite, las fijas encima.
 // `preferencias` puede venir incompleta o sin definir (una cuenta antigua).

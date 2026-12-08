@@ -8,6 +8,7 @@
 // sesionActiva.test.js (desde la raíz: node compartido/sesionActiva.test.js).
 
 import { moverElemento } from './orden.js';
+import { esCalentamiento } from './series.js';
 import { tipoDisponible } from './opciones.js';
 import { DESCANSO_POR_DEFECTO, SERIES_POR_DEFECTO } from './porDefecto.js';
 
@@ -143,14 +144,57 @@ export const contar = (n, singular, plural) => `${n} ${n === 1 ? singular : plur
 // { <exerciseId>: { fecha, sets } }. Se guarda dentro de la sesión (localStorage) para que
 // siga disponible si se recarga o se pierde la cobertura en mitad del entreno.
 
-// Peso, reps y esfuerzo de la vez anterior para una serie, emparejando por posición (la 2.ª
-// serie con la 2.ª). null si ese ejercicio no se ha hecho nunca o la vez anterior tuvo menos
-// series. El rpe (bloque 5c) es solo una referencia en gris: el atajo de repetir no lo copia.
+// Peso, reps y esfuerzo de la vez anterior para una serie, emparejando por posición DENTRO DE SU
+// TIPO (13c, decisión C): el 2.º calentamiento con el 2.º calentamiento y la 2.ª serie normal con la
+// 2.ª normal. Sin calentamientos en ninguna de las dos, es la posición de siempre. null si ese
+// ejercicio no se ha hecho nunca o la vez anterior tuvo menos series de ese tipo. El rpe (bloque 5c)
+// es solo una referencia en gris: el atajo de repetir no lo copia.
 export const serieAnterior = (session, exerciseIndex, setIndex) => {
   const ej = session.ejercicios[exerciseIndex];
-  const anterior = session.anteriores?.[ej.exerciseId]?.sets?.[setIndex];
+  const serie = ej.sets[setIndex];
+  if (!serie) return null;
+  const calentamiento = esCalentamiento(serie);
+  const posicion = ej.sets.slice(0, setIndex).filter((s) => esCalentamiento(s) === calentamiento).length;
+  const delMismoTipo = (session.anteriores?.[ej.exerciseId]?.sets ?? []).filter((s) => esCalentamiento(s) === calentamiento);
+  const anterior = delMismoTipo[posicion];
   if (!anterior) return null;
   return { peso: anterior.peso ?? null, reps: anterior.reps ?? null, rpe: anterior.rpe ?? null };
+};
+
+// ---------------------------------------------------------------------------
+// Calentamiento (bloque 13c). Las series de calentamiento van siempre al principio del ejercicio,
+// en su propio grupo, y cada grupo se numera por su cuenta (diseño SesionActiva, 2026-12-08).
+
+// Deja los calentamientos delante sin cambiar el orden dentro de cada grupo (sort es estable).
+// Así, una serie normal que pasa a calentamiento queda la última de su grupo y una de
+// calentamiento que vuelve a normal, la primera de las normales.
+export const ordenarPorTipo = (sets) =>
+  [...sets].sort((a, b) => (esCalentamiento(a) ? 0 : 1) - (esCalentamiento(b) ? 0 : 1));
+
+// El número que se ve en cada serie: su posición dentro de su grupo (1, 2… y 1, 2, 3…).
+export const numerosDeSerie = (sets) => {
+  let calentamientos = 0;
+  let normales = 0;
+  return sets.map((s) => (esCalentamiento(s) ? ++calentamientos : ++normales));
+};
+
+// Cuántas series de calentamiento tuvo la vez anterior: las que se añaden delante al empezar.
+export const calentamientosAnteriores = (anterior) => (anterior?.sets ?? []).filter(esCalentamiento).length;
+
+// La acción "guardarAnteriores" con la herencia de los calentamientos (decisión D): a cada ejercicio
+// que aún no tiene ninguno ni nada hecho se le añaden delante tantos como tuvo la vez anterior, con
+// los campos vacíos. `conCalentamiento`: la preferencia efectiva (en Lite, false: no se hereda).
+// `crearId` da el id de cada serie nueva, como en accionReemplazar.
+export const accionGuardarAnteriores = (sesion, anteriores, { conCalentamiento, crearId }) => {
+  const calentamientos = {};
+  if (conCalentamiento) {
+    for (const ej of sesion.ejercicios) {
+      const n = calentamientosAnteriores(anteriores?.[ej.exerciseId]);
+      const libre = !ej.bloqueado && !ej.sets.some((s) => s.completada || esCalentamiento(s));
+      if (n > 0 && libre) calentamientos[ej.exerciseId] = Array.from({ length: n }, crearId);
+    }
+  }
+  return { type: 'guardarAnteriores', anteriores, calentamientos };
 };
 
 // Atajo de repetir: al marcar como completada una serie, cada campo que esté VACÍO se
@@ -220,17 +264,39 @@ export const sesionReducer = (sesion, accion) => {
       }));
 
     // Marcar o desmarcar una serie. Al marcarla, los campos vacíos se rellenan con la vez
-    // anterior (atajo de repetir, 0029); al desmarcarla, lo rellenado se queda.
+    // anterior (atajo de repetir, 0029) y se apunta cuándo (`completadaEn`, 13c: la hora la pone
+    // el componente en `ahora`, en ms); al desmarcarla, lo rellenado se queda y la hora se quita.
     case 'alternarCompletada':
-      return cambiarSerie(sesion, accion.exerciseIndex, accion.setIndex, (set) =>
-        set.completada
-          ? { ...set, completada: false }
-          : {
-              ...set,
-              completada: true,
-              ...rellenarConAnterior(set, serieAnterior(sesion, accion.exerciseIndex, accion.setIndex)),
-            },
-      );
+      return cambiarSerie(sesion, accion.exerciseIndex, accion.setIndex, (set) => {
+        if (set.completada) {
+          const { completadaEn: _completadaEn, ...resto } = set;
+          return { ...resto, completada: false };
+        }
+        return {
+          ...set,
+          completada: true,
+          ...(accion.ahora != null && { completadaEn: new Date(accion.ahora).toISOString() }),
+          ...rellenarConAnterior(set, serieAnterior(sesion, accion.exerciseIndex, accion.setIndex)),
+        };
+      });
+
+    // Pasar una serie de normal a calentamiento o al revés (13c): { exerciseIndex, setIndex }.
+    // Normal es no tener el campo, como en el servidor. La serie cambia de grupo y, con ella, de
+    // sitio (ordenarPorTipo): la pantalla la sigue por su id, no por su posición.
+    case 'alternarTipoSerie':
+      return cambiarEjercicio(sesion, accion.exerciseIndex, (ej) => ({
+        ...ej,
+        sets: ordenarPorTipo(
+          ej.sets.map((set, j) => {
+            if (j !== accion.setIndex) return set;
+            if (esCalentamiento(set)) {
+              const { tipoSerie: _tipoSerie, ...resto } = set;
+              return resto;
+            }
+            return { ...set, tipoSerie: 'calentamiento' };
+          }),
+        ),
+      }));
 
     // Añadir una serie vacía al final. El id lo genera el componente (crypto.randomUUID)
     // para que el reducer siga siendo puro.
@@ -246,9 +312,20 @@ export const sesionReducer = (sesion, accion) => {
         sets: ej.sets.filter((_, j) => j !== accion.setIndex),
       }));
 
-    // Lo que devuelve GET /api/sessions/previous-sets (bloque 5).
+    // Lo que devuelve GET /api/sessions/previous-sets (bloque 5) y, desde el 13c, los
+    // calentamientos heredados: { anteriores, calentamientos?: { <exerciseId>: [ids] } }. Se arma
+    // con accionGuardarAnteriores, que decide a qué ejercicios y cuántos.
     case 'guardarAnteriores':
-      return { ...sesion, anteriores: accion.anteriores };
+      return {
+        ...sesion,
+        anteriores: accion.anteriores,
+        ejercicios: sesion.ejercicios.map((ej) => {
+          const ids = accion.calentamientos?.[ej.exerciseId];
+          if (!ids?.length) return ej;
+          const nuevos = ids.map((id) => ({ id, peso: '', reps: '', completada: false, tipoSerie: 'calentamiento' }));
+          return { ...ej, sets: [...nuevos, ...ej.sets] };
+        }),
+      };
 
     // La vez anterior de un ejercicio que entra a mitad de sesión (al reemplazar). Se suma a
     // la que ya había. Si la sesión aún no tiene `anteriores` (la carga inicial falló), no
@@ -340,7 +417,8 @@ export const calcularResumen = (session) => {
 
 // Lo que se envía a POST /api/sessions: solo las series hechas de los ejercicios que siguen
 // existiendo (idsBorrados: Set de los que ya no), con peso y reps como números y el RPE solo si se
-// eligió. `ahora` (ms) da la duración. Las notas vacías no se envían.
+// eligió. El tipo y la hora de completarla (13c), solo si los tiene: una serie normal no lleva
+// tipoSerie. `ahora` (ms) da la duración. Las notas vacías no se envían.
 export const construirEnvio = (session, { idsBorrados = new Set(), ahora }) => ({
   nombre: session.nombre,
   workoutId: session.workoutId,
@@ -360,6 +438,8 @@ export const construirEnvio = (session, { idsBorrados = new Set(), ahora }) => (
           reps: Number(s.reps) || 0,
           // Solo si se eligió (bloque 5c): vacío no se envía y el servidor no guarda nada.
           ...(s.rpe != null && { rpe: s.rpe }),
+          ...(s.tipoSerie && { tipoSerie: s.tipoSerie }),
+          ...(s.completadaEn && { completadaEn: s.completadaEn }),
           completada: s.completada,
         }))
         .filter((s) => s.completada)

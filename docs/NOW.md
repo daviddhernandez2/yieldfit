@@ -12,8 +12,8 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 
 [13 — Datos de entrenamiento y volumen](bloques/13-datos-y-volumen.md): sus
 [pasos](bloques/13-datos-y-volumen.md#pasos-en-este-orden).
-Hecho hasta el 13c-bis (calentamientos definidos en la rutina, "+ Calentamiento" en la sesión y
-"¿Actualizar la rutina?" al terminar, web y app). En curso el 13-4c (editar el historial): servidor, web y app hechos; falta el cierre.
+Hecho hasta el 13-4c (editar una sesión del historial en la web y en la app, 0080). Siguiente paso:
+el 13d (sección Volumen), empezando por su plan y su diseño.
 
 ## Siguiente
 

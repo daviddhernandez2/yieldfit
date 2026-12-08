@@ -648,7 +648,7 @@ siguiente.
        rutina?" con el diálogo de siempre, que ahora admite una lista) y detalle de la sesión.
        Comprobado contra `yieldfit-dev` con una cuenta temporal (borrada en el `finally`).
      - [x] Cierre: DECISIONS (0079, sustituye partes de 0077), esta página y NOW.md.
-- [ ] **13-4c — Editar el historial (web y app), con D8.** Va antes de mostrar para poder marcar los
+- [x] **13-4c — Editar el historial (web y app), con D8.** (cerrado el 2026-12-08; decisión 0080) Va antes de mostrar para poder marcar los
    calentamientos antiguos.
    - Decisiones de David (2026-12-08):
      - **Pasar una serie a calentamiento (o al revés):** una columna "Tipo" en cada fila, solo al
@@ -673,7 +673,9 @@ siguiente.
      - [x] App: el lápiz en el detalle y la pantalla `editar-sesion` (fecha y hora escritas, sin
        selector nativo), con `elegir` para reemplazar y añadir; sin cobertura avisa y no guarda. Al
        guardar, el detalle y la lista se piden de nuevo.
-     - [ ] Cierre: DECISIONS, esta página y NOW.md.
+     - [x] App: si se cierra a medias, el borrador (en un archivo) se recupera al volver a pulsar el
+       lápiz de esa sesión (decisión de David al probarlo).
+     - [x] Cierre: DECISIONS (0080), esta página y NOW.md.
 - [ ] **13d — Sección Volumen.**
 - [ ] **13e — Estadísticas de fuerza y peso corporal.**
 - [ ] **13f — Stats en la sesión activa (D10).** (D9, aplicar cambios a la rutina, se hizo en el

@@ -2766,3 +2766,39 @@ el calentamiento es parte del plan, no algo que se decide serie a serie.
 **Consecuencias:** `ConfirmDialog` no cambia; la web tiene `CambiosRutina` con sus estilos y el
 `Dialogo` de la app admite una lista. Una sesión empezada antes del 13c-bis no trae `plan` y no
 ofrece cambios.
+
+## 0080 — Editar una sesión del historial: la sesión activa en modo edición
+
+Fecha: 2026-12-08 · Estado: vigente · Bloque: 13-4c
+
+**Contexto:** el historial era de solo lectura. Para corregir errores y marcar como calentamiento
+las series antiguas (que el volumen del 13d no debe contar), hacía falta editarlo en la web y en la
+app sin perder snapshots, récords ni importaciones (D8 de la página del bloque 13).
+
+**Decisión** (de David; diseño EditarSesion aprobado en el artefacto):
+- **Servidor:** `PUT /api/sessions/:id` con el `updatedAt` leído; si ya no coincide, 409 (dentro de
+  la transacción). Los ejercicios que vuelven con su `_id` y el mismo `exerciseId` conservan sus
+  snapshots; los nuevos o reemplazados los toman de hoy. El servidor rehace `mejor1RM` (con el peso
+  corporal de la nueva fecha) y los récords de los ejercicios de antes y de después; `importacion`
+  se conserva. `POST` y `PUT` comparten `construirEjercicios`.
+- **Pantalla:** la de la sesión activa en "modo edición", con el mismo reducer y lo propio en
+  `compartido/edicionSesion.js`. Sin crono, check ni descanso; fecha, hora y duración (horas y
+  minutos) se escriben; una columna **Tipo** (solo Pro) pasa una serie a calentamiento o al revés.
+  Una serie sin reps no se envía. No se ofrece "¿Actualizar la rutina?".
+- **Sin cobertura (app)** no se guarda: se avisa y lo editado sigue en pantalla.
+- **Borrador:** en la web, en `localStorage` (reemplazar y añadir son otra página); en la app, en un
+  archivo, que se recupera al volver a pulsar el lápiz de esa sesión si la app se cerró a medias.
+- El diálogo de terminar dice "Se guardará en el historial".
+
+**Alternativas descartadas:**
+- *Un `PATCH` por serie:* muchas peticiones y recalcular récords en cada una.
+- *Que gane el último en escribir:* con web y app a la vez se perderían cambios.
+- *Tocar el número para cambiar el tipo* (como en el 13c): no convenció (0079); la columna cabe
+  porque al editar no están el check ni el descanso.
+- *Un selector nativo de fecha en la app:* una dependencia nativa más para dos campos.
+- *Abrir la app directamente en la edición tras un cierre* (como la sesión en curso): más intrusivo y
+  con casos raros si a la vez hay una sesión en curso.
+
+**Consecuencias:** `ReplaceExercise` (web) y `elegir` (app) sirven también para la edición; el
+detalle y la lista de la app se recargan tras guardar (`src/sesion/edicion.js`). `useAvisoSalir` de
+la app admite `alDescartar`. La cola sin cobertura sigue siendo el bloque 14.

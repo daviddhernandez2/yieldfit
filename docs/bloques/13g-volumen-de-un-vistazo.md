@@ -50,6 +50,6 @@ por los 6 grupos.
   el radar, el reparto por grupo y la tabla con los totales, en la web y en la app.
 - [x] `compartido/` y servidor: los grupos de los músculos, los totales, la media y la geometría del
   radar, con sus pruebas.
-- [ ] Web.
+- [x] Web (radar con SVG propio y la geometría de `compartido/`, no Recharts: la app no puede usarlo).
 - [ ] App.
 - [ ] Cierre: DECISIONS, esta página, NOW.md y el roadmap.

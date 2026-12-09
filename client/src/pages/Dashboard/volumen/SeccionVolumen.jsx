@@ -5,6 +5,8 @@ import Icono from '@/components/Icono/Icono.jsx';
 import useEscritorio from '@/hooks/useEscritorio.js';
 import useOpcionesEjercicio from '@/hooks/useOpcionesEjercicio.js';
 import FiltroLugar, { SoloEn } from '@/pages/Dashboard/FiltroLugar.jsx';
+import PerfilGrupos from '@/pages/Dashboard/volumen/PerfilGrupos.jsx';
+import RadarGrupos from '@/pages/Dashboard/volumen/RadarGrupos.jsx';
 import { etiquetaDe } from '@compartido/opciones.js';
 import {
   BANDA_VOLUMEN,
@@ -17,7 +19,7 @@ import {
   fraccionBarra,
   musculosEntrenados,
   musculosPorZona,
-  repartoPerfiles,
+  textoAccesibleGrupo,
   textoAccesibleMusculo,
   textoDias,
   textoEstadoConDiferencia,
@@ -32,9 +34,11 @@ import {
 import styles from '@/pages/Dashboard/volumen/SeccionVolumen.module.css';
 
 // La sección Volumen de Inicio (bloque 13d, tarjeta Volumen del design system). Orden fijo, no
-// son widgets: series efectivas por músculo, el detalle del músculo elegido, tonelaje por
-// ejercicio y reparto por perfil. El cálculo lo hace el servidor; los textos, la banda y el
-// estado, compartido/volumen.js (los mismos que en la app).
+// son widgets. Desde el 13g (tarjeta Volumen de un vistazo) empieza por los dos resúmenes por grupo
+// grande, el radar y el reparto por perfil; luego, las series por músculo agrupadas con el total de
+// cada grupo, el detalle del músculo elegido y el tonelaje. En el móvil, el reparto va después de la
+// lista. El cálculo lo hace el servidor; los textos, la banda, el estado y la geometría del radar,
+// compartido/volumen.js (los mismos que en la app).
 //   - Un PERIODO para las tres tarjetas, arriba: una semana (con flechas) o la media semanal de
 //     las 4, 13, 26 o 52 semanas completas anteriores. Una sola petición trae todo.
 //   - En el móvil, el detalle se abre debajo de la fila del músculo; en escritorio (≥ 1024 px),
@@ -115,13 +119,13 @@ export default function SeccionVolumen({ conPerfil, filtroLugar }) {
           </p>
           <p className={styles.leyenda}>
             <i aria-hidden="true" />
-            Referencia orientativa: {BANDA_VOLUMEN.min}–{BANDA_VOLUMEN.max} series a la semana
+            Referencia orientativa: {BANDA_VOLUMEN.min}–{BANDA_VOLUMEN.max} series a la semana por músculo
           </p>
           <Escala />
 
           {zonas.map((zona) => (
             <div key={zona.zona} className={styles.zona}>
-              <h3 className={styles.zonaTitulo}>{zona.zona}</h3>
+              <CabeceraGrupo zona={zona} semanas={datos.periodo.semanas} />
               {zona.filas.map((m) => {
                 const abierto = musculoElegido?.musculo === m.musculo;
                 return (
@@ -153,6 +157,10 @@ export default function SeccionVolumen({ conPerfil, filtroLugar }) {
     </section>
   );
 
+  const radar = <RadarGrupos zonas={zonas} semanas={datos?.periodo.semanas ?? semanas} />;
+  const perfil = <PerfilGrupos perfiles={datos?.perfiles} zonas={zonas} rango={rango} semanas={datos?.periodo.semanas} conPerfil={conPerfil} />;
+  const tonelaje = <Tonelaje filas={datos?.tonelaje} rango={rango} error={estado.error} />;
+
   return (
     <div className={styles.seccion}>
       <Periodo
@@ -169,24 +177,31 @@ export default function SeccionVolumen({ conPerfil, filtroLugar }) {
       <FiltroLugar filtro={filtroLugar} />
 
       {escritorio ? (
-        <div className={styles.reticula}>
-          {tarjetaMusculos}
-          <section className={`${styles.tarjeta} ${styles.detalleFijo} glassCard`} aria-label="Detalle del músculo">
-            <div className={styles.cabecera}>
-              <span className={styles.etiqueta}>Músculo</span>
-              <span className={styles.dato}>Últimas {datos?.semanas.length ?? 12} semanas</span>
-            </div>
-            {detalle ?? <Esqueleto alto="200px" forma="bloque" />}
-          </section>
-        </div>
+        <>
+          <div className={styles.reticulaResumen}>
+            {radar}
+            {perfil}
+          </div>
+          <div className={styles.reticula}>
+            {tarjetaMusculos}
+            <section className={`${styles.tarjeta} ${styles.detalleFijo} glassCard`} aria-label="Detalle del músculo">
+              <div className={styles.cabecera}>
+                <span className={styles.etiqueta}>Músculo</span>
+                <span className={styles.dato}>Últimas {datos?.semanas.length ?? 12} semanas</span>
+              </div>
+              {detalle ?? <Esqueleto alto="200px" forma="bloque" />}
+            </section>
+          </div>
+          {tonelaje}
+        </>
       ) : (
-        tarjetaMusculos
+        <>
+          {radar}
+          {tarjetaMusculos}
+          {perfil}
+          {tonelaje}
+        </>
       )}
-
-      <div className={styles.reticulaMitades}>
-        <Tonelaje filas={datos?.tonelaje} rango={rango} error={estado.error} />
-        <Perfiles perfiles={datos?.perfiles} rango={rango} semanas={datos?.periodo.semanas} conPerfil={conPerfil} />
-      </div>
     </div>
   );
 }
@@ -259,6 +274,27 @@ function Escala() {
 
 const INICIO_BANDA = pct(BANDA_VOLUMEN.min / ESCALA_VOLUMEN);
 const ANCHO_BANDA = pct((BANDA_VOLUMEN.max - BANDA_VOLUMEN.min) / ESCALA_VOLUMEN);
+const FIN_BANDA = pct(BANDA_VOLUMEN.max / ESCALA_VOLUMEN);
+
+// La cabecera de un grupo en la lista (13g): su nombre, su media por músculo (si tiene más de uno) y
+// su total en la columna de las series. El total es la suma de sus músculos, no las series que se
+// hicieron: un ejercicio con dos músculos del mismo grupo suma a los dos.
+function CabeceraGrupo({ zona, semanas }) {
+  return (
+    <h3 className={styles.grupo} aria-label={textoAccesibleGrupo(zona, semanas)}>
+      <span className={styles.grupoNombre}>{zona.zona}</span>
+      <span className={styles.grupoMedia}>
+        {zona.filas.length > 1 && (
+          <>
+            media <b>{formatSeries(zona.media)}</b>
+          </>
+        )}
+      </span>
+      <span className={styles.grupoTotal}>{formatSeries(zona.total)}</span>
+      <span className={styles.grupoUnidad}>total</span>
+    </h3>
+  );
+}
 
 function FilaMusculo({ musculo, semanas, abierto, onTocar }) {
   const estado = estadoVolumen(musculo.series);
@@ -276,7 +312,11 @@ function FilaMusculo({ musculo, semanas, abierto, onTocar }) {
       <span className={styles.celdaPista} aria-hidden="true">
         <span className={styles.guias} style={{ left: INICIO_BANDA, width: ANCHO_BANDA }} />
         <span className={styles.pista}>
-          <span className={styles.relleno} style={{ width: pct(fraccionBarra(musculo.series)) }} />
+          {/* Por encima de la referencia, verde hasta 20 y lo que sobra en blanco (opción A del 13g). */}
+          <span className={styles.relleno} style={{ width: pct(fraccionBarra(Math.min(musculo.series, BANDA_VOLUMEN.max))) }} />
+          {estado === 'sobre' && (
+            <span className={styles.exceso} style={{ left: FIN_BANDA, width: pct(fraccionBarra(musculo.series) - fraccionBarra(BANDA_VOLUMEN.max)) }} />
+          )}
         </span>
       </span>
       <span className={styles.valor}>{formatSeries(musculo.series)}</span>
@@ -378,49 +418,6 @@ function Tonelaje({ filas, rango, error }) {
         <button type="button" className={styles.verMas} onClick={() => setTodos((t) => !t)}>
           {todos ? 'Ver menos' : `Ver los ${filas.length} ejercicios`}
         </button>
-      )}
-    </section>
-  );
-}
-
-// Colores del reparto: el verde de datos cada vez más tenue (opacidad, no colores sueltos) y gris
-// para "sin clasificar" (sin rojo: no es una pérdida). Por posición en la lista del servidor.
-const OPACIDADES = [1, 0.6, 0.35, 0.18];
-const tonoDe = (perfil, i) =>
-  perfil === 'sinClasificar' ? { background: 'var(--color-border-strong)' } : { background: 'var(--color-accent)', opacity: OPACIDADES[i % OPACIDADES.length] };
-
-function Perfiles({ perfiles, rango, semanas, conPerfil }) {
-  const orden = perfiles ? Object.keys(perfiles) : [];
-  const filas = repartoPerfiles(perfiles);
-  return (
-    <section className={`${styles.tarjeta} glassCard`} aria-labelledby="volumen-perfiles">
-      <div className={styles.cabecera}>
-        <h2 id="volumen-perfiles" className={styles.etiqueta}>Reparto por perfil de resistencia</h2>
-        <span className={styles.dato}>{rango ? `${semanas} semanas` : 'La semana'}</span>
-      </div>
-      {!conPerfil ? (
-        <p className={styles.vacio}>Se ve si activas «Perfil de resistencia» en Perfil → Qué datos registrar.</p>
-      ) : !perfiles ? (
-        <Esqueleto alto="40px" />
-      ) : filas.length === 0 ? (
-        <p className={styles.vacio}>Sin series en este periodo.</p>
-      ) : (
-        <>
-          <div className={styles.apilada} role="img" aria-label={filas.map((f) => `${f.nombre} ${f.porcentaje} %`).join(', ')}>
-            {filas.map((f) => (
-              <i key={f.perfil} style={{ width: `${f.porcentaje}%`, ...tonoDe(f.perfil, orden.indexOf(f.perfil)) }} />
-            ))}
-          </div>
-          <ul className={styles.leyendaPerfiles}>
-            {filas.map((f) => (
-              <li key={f.perfil}>
-                <i style={tonoDe(f.perfil, orden.indexOf(f.perfil))} aria-hidden="true" />
-                {f.nombre}
-                <b>{f.porcentaje} %</b>
-              </li>
-            ))}
-          </ul>
-        </>
       )}
     </section>
   );

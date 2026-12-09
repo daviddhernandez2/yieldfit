@@ -19,6 +19,7 @@ import importarRoutes from './routes/importarRoutes.js';
 import pesoCorporalRoutes from './routes/pesoCorporalRoutes.js';
 import planificadoRoutes from './routes/planificadoRoutes.js';
 import lugarRoutes from './routes/lugarRoutes.js';
+import carpetaRoutes from './routes/carpetaRoutes.js';
 
 const app = express();
 
@@ -113,6 +114,7 @@ app.use('/api/importar', importarRoutes);
 app.use('/api/peso-corporal', pesoCorporalRoutes);
 app.use('/api/planificados', planificadoRoutes);
 app.use('/api/lugares', lugarRoutes);
+app.use('/api/carpetas', carpetaRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

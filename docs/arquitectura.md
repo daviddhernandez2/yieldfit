@@ -98,6 +98,7 @@ flowchart TB
 | `/api/workouts` | `workoutRoutes.js` | `requireAuth` a nivel router |
 | `/api/sessions` | `sessionRoutes.js` | `requireAuth` a nivel router; lista paginada por cursor ([0027](../DECISIONS.md)); `previous-sets` para la serie anterior ([0029](../DECISIONS.md)) y `contexto`, que la incluye junto a los datos del panel de la sesión en curso (13f: récord, mejores marcas por reps, tendencia y volumen de esta semana; una petición al empezar); `days` para el calendario ([0033](../DECISIONS.md), [0049](../DECISIONS.md): con hora, duración y número de ejercicios, sin series) |
 | `/api/lugares` | `lugarRoutes.js` | `requireAuth` a nivel router; lugares del entrenamiento (bloque 19): lista, alta, renombrar y quitar (deja sus sesiones sin lugar). `Session.lugarId` se envía al crear y editar sesiones, y Volumen y Fuerza aceptan `?lugar=` |
+| `/api/carpetas` | `carpetaRoutes.js` | `requireAuth` a nivel router; carpetas de rutinas (bloque 16): lista en su orden, alta, renombrar, reordenar (`PUT /orden`) y quitar (deja sus rutinas sin carpeta). `Workout.carpetaId` se envía al crear y editar rutinas, y `POST /api/workouts/:id/copia` duplica una rutina guardando su `plantillaId` |
 | `/api/progress` | `progressRoutes.js` | `requireAuth` a nivel router; solo lectura ([0026](../DECISIONS.md)) |
 | `/api/health` | en `app.js` | pública; despertador de la portada ([0025](../DECISIONS.md)) |
 | `/api/charts` | `chartRoutes.js` | `requireAuth` a nivel router; grupos de progreso ([0034](../DECISIONS.md)) |

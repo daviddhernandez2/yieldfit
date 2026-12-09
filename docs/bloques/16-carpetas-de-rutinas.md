@@ -41,7 +41,15 @@ rutina sirve de base) y duplicar desde el cliente (el servidor copia todo y vali
 
 - [x] Diseño en el artefacto (tarjeta Carpetas, aprobada el 2026-12-09): la lista con carpetas,
   Gestionar carpetas, Mover a…, Duplicar y "de Torso", en la web y en la app. Icono nuevo `carpeta`.
-- [ ] Servidor.
+- [x] Servidor.
+  - `Carpeta { userId, nombre, orden }` con el índice único con colación (como Lugar) y CRUD en
+    `/api/carpetas`; `PUT /orden` recibe todas las del usuario o responde 409 (otro dispositivo
+    cambió la lista). Quitar una deja sus rutinas sin carpeta, en una transacción.
+  - `Workout.carpetaId` (el controlador comprueba que es tuya; null la quita) y `plantillaId`, que
+    solo escribe `POST /api/workouts/:id/copia`. Borrar una rutina quita `plantillaId` de sus copias.
+  - `compartido/carpetas.js`: la validación del nombre y `nombreCopia` (recorta el original para
+    que quepa en 60 caracteres), con sus pruebas.
+  - Carpeta en el borrado de cuenta y en las colecciones de los scripts.
 - [ ] `compartido/`.
 - [ ] Web.
 - [ ] App.

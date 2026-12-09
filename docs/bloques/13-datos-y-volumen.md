@@ -785,7 +785,10 @@ siguiente.
        textos; el reducer guarda el contexto (`guardarContexto`, `añadirContexto`). La recta de la
        tendencia (`tendencia`) pasa a `compartido/fuerza.js` para que el % de hoy sea el de Fuerza.
        El contexto manda también `sumaPesoCorporal` y `cargaPorLado` (el lastre y el redondeo).
-     - [ ] Web: el panel.
+     - [x] Web: el panel. `PanelDatos` dentro de cada ejercicio abierto, plegado al empezar y
+       recordado entre ejercicios (`yieldfit_panel_datos_abierto`); en Lite, solo Récord y Para
+       batirlo. El contexto se pide una vez al empezar y al reemplazar o añadir un ejercicio
+       (`getPreviousSets` desaparece de la web; `previous-sets` sigue para la app de TestFlight).
      - [ ] App: el panel.
      - [ ] Cierre del 13f y del bloque 13.
 

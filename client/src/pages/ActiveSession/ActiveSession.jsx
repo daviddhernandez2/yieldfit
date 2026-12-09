@@ -5,7 +5,10 @@ import { ejerciciosBorradosConSeries, serieAnterior, avisoEjerciciosBorrados, co
 import { cambiosRutina, rutinaActualizada } from "@compartido/cambiosRutina.js";
 import { esCalentamiento } from "@compartido/series.js";
 import { preferenciasEfectivas } from "@compartido/preferencias.js";
-import { createSession, getPreviousSets, getPreviousNote } from "@/api/sessions.js";
+import { createSession, getContexto, getPreviousNote } from "@/api/sessions.js";
+import { panelDeEjercicio } from "@compartido/panelDatos.js";
+import PanelDatos from "@/pages/ActiveSession/PanelDatos.jsx";
+import { leerPanelAbierto, guardarPanelAbierto } from "@/utils/panelDatos.js";
 import { recordsDeSesion } from "@compartido/records.js";
 import { listExercises } from "@/api/exercises.js";
 import { updateWorkout } from "@/api/workouts.js";
@@ -99,6 +102,8 @@ export default function ActiveSession() {
   // Solo para los textos de grupo y tipo bajo cada nombre ("Máquinas" con tilde). Si no
   // llegan (sin cobertura), NombreEjercicio muestra el valor guardado.
   const { opciones } = useOpcionesEjercicio();
+  // El nombre de un músculo ("Pecho") para el panel de datos; sin opciones, el valor tal cual.
+  const etiquetaMusculo = (valor) => opciones?.musculos?.find((m) => m.value === valor)?.label ?? valor;
   // Al volver de añadir ejercicios (bloque 11d) se abre el primero añadido; si no, el primero. Se
   // pueden abrir varios a la vez (13f): cada uno se abre y se cierra por su cuenta.
   const [abiertos, setAbiertos] = useState(() => [location.state?.abrir ?? 0]);
@@ -118,6 +123,15 @@ export default function ActiveSession() {
   // El descanso en marcha: { exerciseIndex, setId, completedAt }. La serie va por su id y no por su
   // posición: un calentamiento añadido (13c-bis) mueve las series de detrás.
   const [restTimer, setRestTimer] = useState(null);
+  // Si el panel de datos (13f) está abierto: uno para todos los ejercicios, y se recuerda en este
+  // dispositivo. En Lite, el panel enseña solo el récord y el peso que lo bate.
+  const [panelAbierto, setPanelAbierto] = useState(leerPanelAbierto);
+  const alternarPanel = () =>
+    setPanelAbierto((abierto) => {
+      guardarPanelAbierto(!abierto);
+      return !abierto;
+    });
+  const lite = preferenciasEfectivas(user?.preferencias).modo === "lite";
   // Si la nota de la última vez se ve entera o recortada a 2 líneas (bloque 11d).
   const [notaAbierta, setNotaAbierta] = useState(false);
   const [confirmTerminar, setConfirmTerminar] = useState(false);
@@ -158,30 +172,31 @@ export default function ActiveSession() {
     if (session) writeActiveSession(session);
   }, [session]);
 
-  // Serie anterior: se pide UNA vez por sesión activa y se guarda dentro de ella (y por
-  // tanto en localStorage). Si falla (p. ej. sin cobertura), el entreno sigue igual, sin
-  // "anterior", y se reintenta la próxima vez que se abra la sesión. También cubre las
-  // sesiones empezadas antes de que existiera la función: no tienen `anteriores`.
-  const faltanAnteriores = Boolean(session) && !session.anteriores;
+  // La vez anterior y los datos del panel (13f): se piden UNA vez por sesión activa
+  // (GET /api/sessions/contexto) y se guardan dentro de ella (y por tanto en localStorage). Si
+  // falla (p. ej. sin cobertura), el entreno sigue igual, sin "anterior" ni panel, y se reintenta
+  // la próxima vez que se abra la sesión. También cubre las sesiones empezadas antes del 13f:
+  // tienen `anteriores` pero no `contexto`.
+  const faltaContexto = Boolean(session) && !session.contexto;
   useEffect(() => {
-    if (!faltanAnteriores) return;
+    if (!faltaContexto) return;
     let montado = true;
     // Los bloqueados (cardio) no tienen series en la sesión: no necesitan "anterior".
     const ids = session.ejercicios.filter((ej) => !ej.bloqueado).map((ej) => ej.exerciseId);
     if (ids.length === 0) return;
-    getPreviousSets(ids)
+    getContexto(ids)
       .then((response) => {
-        if (montado) dispatch({ type: "guardarAnteriores", anteriores: response.data.anteriores });
+        if (montado) dispatch({ type: "guardarContexto", contexto: response.data });
       })
       .catch(() => {
-        // Sin "anterior" no se rompe nada: se ignora a propósito.
+        // Sin "anterior" ni panel no se rompe nada: se ignora a propósito.
       });
     return () => {
       montado = false;
     };
     // Solo depende de si faltan: `session` cambia con cada tecla y no debe repetir la petición.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [faltanAnteriores]);
+  }, [faltaContexto]);
 
   // "La nota de la última vez" (bloque 11d): igual que la serie anterior, se pide una vez y se
   // guarda en la sesión (y en localStorage), así se sigue viendo al recargar sin cobertura.
@@ -424,6 +439,8 @@ export default function ActiveSession() {
           const exerciseIndex = session.ejercicios.findIndex((e) => e.exerciseId === id);
           const ej = session.ejercicios[exerciseIndex];
           const isExpanded = abiertos.includes(exerciseIndex);
+          // El panel de datos (13f), solo del que está abierto: null sin contexto o en cardio.
+          const panel = isExpanded ? panelDeEjercicio(session, exerciseIndex) : null;
           // En Lite, el calentamiento no se ve ni cuenta en "2/4" (13c-bis).
           const visibles = seriesVisibles(ej, conCalentamiento);
           const setsCompletados = visibles.filter(({ set }) => set.completada).length;
@@ -478,6 +495,15 @@ export default function ActiveSession() {
 
               {isExpanded && (
                 <div className={styles.exerciseBody}>
+                  {panel && (
+                    <PanelDatos
+                      panel={panel}
+                      lite={lite}
+                      abierto={panelAbierto}
+                      onAlternar={alternarPanel}
+                      etiquetaMusculo={etiquetaMusculo}
+                    />
+                  )}
                   <div className={styles.setsHeader}>
                     <span>#</span>
                     <span>Peso (kg)</span>

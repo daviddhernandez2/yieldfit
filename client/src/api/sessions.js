@@ -31,14 +31,13 @@ export const deleteSession = (id) => {
   return apiClient.delete(`/sessions/${id}`);
 };
 
-// GET /api/sessions/previous-sets?exerciseIds=a,b,c
-// Para cada ejercicio, las series de la última sesión guardada que lo incluye (en
-// cualquier rutina). Devuelve { anteriores: { <exerciseId>: { fecha, sets } } }; los
-// ejercicios que no se han hecho nunca no aparecen.
-export const getPreviousSets = (exerciseIds) => {
-  return apiClient.get('/sessions/previous-sets', {
-    params: { exerciseIds: [...new Set(exerciseIds)].join(',') },
-  });
+// GET /api/sessions/contexto?exerciseIds=a,b,c&zona=…
+// Lo que la sesión en curso necesita de antes, en una petición al empezar (13f): la vez anterior y
+// los datos del panel de cada ejercicio. { anteriores, datos, volumen, pesoCorporal }. La zona, para
+// saber qué es "esta semana" en el volumen.
+export const getContexto = (exerciseIds) => {
+  const zona = Intl.DateTimeFormat().resolvedOptions().timeZone ?? 'UTC';
+  return apiClient.get('/sessions/contexto', { params: { exerciseIds: [...new Set(exerciseIds)].join(','), zona } });
 };
 
 // GET /api/sessions/previous-note?workoutId=…

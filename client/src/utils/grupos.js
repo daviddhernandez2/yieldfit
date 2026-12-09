@@ -1,5 +1,5 @@
 // Limpieza de lo que el Dashboard guardaba en el navegador antes del bloque 9d. La fecha de cada
-// rango (desdeDeRango) está en compartido/rangos.js desde el 12c.
+// rango (desdeDePeriodo) está en compartido/periodos.js desde el 20 (antes rangos.js, 12c).
 
 // Hasta el 9d, cada dispositivo guardaba el rango, el plegado y el orden de los grupos en
 // localStorage ("yieldfit_grupo_<id>" y "yieldfit_orden_grupos"). Ya no se usan: se borran para

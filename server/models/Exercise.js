@@ -37,26 +37,27 @@ export const OPCIONES_TIPO = [
 // Músculos que puede trabajar un ejercicio (bloque 13, D2): 16, el nivel de detalle al que existen
 // las referencias de volumen (ir más fino, como la cabeza larga del tríceps, no tiene datos detrás y
 // complica la edición en el móvil). Mismo patrón que los grupos: value fijo, label editable. `zona`
-// agrupa la lista en el formulario. No sustituye a grupoMuscular, que siguen usando los pictogramas,
+// agrupa la lista en el formulario y, desde el 13g, el volumen por grupo grande (radar y tabla): los
+// 6 grupos, que no se guardan en ningún documento. No sustituye a grupoMuscular, que usan los pictogramas,
 // los filtros, el emparejamiento de Strong y los snapshots.
 export const OPCIONES_MUSCULO = [
-  { value: 'pecho', label: 'Pecho', zona: 'Torso' },
-  { value: 'dorsal', label: 'Dorsal', zona: 'Torso' },
-  { value: 'espalda-alta', label: 'Espalda alta (trapecio y romboides)', zona: 'Torso' },
-  { value: 'erectores', label: 'Erectores (lumbar)', zona: 'Torso' },
-  { value: 'deltoides-anterior', label: 'Deltoides anterior', zona: 'Hombro' },
-  { value: 'deltoides-lateral', label: 'Deltoides lateral', zona: 'Hombro' },
-  { value: 'deltoides-posterior', label: 'Deltoides posterior', zona: 'Hombro' },
-  { value: 'biceps', label: 'Bíceps', zona: 'Brazo' },
-  { value: 'triceps', label: 'Tríceps', zona: 'Brazo' },
-  { value: 'antebrazo', label: 'Antebrazo', zona: 'Brazo' },
-  { value: 'cuadriceps', label: 'Cuádriceps', zona: 'Pierna' },
-  { value: 'isquios', label: 'Isquiotibiales', zona: 'Pierna' },
-  { value: 'gluteo', label: 'Glúteo', zona: 'Pierna' },
-  { value: 'aductores', label: 'Aductores', zona: 'Pierna' },
+  { value: 'pecho', label: 'Pecho', zona: 'Pecho' },
+  { value: 'dorsal', label: 'Dorsal', zona: 'Espalda' },
+  { value: 'espalda-alta', label: 'Espalda alta (trapecio y romboides)', zona: 'Espalda' },
+  { value: 'erectores', label: 'Erectores (lumbar)', zona: 'Espalda' },
+  { value: 'deltoides-anterior', label: 'Deltoides anterior', zona: 'Hombros' },
+  { value: 'deltoides-lateral', label: 'Deltoides lateral', zona: 'Hombros' },
+  { value: 'deltoides-posterior', label: 'Deltoides posterior', zona: 'Hombros' },
+  { value: 'biceps', label: 'Bíceps', zona: 'Brazos' },
+  { value: 'triceps', label: 'Tríceps', zona: 'Brazos' },
+  { value: 'antebrazo', label: 'Antebrazo', zona: 'Brazos' },
+  { value: 'cuadriceps', label: 'Cuádriceps', zona: 'Piernas' },
+  { value: 'isquios', label: 'Isquiotibiales', zona: 'Piernas' },
+  { value: 'gluteo', label: 'Glúteo', zona: 'Piernas' },
+  { value: 'aductores', label: 'Aductores', zona: 'Piernas' },
   // Etiqueta "Pantorrilla" desde el 2026-12-07: incluye el sóleo. El valor no cambia (hay datos).
-  { value: 'gemelos', label: 'Pantorrilla (gemelos y sóleo)', zona: 'Pierna' },
-  { value: 'abdomen', label: 'Abdomen', zona: 'Abdomen' },
+  { value: 'gemelos', label: 'Pantorrilla (gemelos y sóleo)', zona: 'Piernas' },
+  { value: 'abdomen', label: 'Abdomen', zona: 'Core' },
 ];
 export const MUSCULOS = OPCIONES_MUSCULO.map((o) => o.value);
 

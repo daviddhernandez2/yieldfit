@@ -22,9 +22,9 @@ ok('el mismo instante en UTC ya es otro día', diaLocal(new Date('2026-11-22T23:
 ok('y en Madrid es lunes', diaLocal(new Date('2026-11-22T23:30:00Z'), M), '2026-11-23');
 
 let a = calcularActividad([], M, ahora);
-ok('sin sesiones: 32 semanas a cero', [a.semanas.length, a.semanas.every((s) => s.sesiones === 0)], [32, true]);
+ok('sin sesiones: 53 semanas a cero (un año y la actual)', [a.semanas.length, a.semanas.every((s) => s.sesiones === 0)], [53, true]);
 ok('sin sesiones: racha 0, rota', a.racha, { semanas: 0, masDe: false, estado: 'rota' });
-ok('semanas de la más antigua a la actual', [a.semanas[0].inicio, a.semanas.at(-1).inicio], ['2026-04-20', '2026-11-23']);
+ok('semanas de la más antigua a la actual', [a.semanas[0].inicio, a.semanas.at(-1).inicio], ['2025-11-24', '2026-11-23']);
 
 a = calcularActividad([ses('2026-11-24T08:00:00Z', 50), ses('2026-11-23T17:00:00Z', 40), ses('2026-11-18T17:00:00Z')], M, ahora);
 ok('sesiones y minutos de la semana actual', [a.semanas.at(-1).sesiones, a.semanas.at(-1).segundos], [2, 5400]);

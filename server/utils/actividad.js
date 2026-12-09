@@ -11,8 +11,9 @@
 export const MAX_SEMANAS_RACHA = 104;
 
 // Semanas que se devuelven, de la más antigua a la actual. La fila de la Racha muestra las que
-// caben en su ancho (hasta unas 32 a 1024 px); Frecuencia semanal usa las 12 últimas.
-export const SEMANAS_HISTORIAL = 32;
+// caben en su ancho (unas 28 como mucho); Frecuencia semanal, las de su rango (bloque 20: 3M, 6M o
+// 1A, así que un año y la semana actual). Antes 32.
+export const SEMANAS_HISTORIAL = 53;
 
 // 'YYYY-MM-DD' de una fecha en una zona horaria (en-CA da justo ese formato).
 const formatos = new Map();

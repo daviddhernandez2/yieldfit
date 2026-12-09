@@ -9,6 +9,8 @@ import {
   distribucionIntensidad,
   esfuerzoPorSesion,
   PUNTOS_LISTA,
+  mejoresPorReps,
+  ultimos1RM,
 } from './fuerza.js';
 
 let fallos = 0;
@@ -118,6 +120,49 @@ ok('detalle: sin peso registrado, sin fuerza relativa',
   calcularDetalleFuerza({ sesiones: historial, ejercicio: { _id: 'press', nombre: 'Press' } }).relativa, null);
 ok('detalle: sin sesiones en el periodo, null',
   calcularDetalleFuerza({ sesiones: historial, ejercicio: { _id: 'press', nombre: 'Press' }, desde: dia(30) }), null);
+
+// Filtro de lugar (bloque 19): solo la sesión del día 20 es "en casa". El periodo y sus gráficas
+// solo la ven a ella; los récords por reps y la referencia de la intensidad siguen siendo de todas.
+{
+  const enCasa = (sesion) => sesion.fecha.getTime() === dia(20).getTime();
+  const enLugar = calcularDetalleFuerza({ sesiones: historial, ejercicio: { _id: 'press', nombre: 'Press', record1RM: 125 }, desde: dia(10), cuenta: enCasa });
+  ok('lugar: solo los puntos de sus sesiones', enLugar.puntos.map((x) => x.valor), [125]);
+  ok('lugar: el récord sigue siendo el de todos los sitios', enLugar.record, 125);
+  ok('lugar: los récords por reps, de todas las sesiones', enLugar.recordsPorReps.map((r) => r.peso), detalle.recordsPorReps.map((r) => r.peso));
+  ok('lugar: la intensidad cuenta solo sus series (el día 20: 2)', enLugar.intensidad.series, 2);
+  ok('lugar sin sesiones en el periodo: null',
+    calcularDetalleFuerza({ sesiones: historial, ejercicio: { _id: 'press', nombre: 'Press' }, cuenta: () => false }), null);
+}
+
+// Personalizado (bloque 20): un periodo con final. Del día 5 al 15 solo entra la sesión del día 10;
+// la intensidad la mide contra el mejor de antes (120) y no mira lo posterior.
+{
+  const tramo = calcularDetalleFuerza({ sesiones: historial, ejercicio: { _id: 'press', nombre: 'Press', record1RM: 125 }, desde: dia(5), hasta: dia(15) });
+  ok('hasta: solo los puntos del tramo', tramo.puntos.map((x) => x.valor), [116.67]);
+  ok('hasta: la intensidad, solo las series del tramo (3)', tramo.intensidad.series, 3);
+  ok('hasta: los récords por reps, de todo el historial', tramo.recordsPorReps.map((r) => r.peso), detalle.recordsPorReps.map((r) => r.peso));
+  ok('hasta: sin sesiones en el tramo, null',
+    calcularDetalleFuerza({ sesiones: historial, ejercicio: { _id: 'press', nombre: 'Press' }, desde: dia(1), hasta: dia(5) }), null);
+  ok('intensidad con hasta (día 15): las 3 series del día 10', distribucionIntensidad(historial, 'press', dia(10), sinPeso, () => true, dia(15)).series, 3);
+}
+
+// --- Panel de la sesión en curso (13f) ---
+{
+  const h = [
+    sesion(0, [ej('press', 100, [s(80, 8), s(90, 3), s(40, 10, { tipoSerie: 'calentamiento' })])]),
+    sesion(7, [ej('press', 0, [s(0, 12)])]), // sin peso: no es marca ni punto de la tendencia
+    sesion(14, [ej('press', 104, [s(85, 6)]), ej('remo', 90, [s(70, 8)])]),
+    sesion(21, [ej('dominadas', 95, [s(10, 5)], { sumaPesoCorporalSnapshot: true })]),
+  ];
+  const m = mejoresPorReps(h, 'press', () => null, 10);
+  ok('mejoresPorReps: con al menos N reps, el mayor peso', m, [90, 90, 90, 85, 85, 85, 80, 80, null, null]);
+  ok('mejoresPorReps: el calentamiento no cuenta', m[9], null);
+  ok('mejoresPorReps: con más reps que el máximo, cuenta en el último', mejoresPorReps([sesion(0, [ej('press', 90, [s(50, 25)])])], 'press', () => null, 3), [50, 50, 50]);
+  ok('mejoresPorReps: suma el peso corporal de ese día', mejoresPorReps(h, 'dominadas', () => 80, 5), [90, 90, 90, 90, 90]);
+  ok('mejoresPorReps: sin peso corporal registrado no cuenta', mejoresPorReps(h, 'dominadas', () => null, 2), [null, null]);
+  ok('ultimos1RM: solo las sesiones con 1RM, de la más antigua a la más reciente', ultimos1RM(h, 'press').map((p) => p.valor), [100, 104]);
+  ok('ultimos1RM: como mucho n', ultimos1RM(h, 'press', 1).map((p) => p.valor), [104]);
+}
 
 console.log(fallos ? `\n${fallos} fallo(s)` : '\nTodo bien');
 process.exit(fallos ? 1 : 0);

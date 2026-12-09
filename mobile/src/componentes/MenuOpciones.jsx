@@ -11,8 +11,11 @@ import { tokens, fuente } from '@/tema/index.js';
 // En la app la lista va en un Modal transparente, colocada bajo el botón (se mide su sitio en la
 // pantalla): así queda por encima de todo y no la corta la tarjeta. Tocar fuera la cierra.
 // Props: texto, etiqueta (accesible), opciones [{ valor, texto }], valor, onElegir(valor), alinear
-// ("inicio" | "fin": hacia qué lado se abre).
-export default function MenuOpciones({ texto, etiqueta, opciones, valor, onElegir, alinear = 'inicio' }) {
+// ("inicio" | "fin": hacia qué lado se abre) y extra (bloque 20, opcional): una última opción tras
+// una línea, que es una acción y no un valor ("Personalizado…" abre la hoja de fechas): { texto,
+// elegida, onElegir }. Se puede volver a tocar aunque esté elegida. `texto` puede ser un elemento
+// (el icono del calendario en un widget pequeño).
+export default function MenuOpciones({ texto, etiqueta, opciones, valor, onElegir, alinear = 'inicio', extra = null }) {
   const boton = useRef(null);
   const [sitio, setSitio] = useState(null); // { x, y, ancho, alto } del botón, o null si cerrado
 
@@ -33,7 +36,7 @@ export default function MenuOpciones({ texto, etiqueta, opciones, valor, onElegi
         accessibilityState={{ expanded: Boolean(sitio) }}
         style={({ pressed }) => [estilos.boton, (pressed || sitio) && estilos.botonActivo]}
       >
-        <Text style={[estilos.textoBoton, sitio && estilos.textoActivo]}>{texto}</Text>
+        {typeof texto === 'string' ? <Text style={[estilos.textoBoton, sitio && estilos.textoActivo]}>{texto}</Text> : texto}
         <Svg width={12} height={12} viewBox="0 0 12 12">
           <Path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke={sitio ? tokens.color.text : tokens.color.textMuted} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
         </Svg>
@@ -60,6 +63,23 @@ export default function MenuOpciones({ texto, etiqueta, opciones, valor, onElegi
                 {o.valor === valor ? <Icono nombre="hecho" tam={16} color={tokens.color.accent} /> : null}
               </Pressable>
             ))}
+            {extra ? (
+              <>
+                <View style={estilos.separador} />
+                <Pressable
+                  onPress={() => {
+                    setSitio(null);
+                    extra.onElegir();
+                  }}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: Boolean(extra.elegida) }}
+                  style={({ pressed }) => [estilos.opcion, pressed && estilos.opcionPulsada]}
+                >
+                  <Text style={[estilos.textoOpcion, extra.elegida && estilos.textoActual]}>{extra.texto}</Text>
+                  {extra.elegida ? <Icono nombre="hecho" tam={16} color={tokens.color.accent} /> : null}
+                </Pressable>
+              </>
+            ) : null}
           </View>
         ) : null}
       </Modal>
@@ -82,6 +102,7 @@ const estilos = StyleSheet.create({
     borderRadius: tokens.radio.md,
   },
   opcion: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tokens.espacio.md, minHeight: 40, paddingHorizontal: tokens.espacio.sm, borderRadius: tokens.radio.sm },
+  separador: { height: 1, marginVertical: tokens.espacio.xs, marginHorizontal: tokens.espacio.sm, backgroundColor: tokens.color.border },
   opcionPulsada: { backgroundColor: tokens.color.hover },
   textoOpcion: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.text },
   textoActual: { ...fuente(tokens.peso.medium), color: tokens.color.accent },

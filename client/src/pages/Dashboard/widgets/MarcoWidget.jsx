@@ -9,7 +9,11 @@ import styles from '@/pages/Dashboard/widgets/Widget.module.css';
 //   - dato: lo de la derecha (una fecha, "1RM estimado", un botón…). Opcional.
 //   - etiquetaAccesible: nombre de la región (por defecto, la etiqueta).
 //   - onClick: si se pasa, la tarjeta entera es un botón (Última sesión).
-export default function MarcoWidget({ etiqueta, dato, etiquetaAccesible, onClick, className = '', children }) {
+//   - menu (bloque 20): el menú del rango, a la derecha de la cabecera, tras el dato. Con onClick
+//     (Peso corporal), un menú no puede ir dentro de un botón: la tarjeta pasa a ser una sección y
+//     el botón es el contenido, estirado con ::after para cubrir toda la tarjeta; el menú queda por
+//     encima y se toca aparte.
+export default function MarcoWidget({ etiqueta, dato, etiquetaAccesible, onClick, menu = null, className = '', children }) {
   // Dentro de un botón solo valen elementos en línea (span); en una sección, div.
   const Bloque = onClick ? 'span' : 'div';
   const contenido = (
@@ -18,7 +22,12 @@ export default function MarcoWidget({ etiqueta, dato, etiquetaAccesible, onClick
         <span className={styles.etiqueta} title={etiqueta}>
           {etiqueta}
         </span>
-        {dato && <span className={styles.dato}>{dato}</span>}
+        {(dato || menu) && (
+          <span className={styles.dato}>
+            {dato}
+            {menu && <span className={styles.menuCabecera}>{menu}</span>}
+          </span>
+        )}
       </Bloque>
       {/* data-contenido: el modo edición del Dashboard atenúa esto, y no la cabecera. */}
       <Bloque className={styles.contenido} data-contenido>
@@ -26,6 +35,24 @@ export default function MarcoWidget({ etiqueta, dato, etiquetaAccesible, onClick
       </Bloque>
     </>
   );
+  if (onClick && menu) {
+    return (
+      <section className={`${styles.widget} ${styles.widgetEstirado} glassCard ${className}`} aria-label={etiquetaAccesible ?? etiqueta}>
+        <div className={styles.cabecera}>
+          <span className={styles.etiqueta} title={etiqueta}>
+            {etiqueta}
+          </span>
+          <span className={styles.dato}>
+            {dato}
+            <span className={styles.menuCabecera}>{menu}</span>
+          </span>
+        </div>
+        <button type="button" className={`${styles.contenido} ${styles.contenidoBoton}`} onClick={onClick} aria-label={etiquetaAccesible ?? etiqueta} data-contenido>
+          {children}
+        </button>
+      </section>
+    );
+  }
   if (onClick) {
     return (
       <button

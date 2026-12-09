@@ -28,6 +28,8 @@ export const sesionDesdeGuardada = (guardada, crearId) => ({
   startTime: new Date(guardada.fecha).getTime(),
   duracionSegundos: guardada.duracionSegundos ?? 0,
   notas: guardada.notas ?? '',
+  // El lugar (bloque 19): null si no tiene. Así el reducer no le propone el de la última sesión.
+  lugarId: guardada.lugarId ?? null,
   ejercicios: guardada.ejercicios.map((ej) => {
     const deFuerza = ej.trackingSnapshot !== 'tiempo_distancia';
     return {
@@ -60,12 +62,14 @@ const tieneReps = (s) => Number(String(s.reps).replace(',', '.')) > 0;
 
 // Lo que se manda a PUT /api/sessions/:id. Como construirEnvio, pero con todas las series (no solo
 // las marcadas) y sin nada calculado: el 1RM y los récords los rehace el servidor.
-// Las notas vacías se mandan como '' para poder borrarlas (el servidor no guarda una vacía).
+// Las notas vacías se mandan como '' para poder borrarlas (el servidor no guarda una vacía), y el
+// lugar, null si no tiene, para poder quitarlo (bloque 19).
 export const construirEdicion = (sesion) => ({
   updatedAt: sesion.updatedAt,
   fecha: new Date(sesion.startTime).toISOString(),
   duracionSegundos: sesion.duracionSegundos,
   notas: sesion.notas?.trim() ?? '',
+  lugarId: sesion.lugarId ?? null,
   ejercicios: sesion.ejercicios
     .map((ej) => ({
       ...(ej.idGuardado && { _id: ej.idGuardado }),

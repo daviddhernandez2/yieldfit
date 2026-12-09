@@ -77,6 +77,19 @@ const workoutSchema = new mongoose.Schema(
         message: 'Icono de rutina no válido',
       },
     },
+    // Carpeta (bloque 16): opcional; sin ella, la rutina va en "Sin carpeta". El controlador
+    // comprueba que la carpeta es del usuario. Quitar la carpeta la quita de sus rutinas.
+    carpetaId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Carpeta',
+    },
+    // Plantilla (bloque 16): la rutina de la que se duplicó esta, solo para mostrar "de Torso".
+    // Solo la escribe el servidor (POST /api/workouts/:id/copia), siempre la original (duplicar una
+    // copia no encadena). Editar la plantilla no cambia la copia; borrarla quita este campo.
+    plantillaId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Workout',
+    },
     ejercicios: {
       type: [workoutExerciseSchema],
       validate: {

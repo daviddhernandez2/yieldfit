@@ -202,7 +202,7 @@ export default function Importar() {
       <header className={formulario.header}>
         <BotonIcono
           icono="atras"
-          etiqueta={emparejando ? 'Volver a la vista previa' : paso === 'previa' ? 'Volver a elegir el archivo' : 'Volver al historial'}
+          etiqueta={emparejando ? 'Volver a la vista previa' : paso === 'previa' ? 'Volver a elegir el archivo' : 'Volver al calendario'}
           onClick={volver}
           disabled={enMarcha}
         />

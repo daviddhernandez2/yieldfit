@@ -12,18 +12,18 @@ const ok = (desc, real, esperado) => {
 
 // --- Valores por defecto ---
 ok('Pro por defecto', MODO_POR_DEFECTO, 'pro');
-ok('por defecto: Pro, sin esfuerzo, con calentamientos y sin perfil',
-  PREFERENCIAS_POR_DEFECTO, { modo: 'pro', esfuerzo: 'no', tipoSerie: true, perfilResistencia: false });
+ok('por defecto: Pro, sin esfuerzo, con calentamientos, sin perfil y sin lugar',
+  PREFERENCIAS_POR_DEFECTO, { modo: 'pro', esfuerzo: 'no', tipoSerie: true, perfilResistencia: false, lugar: false });
 ok('una cuenta antigua (sin preferencias) ve los valores por defecto', preferenciasEfectivas(undefined), PREFERENCIAS_POR_DEFECTO);
 ok('una cuenta con solo el esfuerzo (bloque 5c) completa el resto',
-  preferenciasEfectivas({ esfuerzo: 'rpe' }), { modo: 'pro', esfuerzo: 'rpe', tipoSerie: true, perfilResistencia: false });
+  preferenciasEfectivas({ esfuerzo: 'rpe' }), { modo: 'pro', esfuerzo: 'rpe', tipoSerie: true, perfilResistencia: false, lugar: false });
 
 // --- Lite fija; Pro abre; al volver se recupera ---
-const enPro = { modo: 'pro', esfuerzo: 'rir', tipoSerie: false, perfilResistencia: true };
+const enPro = { modo: 'pro', esfuerzo: 'rir', tipoSerie: false, perfilResistencia: true, lugar: true };
 ok('en Pro se ven las guardadas', preferenciasEfectivas(enPro), enPro);
-ok('en Lite: sin esfuerzo ni perfil; los calentamientos, como estén (se decide en el 13c)',
-  preferenciasEfectivas({ ...enPro, modo: 'lite' }), { modo: 'lite', esfuerzo: 'no', tipoSerie: false, perfilResistencia: false });
-ok('las fijas de Lite son esfuerzo, calentamientos y perfil', FIJAS_EN_LITE, { esfuerzo: 'no', tipoSerie: false, perfilResistencia: false });
+ok('en Lite: sin esfuerzo, calentamientos, perfil ni lugar',
+  preferenciasEfectivas({ ...enPro, modo: 'lite' }), { modo: 'lite', esfuerzo: 'no', tipoSerie: false, perfilResistencia: false, lugar: false });
+ok('las fijas de Lite son esfuerzo, calentamientos, perfil y lugar', FIJAS_EN_LITE, { esfuerzo: 'no', tipoSerie: false, perfilResistencia: false, lugar: false });
 const guardadas = { ...enPro, modo: 'lite' };
 preferenciasEfectivas(guardadas);
 ok('calcular lo que se ve no toca lo guardado (al volver a Pro se recupera)', guardadas, { ...enPro, modo: 'lite' });
@@ -37,7 +37,9 @@ ok('un booleano como texto no vale', errorPreferencias({ perfilResistencia: 'fal
 ok('0 no es false', errorPreferencias({ tipoSerie: 0 }), 'tipoSerie tiene que ser true o false');
 ok('null no vale (no hay "sin preferencia")', errorPreferencias({ modo: null }), 'modo tiene que ser uno de: lite, pro');
 ok('una clave desconocida se rechaza (errata)', errorPreferencias({ tiposerie: true }), 'Preferencia desconocida: tiposerie');
-ok('sin ninguna', errorPreferencias({}), 'Indica al menos una preferencia: modo, esfuerzo, tipoSerie, perfilResistencia');
+ok('sin ninguna', errorPreferencias({}), 'Indica al menos una preferencia: modo, esfuerzo, tipoSerie, perfilResistencia, lugar');
+ok('el lugar se activa con un booleano', errorPreferencias({ lugar: true }), null);
+ok('el lugar como texto no vale', errorPreferencias({ lugar: 'si' }), 'lugar tiene que ser true o false');
 ok('sin cuerpo', errorPreferencias(undefined), 'Faltan las preferencias');
 ok('un array no es un cambio', errorPreferencias([]), 'Faltan las preferencias');
 

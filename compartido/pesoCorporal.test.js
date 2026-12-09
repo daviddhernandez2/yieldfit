@@ -1,7 +1,7 @@
 // Pruebas de compartido/pesoCorporal.js. Sin dependencias: desde la raíz,
 //   node compartido/pesoCorporal.test.js
 import assert from 'node:assert/strict';
-import { diaUTC, diaUTCDe, hoyLocal, pesoEnFecha, registroDelDia, registrosDeSemanas, textoDia, ultimosConVariacion, ayerLocal, diaRelativo, tendenciaPeso, pasoPeso, mesesDeRegistros, fechaRegistro, diaSemanaRegistro, cuandoRegistro } from './pesoCorporal.js';
+import { diaUTC, diaUTCDe, hoyLocal, pesoEnFecha, registroDelDia, registrosDeSemanas, textoDia, ultimosConVariacion, ayerLocal, diaRelativo, tendenciaPeso, pasoPeso, mesesDeRegistros, fechaRegistro, diaSemanaRegistro, cuandoRegistro, mediaMovil, mesesQueCaben, desdeSemanas, registrosEntre, cambioPeso } from './pesoCorporal.js';
 
 // diaUTC
 assert.equal(diaUTC('2026-12-04').toISOString(), '2026-12-04T00:00:00.000Z');
@@ -77,3 +77,26 @@ assert.equal(fechaRegistro('2025-11-27T00:00:00.000Z', ahoraTextos), '27 nov 202
 assert.equal(diaSemanaRegistro('2026-11-27T00:00:00.000Z'), 'vie');
 assert.equal(cuandoRegistro('2026-12-07T00:00:00.000Z', ahoraTextos), 'Hoy');
 assert.equal(cuandoRegistro('2026-11-27T00:00:00.000Z', ahoraTextos), '27 nov');
+
+// mediaMovil y mesesQueCaben (el widget Peso corporal, 13e)
+const pesos = [80, 82, 81, 79].map((kg) => ({ kg }));
+assert.deepEqual(mediaMovil(pesos, 2), [80, 81, 81.5, 80], 'de él y el anterior');
+assert.deepEqual(mediaMovil(pesos, 7), [80, 81, 81, 80.5], 'al principio, de los que haya');
+assert.deepEqual(mediaMovil([]), []);
+const marcas = [{ indice: 0 }, { indice: 5 }, { indice: 6 }, { indice: 20 }];
+assert.deepEqual(mesesQueCaben(marcas, (i) => i * 10).map((m) => m.indice), [0, 6, 20], 'el de 5 está a 10 px del de 6');
+assert.deepEqual(mesesQueCaben(marcas.slice(2), (i) => i * 10).map((m) => m.indice), [6, 20]);
+assert.deepEqual(mesesQueCaben([{ indice: 3 }], (i) => i), [{ indice: 3 }], 'el último, siempre');
+// Un año en un M: 12 meses a 20 px uno de otro. Uno sí y otro no, contando desde el último.
+const anio = Array.from({ length: 12 }, (_, i) => ({ indice: i }));
+assert.deepEqual(mesesQueCaben(anio, (i) => i * 20).map((m) => m.indice), [1, 3, 5, 7, 9, 11], 'cada 40 px desde el último');
+assert.equal(desdeSemanas(12, new Date('2026-12-07T10:00:00Z')), '2026-09-14', '12 semanas antes, en UTC');
+assert.deepEqual(registrosDeSemanas([{ fecha: '2026-09-14T00:00:00.000Z' }, { fecha: '2026-09-13T00:00:00.000Z' }], 12, new Date('2026-12-07T10:00:00Z')).length, 1, 'el mismo corte');
+
+// Bloque 20: el rango del widget.
+const tramo20 = [{ fecha: '2026-09-01T00:00:00.000Z', kg: 80 }, { fecha: '2026-10-01T00:00:00.000Z', kg: 79.4 }, { fecha: '2026-11-01T00:00:00.000Z', kg: 78.9 }];
+assert.deepEqual(registrosEntre(tramo20, '2026-10-01', '2026-11-01').map((r) => r.kg), [79.4, 78.9], 'los dos días entran');
+assert.equal(registrosEntre(tramo20, undefined, '2026-09-30').length, 1, 'sin desde');
+assert.equal(registrosEntre(tramo20).length, 3, 'sin límites, todos');
+assert.equal(cambioPeso(tramo20), -1.1, 'del primero al último, a 0,1');
+assert.equal(cambioPeso(tramo20.slice(0, 1)), null, 'con uno, sin tendencia');

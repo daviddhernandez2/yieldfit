@@ -579,3 +579,9 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Al llegar desde el widget de Inicio (#peso-corporal), la tarjeta no queda debajo de la cabecera
+   fija del móvil (56 px y la zona segura): un hueco de 3rem más 1rem por encima. */
+.pesoTarjeta {
+  scroll-margin-top: calc(env(safe-area-inset-top) + var(--space-2xl) + var(--space-md));
+}

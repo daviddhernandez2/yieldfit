@@ -1,0 +1,212 @@
+/* Panel de datos de la sesión en curso (13f, tarjeta PanelDatos del design system). */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Plegado: una línea de 44 px (zona táctil) con el récord y el peso que lo bate. */
+.resumen {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-xs);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.resumen:focus-visible {
+  outline: none;
+  box-shadow: var(--field-focus-ring);
+}
+
+.texto {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.verde {
+  color: var(--color-accent);
+}
+
+.chevron {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.resumen[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+
+/* Abierto: baldosas surface-2 (dentro de una tarjeta, radius-sm). En el móvil, dos columnas; con
+   el ancho del formulario, una fila de cuatro. */
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+  padding: var(--space-xs) 0 var(--space-sm);
+}
+
+@media (min-width: 640px) {
+  .rejilla {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .rejilla.dos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.dato {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.clave {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.06em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.valor {
+  margin-top: var(--space-xs);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-lg);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.valor small {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.pie {
+  margin-top: var(--space-xs);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  line-height: 16px;
+}
+
+/* El rango de referencia no se parte en dos líneas. */
+.sinCortar {
+  white-space: nowrap;
+}
+
+/* Récord hoy: verde tonal, nunca sólido. */
+.batido {
+  background: var(--color-accent-soft);
+}
+
+.batido .clave,
+.batido .valor,
+.batido .valor small {
+  color: var(--color-accent);
+}
+
+.sube {
+  color: var(--chart-gain);
+}
+
+.baja {
+  color: var(--chart-loss);
+}
+
+.chispa {
+  display: block;
+  width: 100%;
+  height: 28px;
+  margin-top: var(--space-xs);
+}
+
+.chispa path {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Volumen: un músculo por fila, con la barra de la tarjeta Volumen (escala hasta 25). */
+.musculo {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--space-xs);
+}
+
+.filaMusculo {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  font-size: var(--font-size-xs);
+}
+
+.nombreMusculo {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.series {
+  font-family: var(--font-mono);
+}
+
+.barra {
+  position: relative;
+  height: 6px;
+  margin-top: var(--space-xs);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--surface-3);
+}
+
+.banda,
+.lleno,
+.hoy {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.banda {
+  background: var(--color-border-strong);
+}
+
+.lleno {
+  left: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+}
+
+.hoy {
+  background: var(--color-accent-medium);
+}

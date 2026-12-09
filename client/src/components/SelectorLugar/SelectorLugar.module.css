@@ -1,0 +1,166 @@
+/* El chip del lugar y su lista (bloque 19, tarjeta Lugar del design system). */
+.selector {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+}
+
+/* Como un Chip sin elegir, con el nombre en blanco y el pin y la flecha en gris: 36 px de alto y
+   44 de zona táctil (::before). */
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  max-width: 100%;
+  min-height: 36px;
+  padding: 0 var(--space-md) 0 var(--space-sm);
+  background-color: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: var(--transition-control);
+}
+
+.chip::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+.chip:hover {
+  border-color: var(--color-border-strong);
+}
+
+.pin,
+.flecha {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+
+.texto {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Sin lugar: discontinuo y gris. */
+.vacio {
+  border-style: dashed;
+  color: var(--color-text-muted);
+}
+
+/* Filtro con un lugar elegido: verde, como un Chip elegido. */
+.elegido {
+  background-color: var(--color-accent-soft);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.elegido .pin,
+.elegido .flecha {
+  color: var(--color-accent);
+}
+
+/* En escritorio, la lista en un menú bajo el chip (como MenuOpciones). */
+.menu {
+  position: absolute;
+  top: calc(100% + var(--space-xs));
+  left: 0;
+  z-index: 10;
+  width: 320px;
+  padding: var(--space-md) var(--space-md) var(--space-sm);
+  background-color: var(--surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--elevation-2);
+  animation: entrada var(--duration-fast) var(--ease-standard);
+}
+
+@keyframes entrada {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu {
+    animation: none;
+  }
+}
+
+.tituloMenu {
+  margin-bottom: var(--space-xs);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+/* Las opciones: filas de 52 px en la hoja y de 44 en el menú, separadas por una línea. */
+.opcion {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+  min-height: 52px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu .opcion {
+  min-height: 44px;
+  font-size: var(--font-size-sm);
+}
+
+.opcion:hover {
+  color: var(--color-accent);
+}
+
+.lista > :last-child > .opcion:last-child,
+.lista > .opcion:last-child {
+  border-bottom: none;
+}
+
+.nombre {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.nombre small {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.marca {
+  flex-shrink: 0;
+  color: var(--color-accent);
+}
+
+.sin,
+.nuevo {
+  color: var(--color-text-muted);
+}
+
+.nuevo {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}

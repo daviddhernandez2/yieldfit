@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Line } from 'react-native-svg';
-import { desdeDeRango } from '@compartido/rangos.js';
+import { PERSONALIZADO, diasDePeriodo, hoyLocal, limitesDeRango, textoDias } from '@compartido/periodos.js';
 import { rpeARir } from '@compartido/esfuerzo.js';
 import { formatKg } from '@compartido/formato.js';
 import { elegirPictograma } from '@compartido/trazosPictograma.js';
@@ -27,11 +27,15 @@ import Miniatura from '@/componentes/Miniatura.jsx';
 import GraficaFuerza from '@/inicio/fuerza/GraficaFuerza.jsx';
 import { MEDIDAS } from '@/inicio/medidas.js';
 import Tarjeta, { TarjetaSinCabecera } from '@/inicio/TarjetaSeccion.jsx';
+import FiltroLugar, { SoloEn } from '@/inicio/FiltroLugar.jsx';
+import HojaPeriodo from '@/inicio/HojaPeriodo.jsx';
+import PastillaPersonalizado from '@/inicio/PastillaPersonalizado.jsx';
 import { tokens, fuente, fuenteMono } from '@/tema/index.js';
 
 // La sección Fuerza de Inicio en la app (bloque 13e, tarjeta Fuerza del design system, revisión 1),
 // como client/src/pages/Dashboard/fuerza/SeccionFuerza.jsx en la web, en su versión de móvil:
-//   - Un PERIODO para toda la sección (1M · 3M · 6M · 1A · Total).
+//   - Un PERIODO para toda la sección (1M · 3M · 6M · 1A · Total, y Personalizado con sus dos días,
+//     bloque 20).
 //   - La lista para elegir (y Comparar debajo) y, al tocar, el ejercicio en su propia vista con
 //     "‹ Ejercicios"; su nombre abre una hoja para cambiar de ejercicio sin volver.
 // El cálculo lo hace el servidor; los textos, la base 100 y los periodos, compartido/fuerza.js.
@@ -43,13 +47,23 @@ const CHIPS_COMPARAR = 8;
 const COLORES = [tokens.color.chartSeries1, tokens.color.chartSeries2, tokens.color.chartSeries3, tokens.color.chartSeries4];
 const redondear = (n) => Math.round(n * 10) / 10;
 const kg = (n) => `${formatKg(redondear(n))} kg`;
-const conDesde = (ruta, desde) => (desde ? `${ruta}?desde=${encodeURIComponent(desde)}` : ruta);
+// La ruta con sus parámetros: desde, hasta (bloque 20) y lugar (bloque 19), cada uno solo si hay.
+const conDesde = (ruta, { desde, hasta }, lugar) => {
+  const params = [desde && `desde=${encodeURIComponent(desde)}`, hasta && `hasta=${encodeURIComponent(hasta)}`, lugar && `lugar=${lugar}`].filter(Boolean);
+  return params.length ? `${ruta}?${params.join('&')}` : ruta;
+};
 
-export default function SeccionFuerza({ esfuerzo, version, pedir, alAbrir }) {
+export default function SeccionFuerza({ esfuerzo, filtroLugar, version, pedir, alAbrir }) {
   const [periodo, setPeriodo] = useState(PERIODO_FUERZA_POR_DEFECTO);
-  // El inicio del periodo se calcula una vez por periodo: si cambiara en cada render, las
+  // Los dos días de Personalizado ({ desde, hasta }), o null; y si su hoja está abierta.
+  const [dias, setDias] = useState(null);
+  const [hojaPeriodo, setHojaPeriodo] = useState(false);
+  // Los límites del periodo se calculan una vez por periodo: si cambiaran en cada render, las
   // peticiones se repetirían sin parar.
-  const desde = useMemo(() => desdeDeRango(periodo), [periodo]);
+  const { desde, hasta } = useMemo(() => limitesDeRango(periodo, dias ?? {}), [periodo, dias]);
+  // El lugar del filtro (bloque 19): la lista y el detalle cuentan solo sus sesiones; "Tu récord" y
+  // "Te falta" siguen siendo los de todos los lugares (el servidor no filtra los récords).
+  const lugar = filtroLugar?.valor ?? null;
   const [lista, setLista] = useState({ datos: null, error: '' });
   const [elegido, setElegido] = useState(null); // el ejercicio abierto (su id), o null: la lista
   const [detalle, setDetalle] = useState({ datos: null, error: '', id: null });
@@ -59,13 +73,13 @@ export default function SeccionFuerza({ esfuerzo, version, pedir, alAbrir }) {
     let montado = true;
     // Los datos anteriores se quedan mientras llegan los nuevos (no parpadea al cambiar).
     setLista((l) => ({ datos: l.datos, error: '' }));
-    pedir(conDesde('/estadisticas/fuerza', desde))
+    pedir(conDesde('/estadisticas/fuerza', { desde, hasta }, lugar))
       .then((d) => montado && setLista({ datos: d.fuerza, error: '' }))
       .catch(() => montado && setLista({ datos: null, error: 'No se han podido cargar tus ejercicios. Revisa la conexión.' }));
     return () => {
       montado = false;
     };
-  }, [desde, version, pedir]);
+  }, [desde, hasta, lugar, version, pedir]);
 
   const ejercicios = lista.datos;
   const resumen = ejercicios?.find((e) => e.exerciseId === elegido) ?? null;
@@ -74,13 +88,13 @@ export default function SeccionFuerza({ esfuerzo, version, pedir, alAbrir }) {
     if (!elegido) return undefined;
     let montado = true;
     setDetalle((d) => ({ datos: d.id === elegido ? d.datos : null, error: '', id: elegido }));
-    pedir(conDesde(`/estadisticas/fuerza/${elegido}`, desde))
+    pedir(conDesde(`/estadisticas/fuerza/${elegido}`, { desde, hasta }, lugar))
       .then((d) => montado && setDetalle({ datos: d.fuerza, error: '', id: elegido }))
       .catch(() => montado && setDetalle({ datos: null, error: 'No se ha podido cargar este ejercicio.', id: elegido }));
     return () => {
       montado = false;
     };
-  }, [elegido, desde, version, pedir]);
+  }, [elegido, desde, hasta, lugar, version, pedir]);
 
   const abrir = (id) => {
     setElegido(id);
@@ -89,7 +103,32 @@ export default function SeccionFuerza({ esfuerzo, version, pedir, alAbrir }) {
   };
 
   const datos = detalle.id === elegido ? detalle.datos : null;
-  const barra = <Periodo periodo={periodo} onPeriodo={setPeriodo} desde={desde} ejercicios={ejercicios} />;
+  // La hoja abre con los días del periodo que se ve (en Total, desde la primera sesión de la lista).
+  const primera = primeraDeLista(ejercicios);
+  const barra = (
+    <>
+      <Periodo
+        periodo={periodo}
+        onPeriodo={setPeriodo}
+        onPersonalizado={() => setHojaPeriodo(true)}
+        desde={desde}
+        dias={periodo === PERSONALIZADO ? dias : null}
+        primera={primera}
+        soloEn={<SoloEn filtro={filtroLugar} />}
+      />
+      <FiltroLugar filtro={filtroLugar} />
+      <HojaPeriodo
+        visible={hojaPeriodo}
+        inicial={periodo === PERSONALIZADO && dias ? dias : diasDePeriodo(periodo, new Date(), primera ? hoyLocal(new Date(primera)) : null)}
+        onCerrar={() => setHojaPeriodo(false)}
+        onAplicar={(elegidos) => {
+          setDias(elegidos);
+          setPeriodo(PERSONALIZADO);
+          setHojaPeriodo(false);
+        }}
+      />
+    </>
+  );
 
   if (lista.error) {
     return (
@@ -105,7 +144,7 @@ export default function SeccionFuerza({ esfuerzo, version, pedir, alAbrir }) {
       <View style={estilos.seccion}>
         {barra}
         <Tarjeta etiqueta="Ejercicios de fuerza">
-          <Text style={estilos.explica}>Sin sesiones de fuerza en este periodo.</Text>
+          <Text style={estilos.explica}>Sin sesiones de fuerza en este periodo{lugar ? ' en este lugar' : ''}.</Text>
         </Tarjeta>
       </View>
     );
@@ -145,9 +184,12 @@ export default function SeccionFuerza({ esfuerzo, version, pedir, alAbrir }) {
 
 // El periodo, arriba: los botones y las fechas que abarca. En Total, desde la primera sesión del
 // periodo que haya en la lista.
-function Periodo({ periodo, onPeriodo, desde, ejercicios }) {
-  const primera = ejercicios?.length ? Math.min(...ejercicios.map((e) => new Date(e.puntos[0].fecha).getTime())) : null;
-  const texto = desde ? `${textoFechaCorta(desde)} – ${textoFechaCorta(new Date())}` : primera ? `Desde el ${textoFechaCorta(primera)}` : '';
+// La primera sesión que hay en la lista (en ms), o null.
+const primeraDeLista = (ejercicios) => (ejercicios?.length ? Math.min(...ejercicios.map((e) => new Date(e.puntos[0].fecha).getTime())) : null);
+
+// En Personalizado, la línea dice sus dos días y "Cambiar" vuelve a abrir la hoja.
+function Periodo({ periodo, onPeriodo, onPersonalizado, desde, dias, primera, soloEn }) {
+  const texto = dias ? null : desde ? `${textoFechaCorta(desde)} – ${textoFechaCorta(new Date())}` : primera ? `Desde el ${textoFechaCorta(primera)}` : '';
   return (
     <View style={estilos.periodo}>
       <View style={estilos.rangos} accessibilityRole="radiogroup" accessibilityLabel="Periodo">
@@ -167,9 +209,27 @@ function Periodo({ periodo, onPeriodo, desde, ejercicios }) {
             </Pressable>
           );
         })}
+        <PastillaPersonalizado
+          elegida={periodo === PERSONALIZADO}
+          onTocar={onPersonalizado}
+          estiloRango={estilos.rango}
+          estiloElegido={estilos.rangoElegido}
+          estiloPulsado={estilos.pulsado}
+        />
       </View>
       <Text style={estilos.textoPeriodo} accessibilityLiveRegion="polite">
-        {texto}
+        {dias ? (
+          <>
+            <Text style={estilos.textoPeriodoFuerte}>{textoDias(dias.desde, dias.hasta)}</Text>
+            {'  '}
+            <Text style={estilos.cambiar} onPress={onPersonalizado} accessibilityRole="button">
+              Cambiar
+            </Text>
+          </>
+        ) : (
+          texto
+        )}
+        {soloEn}
       </Text>
     </View>
   );
@@ -609,6 +669,8 @@ const estilos = StyleSheet.create({
   textoRango: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.xs, color: tokens.color.textMuted },
   textoRangoElegido: { color: tokens.color.accent },
   textoPeriodo: { ...fuente(), fontSize: 13, color: tokens.color.textMuted },
+  textoPeriodoFuerte: { ...fuente(tokens.peso.medium), color: tokens.color.text },
+  cambiar: { ...fuente(), color: tokens.color.accent },
 
   // Lista
   columnas: { flexDirection: 'row', justifyContent: 'space-between', paddingLeft: 32 + MEDIDAS.separacion + tokens.espacio.sm, paddingRight: tokens.espacio.sm, paddingBottom: 6 },

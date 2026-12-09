@@ -19,6 +19,8 @@ import { ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
 import { api } from '@/api/sesion.js';
 import { useOpciones } from '@/datos/opciones.js';
 import { useUsuario } from '@/datos/usuario.js';
+import SelectorLugar from '@/lugares/SelectorLugar.jsx';
+import { useLugares } from '@/lugares/lugares.js';
 import { useAvisoSalir } from '@/formularios/avisoSalir.js';
 import { borradorEdicion, crearId } from '@/sesion/index.js';
 import { recogerAcciones } from '@/sesion/buzon.js';
@@ -78,6 +80,9 @@ export default function EditarSesion() {
   const [esfuerzoAbierto, setEsfuerzoAbierto] = useState(null);
   const [abierto, setAbierto] = useState(0);
   const [arrastrando, setArrastrando] = useState(false);
+  // El lugar (bloque 19): el mismo chip que en la sesión en curso, con la preferencia encendida.
+  // Apagada no se ve, y al guardar se envía el que ya tenía (construirEdicion), sin cambiarlo.
+  const { lugares, crear: crearLugar } = useLugares(prefs.lugar);
   const [campos, setCampos] = useState(null);
   const [errorCampos, setErrorCampos] = useState('');
   const [error, setError] = useState('');
@@ -211,6 +216,17 @@ export default function EditarSesion() {
           <View style={estilos.titulos}>
             <Text style={estilos.titulo} numberOfLines={2} accessibilityRole="header">{sesion.nombre}</Text>
             {recuperado ? <Text style={estilos.recuperado}>Recuperados los cambios sin guardar.</Text> : null}
+            {prefs.lugar && lugares ? (
+              <View style={estilos.lugar}>
+                <SelectorLugar
+                  lugares={lugares}
+                  valor={sesion.lugarId}
+                  titulo="¿Dónde entrenaste?"
+                  onElegir={(lugarId) => dispatch({ type: 'elegirLugar', lugarId })}
+                  onCrear={crearLugar}
+                />
+              </View>
+            ) : null}
           </View>
 
           {/* Cuándo y cuánto: Fecha y Hora en una fila; Duración debajo, en horas y minutos. */}
@@ -394,6 +410,7 @@ const estilos = StyleSheet.create({
   cabecera: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.md, height: 56, paddingHorizontal: MAQUETA.margen },
   cabeceraTitulo: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
   titulos: { gap: tokens.espacio.xs },
+  lugar: { marginTop: tokens.espacio.xs }, // el chip del lugar (bloque 19); con el gap, 8 como en la sesión
   recuperado: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
   titulo: { ...fuente(tokens.peso.bold), fontSize: tokens.letra['2xl'], letterSpacing: -0.4, color: tokens.color.text },
   contenido: { paddingHorizontal: MAQUETA.margen, paddingTop: tokens.espacio.sm, paddingBottom: tokens.espacio['2xl'], gap: MAQUETA.tarjetas },

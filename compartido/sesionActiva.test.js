@@ -190,6 +190,10 @@ ok('acción desconocida: error explícito', error, 'Acción desconocida en sesio
   const envio = construirEnvio(hecha, { idsBorrados: new Set(['e3']), ahora: Date.UTC(2026, 11, 1, 19, 2) });
   ok('envío: solo series hechas, sin los borrados, peso con coma del teclado del móvil', envio.ejercicios, [{ exerciseId: 'e1', sets: [{ numeroSerie: 1, peso: 82.5, reps: 5, rpe: 8 }] }]);
   ok('envío: duración, fecha y notas vacías fuera', [envio.duracionSegundos, envio.fecha, envio.notas], [3720, '2026-12-01T18:00:00.000Z', undefined]);
+  // El lugar (bloque 19): solo con la preferencia y si hay uno elegido.
+  ok('envío: sin la preferencia, el lugar no va', 'lugarId' in construirEnvio({ ...hecha, lugarId: 'g1' }, { ahora: 0 }), false);
+  ok('envío: con ella, va', construirEnvio({ ...hecha, lugarId: 'g1' }, { ahora: 0, conLugar: true }).lugarId, 'g1');
+  ok('envío: "sin lugar" no manda nada', 'lugarId' in construirEnvio({ ...hecha, lugarId: null }, { ahora: 0, conLugar: true }), false);
 }
 
 // --- Empezar una rutina (prepararSesion, web y app) ---

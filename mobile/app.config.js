@@ -70,7 +70,7 @@ module.exports = {
     // porque el repo es público; Expo carga ese .env antes de leer este archivo. Sin él, hay que
     // elegir el equipo a mano en Xcode cada vez que se regenera la carpeta ios/.
     appleTeamId: process.env.APPLE_TEAM_ID,
-    buildNumber: '6',
+    buildNumber: '7',
     supportsTablet: false,
     // Español como idioma de la app: sin esto, lo que pinta el sistema dentro de ella (el selector de
     // fechas, los botones de los avisos, el permiso de notificaciones) sale en inglés aunque el
@@ -120,7 +120,8 @@ module.exports = {
     'expo-notifications',
     // Pantalla de arranque: el primer fotograma de la intro (12c, paso 10), el icono de la web
     // (compartido/marca.js, ICONO_MARCA) de 80 de lado sobre negro puro, sin margen en la imagen. Así,
-    // al cargar, la intro (src/componentes/Intro.jsx) sigue sin salto. 80 = INTRO.lado.
+    // al cargar, la intro (src/componentes/Intro.jsx) sigue sin salto. 80 = INTRO.lado. Desde el 9e
+    // lleva el contorno de luz (color-glass-border): si cambia el icono o el token, se regenera.
     ['expo-splash-screen', { image: './assets/arranque.png', backgroundColor: '#000000', imageWidth: 80 }],
     conVarianteEnXcode,
   ],

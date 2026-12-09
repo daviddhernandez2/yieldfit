@@ -10,12 +10,9 @@
 //     repeticiones, la intensidad y el esfuerzo las necesitan.
 
 import { esCalentamiento } from '../../compartido/series.js';
-import { REPS_RECORD, SESIONES_1RM_ACTUAL, ZONAS_INTENSIDAD, zonaDeIntensidad } from '../../compartido/fuerza.js';
+import { MAX_REPS_PANEL, REPS_RECORD, SESIONES_1RM_ACTUAL, SESIONES_TENDENCIA_PANEL, ZONAS_INTENSIDAD, tendencia, zonaDeIntensidad } from '../../compartido/fuerza.js';
 import { reducirSerie } from './progreso.js';
 
-const DIA_MS = 24 * 60 * 60 * 1000;
-// Días de un mes medio (365,25 / 12): la tendencia se da en kg al mes.
-const DIAS_MES = 30.44;
 // Puntos de cada serie de la lista (para Comparar). Bastan para una gráfica de 300 px y así la
 // respuesta no crece con años de historial. El detalle manda hasta 150, como el progreso.
 export const PUNTOS_LISTA = 60;
@@ -26,41 +23,9 @@ const redondear = (n, decimales = 2) => {
   return Math.round(n * f) / f;
 };
 
-// Tendencia de una serie [{ fecha, valor }] (de más antigua a más reciente): la recta que mejor
-// se ajusta a TODOS los puntos (mínimos cuadrados), y no el primer día contra el último, que
-// depende de un solo día bueno o malo.
-//   - kgMes: la pendiente de la recta, en kg al mes.
-//   - porcentaje: cuánto sube la recta entre el primer y el último día, en % de donde empieza.
-//   - recta: sus dos extremos, [{ fecha, valor }] del primer y el último día (la línea discontinua
-//     de la gráfica; se calcula aquí, con todos los puntos, y no en el cliente con los reducidos).
-// null con menos de dos días distintos: con un solo día no hay recta.
-export const tendencia = (puntos) => {
-  if (!puntos || puntos.length < 2) return null;
-  const t0 = new Date(puntos[0].fecha).getTime();
-  const xs = puntos.map((p) => (new Date(p.fecha).getTime() - t0) / DIA_MS);
-  const ys = puntos.map((p) => p.valor);
-  const n = puntos.length;
-  const xMedia = xs.reduce((a, b) => a + b, 0) / n;
-  const yMedia = ys.reduce((a, b) => a + b, 0) / n;
-  let num = 0;
-  let den = 0;
-  for (let i = 0; i < n; i++) {
-    num += (xs[i] - xMedia) * (ys[i] - yMedia);
-    den += (xs[i] - xMedia) ** 2;
-  }
-  if (den === 0) return null; // todos el mismo día
-  const pendiente = num / den; // kg por día
-  const inicio = yMedia + pendiente * (xs[0] - xMedia);
-  const fin = yMedia + pendiente * (xs[n - 1] - xMedia);
-  return {
-    kgMes: redondear(pendiente * DIAS_MES),
-    porcentaje: inicio > 0 ? redondear(((fin - inicio) / inicio) * 100) : null,
-    recta: [
-      { fecha: puntos[0].fecha, valor: redondear(inicio) },
-      { fecha: puntos[n - 1].fecha, valor: redondear(fin) },
-    ],
-  };
-};
+// La tendencia (la recta de mínimos cuadrados) vive en compartido/fuerza.js desde el 13f: el panel de
+// la sesión en curso la recalcula con la sesión de hoy. Se reexporta para las pruebas de aquí.
+export { tendencia };
 
 // El 1RM "actual": el mejor de las últimas SESIONES_1RM_ACTUAL sesiones.
 export const actualDe = (puntos) => {
@@ -173,17 +138,23 @@ export const recordsPorReps = (sesiones, id, pesoEn) => {
 // La intensidad de las series del periodo: cada serie, en % del mejor 1RM que tenías ese día (el
 // mejor de todas tus sesiones hasta esa, incluida). Por eso necesita el historial de antes del
 // periodo: sin él, el primer día del periodo cada serie mediría contra sí misma.
+// `cuenta(sesion)`: qué sesiones del periodo entran (el filtro de lugar, bloque 19). El mejor 1RM de
+// referencia sale de todas: un récord es tuyo en cualquier sitio.
+// `hasta` (bloque 20, Personalizado): el final del periodo, o null para hasta hoy.
 // Devuelve { series, zonas: [{ ...zona, series, porcentaje }] }.
-export const distribucionIntensidad = (sesiones, id, desde, pesoEn) => {
+export const distribucionIntensidad = (sesiones, id, desde, pesoEn, cuenta = () => true, hasta = null) => {
   const cuentas = ZONAS_INTENSIDAD.map(() => 0);
   let mejor = 0;
   let total = 0;
   const inicio = desde ? new Date(desde).getTime() : -Infinity;
+  const fin = hasta ? new Date(hasta).getTime() : Infinity;
   for (const sesion of sesiones) {
+    const t = new Date(sesion.fecha).getTime();
+    if (t > fin) break; // de más antigua a más reciente: lo demás es posterior al periodo
     for (const ej of sesion.ejercicios) {
       if (String(ej.exerciseId) === id && ej.mejor1RM > mejor) mejor = ej.mejor1RM;
     }
-    if (new Date(sesion.fecha).getTime() < inicio || !(mejor > 0)) continue;
+    if (t < inicio || !(mejor > 0) || !cuenta(sesion)) continue;
     for (const s of seriesQueCuentan(sesion, id, pesoEn)) {
       if (!(s.carga > 0)) continue;
       cuentas[zonaDeIntensidad((s.carga / mejor) * 100)]++;
@@ -226,13 +197,21 @@ export const fuerzaRelativa = (puntos, pesoEn) => {
 //             mejor 1RM de antes del periodo.
 //   ejercicio: { _id, nombre, presetId, grupoMuscular, record1RM }.
 //   desde: inicio del periodo (Date), o null para todo el historial.
+//   hasta: final del periodo (Date; bloque 20, Personalizado), o null para hasta hoy. Los récords por
+//          repeticiones siguen siendo de todo el historial: un récord es un récord.
 //   fechaRecord: la fecha del último récord (esPR), o null.
 //   pesoEn: (fecha) → kg o null (compartido/pesoCorporal.js → pesoEnFecha).
+//   cuenta: (sesion) → si entra en el periodo; el filtro de lugar (bloque 19). Los récords por
+//           repeticiones y la referencia de la intensidad son siempre de todas las sesiones.
 // Devuelve null si el ejercicio no tiene ninguna sesión con 1RM en el periodo.
-export const calcularDetalleFuerza = ({ sesiones, ejercicio, desde = null, fechaRecord = null, pesoEn = () => null }) => {
+export const calcularDetalleFuerza = ({ sesiones, ejercicio, desde = null, hasta = null, fechaRecord = null, pesoEn = () => null, cuenta = () => true }) => {
   const id = String(ejercicio._id);
   const inicio = desde ? new Date(desde).getTime() : -Infinity;
-  const delPeriodo = sesiones.filter((s) => new Date(s.fecha).getTime() >= inicio);
+  const fin = hasta ? new Date(hasta).getTime() : Infinity;
+  const delPeriodo = sesiones.filter((s) => {
+    const t = new Date(s.fecha).getTime();
+    return t >= inicio && t <= fin && cuenta(s);
+  });
   const puntos = serieDe1RM(delPeriodo, id);
   if (puntos.length === 0) return null;
   const relativa = fuerzaRelativa(puntos, pesoEn);
@@ -248,8 +227,36 @@ export const calcularDetalleFuerza = ({ sesiones, ejercicio, desde = null, fecha
     // calculan antes, con todos.
     puntos: reducirSerie(puntos, PUNTOS_DETALLE),
     recordsPorReps: recordsPorReps(sesiones, id, pesoEn),
-    intensidad: distribucionIntensidad(sesiones, id, desde, pesoEn),
+    intensidad: distribucionIntensidad(sesiones, id, desde, pesoEn, cuenta, hasta),
     relativa: relativa && reducirSerie(relativa, PUNTOS_DETALLE),
     esfuerzo: reducirSerie(esfuerzoPorSesion(delPeriodo, id, pesoEn), PUNTOS_DETALLE),
   };
+};
+
+// --- Panel de datos de la sesión en curso (13f) ---
+
+// La mejor marca real para cada número de reps de 1 a `max`: posición i = el mayor peso levantado en
+// una serie de al menos i + 1 reps (null si no hay ninguna), como recordsPorReps pero para todas las
+// reps. Así el cliente busca la de las reps de hoy sin volver a preguntar.
+export const mejoresPorReps = (sesiones, id, pesoEn, max = MAX_REPS_PANEL) => {
+  const mejores = Array(max).fill(null);
+  for (const sesion of sesiones) {
+    for (const s of seriesQueCuentan(sesion, id, pesoEn)) {
+      if (!(s.carga > 0)) continue;
+      const hasta = Math.min(s.reps, max);
+      for (let i = 0; i < hasta; i++) if (mejores[i] === null || s.carga > mejores[i]) mejores[i] = redondear(s.carga);
+    }
+  }
+  return mejores;
+};
+
+// El 1RM de las últimas `n` sesiones con el ejercicio, [{ fecha, valor }] de más antigua a más
+// reciente: la línea de la tendencia. `sesiones`, de más antigua a más reciente.
+export const ultimos1RM = (sesiones, id, n = SESIONES_TENDENCIA_PANEL) => {
+  const puntos = [];
+  for (const sesion of sesiones) {
+    const valor = Math.max(0, ...sesion.ejercicios.filter((ej) => String(ej.exerciseId) === id).map((ej) => ej.mejor1RM ?? 0));
+    if (valor > 0) puntos.push({ fecha: sesion.fecha, valor });
+  }
+  return puntos.slice(-n);
 };

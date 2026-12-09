@@ -1,5 +1,5 @@
 import express from 'express';
-import { actividad, record, volumen, fuerza, fuerzaEjercicio } from '../controllers/estadisticasController.js';
+import { actividad, record, volumen, fuerza, fuerzaEjercicio, primera } from '../controllers/estadisticasController.js';
 import { requireAuth } from '../middlewares/authMiddleware.js';
 
 const router = express.Router();
@@ -14,5 +14,7 @@ router.get('/volumen', volumen);
 // La sección Fuerza de Inicio (bloque 13e): la lista y el detalle de un ejercicio.
 router.get('/fuerza', fuerza);
 router.get('/fuerza/:exerciseId', fuerzaEjercicio);
+// La fecha de la primera sesión: el límite de la hoja de Personalizado (bloque 20).
+router.get('/primera', primera);
 
 export default router;

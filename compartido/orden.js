@@ -20,3 +20,13 @@ export const indiceTrasMover = (indice, desde, hasta) => {
   if (hasta <= indice && indice < desde) return indice + 1; // se movió uno de detrás hacia delante
   return indice;
 };
+
+// Ejercicios abiertos en la sesión en curso (13f, pedido por David): varios a la vez, por su
+// posición. Tocar uno lo abre o lo cierra sin tocar los demás. Devuelve una lista nueva y ordenada.
+export const alternarAbierto = (abiertos, indice) =>
+  abiertos.includes(indice) ? abiertos.filter((i) => i !== indice) : [...abiertos, indice].sort((a, b) => a - b);
+
+// Lo mismo que indiceTrasMover para todos los abiertos a la vez: siguen abiertos los mismos
+// ejercicios después de arrastrar uno.
+export const abiertosTrasMover = (abiertos, desde, hasta) =>
+  abiertos.map((i) => indiceTrasMover(i, desde, hasta)).sort((a, b) => a - b);

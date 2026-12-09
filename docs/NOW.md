@@ -1,5 +1,5 @@
 ---
-actualizado: 2026-12-08
+actualizado: 2026-12-09
 ---
 # Ahora
 
@@ -10,23 +10,40 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 
 ## Bloque en curso
 
-[13 — Datos de entrenamiento y volumen](bloques/13-datos-y-volumen.md): sus
-[pasos](bloques/13-datos-y-volumen.md#pasos-en-este-orden).
-Hecho hasta el 13d (sección Volumen en Inicio, con pastillas Resumen · Volumen, 0081). En curso,
-el 13e (estadísticas de fuerza y peso corporal): con el diseño aprobado, el cálculo, los endpoints,
-la web y la app hechos, lo siguiente es el widget Peso corporal.
+Ninguno. La revisión de la app del 13g en el iPhone es de David.
+
+Cerrados el 2026-12-09: [20 — Intervalos de tiempo](bloques/20-intervalos-de-tiempo.md) (0089),
+[13g — Volumen de un vistazo](bloques/13g-volumen-de-un-vistazo.md) (0088),
+[16 — Carpetas de rutinas y rutinas plantilla](bloques/16-carpetas-de-rutinas.md) (0087),
+[19 — Lugar del entrenamiento](bloques/19-lugar-del-entrenamiento.md) (0086),
+[13 — Datos de entrenamiento y volumen](bloques/13-datos-y-volumen.md)
+(el 13f, datos en la sesión en curso, con 0085) y
+[8c — Calendario: historial y planificador](bloques/8c-planificador.md) (0084).
 
 ## Siguiente
 
-[19 — Lugar del entrenamiento](bloques/19-lugar-del-entrenamiento.md).
+Un bloque corto para el tonelaje por ejercicio de Volumen (por planificar; antes, su diseño en el
+artefacto): el total y su cambio frente al periodo anterior, una cabecera que diga qué se mide, el
+cambio por fila y las últimas 12 semanas al tocar un ejercicio. Después, el 14
+([uso sin conexión](bloques/14-uso-sin-conexion.md)).
 
 ## Pendiente en producción
 
+- **9e:** el arranque nuevo de iOS se ve con la próxima compilación de TestFlight.
 - **7b:** el backup y la primera importación de David
   ([pendiente en producción](bloques/7b-importar-strong.md#pendiente-en-producción)).
-- **13:** nada. Las migraciones del 13a-bis (2026-12-04) y la sesión del 13b (2026-12-07) están
+- **13f:** la app nueva pide `/api/sessions/contexto`: la próxima compilación de TestFlight, con
+  el servidor ya desplegado. La de ahora sigue con `previous-sets`.
+- **19:** el despliegue de `main` y la próxima compilación de TestFlight; sin migración.
+- **16:** lo mismo: el despliegue de `main` y la próxima compilación de TestFlight; sin migración.
+- **13g:** lo mismo; sin migración.
+- **20:** lo mismo; sin migración. La app nueva pide `/api/estadisticas/primera` y los rangos
+  nuevos: el servidor tiene que estar desplegado antes de subir la compilación.
+- **13:** nada más. Las migraciones del 13a-bis (2026-12-04) y la sesión del 13b (2026-12-07) están
   hechas ([operaciones](operaciones.md#sesión-de-producción-del-13b-una-sola-todo-junto)).
 
 ## Decisiones pendientes de David
 
-Ninguna.
+- **Cuándo va el 10b** ([pictogramas animados](bloques/10b-pictogramas-animados.md), aplazado): David
+  quiere retomarlo con renders 3D de un pipeline propio, en otro repositorio. Probado con 4 ejercicios
+  (2026-12-09): se leen bien en la vista ampliada, no a 32–48 px. Falta decidir dónde va, tras el 20.

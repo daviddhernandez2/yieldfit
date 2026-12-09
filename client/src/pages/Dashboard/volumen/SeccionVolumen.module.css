@@ -21,18 +21,12 @@
   top: var(--space-md);
 }
 
-/* Tonelaje y perfil: una columna en el móvil, dos mitades en escritorio. */
-.reticulaMitades {
+/* Escritorio (13g): arriba, los dos resúmenes por grupo, el radar (5) y el reparto por perfil (7). */
+.reticulaResumen {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: var(--dashboard-hueco);
   align-items: start;
-}
-
-@media (min-width: 1024px) {
-  .reticulaMitades {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
 }
 
 .tarjeta {
@@ -240,12 +234,51 @@
 
 /* --- Músculos --- */
 
-.zonaTitulo {
-  padding: var(--space-md) 0 6px;
+/* La cabecera de cada grupo (13g): las mismas columnas que las filas, con el total en la de las
+   series y la palabra "total" en la de la diferencia. */
+.grupo {
+  display: grid;
+  grid-template-columns: minmax(0, 108px) 1fr 40px 36px;
+  gap: 10px;
+  align-items: end;
+  padding: 18px var(--space-xs) 6px;
+  border-bottom: 1px solid var(--color-border);
+  font-weight: var(--font-weight-regular);
+}
+
+.grupoNombre {
+  overflow: hidden;
   font-size: 0.6875rem;
   font-weight: var(--font-weight-medium);
   letter-spacing: 0.06em;
+  text-overflow: ellipsis;
   text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-text);
+}
+
+.grupoMedia {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.grupoMedia b {
+  font-family: var(--font-mono);
+  font-weight: var(--font-weight-regular);
+}
+
+.grupoTotal {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--color-text);
+}
+
+.grupoUnidad {
+  font-size: 0.6875rem;
+  text-align: right;
   color: var(--color-text-muted);
 }
 
@@ -268,7 +301,7 @@
   cursor: pointer;
 }
 
-.zonaTitulo + .musculo {
+.grupo + .musculo {
   border-top: 0;
 }
 
@@ -334,17 +367,28 @@
   border-radius: var(--radius-pill);
 }
 
-/* Gris por debajo, verde dentro y blanco por encima; nunca rojo (no es una pérdida). */
+/* Opción A del 13g: todo verde según cuánto se llega. Por debajo, verde oscuro; dentro, verde pleno
+   ("llego"); por encima, verde pleno hasta 20 y lo que sobra en blanco. Nunca rojo (no es una
+   pérdida). Antes, gris por debajo, que se confundía con "sin series". */
 .bajo .relleno {
-  background: var(--color-border-strong);
+  background: var(--green-700);
 }
 
-.en .relleno {
+.en .relleno,
+.sobre .relleno {
   background: var(--chart-gain);
 }
 
 .sobre .relleno {
+  border-radius: var(--radius-pill) 0 0 var(--radius-pill);
+}
+
+.exceso {
+  position: absolute;
+  top: 0;
+  bottom: 0;
   background: var(--color-text);
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
 }
 
 .valor {
@@ -360,7 +404,7 @@
 }
 
 .sobre .valor {
-  color: var(--color-text);
+  color: var(--color-accent);
 }
 
 .diferencia {
@@ -548,6 +592,30 @@
   cursor: pointer;
 }
 
+.rangoIcono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  padding: 0;
+}
+
+/* "Cambiar", tras las fechas de Personalizado: vuelve a abrir la hoja. */
+.cambiar {
+  margin-left: var(--space-sm);
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--color-accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.cambiar:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 .rango:hover {
   border-color: var(--color-border-strong);
   color: var(--color-text);
@@ -622,13 +690,81 @@
   cursor: pointer;
 }
 
-/* --- Reparto por perfil --- */
+/* --- Reparto por perfil (13g): una barra por grupo --- */
+
+.filasPerfil {
+  margin-top: var(--space-sm);
+}
+
+/* Grupo · barra. 72 px caben "Espalda" y "Hombros". */
+.filaPerfil {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 var(--space-xs);
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.filaPerfil:first-child {
+  border-top: 0;
+}
+
+.filaPerfil:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+}
+
+.filaPerfil:disabled {
+  cursor: default;
+}
+
+.grupoPerfil {
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.filaTodos .grupoPerfil {
+  font-weight: var(--font-weight-medium);
+}
+
+.filaPerfil:disabled .grupoPerfil {
+  color: var(--color-text-muted);
+}
+
+.sinSeries {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.detallePerfil {
+  padding: 0 var(--space-xs) 10px;
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.detallePerfil b {
+  font-family: var(--font-mono);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text);
+}
 
 .apilada {
   display: flex;
   gap: 2px;
   height: 12px;
-  margin-top: var(--space-md);
   overflow: hidden;
   border-radius: var(--radius-pill);
 }
@@ -639,12 +775,13 @@
 }
 
 .leyendaPerfiles {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 6px var(--widget-separacion);
-  margin-top: var(--widget-separacion);
-  font-size: 0.8125rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: var(--space-md);
+  font-size: var(--font-size-xs);
   list-style: none;
+  color: var(--color-text-muted);
 }
 
 .leyendaPerfiles li {
@@ -661,8 +798,139 @@
   border-radius: 3px;
 }
 
-.leyendaPerfiles b {
-  margin-left: auto;
+/* --- Radar por grupo muscular (13g) --- */
+
+/* El dibujo mide 300 (viewBox) y se estira al ancho de la tarjeta, como mucho 340 px. Los nombres
+   pueden salirse un poco del cuadro: quedan dentro del relleno de la tarjeta. */
+.radar {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  margin: var(--space-sm) auto 0;
+  overflow: visible;
+}
+
+.radarBanda {
+  fill: var(--color-accent-soft);
+}
+
+.radarAnillo {
+  fill: none;
+  stroke: var(--color-border);
+}
+
+.radarGuia {
+  fill: none;
+  stroke: var(--color-border-strong);
+  stroke-dasharray: 3 3;
+}
+
+.radarPoligono {
+  fill: var(--color-accent-soft);
+  stroke: var(--chart-gain);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.radarPunto {
+  stroke: var(--surface-1);
+  stroke-width: 1.5;
+  transition: r var(--duration-fast) var(--ease-standard);
+}
+
+.punto_sin {
+  fill: var(--color-border-strong);
+}
+
+.punto_bajo {
+  fill: var(--green-700);
+}
+
+.punto_en,
+.punto_sobre {
+  fill: var(--chart-gain);
+}
+
+.radarEje {
+  cursor: pointer;
+  outline: none;
+}
+
+.radarToque {
+  fill: transparent;
+}
+
+.radarEje:focus-visible .radarToque {
+  stroke: var(--color-accent);
+  stroke-width: 1.5;
+}
+
+.radarNombre {
+  font-family: var(--font-family);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  fill: var(--color-text-muted);
+}
+
+.radarNombreElegido,
+.radarEje:hover .radarNombre {
+  fill: var(--color-text);
+}
+
+.radarCifra {
   font-family: var(--font-mono);
-  font-weight: var(--font-weight-regular);
+  font-size: 0.6875rem;
+  fill: var(--color-text-muted);
+}
+
+.leyendaRadar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+  margin-top: var(--space-xs);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.leyendaRadar span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.muestraBanda {
+  width: 14px;
+  height: 8px;
+  background: var(--color-accent-soft);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: 2px;
+}
+
+.muestraLinea {
+  width: 14px;
+  height: 2px;
+  background: var(--chart-gain);
+  border-radius: var(--radius-pill);
+}
+
+.grupoElegido {
+  margin-top: var(--space-sm);
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+.grupoElegido b {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+}
+
+.cifra {
+  font-family: var(--font-mono);
+  color: var(--color-text);
 }

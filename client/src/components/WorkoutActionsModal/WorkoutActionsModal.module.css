@@ -51,3 +51,34 @@
   margin: 0;
   margin-top: calc(var(--space-sm) * -1);
 }
+
+/* Duplicar y "Mover a…" (bloque 16): acciones de texto gris bajo los botones, de 44 px de alto. */
+.secundarias {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-lg);
+  margin-top: calc(var(--space-sm) * -1);
+}
+
+.secundaria {
+  min-height: 44px;
+  padding: 0 var(--space-xs);
+  background: transparent;
+  border: none;
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: var(--transition-control);
+}
+
+.secundaria:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+.secundaria:disabled {
+  cursor: default;
+  opacity: 0.6;
+}

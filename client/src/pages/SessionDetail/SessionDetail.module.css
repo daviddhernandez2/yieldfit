@@ -34,6 +34,14 @@
   /* Antes: text-transform: capitalize (mayúscula en cada palabra).
      Quitado: la fecha luce mejor en minúsculas como "miércoles, 1 jul 2026". */
 }
+
+/* El lugar (bloque 19), tras la fecha y con el pin delante. */
+.lugar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  vertical-align: bottom;
+}
 /* Fila de estadísticas resumen del entrenamiento. Grid de 3 columnas iguales. */
 .statsRow {
   display: grid;

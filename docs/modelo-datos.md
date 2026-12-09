@@ -20,6 +20,8 @@ erDiagram
     User ||--o{ PasswordReset : "pide (userId)"
     User ||--o{ EmparejamientoImport : "recuerda (userId)"
     User ||--o{ PesoCorporal : "registra (userId)"
+    User ||--o{ EntrenoPlanificado : "planifica (userId)"
+    EntrenoPlanificado }o--|| Workout : "workoutId"
     EmparejamientoImport }o--o| Exercise : "exerciseId (salvo omitir)"
 
     Workout ||--|{ WorkoutExercise_embebido : "ejercicios[]"
@@ -344,6 +346,36 @@ flowchart LR
     M --> P["recalcularRecords<br/>de esos ejercicios"]
 ```
 
+### EntrenoPlanificado
+Un entrenamiento planificado del Calendario (bloque 8c): `{ userId, fecha, workoutId, nota? }`, con
+el índice `{ userId, fecha }` (no único: puede haber varias rutinas el mismo día). `fecha` es el día a
+las 00:00 UTC, como el peso corporal, y la API la recibe y la devuelve como `AAAA-MM-DD`.
+"Repetir cada semana durante N semanas" (de 2 a 12) crea N documentos normales, sin nada que los
+una: cada uno se mueve o se quita por separado. Como mucho 200 de hoy en adelante por usuario.
+
+**Hecho o no hecho no se guarda:** un plan está hecho si ese día hay una sesión de su rutina
+(`compartido/planificador.js` → `estadoPlan`, con el `workoutId` que ahora trae
+`GET /api/sessions/days`). Si su día pasó sin ella, "no hecho". Así, borrar, editar o importar
+sesiones nunca lo descuadra.
+
+API (`/api/planificados`): `GET ?desde&hasta` (un rango de hasta 400 días, para el calendario) o
+`?desde&limite` (los primeros, de 1 a 10, para Próximos), con el nombre de la rutina y sus
+ejercicios; `POST { fecha, workoutId, nota?, semanas? }` (la rutina tiene que ser del usuario; no en
+el pasado, con un día de margen por la zona); `PATCH /:id { fecha?, nota? }` (mover o cambiar la
+nota) y `DELETE /:id`. Borrar la rutina borra sus planes, y se borran con la cuenta.
+
+```mermaid
+flowchart LR
+    P["Planificar<br/>(día y semanas)"] --> POST["POST /api/planificados"]
+    POST --> V{"¿rutina del usuario?<br/>¿no en el pasado?<br/>¿menos de 200?"}
+    V -- sí --> D["N documentos<br/>(uno por semana)"]
+    D --> C["Calendario: GET ?desde&hasta<br/>+ GET /api/sessions/days"]
+    C --> E{"¿sesión de esa rutina<br/>ese día?"}
+    E -- sí --> H["hecho (verde)"]
+    E -- no, día por llegar --> PL["planificado"]
+    E -- no, día pasado --> N["no hecho (gris)"]
+```
+
 ### BugReport
 Reporte de un fallo enviado con el botón de la app (bloque 11b): `POST /api/reports`, 5 por hora
 por usuario. El cliente manda `descripcion`, `contexto`, `ruta` y `pantalla`; el navegador lo toma
@@ -408,4 +440,5 @@ crecen sin límite:
 | Session | una por entrenamiento, indefinidamente | indexada; lista paginada por cursor, progreso por rango sin leer las series (bloque 4), serie anterior por índice (bloque 5) y récords al guardar sin leer el historial (bloque 4b) |
 | Exercise | ~59 + los que cree el usuario | acotada |
 | PesoCorporal | como mucho una por día | índice único `{ userId, fecha }`; lista por rango y limitada a 1000 |
+| EntrenoPlanificado | unos pocos por semana; los futuros, como mucho 200 | índice `{ userId, fecha }`; lista por rango (≤ 400 días) o los primeros (≤ 10) |
 | Workout, Chart | pocas por usuario | acotadas |

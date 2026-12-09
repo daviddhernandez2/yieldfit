@@ -189,6 +189,12 @@ Import alias en cliente: `@` → `client/src`.
   rango). Catálogo en `server/data/catalogoWidgets.js` (0052).
 - **EmparejamientoImport** (0057): por nombre de Strong, el ejercicio tuyo (`exerciseId`) o "no
   importar" (`omitir: true`), nunca las dos cosas. Borrar el ejercicio borra su emparejamiento.
+- **Lugar** (0086): dónde se entrena (`nombre`, como mucho 20, único sin mayúsculas ni tildes).
+  `Session.lugarId` opcional, por id y sin snapshot; quitarlo deja sus sesiones sin lugar. Filtra
+  Volumen y Fuerza (`?lugar=`), nunca los récords. Preferencia `lugar`, apagada y solo en Pro.
+- **Carpeta** (0087): agrupa rutinas en un nivel (`nombre` único sin mayúsculas ni tildes, `orden`,
+  sin límite). `Workout.carpetaId` opcional; quitarla deja sus rutinas sin carpeta. `Workout.plantillaId`
+  (la original de una copia) solo lo escribe `POST /api/workouts/:id/copia`.
 
 Todas las queries filtran por `userId: req.user._id`; los controladores verifican
 ownership de los ids referenciados. Mantener siempre ese patrón.

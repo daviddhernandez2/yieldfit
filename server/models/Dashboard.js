@@ -15,15 +15,22 @@ const widgetSchema = new mongoose.Schema(
   {
     tipo: { type: String, required: true, enum: TIPOS },
     tamano: { type: String, required: true, enum: TAMANOS },
-    // Referencias, según el tipo: el grupo de un widget "grupo", el ejercicio de "Récord de un
-    // ejercicio" y la rutina de "Empezar rutina". Al borrar el grupo, ejercicio o rutina, se
-    // quita el widget (cascada en sus controladores).
+    // Referencias, según el tipo: el grupo de un widget "grupo" y el ejercicio de "Récord de un
+    // ejercicio". Al borrar el grupo o el ejercicio, se quita el widget (cascada en sus
+    // controladores).
     chartId: { type: mongoose.Schema.Types.ObjectId, ref: 'Chart' },
     exerciseId: { type: mongoose.Schema.Types.ObjectId, ref: 'Exercise' },
+    // La rutina de "Empezar rutina", hasta el 8c. Ya no se usa (ahora es Próximo entrenamiento, sin
+    // rutina) ni se guarda: normalizarWidgets la quita de los documentos de antes. Se queda en el
+    // esquema para poder leerlos.
     workoutId: { type: mongoose.Schema.Types.ObjectId, ref: 'Workout' },
-    // Rango del progreso (widgets con conRango). Sin él, "Total". Antes vivía en cada
-    // dispositivo (localStorage); desde el 9d se ve igual en todos.
+    // Rango del progreso (widgets con conRango). Sin él, el rangoPorDefecto del catálogo. Antes
+    // vivía en cada dispositivo (localStorage); desde el 9d se ve igual en todos.
     rango: { type: String, enum: VALORES_RANGO },
+    // Las fechas de un rango PERSONALIZADO (bloque 20): días del usuario, 'AAAA-MM-DD', no
+    // instantes (el día lo pone su reloj, como el resto de los rangos). Solo con PERSONALIZADO.
+    desde: { type: String, match: /^\d{4}-\d{2}-\d{2}$/ },
+    hasta: { type: String, match: /^\d{4}-\d{2}-\d{2}$/ },
   },
   // _id propio: el cliente lo usa como clave estable al arrastrar.
   { _id: true }

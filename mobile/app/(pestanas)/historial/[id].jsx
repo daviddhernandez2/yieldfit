@@ -11,6 +11,9 @@ import { numerosDeSerie, ordenarPorTipo } from '@compartido/sesionActiva.js';
 import { elegirPictograma } from '@compartido/trazosPictograma.js';
 import BotonEliminar from '@/componentes/BotonEliminar.jsx';
 import BotonIcono from '@/componentes/BotonIcono.jsx';
+import Icono from '@/componentes/Icono.jsx';
+import { useLugares } from '@/lugares/lugares.js';
+import { nombreDeLugar } from '@compartido/lugares.js';
 import Boton from '@/componentes/Boton.jsx';
 import Esqueleto, { ZonaCarga } from '@/componentes/Esqueleto.jsx';
 import MarcaPR from '@/componentes/MarcaPR.jsx';
@@ -43,6 +46,11 @@ export default function DetalleSesion() {
   const [sesion, setSesion] = useState(null);
   const [error, setError] = useState('');
   const [borrando, setBorrando] = useState(false);
+  // El lugar (bloque 19), en la línea de la fecha. La sesión guarda solo el id: el nombre sale de la
+  // lista de lugares, que solo se pide con la preferencia encendida y si la sesión tiene uno.
+  const conLugar = preferenciasEfectivas(usuario?.preferencias).lugar;
+  const { lugares } = useLugares(conLugar && Boolean(sesion?.lugarId));
+  const nombreLugar = conLugar ? nombreDeLugar(lugares, sesion?.lugarId) : null;
   const enviando = useRef(false); // un solo borrado aunque se toque dos veces
 
   const cargar = useCallback(async () => {
@@ -104,12 +112,21 @@ export default function DetalleSesion() {
     <SafeAreaView style={estilos.pantalla} edges={['top', 'left', 'right']}>
       {/* Volver delante y, a su lado, el nombre y la fecha (como la web). */}
       <View style={estilos.cabecera}>
-        <BotonIcono icono="atras" etiqueta="Volver al historial" onPress={volver} />
+        <BotonIcono icono="atras" etiqueta="Volver al calendario" onPress={volver} />
         <View style={estilos.cabeceraTexto}>
           {sesion ? (
             <>
               <Text style={estilos.titulo} accessibilityRole="header">{sesion.nombre}</Text>
-              <Text style={estilos.subtitulo}>{formatFechaSesion(sesion.fecha, { mesLargo: true })}</Text>
+              <View style={estilos.lineaFecha}>
+                <Text style={estilos.subtitulo}>{formatFechaSesion(sesion.fecha, { mesLargo: true })}</Text>
+                {nombreLugar ? (
+                  <View style={estilos.lugar} accessible accessibilityLabel={`Lugar: ${nombreLugar}`}>
+                    <Text style={estilos.subtitulo}> · </Text>
+                    <Icono nombre="lugar" tam={14} />
+                    <Text style={estilos.subtitulo}>{nombreLugar}</Text>
+                  </View>
+                ) : null}
+              </View>
             </>
           ) : null}
         </View>
@@ -241,7 +258,10 @@ const estilos = StyleSheet.create({
   cabecera: { flexDirection: 'row', alignItems: 'flex-start', gap: tokens.espacio.md, paddingHorizontal: MAQUETA.margen, paddingVertical: tokens.espacio.md },
   cabeceraTexto: { flex: 1, minWidth: 0 },
   titulo: { ...fuente(tokens.peso.bold), fontSize: tokens.letra['2xl'], letterSpacing: -0.4, color: tokens.color.text },
-  subtitulo: { ...fuente(), marginTop: tokens.espacio.xs, fontSize: tokens.letra.sm, color: tokens.color.textMuted },
+  subtitulo: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
+  // La fecha y, detrás, el lugar con su pin (bloque 19); si no cabe, el lugar baja de línea.
+  lineaFecha: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', marginTop: tokens.espacio.xs },
+  lugar: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   contenido: { paddingHorizontal: MAQUETA.margen, gap: MAQUETA.secciones },
   cifras: { flexDirection: 'row', gap: tokens.espacio.sm },
   cifra: {

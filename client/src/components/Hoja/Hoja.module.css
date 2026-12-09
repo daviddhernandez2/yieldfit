@@ -1,0 +1,92 @@
+/* La hoja: sube desde abajo, a todo el ancho, con el velo detrás (tarjeta Calendario). */
+.velo {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background-color: var(--color-overlay);
+}
+
+.hoja {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--ancho-formulario);
+  max-height: 88svh;
+  padding: var(--space-md) var(--space-md);
+  padding-bottom: max(var(--space-lg), env(safe-area-inset-bottom));
+  background-color: var(--surface-2);
+  border: 1px solid var(--color-border);
+  border-bottom: none;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: var(--elevation-3);
+  animation: subir var(--duration-overlay) var(--ease-standard);
+}
+
+@keyframes subir {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+/* centrada: en escritorio, un diálogo en el centro, con el ancho y el radio de ConfirmDialog. */
+@media (min-width: 1024px) {
+  .centrada {
+    align-items: center;
+    padding: var(--space-xl);
+  }
+
+  .centrada .hoja {
+    max-width: 400px;
+    padding-bottom: var(--space-lg);
+    border-bottom: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hoja {
+    animation: none;
+  }
+}
+
+.cabecera {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
+.titulos {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding-top: var(--space-xs);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.titulo:focus {
+  outline: none;
+}
+
+.subtitulo {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.contenido {
+  overflow-y: auto;
+  min-height: 0;
+}

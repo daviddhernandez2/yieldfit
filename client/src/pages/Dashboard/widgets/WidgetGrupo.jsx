@@ -3,11 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { getProgress } from '@/api/progress.js';
 import BotonIcono from '@/components/BotonIcono/BotonIcono.jsx';
 import GraficaProgreso from '@/components/GraficaProgreso/GraficaProgreso.jsx';
+import HojaPeriodo from '@/components/HojaPeriodo/HojaPeriodo.jsx';
 import MenuOpciones from '@/components/MenuOpciones/MenuOpciones.jsx';
 import MarcoWidget from '@/pages/Dashboard/widgets/MarcoWidget.jsx';
 import Cargando from '@/pages/Dashboard/widgets/Cargando.jsx';
 import Variacion from '@/pages/Dashboard/widgets/Variacion.jsx';
-import { desdeDeRango } from '@compartido/rangos.js';
+import { PERSONALIZADO, diasDePeriodo, limitesDeRango, textoRango } from '@compartido/periodos.js';
 import { filasParaAlto } from '@compartido/reticula.js';
 import styles from '@/pages/Dashboard/widgets/Widget.module.css';
 
@@ -22,14 +23,18 @@ const EJERCICIOS_VISIBLES = 3;
 //     despliega el resto: el widget ocupa las filas que necesite (onCambiarFilas) y lo de debajo
 //     baja. Desplegar no se guarda.
 // Con menos de tres ejercicios, el sitio de las filas que faltan queda libre (decisión de David).
-// Props: grupo ({ _id, nombre, todos, exerciseIds }), rango, rangos (del catálogo),
-// onCambiarRango(valor), onCambiarFilas(filas o null).
-export default function WidgetGrupo({ grupo, rango, rangos, onCambiarRango, onCambiarFilas, className = '' }) {
+// Bloque 20: al final del menú, "Personalizado…" abre la hoja de fechas; con él, el botón enseña
+// los días ("15 sept – 2 dic").
+// Props: grupo ({ _id, nombre, todos, exerciseIds }), rango, dias ({ desde, hasta } de
+// Personalizado), rangos (del catálogo), onCambiarRango(valor, dias), onCambiarFilas(filas o null).
+export default function WidgetGrupo({ grupo, rango, dias, rangos, onCambiarRango, onCambiarFilas, className = '' }) {
   const navigate = useNavigate();
   const [progreso, setProgreso] = useState(null);
   const [error, setError] = useState('');
   const [desplegado, setDesplegado] = useState(false);
+  const [hoja, setHoja] = useState(false);
   const caja = useRef(null);
+  const personalizado = rango === PERSONALIZADO && Boolean(dias?.desde && dias?.hasta);
 
   // Un grupo normal sin ejercicios (se borraron todos): no se pide nada, se avisa. "Todos" no
   // tiene lista: cuenta con todos.
@@ -40,13 +45,16 @@ export default function WidgetGrupo({ grupo, rango, rangos, onCambiarRango, onCa
     let montado = true;
     setError('');
     setProgreso(null);
-    getProgress({ desde: desdeDeRango(rango), grupo: grupo._id })
+    const { desde, hasta } = limitesDeRango(rango, dias ?? {});
+    getProgress({ desde, hasta, grupo: grupo._id })
       .then((res) => montado && setProgreso(res.data.progreso))
       .catch((err) => montado && setError(err.response?.data?.message || 'No se ha podido cargar.'));
     return () => {
       montado = false;
     };
-  }, [rango, grupo._id, vacio]);
+    // Los días, por su valor: el objeto `dias` cambia en cada respuesta del servidor.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rango, dias?.desde, dias?.hasta, grupo._id, vacio]);
 
   const ejercicios = progreso?.ejercicios ?? [];
   const ocultos = Math.max(0, ejercicios.length - EJERCICIOS_VISIBLES);
@@ -64,19 +72,35 @@ export default function WidgetGrupo({ grupo, rango, rangos, onCambiarRango, onCa
   }, [abierto, ejercicios.length, onCambiarFilas]);
 
   const rangoActual = rangos.find((r) => r.valor === rango) ?? rangos.at(-1);
-  // En el botón, "1 año"; "todo el historial" no cabe en el móvil: su etiqueta corta, "Total".
-  const textoRango = rangoActual.valor === 'TOTAL' ? rangoActual.etiqueta : rangoActual.titulo;
+  // En el botón, "1 año"; "todo el historial" no cabe en el móvil: su etiqueta corta, "Total". Con
+  // Personalizado, los días.
+  const texto = personalizado ? textoRango(PERSONALIZADO, dias) : textoRango(rangoActual.valor);
+  // En las frases ("Pocas sesiones en 1 año").
+  const enElRango = personalizado ? 'este periodo' : rangoActual.titulo;
   const conDatos = progreso && progreso.porcentaje !== null;
 
   const menuRango = (
-    <MenuOpciones
-      texto={textoRango}
-      etiqueta={`Rango de ${grupo.nombre}: ${rangoActual.titulo}`}
-      opciones={rangos.map((r) => ({ valor: r.valor, texto: r.titulo }))}
-      valor={rangoActual.valor}
-      onElegir={onCambiarRango}
-      alinear="fin"
-    />
+    <>
+      <MenuOpciones
+        texto={texto}
+        etiqueta={`Rango de ${grupo.nombre}: ${personalizado ? texto : rangoActual.titulo}`}
+        opciones={rangos.map((r) => ({ valor: r.valor, texto: r.titulo }))}
+        valor={personalizado ? PERSONALIZADO : rangoActual.valor}
+        onElegir={(valor) => onCambiarRango(valor)}
+        alinear="fin"
+        extra={{ texto: 'Personalizado…', elegida: personalizado, onElegir: () => setHoja(true) }}
+      />
+      {hoja && (
+        <HojaPeriodo
+          inicial={personalizado ? dias : diasDePeriodo(rangoActual.valor)}
+          onCerrar={() => setHoja(false)}
+          onAplicar={(elegidos) => {
+            setHoja(false);
+            onCambiarRango(PERSONALIZADO, elegidos);
+          }}
+        />
+      )}
+    </>
   );
 
   let cuerpo;
@@ -102,9 +126,9 @@ export default function WidgetGrupo({ grupo, rango, rangos, onCambiarRango, onCa
           {menuRango}
         </div>
         <p className={`${styles.mensaje} ${styles.listaGrupo}`}>
-          {progreso.sesiones === 0 && rangoActual.valor === 'TOTAL'
+          {progreso.sesiones === 0 && rangoActual.valor === 'TOTAL' && !personalizado
             ? 'Aún no hay sesiones.'
-            : `Pocas sesiones en ${rangoActual.titulo}: cada ejercicio necesita dos.`}
+            : `Pocas sesiones en ${enElRango}: cada ejercicio necesita dos.`}
         </p>
       </>
     );

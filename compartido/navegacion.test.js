@@ -11,7 +11,7 @@ const ok = (desc, real, esperado) => {
   console.log(`${bien ? 'OK   ' : 'FALLO'} ${desc}: ${JSON.stringify(real)}${bien ? '' : '  (esperado ' + JSON.stringify(esperado) + ')'}`);
 };
 
-ok('5 secciones, en el orden de la web', NAV_ITEMS.map((s) => s.label), ['Inicio', 'Historial', 'Entrenar', 'Ejercicios', 'Perfil']);
+ok('5 secciones, en el orden de la web', NAV_ITEMS.map((s) => s.label), ['Inicio', 'Calendario', 'Entrenar', 'Ejercicios', 'Perfil']);
 ok('cada icono existe en iconos.js', NAV_ITEMS.every((s) => Array.isArray(ICONOS[s.icono])), true);
 ok('rutas de la web, únicas y absolutas', new Set(NAV_ITEMS.map((s) => s.path)).size === 5 && NAV_ITEMS.every((s) => s.path.startsWith('/')), true);
 // La pantalla es un nombre de archivo de la app: sin barras ni mayúsculas.

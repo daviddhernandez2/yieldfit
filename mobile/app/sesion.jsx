@@ -22,7 +22,8 @@ import { seMuestra } from '@compartido/esfuerzo.js';
 import { etiquetaDe } from '@compartido/opciones.js';
 import { elegirPictograma, figuraAPintar } from '@compartido/trazosPictograma.js';
 import { recordsDeSesion } from '@compartido/records.js';
-import { indiceTrasMover } from '@compartido/orden.js';
+import { abiertosTrasMover, alternarAbierto } from '@compartido/orden.js';
+import { panelDeEjercicio } from '@compartido/panelDatos.js';
 import Boton from '@/componentes/Boton.jsx';
 import BotonEliminar from '@/componentes/BotonEliminar.jsx';
 import { preguntar } from '@/componentes/Dialogo.jsx';
@@ -37,6 +38,12 @@ import { useUsuario } from '@/datos/usuario.js';
 import { crearId, guardado } from '@/sesion/index.js';
 import { lineaGrupoTipo, textoSiguiente } from '@/sesion/textos.js';
 import { recogerAcciones } from '@/sesion/buzon.js';
+import { idsSinBloquear, pedirContexto } from '@/sesion/contexto.js';
+import { panelAbierto as recuerdoPanel } from '@/sesion/panelAbierto.js';
+import PanelDatos from '@/sesion/PanelDatos.jsx';
+import SelectorLugar from '@/lugares/SelectorLugar.jsx';
+import { useLugares } from '@/lugares/lugares.js';
+import { nombreDeLugar } from '@compartido/lugares.js';
 import FilaSerie from '@/sesion/FilaSerie.jsx';
 import EsfuerzoSerie from '@/sesion/EsfuerzoSerie.jsx';
 import Reloj from '@/sesion/Reloj.jsx';
@@ -102,8 +109,31 @@ export default function Sesion() {
   // Calentamientos (13c): se marcan si la preferencia está activada; en Lite, nunca (las que ya había
   // se siguen viendo en su grupo).
   const conCalentamiento = preferenciasEfectivas(usuario?.preferencias).tipoSerie;
+  // Panel de datos (13f): en Lite, solo Récord y Para batirlo.
+  const lite = preferenciasEfectivas(usuario?.preferencias).modo === 'lite';
+  // El lugar del entrenamiento (bloque 19), solo con la preferencia encendida (en Lite, siempre
+  // apagada). Al empezar llega el de la última sesión con el contexto (guardarContexto).
+  const conLugar = preferenciasEfectivas(usuario?.preferencias).lugar;
+  const { lugares, crear: crearLugar } = useLugares(conLugar);
+  // Un lugar que ya no existe (se quitó en otro dispositivo) cuenta como ninguno: si se enviara, el
+  // servidor rechazaría la sesión.
+  const lugarPerdido = Boolean(lugares && sesion?.lugarId && !nombreDeLugar(lugares, sesion.lugarId));
+  useEffect(() => {
+    if (lugarPerdido) dispatch({ type: 'elegirLugar', lugarId: null });
+  }, [lugarPerdido]);
+  const etiquetaMusculo = (valor) => (opciones?.musculos ? etiquetaDe(opciones.musculos, valor) : valor);
+  // Plegado al empezar; si se deja abierto, se abre en todos los ejercicios y la próxima vez.
+  const [panelAbierto, setPanelAbierto] = useState(false);
+  useEffect(() => {
+    recuerdoPanel.leer().then(setPanelAbierto);
+  }, []);
+  const alternarPanel = () => {
+    recuerdoPanel.guardar(!panelAbierto);
+    setPanelAbierto(!panelAbierto);
+  };
 
-  const [abierto, setAbierto] = useState(0);
+  // Los ejercicios abiertos, por posición: varios a la vez (13f); cada uno se abre y se cierra solo.
+  const [abiertos, setAbiertos] = useState([0]);
   const [esfuerzoAbierto, setEsfuerzoAbierto] = useState(null);
   const [notaAbierta, setNotaAbierta] = useState(false);
   // Descanso en curso: { fin, exerciseIndex?, setIndex? }. El sistema guarda la hora de fin; la
@@ -145,7 +175,7 @@ export default function Sesion() {
       if (acciones.length === 0) return;
       acciones.forEach(dispatch);
       const añadir = acciones.find((a) => a.type === 'añadirEjercicios');
-      if (añadir) setAbierto(sesion.ejercicios.length);
+      if (añadir) setAbiertos((actuales) => (actuales.includes(sesion.ejercicios.length) ? actuales : alternarAbierto(actuales, sesion.ejercicios.length)));
     }, [sesion])
   );
 
@@ -162,19 +192,20 @@ export default function Sesion() {
     return () => sub.remove();
   }, [sincronizarDescanso]);
 
-  // La vez anterior y la nota de la última vez: una vez por sesión y guardadas en ella, como en la
-  // web (así siguen al reabrir sin cobertura). Si fallan, se reintenta la próxima vez que se abra.
-  const faltanAnteriores = Boolean(sesion) && !sesion.anteriores;
+  // La vez anterior y los datos del panel (13f, GET /sessions/contexto), y la nota de la última vez:
+  // una vez por sesión y guardados en ella, como en la web (así siguen al reabrir sin cobertura). Si
+  // fallan, se reintenta la próxima vez que se abra. También cubre las sesiones empezadas antes del
+  // 13f, que tienen `anteriores` pero no `contexto`.
+  const faltaContexto = Boolean(sesion) && !sesion.contexto;
   useEffect(() => {
-    if (!faltanAnteriores) return;
-    const ids = [...new Set(sesion.ejercicios.filter((ej) => !ej.bloqueado).map((ej) => ej.exerciseId))];
+    if (!faltaContexto) return;
+    const ids = idsSinBloquear(sesion);
     if (ids.length === 0) return;
-    api
-      .pedir(`/sessions/previous-sets?exerciseIds=${ids.join(',')}`)
-      .then(async (r) => r.ok && dispatch({ type: 'guardarAnteriores', anteriores: (await r.json()).anteriores }))
+    pedirContexto(ids)
+      .then((contexto) => contexto && !cerrando.current && dispatch({ type: 'guardarContexto', contexto }))
       .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [faltanAnteriores]);
+  }, [faltaContexto]);
   const faltaNota = Boolean(sesion?.workoutId) && sesion.notaAnterior === undefined;
   useEffect(() => {
     if (!faltaNota) return;
@@ -227,10 +258,10 @@ export default function Sesion() {
   };
 
   // Arrastrar un ejercicio (como la web, bloque 9b): el reducer cambia el orden; el ejercicio
-  // abierto señala por posición, así que se recoloca para seguir al mismo (el descanso va por id).
+  // abiertos señalan por posición, así que se recolocan para seguir a los mismos (el descanso va por id).
   const moverEjercicio = (desde, hasta) => {
     dispatch({ type: 'moverEjercicio', desde, hasta });
-    setAbierto((i) => indiceTrasMover(i, desde, hasta));
+    setAbiertos((actuales) => abiertosTrasMover(actuales, desde, hasta));
   };
 
   const resumen = calcularResumen(sesion);
@@ -275,7 +306,7 @@ export default function Sesion() {
   const guardar = async (idsBorrados) => {
     setGuardando(true);
     cerrando.current = true;
-    const r = await guardado.terminar(sesion, construirEnvio(sesion, { idsBorrados, ahora: Date.now() }));
+    const r = await guardado.terminar(sesion, construirEnvio(sesion, { idsBorrados, ahora: Date.now(), conLugar }));
     setGuardando(false);
     if (r.estado === 'error') {
       cerrando.current = false;
@@ -388,6 +419,17 @@ export default function Sesion() {
             <Text style={estilos.subtitulo} numberOfLines={1}>
               {new Date(sesion.startTime).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
             </Text>
+            {conLugar && lugares ? (
+              <View style={estilos.lugar}>
+                <SelectorLugar
+                  lugares={lugares}
+                  valor={sesion.lugarId}
+                  ultimoId={sesion.ultimoLugarId}
+                  onElegir={(lugarId) => dispatch({ type: 'elegirLugar', lugarId })}
+                  onCrear={crearLugar}
+                />
+              </View>
+            ) : null}
           </View>
           {sesion.notaAnterior ? (
             <Pressable onPress={() => setNotaAbierta((a) => !a)} accessibilityRole="button" accessibilityState={{ expanded: notaAbierta }} style={estilos.notaAnterior}>
@@ -408,8 +450,10 @@ export default function Sesion() {
             const visibles = seriesVisibles(ej, conCalentamiento);
             const hechas = visibles.filter(({ set }) => set.completada).length;
             const completo = visibles.length > 0 && hechas === visibles.length;
-            const estaAbierto = abierto === exerciseIndex && !ej.bloqueado;
+            const estaAbierto = abiertos.includes(exerciseIndex) && !ej.bloqueado;
             const linea = lineaGrupoTipo(ej, opciones, etiquetaDe);
+            // El panel de datos (13f), solo del que está abierto: null sin contexto o en cardio.
+            const panel = estaAbierto ? panelDeEjercicio(sesion, exerciseIndex) : null;
             return (
               <View style={[estilos.tarjeta, ej.bloqueado && estilos.tarjetaBloqueada]}>
                 {/* Abierta (lo activo) o con todas sus series hechas (como exerciseCardCompleted en la
@@ -426,7 +470,7 @@ export default function Sesion() {
                     <Miniatura id={null} tam={40} />
                   )}
                   <Pressable
-                    onPress={() => !ej.bloqueado && setAbierto(exerciseIndex)}
+                    onPress={() => !ej.bloqueado && setAbiertos((actuales) => alternarAbierto(actuales, exerciseIndex))}
                     disabled={ej.bloqueado}
                     accessibilityRole="button"
                     accessibilityState={{ expanded: estaAbierto, disabled: ej.bloqueado }}
@@ -449,6 +493,7 @@ export default function Sesion() {
 
                 {estaAbierto ? (
                   <View style={estilos.series}>
+                    {panel ? <PanelDatos panel={panel} lite={lite} abierto={panelAbierto} onAlternar={alternarPanel} etiquetaMusculo={etiquetaMusculo} /> : null}
                     {/* Las columnas, en versalitas pequeñas, con los anchos de FilaSerie. */}
                     <View style={estilos.columnas} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                       <Text style={[estilos.columna, { width: 24 }]}>#</Text>
@@ -569,6 +614,7 @@ const estilos = StyleSheet.create({
   titulos: { gap: 2, marginBottom: tokens.espacio.sm }, // + el hueco de la lista: 24, como la web
   titulo: { ...fuente(tokens.peso.bold), fontSize: tokens.letra['2xl'], letterSpacing: -0.4, color: tokens.color.text },
   subtitulo: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
+  lugar: { marginTop: tokens.espacio.sm }, // el chip del lugar (bloque 19), bajo la fecha
   // 16 entre bloques, como la lista de tarjetas de la web; los de debajo de la lista suman su margen
   // para llegar a los 24 de la web entre secciones (y 40 antes de Terminar y de Descartar).
   contenido: { paddingHorizontal: MAQUETA.margen, paddingTop: tokens.espacio.sm, paddingBottom: tokens.espacio['2xl'], gap: MAQUETA.tarjetas },

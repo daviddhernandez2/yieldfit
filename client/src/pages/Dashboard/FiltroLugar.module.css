@@ -1,0 +1,11 @@
+/* El filtro por lugar de Volumen y Fuerza (bloque 19). */
+.filtro {
+  display: flex;
+}
+
+/* "solo en Casa" al final de la línea del periodo: verde, como el chip elegido. Un span y no una
+   <b>: así no le alcanza la regla de las negritas del periodo (en gris claro). */
+.soloEn {
+  color: var(--color-accent);
+  font-weight: var(--font-weight-medium);
+}

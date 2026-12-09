@@ -2,11 +2,17 @@
 // logotipo 2.0), un cuadrado redondeado #0D0D0D con el isotipo verde. Lo pintan la intro de la web
 // (client/src/components/Intro) y la de la app (mobile/src/componentes/Intro.jsx) con estos mismos
 // datos, cada una con su SVG. Los colores son los del logotipo (project/logotipo.md), no tokens del
-// tema: el logotipo no cambia con el tema.
+// tema: el logotipo no cambia con el tema. El contorno, en cambio, sí es un token (ver abajo).
 export const ICONO_MARCA = {
   viewBox: '0 0 175.52 175.52',
   lado: 175.52,
   fondo: { color: '#0d0d0d', radio: 38.17 },
+  // El contorno de luz de la baldosa (bloque 9e, variante A de la tarjeta Fondo): el de la barra de
+  // pestañas y BotonIcono (token color-glass-border), para que el icono no se pierda sobre el negro.
+  // Trazo de `ancho` px cuando el icono mide INTRO.lado, por dentro del borde. Los colores no se
+  // copian aquí: la intro de la web los lee con CSS (var(--color-glass-border)) y la de la app, de
+  // sus tokens (tema/degradado.js). Solo en la intro y el arranque; el icono de la App Store, no.
+  contorno: { token: 'color-glass-border', ancho: 1 },
   // La parte derecha de la "Y" abierta, en verde liso.
   trazo: { color: '#3ef87e', d: 'M101.45,56.73l34.04,61.93h-29.56l-18.3-35.7-18.04,35.7h-29.56l33.91-61.93s27.51,0,27.51,0Z' },
   // La pata izquierda, con el degradado que le da volumen (en coordenadas del propio dibujo).

@@ -2845,3 +2845,298 @@ el tonelaje y el reparto por perfil de resistencia, en la web y en la app.
 activado y un ejercicio sin músculos, para ver todos los estados. En la app, las guías discontinuas
 van en SVG (en iOS un borde discontinuo solo sale con los cuatro lados). El 13e añadirá la pastilla
 Fuerza.
+
+## 0082 — Fuerza en Inicio y el widget Peso corporal
+
+Fecha: 2026-12-08 · Estado: vigente · Bloque: 13e
+
+**Contexto:** con el 1RM de cada sesión (`mejor1RM`), los récords y el peso corporal (13a/13b),
+faltaba enseñar cómo evoluciona la fuerza de cada ejercicio y el peso, en la web y en la app.
+
+**Decisión** (de David; tarjetas Fuerza y Widget aprobadas en el artefacto):
+- **Sección Fuerza** en Inicio, tercera pastilla (Resumen · Volumen · Fuerza), **solo en Pro**. Una
+  lista de ejercicios y el detalle del elegido; en escritorio, la gráfica principal (8 de 12
+  columnas) con la lista a la derecha. En el móvil, la lista y luego el ejercicio, con una hoja para
+  cambiarlo.
+- **Un periodo para toda la sección: 1M · 3M (por defecto) · 6M · 1A · Total.**
+- **Qué se calcula** (`server/utils/fuerza.js`, al leer): el 1RM actual, el mejor de las 3 últimas
+  sesiones (una descarga no parece una caída); la tendencia por mínimos cuadrados, en kg/mes y en %;
+  la distancia al **récord** (`Exercise.record1RM`, no "máximo"); los récords reales de 1, 3, 5, 8 y
+  10 reps; la intensidad en % del mejor 1RM de ese día; el RPE medio por sesión y la fuerza
+  relativa. Comparar series en **base 100**.
+- **El 1RM no cambia con el RPE:** el esfuerzo va en su propia gráfica y junto al 1RM en base 100.
+- **Widget Peso corporal** en el catálogo (P, M y G; por defecto M), en Lite y en Pro, en gris y
+  blanco: el último registro, la tendencia de 12 semanas y la media móvil de 7 registros. Pide solo
+  esas 12 semanas y lleva a la tarjeta de Perfil.
+- **Modo por defecto: sigue Pro.** Se vuelve a mirar en el lanzamiento (15).
+
+**Alternativas descartadas:**
+- *Los rangos de los grupos (1S … 10A):* con una semana no hay tendencia y entre 1M y 1A faltaba lo
+  que dura un bloque de entrenamiento.
+- *El 1RM con reps + RIR:* el esfuerzo se enseña aparte, para ver si sube la fuerza con el mismo
+  esfuerzo.
+- *Un gráfico de dos ejes* para comparar: engaña según la escala; la base 100 no.
+- *El último 1RM como "actual":* una sesión de descarga parecería una caída de fuerza.
+- *Peso en verde o rojo:* subir o bajar de peso no es ganar ni perder.
+- *Lite por defecto:* el valor se aplica al leer y cambiaría de modo a quien nunca lo eligió.
+
+**Consecuencias:** `GET /api/estadisticas/fuerza` y `/fuerza/:exerciseId` con los índices
+`{ userId, fecha }` y `{ userId, ejercicios.exerciseId, fecha }`. Las gráficas de la app usan el
+mismo eje de tiempo que la web (`compartido/grafica.js`). `GET /api/peso-corporal` acepta `desde`
+(ya lo hacía) y el cliente lo usa para el widget.
+
+## 0083 — Contorno de cristal en el icono de la intro, con el fondo negro
+
+Fecha: 2026-12-08 · Estado: vigente · Bloque: 9e
+
+**Contexto:** David pidió un fondo algo más claro en la app y en la pantalla del icono al abrir, porque
+el icono de la intro (baldosa #0d0d0d) se perdía sobre el negro.
+
+**Decisión** (de David, tarjeta Fondo del artefacto, variante A): el fondo de la app, de la intro y
+de la pantalla de arranque de iOS **siguen negros**, y la baldosa del icono, igual que antes, lleva el
+**contorno de luz de la navegación** (`color-glass-border`: 1 px, luz arriba, tenue a los lados y un
+reflejo abajo), por dentro del borde. Solo en la intro (web y app) y el arranque; el icono de la App
+Store no cambia.
+
+**Alternativas descartadas** (cuatro revisiones en el artefacto):
+- *Un fondo de app más claro* (+6, +10, +14 sobre `surface-0`): a David le gusta el negro.
+- *Contenedores más claros* (+4, +8): prefiere los de ahora.
+- *Un halo o degradado detrás del icono:* no convence.
+- *La intro más clara y la baldosa más oscura* (fondos `surface-1..3`, baldosas #000 y #050505): no.
+- *La baldosa con el relleno de la navegación* (`color-glass-nav`) *o negra:* A cambia lo mínimo.
+
+**Consecuencias:** `ICONO_MARCA.contorno` en `compartido/marca.js` nombra el token y el grosor, sin
+copiar sus colores. La web lo pinta con un `::after` y una máscara (un borde de CSS no admite
+degradados); la app, con un trazo en el SVG y el token leído con `tema/degradado.js`.
+`mobile/assets/arranque.png` se regenera si cambian el icono o el token, y el arranque nuevo se ve con
+la próxima compilación de TestFlight. La línea de CLAUDE.md sobre el negro de la intro sigue vigente.
+
+## 0084 — Calendario: planificar entrenamientos y el widget Próximo entrenamiento
+
+Fecha: 2026-12-09 · Estado: vigente · Bloque: 8c
+
+**Contexto:** el Historial solo enseñaba lo hecho. David pidió planificar los próximos entrenamientos
+en la misma pestaña y que el widget Empezar rutina dejara de apuntar a una rutina fija.
+
+**Decisión:**
+- **Modelo:** `EntrenoPlanificado { userId, fecha, workoutId, nota? }`, un documento por día. La
+  fecha es el día a las 00:00 UTC. "Repetir cada semana durante N semanas" (de 2 a 12) crea copias
+  normales, que se mueven o se quitan una a una. Como mucho 200 planes futuros.
+- **Hecho se deduce:** un plan está hecho si ese día hay una sesión de esa rutina. No se guarda ni en
+  el plan ni en la sesión (`compartido/planificador.js`). Lo que no se hizo queda en gris, nunca en
+  rojo.
+- **Pestaña Calendario** (web y app): Próximos, el mes con tres estados (hecho, planificado y no
+  hecho) y Hechos. El día tocado se abre en una hoja. En escritorio, dos columnas de tarjetas: el mes
+  y Hechos a la izquierda, el día y Próximos a la derecha (propuesta C).
+- **Widget Próximo entrenamiento:** el siguiente plan del Calendario, sin elegir nada. Si no es de
+  hoy, Empezar lo mueve a hoy, pero solo cuando la sesión empieza de verdad (tras la pregunta de
+  sesión en curso). Sin planes, Planificar abre el Calendario en hoy. El `tipo` sigue siendo
+  `empezarRutina`; los dashboards antiguos se normalizan solos (un widget y sin `workoutId`).
+
+**Alternativas descartadas:**
+- *Una regla de repetición* (tipo calendario, con excepciones): más difícil de editar y de explicar.
+- *Guardar el plan en la sesión:* sobra, porque empezar desde el plan ya crea esa sesión.
+- *El primer escritorio* (celdas altas con píldoras y un panel distinto): se alejaba del móvil.
+- *Subir el estado de los planes a la página:* el panel del escritorio usa un portal y el contenido
+  se queda en el calendario.
+- *Un tipo de widget nuevo:* obligaba a migrar los dashboards; renombrar es gratis.
+
+**Consecuencias:** borrar una rutina ya no toca el dashboard. `cargarProximos` (web y app) es lo
+único que sabe qué es "lo próximo", y lo comparten Próximos y el widget. Fuera de este bloque:
+recordatorios, programas de varias semanas y planes en el widget de iOS.
+
+## 0085 — Datos en la sesión en curso: el panel de cada ejercicio
+
+Fecha: 2026-12-09 · Estado: vigente · Bloque: 13f
+
+**Contexto:** D10 del bloque 13: mientras se entrena, ver el récord, qué peso lo bate, la tendencia y
+el volumen de la semana sin salir de la sesión. David pidió además abrir varios ejercicios a la vez.
+
+**Decisión:**
+- **Una petición por sesión:** `GET /api/sessions/contexto` (la vez anterior, los datos de cada
+  ejercicio de fuerza, el volumen de esta semana y el último peso corporal) al empezar, guardada en
+  la sesión. Entre series no se pide nada; al reemplazar o añadir, solo lo de los que entran.
+- **El cálculo, en `compartido/panelDatos.js`**, igual en la web y la app:
+  - repeticiones de hoy: las de la siguiente serie sin hacer según la vez anterior; si no hay, las
+    de la última apuntada hoy; si tampoco, las de la primera serie normal de la vez anterior;
+  - "para batirlo": Epley al revés, redondeado hacia arriba a 2,5 kg (1 kg con carga por lado) y
+    como lastre si el ejercicio suma el peso corporal;
+  - "récord hoy" es provisional: el récord oficial lo marca el servidor al guardar (0051).
+- **Las mismas reglas que Inicio:** el volumen, con `cuentaParaVolumen` (`compartido/volumen.js`);
+  la tendencia, con la recta de Fuerza (`compartido/fuerza.js`).
+- **El panel** empieza plegado y recuerda si se dejó abierto (localStorage en la web, secure-store
+  en la app), y se olvida al cerrar sesión. En Lite, solo Récord y Para batirlo.
+- **Varios ejercicios abiertos** (`abiertos`, por posición, que siguen a los ejercicios al
+  reordenar; `compartido/orden.js`).
+- `previous-sets` se queda en el servidor para las versiones de la app en TestFlight.
+
+**Alternativas descartadas:**
+- *Pedir los datos al abrir cada ejercicio:* peticiones entre series y nada sin cobertura.
+- *"Para batirlo" calculado en el servidor:* no seguiría lo que se apunta hoy.
+- *Quitar `previous-sets` ya:* rompería la app instalada desde TestFlight.
+- *Un solo ejercicio abierto (acordeón):* David quiere saltar entre ejercicios sin cerrarlos.
+
+**Consecuencias:** la sesión lleva consigo todo lo que necesita, lo que deja preparado el uso sin
+conexión (14). `previous-sets` se quita cuando ninguna versión instalada lo use. Con esto se cierra
+el bloque 13.
+
+## 0086 — Lugar del entrenamiento: dónde se hizo cada sesión y filtrar por él
+
+Fecha: 2026-12-09 · Estado: vigente · Bloque: 19
+
+**Contexto:** David entrena en sitios distintos (gimnasio, casa, de viaje) con material distinto, y
+mezclarlos desfigura el volumen y la fuerza del 13. Quiere apuntar dónde se hizo cada sesión, sin
+GPS, y poder mirar Volumen y Fuerza de un solo sitio.
+
+**Decisión:**
+- **Modelo:** colección `Lugar { userId, nombre }` (como mucho 20 por usuario; nombre único sin
+  distinguir mayúsculas ni tildes, con un índice con collation `es`, fuerza 1) y `Session.lugarId`
+  opcional, con índice parcial. El servidor comprueba que el lugar es del usuario, como con los
+  ejercicios.
+- **Por id y sin snapshot del nombre:** renombrar cambia el nombre en todo el historial. Quitar un
+  lugar deja sus sesiones sin lugar, en la misma transacción, y no borra nada más.
+- **Preferencia `lugar`**, apagada por defecto y solo en Pro (fija en Lite). Apagada no se ve nada y
+  no se envía el lugar; lo guardado se conserva.
+- **En la sesión:** un chip bajo la fecha que propone el lugar de la última sesión
+  (`ultimoLugarId`, en `GET /sessions/contexto`: sin peticiones nuevas). En la sesión, `undefined` es
+  "aún sin decidir" y `null`, "sin lugar" elegido a propósito; la propuesta no pisa lo elegido. El
+  mismo chip al editar, y el lugar en el detalle.
+- **Filtro** `?lugar=<id>` en Volumen y Fuerza. No se filtran los récords (`record1RM`, la marca PR,
+  los récords por repeticiones ni la referencia de la intensidad): un récord es tuyo en cualquier
+  sitio. Las sesiones sin lugar solo cuentan en "Todos".
+- **Web y app** comparten los límites y la validación (`compartido/lugares.js`) y el reducer.
+
+**Alternativas descartadas:**
+- *`tipo` del lugar (gimnasio, casa…):* solo serviría para un icono; se puede añadir sin migrar.
+- *Snapshot del nombre en la sesión, como el del ejercicio:* el lugar no cambia lo que se hizo, y
+  renombrar debe verse en todo el historial.
+- *GPS o lugar automático:* permisos y batería para algo que se elige con un toque.
+- *Filtrar también los récords:* un récord en casa sigue siendo tu récord.
+- *Aceptar en el servidor un lugar ya borrado al guardar la sesión:* el cliente lo cambia a "sin
+  lugar" antes de enviar; es raro (quitarlo en otro dispositivo a mitad de sesión).
+
+**Consecuencias:** las máquinas de cada sitio (para proponer ejercicios equivalentes al cambiar de
+gimnasio) van aparte, fuera de este bloque. El uso sin conexión (14) hereda un `lugarId` que puede
+crearse sin red: al hacerlo, el lugar nuevo tendrá que ir en la cola antes que la sesión.
+
+## 0087 — Carpetas de rutinas y rutinas plantilla
+
+Fecha: 2026-12-09 · Estado: vigente · Bloque: 16
+
+**Contexto:** con varias rutinas por sitio (gimnasio, casa, viaje) y variantes de una misma rutina
+(corta, larga, sin material), la lista de Entrenar se hace larga, y sacar una variante obligaba a
+crearla desde cero. El 17 necesita además poder copiar una rutina de ejemplo.
+
+**Decisión:**
+- **Carpetas de un nivel:** colección `Carpeta { userId, nombre, orden }`, **sin límite** (decisión
+  de David, como las rutinas), con el nombre único sin distinguir mayúsculas ni tildes (índice con
+  collation `es`, fuerza 1, como Lugar en 0086). `Workout.carpetaId` opcional; el servidor
+  comprueba que es del usuario y `null` la quita.
+- **Orden de las carpetas** elegido por el usuario: `PUT /api/carpetas/orden` recibe todas las ids
+  o responde 409 (otro dispositivo cambió la lista). Las rutinas de dentro, en el orden de siempre.
+- **Quitar una carpeta** deja sus rutinas en "Sin carpeta", en la misma transacción.
+- **Plantillas:** `POST /api/workouts/:id/copia` hace la copia en el servidor ("Torso (copia)",
+  misma carpeta) y le guarda `plantillaId`, siempre la original (duplicar una copia no encadena).
+  La copia es independiente: editar la plantilla no la cambia. Borrar la plantilla quita
+  `plantillaId` de sus copias.
+- **La lista** (`agruparPorCarpeta`, en `compartido/`): una sección por carpeta, plegable, y "Sin
+  carpeta" al final solo si tiene rutinas. Sin carpetas, la de siempre. Qué secciones están
+  plegadas es de cada dispositivo (`localStorage` en la web, `expo-secure-store` en la app).
+- **Web y app** iguales; Lite y Pro, las dos cosas. Las sesiones, las estadísticas y el
+  planificador no cambian.
+
+**Alternativas descartadas:**
+- *Subcarpetas:* más pantallas en el móvil para pocas rutinas.
+- *Etiquetas (una rutina en varias):* complica la lista y "Mover a…".
+- *Chips de filtro por carpeta:* esconden las demás rutinas.
+- *Marca `esPlantilla`:* cualquier rutina sirve de base.
+- *Duplicar en el cliente:* el servidor copia todo (también los calentamientos que Lite no ve) y
+  valida.
+- *Guardar las plegadas en el servidor:* en el móvil y en el ordenador se quieren distintas.
+
+**Consecuencias:** el 17 podrá ofrecer rutinas de ejemplo para copiar con el mismo `copia`. El uso
+sin conexión (14) hereda que mover y duplicar necesitan red: la cola tendrá que crear la carpeta
+antes de mover la rutina a ella.
+
+
+## 0088 — Volumen de un vistazo: colores, radar y grupos grandes
+
+Fecha: 2026-12-09 · Estado: vigente · Bloque: 13g
+
+**Contexto:** la sección Volumen de Inicio (13d) se leía músculo a músculo. El gris "por debajo" se
+confundía con "sin datos", no había un resumen por grupo muscular y el reparto por perfil de
+resistencia era una sola barra que no decía de qué grupo era cada parte.
+
+**Decisión:**
+- **Colores (opción A):** todo verde según cuánto se llega. Por debajo de 10, verde oscuro
+  (`green-700`); dentro de 10–20, verde pleno (`chart-gain`); por encima, verde pleno hasta 20 y lo
+  que sobra en blanco. Sin series, la pista vacía. Nunca rojo: no es una pérdida.
+- **Los 6 grupos grandes** (Pecho, Espalda, Hombros, Brazos, Piernas y Core) son las zonas de
+  `OPCIONES_MUSCULO`: agrupan la tabla, el radar y los chips del formulario de ejercicio. Solo cambia
+  la etiqueta de la zona, que no se guarda en ningún documento: sin migración.
+- **Radar al principio de la sección**, con la **media por músculo** de cada grupo en la escala de
+  las barras (0–25) y la franja 10–20 como anillo. Tocar un grupo da su total.
+- **Tabla** con una cabecera por grupo: su total (la suma de sus músculos, en unidades fraccionadas)
+  y su media.
+- **Reparto por perfil:** una barra al 100 % de "Todos" y otra por grupo, en el orden de la longitud
+  del músculo (alargado → medio → acortado, verdes de más a menos), con constante en gris y sin
+  clasificar al final.
+- **Geometría en `compartido/volumen.js`** (`geometriaRadar`, `repartoPorGrupo`, total y media en
+  `musculosPorZona`), con pruebas. La web y la app la pintan con **SVG propio**, no con el
+  `RadarChart` de Recharts que decía el plan: la app no puede usar Recharts y así las dos se ven
+  igual. En la app, los nombres de los ejes son `Pressable` encima del SVG (VoiceOver, 48 px, Geist).
+- **Orden:** en el móvil, radar, tabla, perfil y tonelaje; en escritorio, radar y perfil arriba,
+  luego la lista con el detalle y el tonelaje.
+
+**Alternativas descartadas:**
+- *Ámbar por debajo (opción B):* se ve antes, pero el ámbar pasaría a significar "falta" fuera de las
+  gráficas.
+- *Radar con el total del grupo:* Piernas (5 músculos) aplastaría a Pecho (1).
+- *Matriz grupo × perfil:* no cabe bien a 375 px.
+- *Un anillo por perfil:* no dice más que la barra al 100 %.
+
+**Consecuencias:** el total de un grupo no son las series hechas: un ejercicio con dos músculos del
+mismo grupo suma a los dos (la sentadilla suma 1,5 a Piernas por serie). Por eso el radar usa la
+media y el total queda como dato. El 20 (intervalos) cambiará el selector del periodo de esta
+sección, no lo que se pinta.
+
+## 0089 — Intervalos de tiempo: una lista y Personalizado
+
+Fecha: 2026-12-09 · Estado: vigente · Bloque: 20
+
+**Contexto:** cada sitio de Inicio tenía su lista de intervalos (los grupos, Fuerza y Volumen) y los
+widgets de Peso corporal y Frecuencia semanal, una ventana fija de 12 semanas. No había forma de
+mirar un tramo del pasado.
+
+**Decisión:**
+- **Una lista en `compartido/periodos.js`:** 1M, 3M, 6M, 1A y Total, con la misma etiqueta y el
+  mismo cálculo de fechas en la web, la app y el servidor, y **Personalizado** (`desde` y `hasta`,
+  días `AAAA-MM-DD`) al final de cada selector. Volumen: Semana, 1M, 3M, 6M y 1A, sin Total.
+  Frecuencia: 3M, 6M y 1A (13, 26 y 53 semanas). Peso corporal: toda la lista, 3M por defecto.
+- **Widgets antiguos** con 1S, 5A o 10A se corrigen al leerlos (1S → 1M; 5A y 10A → Total): sin
+  migración.
+- **La hoja de fechas** (`HojaPeriodo`, hoja en la app y diálogo de 400 px en escritorio) con alto
+  fijo: el mes siempre en 6 filas, la vista de año del mismo alto y el resumen en dos líneas.
+  **Mandan las cajas Desde y Hasta:** el día tocado va a la activa, y tras elegir Desde la activa
+  pasa a Hasta (probado por David en el iPhone). Si una fecha cruza la otra, la otra se mueve al
+  mismo día. Ni días futuros ni anteriores a la primera sesión (`GET /api/estadisticas/primera`, una
+  sola sesión por el índice `{ userId, fecha }`).
+- **Volumen elige semanas enteras** (de lunes a domingo, sin la de hoy y como mucho 52), y la hoja lo
+  avisa en su subtítulo. David prefirió mantener las semanas a calcular días sueltos.
+- **Tarjeta que se toca y tiene menú** (Peso corporal, Grupo): la tarjeta es un contenedor con un
+  botón que la cubre y el menú encima, en la web y en la app.
+- **`Hoja` de la app solo se desplaza si su contenido no cabe:** si no, el `ScrollView` se quedaba
+  los toques que se movían un poco y los días no respondían.
+- Sin librerías nuevas: el mes es el de `ElegirDia`.
+
+**Alternativas descartadas:**
+- *Listas distintas por sección:* es lo que se quería quitar.
+- *"Últimos N días":* lo cubren los atajos y no deja mirar un tramo del pasado.
+- *Campos de fecha nativos:* en iOS, una dependencia, y no enseñan el rango.
+- *Dos toques seguidos en el mes (inicio y fin):* con las cajas se ve qué fecha cambia.
+- *Volumen sin límite o con días sueltos:* se calcula al leer y crece con el historial; los días
+  sueltos romperían la media semanal.
+
+**Consecuencias:** la app nueva necesita el servidor del 20 desplegado (rangos nuevos y
+`/estadisticas/primera`). El peso corporal se carga desde el primer día que pida algún widget
+(`todo` con Total) y solo hay un widget de cada tipo por Dashboard.

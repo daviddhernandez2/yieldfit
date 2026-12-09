@@ -29,8 +29,8 @@ export const moverWidget = (borrador, idDesde, idHasta) =>
     borrador.findIndex((w) => w._id === idHasta)
   );
 
-// Un widget nuevo del catálogo, en su tamaño por defecto. `referencia`: el id del grupo, el
-// ejercicio o la rutina, si el tipo lo necesita (camposReferencia dice en qué campo va: viene
+// Un widget nuevo del catálogo, en su tamaño por defecto. `referencia`: el id del grupo o del
+// ejercicio, si el tipo lo necesita (camposReferencia dice en qué campo va: viene
 // del servidor con el catálogo). `idNuevo`: lo genera quien llama (crypto.randomUUID), para que
 // esta función sea pura.
 export const nuevoWidget = (def, referencia, camposReferencia, idNuevo) => {

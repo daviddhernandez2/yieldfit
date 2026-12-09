@@ -41,7 +41,7 @@ export default function Resultado({ resultado, deshaciendo, onDeshacer, onHistor
           {deshaciendo ? 'Deshaciendo…' : 'Deshacer esta importación'}
         </Button>
         <Button variant="primary" onClick={onHistorial} disabled={deshaciendo}>
-          Ver historial
+          Ver calendario
         </Button>
       </GrupoBotones>
       <p className={styles.textoPequeno}>

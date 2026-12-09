@@ -33,6 +33,11 @@
   margin-top: var(--space-xs);
 }
 
+/* El chip del lugar (bloque 19), bajo la fecha. */
+.lugar {
+  margin-top: var(--space-sm);
+}
+
 /* "La última vez (…): «…»" (bloque 11d): discreta, en el gris de los textos secundarios y
    como mucho 2 líneas con "…" (line-clamp). Es un botón: al tocarlo se ve entera. Parte las
    palabras muy largas para no desbordar. */

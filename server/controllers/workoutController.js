@@ -1,8 +1,10 @@
 import mongoose from 'mongoose';
 import Workout from '../models/Workout.js';
 import Exercise from '../models/Exercise.js';
-import Dashboard from '../models/Dashboard.js';
 import Session from '../models/Session.js';
+import EntrenoPlanificado from '../models/EntrenoPlanificado.js';
+import Carpeta from '../models/Carpeta.js';
+import { nombreCopia } from '../../compartido/carpetas.js';
 import { MAX_WIDGETS } from '../data/catalogoWidgets.js';
 import { conservarCalentamientos } from '../utils/calentamientosRutina.js';
 
@@ -26,6 +28,21 @@ const verificarOwnershipDeEjercicios = async (ejercicios, userId) => {
   return count === exerciseIds.length;
 };
 
+// La carpeta que llega en una petición (bloque 16), como leerLugar en las sesiones:
+//   - undefined: no se toca ({ sinCambio: true });
+//   - null o '': sin carpeta ({ carpetaId: undefined });
+//   - un id de una carpeta del usuario: { carpetaId };
+//   - otra cosa: { error }.
+const leerCarpeta = async (valor, userId) => {
+  if (valor === undefined) return { sinCambio: true };
+  if (valor === null || valor === '') return { carpetaId: undefined };
+  if (!mongoose.isValidObjectId(valor) || !(await Carpeta.exists({ _id: valor, userId }))) {
+    return { error: 'La carpeta indicada no existe o no pertenece al usuario' };
+  }
+  return { carpetaId: valor };
+};
+const carpetaNoValida = (res, message) => res.status(400).json({ error: 'Validation Error', message });
+
 // Asigna el campo orden a cada ejercicio según su posición en el array.
 // El servidor es la fuente de verdad del orden: ignora lo que envíe el cliente.
 const reasignarOrden = (ejercicios) => {
@@ -47,8 +64,8 @@ export const list = async (req, res, next) => {
 };
 
 // GET /api/workouts/resumen?ids=a,b
-// Lo que necesita el widget "Empezar rutina" del Dashboard (bloque 9d), de todas sus rutinas en
-// una petición: { resumenes: { <id>: { nombre, ejercicios: [{ nombre, numSeries }], ultimaSesion } } }.
+// Lo que necesita el widget Próximo entrenamiento (antes "Empezar rutina", bloque 9d) de la rutina
+// del siguiente plan, en una petición: { resumenes: { <id>: { nombre, ejercicios: [{ nombre, numSeries }], ultimaSesion } } }.
 //   - ejercicios: con su nombre (la lista normal de rutinas solo trae ids) y en su orden; los que
 //     ya no existen no salen;
 //   - ultimaSesion: la fecha de la sesión más reciente de esa rutina, o null.
@@ -123,7 +140,10 @@ export const getOne = async (req, res, next) => {
 // El modelo exige al menos 1 ejercicio (validación a nivel de schema).
 export const create = async (req, res, next) => {
   try {
-    const { nombre, ejercicios = [], icono } = req.body;
+    const { nombre, ejercicios = [], icono, carpetaId } = req.body;
+
+    const carpeta = await leerCarpeta(carpetaId, req.user._id);
+    if (carpeta.error) return carpetaNoValida(res, carpeta.error);
 
     const ownershipOk = await verificarOwnershipDeEjercicios(ejercicios, req.user._id);
     if (!ownershipOk) {
@@ -141,6 +161,7 @@ export const create = async (req, res, next) => {
       nombre,
       // null o '' = sin icono. Un valor que no está en la lista lo rechaza el enum (400).
       icono: icono || undefined,
+      carpetaId: carpeta.carpetaId,
       ejercicios: ejerciciosOrdenados,
     });
     await workout.save();
@@ -175,7 +196,10 @@ export const update = async (req, res, next) => {
       });
     }
 
-    const { nombre, ejercicios, icono } = req.body;
+    const { nombre, ejercicios, icono, carpetaId } = req.body;
+
+    const carpeta = await leerCarpeta(carpetaId, req.user._id);
+    if (carpeta.error) return carpetaNoValida(res, carpeta.error);
 
     if (ejercicios !== undefined) {
       const ownershipOk = await verificarOwnershipDeEjercicios(ejercicios, req.user._id);
@@ -192,6 +216,7 @@ export const update = async (req, res, next) => {
     if (nombre !== undefined) workout.nombre = nombre;
     // Sin el campo en la petición, el icono no cambia; con null o '', se quita.
     if (icono !== undefined) workout.icono = icono || undefined;
+    if (!carpeta.sinCambio) workout.carpetaId = carpeta.carpetaId;
 
     await workout.save();
 
@@ -215,23 +240,51 @@ export const update = async (req, res, next) => {
   }
 };
 
+// POST /api/workouts/:id/copia → 201 { workout }
+// Duplicar una rutina (bloque 16): la copia entera (icono, carpeta y ejercicios con sus series,
+// descansos y calentamientos) como "Torso (copia)", que guarda de qué plantilla viene. Si se duplica
+// una copia, apunta a la original: así las variantes de una rutina no forman una cadena. La hace el
+// servidor para copiar todo tal cual, sin depender de lo que tenga el cliente.
+export const copia = async (req, res, next) => {
+  try {
+    const original = await Workout.findOne({ _id: req.params.id, userId: req.user._id }).lean();
+    if (!original) {
+      return res.status(404).json({ error: 'Not Found', message: 'Rutina no encontrada' });
+    }
+    const workout = await Workout.create({
+      userId: req.user._id,
+      nombre: nombreCopia(original.nombre),
+      icono: original.icono,
+      carpetaId: original.carpetaId,
+      plantillaId: original.plantillaId ?? original._id,
+      // Sin el _id de cada ejercicio: los de la copia son suyos.
+      ejercicios: original.ejercicios.map(({ _id, ...ej }) => ej),
+    });
+    res.status(201).json({ workout });
+  } catch (error) {
+    if (error.name === 'CastError') {
+      return res.status(404).json({ error: 'Not Found', message: 'Rutina no encontrada' });
+    }
+    next(error);
+  }
+};
+
 // DELETE /api/workouts/:id
 // Borra una rutina del usuario. Las sesiones existentes basadas en ella no se ven
 // afectadas porque las sesiones guardan snapshots independientes de la rutina.
 export const remove = async (req, res, next) => {
-  // Transacción (bloque 9d): la rutina y su widget "Empezar rutina" del Dashboard, todo o nada.
-  // Un widget que apunta a una rutina borrada no se podría usar.
+  // Transacción: la rutina y sus entrenamientos planificados (8c), todo o nada: un plan sin rutina
+  // no se podría empezar. (Hasta el 8c quitaba también su widget "Empezar rutina"; ahora ese widget
+  // es Próximo entrenamiento y no apunta a ninguna rutina.)
   const session = await mongoose.startSession();
   try {
     let result;
     await session.withTransaction(async () => {
       result = await Workout.deleteOne({ _id: req.params.id, userId: req.user._id }, { session });
       if (result.deletedCount === 0) return;
-      await Dashboard.updateOne(
-        { userId: req.user._id },
-        { $pull: { widgets: { workoutId: req.params.id } } },
-        { session }
-      );
+      await EntrenoPlanificado.deleteMany({ userId: req.user._id, workoutId: req.params.id }, { session });
+      // Sus copias (bloque 16) dejan de decir "de …": la plantilla ya no existe.
+      await Workout.updateMany({ userId: req.user._id, plantillaId: req.params.id }, { $unset: { plantillaId: 1 } }, { session });
     });
 
     if (result.deletedCount === 0) {

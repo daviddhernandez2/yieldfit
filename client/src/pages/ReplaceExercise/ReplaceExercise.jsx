@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { listExercises } from "@/api/exercises.js";
 import BotonIcono from "@/components/BotonIcono/BotonIcono.jsx";
-import { getPreviousSets } from "@/api/sessions.js";
+import { getContexto } from "@/api/sessions.js";
 import ExercisePicker from "@/components/ExercisePicker/ExercisePicker.jsx";
 import ConfirmDialog from "@/components/ConfirmDialog/ConfirmDialog.jsx";
 import Button from "@/components/Button/Button.jsx";
@@ -84,18 +84,21 @@ export default function ReplaceExercise() {
 
   const hechas = añadiendo ? 0 : ejercicio.sets.filter((s) => s.completada).length;
 
-  // La vez anterior de los ejercicios nuevos (serie anterior, bloque 5). Se espera poco: con
-  // mala cobertura se vuelve sin ella. La sesión ya está guardada antes de pedirla.
+  // La vez anterior y los datos del panel (13f) de los ejercicios nuevos. Se espera poco: con
+  // mala cobertura se vuelve sin ellos. La sesión ya está guardada antes de pedirlos.
   // Al editar el historial no hay "vez anterior" que mostrar: no se pide.
   const conAnteriores = async (nueva, ids) => {
     if (editando) return;
     try {
       const respuesta = await Promise.race([
-        getPreviousSets(ids),
+        getContexto(ids),
         new Promise((resolver) => setTimeout(resolver, ESPERA_ANTERIOR_MS)),
       ]);
       if (respuesta?.data) {
-        const conEllas = sesionReducer(nueva, { type: "añadirAnteriores", anteriores: respuesta.data.anteriores });
+        // añadirAnteriores cubre las sesiones empezadas antes del 13f (sin contexto, que añadirContexto
+        // no crea).
+        const conLaVezAnterior = sesionReducer(nueva, { type: "añadirAnteriores", anteriores: respuesta.data.anteriores });
+        const conEllas = sesionReducer(conLaVezAnterior, { type: "añadirContexto", contexto: respuesta.data });
         guardar(conEllas);
       }
     } catch {

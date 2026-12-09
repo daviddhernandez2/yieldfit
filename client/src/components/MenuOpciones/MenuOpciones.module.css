@@ -103,6 +103,13 @@
   transition: var(--transition-control);
 }
 
+/* La línea antes de la opción extra ("Personalizado…"). */
+.separador {
+  height: 1px;
+  margin: var(--space-xs) var(--space-sm);
+  background-color: var(--color-border);
+}
+
 .opcion:hover {
   background-color: var(--color-hover);
 }

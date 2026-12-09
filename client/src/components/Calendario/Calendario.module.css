@@ -1,12 +1,10 @@
 /* Calendario de días entrenados, arriba del Historial. Mismas medidas que las tarjetas
    del Dashboard (relleno y separación --space-lg, título en negrita). Solo colores del
    design system (variables.css). En la forma estrecha la tarjeta mide siempre lo mismo: las
-   dos vistas están superpuestas y el mes tiene siempre 6 filas. En la ancha (escritorio,
-   bloque 8b) la vista oculta no ocupa sitio y la tarjeta encoge en la vista Año. */
+   dos vistas están superpuestas y el mes tiene siempre 6 filas. Desde el 8c (propuesta C) el
+   escritorio usa el mismo mes; lo que cambia es que el día va en un panel al lado (.panelDia). */
 .calendario {
   /* Medidas propias del calendario, en un solo sitio. */
-  --alto-celda: 96px; /* celda de la forma ancha (escritorio) */
-  --ancho-panel: 320px; /* panel del día en la forma ancha */
   --celda-mes: 44px; /* tamaño máximo de un día en la vista de mes */
   --casilla: 11px; /* casilla del mapa anual: 53 semanas caben en la tarjeta de escritorio */
   --hueco-casilla: 3px;
@@ -18,7 +16,12 @@
   border-radius: var(--radius-lg);
 }
 
-/* La columna del mes: en la forma estrecha es todo el calendario; en la ancha, la izquierda. */
+/* Escritorio (propuesta C): el mismo mes, con los días más grandes (círculos de unos 48 px). */
+.conPanel {
+  --celda-mes: 60px;
+}
+
+/* El mes y sus controles. */
 .columnaMes {
   display: flex;
   flex-direction: column;
@@ -346,357 +349,9 @@
   font-size: var(--font-size-sm);
 }
 
-/* ===================================================================================
-   Forma ancha (escritorio, bloque 8b): mes a la izquierda y panel del día a la derecha.
-   La activa Calendario.jsx según el ancho del propio calendario (ANCHO_DOS_COLUMNAS).
-   =================================================================================== */
-
-.ancha {
-  padding: var(--space-xl);
-}
-
-/* Vista de mes en la forma ancha: mes a la izquierda y panel del día a la derecha. */
-.conPanel {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--ancho-panel);
-  gap: var(--space-xl);
-  align-items: start;
-}
-
-/* Vista de año en la forma ancha: el mapa ocupa todo el ancho de la tarjeta y las casillas
-   crecen para llenarlo (de 11 a 18 px): se ve el año entero sin desplazarse. cqi es el ancho
-   del propio mapa (container-type). */
-.ancha .mapaAnual {
-  container-type: inline-size;
-  --casilla: clamp(11px, calc((100cqi - (var(--columnas) - 1) * var(--hueco-casilla)) / var(--columnas)), 18px);
-}
-
-/* ---------- Cabecera ancha: mes en grande, dato pequeño, controles ---------- */
-
-.cabeceraAncha {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-md) var(--space-lg);
-}
-
-/* page-title con peso 500 (en títulos grandes, mejor 500 que 600). */
-.mesGrande {
-  margin: 0;
-  font-size: var(--font-size-2xl);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-  white-space: nowrap;
-}
-
 /* Solo la primera letra en mayúscula ("Noviembre de 2026", no "Noviembre De 2026"). */
-.mesGrande::first-letter,
 .periodo::first-letter {
   text-transform: uppercase;
-}
-
-.controles {
-  display: flex;
-  align-items: center;
-  gap: var(--space-lg);
-}
-
-.navegacionAncha {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-}
-
-/* En la forma ancha la vista oculta no ocupa sitio (decisión de David, bloque 8b): el mes es
-   mucho más alto (celdas de 96 px) y en la vista Año dejaba un hueco vacío. La tarjeta encoge
-   al pasar a Año. En la forma estrecha se mantiene el mismo alto en las dos vistas (no salta). */
-.ancha .oculta {
-  display: none;
-}
-
-.ancha .vistaAnio {
-  justify-content: flex-start;
-}
-
-/* ---------- Rejilla de celdas altas ---------- */
-
-.rejillaAncha {
-  gap: var(--space-xs);
-}
-
-.rejillaAncha .diaSemana {
-  justify-content: flex-start;
-  padding-left: var(--space-sm);
-  font-size: var(--font-size-xs);
-  letter-spacing: 0.06em;
-}
-
-.celda {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-xs);
-  min-width: 0;
-  min-height: var(--alto-celda);
-  padding: var(--space-xs);
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  color: var(--color-text-muted);
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: var(--transition-control);
-}
-
-.celda:hover {
-  background-color: var(--color-hover);
-}
-
-/* Seleccionado: la celda entera, con fondo de nivel 3 y borde verde. */
-.celdaSeleccionada,
-.celdaSeleccionada:hover {
-  background-color: var(--surface-3);
-  border-color: var(--color-border-accent);
-}
-
-.huecoAncho {
-  min-height: var(--alto-celda);
-}
-
-/* Número del día en un círculo pequeño (radio concéntrico con la celda). */
-.numero {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-pill);
-  font-size: var(--font-size-sm);
-  font-variant-numeric: tabular-nums;
-}
-
-.numeroEntrenado {
-  color: var(--color-text);
-  font-weight: var(--font-weight-medium);
-}
-
-/* Hoy: el número dentro de un círculo verde, distinto del seleccionado (la celda). */
-.numeroHoy {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
-  font-weight: var(--font-weight-medium);
-}
-
-/* Sesión dentro de la celda: verde translúcido, nombre recortado si no cabe. */
-.pildora {
-  display: block;
-  max-width: 100%;
-  padding: 2px var(--space-sm);
-  overflow: hidden;
-  background-color: var(--color-accent-soft);
-  border-radius: var(--radius-xs);
-  color: var(--color-accent);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  line-height: 1.4;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mas {
-  padding-left: var(--space-sm);
-  color: var(--color-text-muted);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-xs);
-}
-
-/* ---------- Panel del día ---------- */
-
-/* Separado del mes por una línea, no como otra tarjeta dentro de la tarjeta. */
-.panel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xl);
-  min-width: 0;
-  padding-left: var(--space-xl);
-  border-left: 1px solid var(--color-border);
-}
-
-.panelFecha {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-}
-
-/* kpi-lg: la cifra de una tarjeta (kpi-xl, 3.5rem, se veía demasiado grande en el panel). */
-.panelNumero {
-  font-size: 2.5rem;
-  font-weight: var(--font-weight-medium);
-  letter-spacing: -0.03em;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-text);
-}
-
-.panelDiaSemana {
-  color: var(--color-text-muted);
-}
-
-.panelDiaSemana::first-letter {
-  text-transform: uppercase;
-}
-
-.panelSeccion {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-}
-
-/* metric-label */
-.panelEtiqueta {
-  margin: 0;
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-}
-
-.panelEtiquetaSuave {
-  opacity: 0.7;
-}
-
-.panelLista {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.panelSesion {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--space-md);
-  width: 100%;
-  padding: var(--space-sm);
-  background: transparent;
-  border: none;
-  border-radius: var(--radius-sm);
-  color: var(--color-text);
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: var(--transition-control);
-}
-
-.panelSesion:hover {
-  background-color: var(--color-hover);
-}
-
-/* data: Geist Mono */
-.panelHora {
-  padding-top: 1px;
-  color: var(--color-text-muted);
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.panelTexto {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.panelNombreFila {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  min-width: 0;
-}
-
-.panelNombre {
-  min-width: 0;
-  overflow: hidden;
-  font-weight: var(--font-weight-medium);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.panelDato,
-.panelVacio {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-}
-
-/* Cifras del mes comparadas con el anterior. */
-.cifrasMes {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  margin: 0;
-}
-
-.cifraMes {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-md);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-}
-
-.cifraMes dd {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-sm);
-  margin: 0;
-}
-
-.cifraValor {
-  color: var(--color-text);
-  font-weight: var(--font-weight-medium);
-  font-variant-numeric: tabular-nums;
-}
-
-.variacion {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.flecha {
-  width: 12px;
-  height: 12px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.sube {
-  color: var(--chart-gain);
-}
-
-.baja {
-  color: var(--chart-loss);
-}
-
-.igual {
-  color: var(--chart-neutral);
 }
 
 /* ---------- Forma estrecha: hora y duración en la lista del día (bloque 8b) ---------- */
@@ -734,13 +389,6 @@
   background: linear-gradient(var(--color-accent-soft), var(--color-accent-soft)) var(--surface-1);
 }
 
-/* Escritorio: número del día y, si hubo récord, la marca a su lado. */
-.celdaCabecera {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-}
-
 /* Lista del día en el móvil: nombre y marca en una fila. */
 .sesionDiaNombre {
   display: flex;
@@ -759,4 +407,111 @@
 /* La flecha de la fila no se encoge cuando el nombre y la marca llenan el ancho. */
 .sesionDia > svg {
   flex-shrink: 0;
+}
+
+/* ===================================================================================
+   Planificador (bloque 8c, tarjeta Calendario). Tres estados que no dependen solo del color:
+   hecho, verde (lo de siempre); planificado, aro discontinuo; no hecho, gris de nivel 3.
+   =================================================================================== */
+
+/* Mes estrecho: el círculo del día. */
+.planificado .circulo {
+  border: 1px dashed var(--color-text-muted);
+  color: var(--color-text);
+}
+
+/* Hoy con plan: el aro discontinuo, pero en verde, para no perder dónde está hoy. */
+.diaHoy.planificado .circulo {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.noHecho .circulo {
+  background-color: var(--surface-3);
+  color: var(--color-text-muted);
+}
+
+/* Días que se tocan para planificar aunque no tengan sesiones (de hoy en adelante). */
+.tocable {
+  cursor: pointer;
+}
+
+.dia.tocable:hover .circulo {
+  border-color: var(--color-border-strong);
+}
+
+.dia.planificado:hover .circulo {
+  border-color: var(--color-text);
+}
+
+/* Leyenda de los tres estados, debajo del mes. */
+.leyendaMes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  width: 100%;
+  margin: var(--space-md) auto 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.leyendaMes > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.leyendaMes i {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+}
+
+.muestraHecho {
+  background-color: var(--color-accent-medium);
+  border: 1px solid var(--color-accent);
+}
+
+.muestraPlan {
+  border: 1px dashed var(--color-text-muted);
+}
+
+.muestraNoHecho {
+  background-color: var(--surface-3);
+  border: 1px solid var(--color-border-strong);
+}
+
+/* Hoja de mover: la aclaración debajo del mes. */
+.notaMover {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* ---------- Panel del día en escritorio (propuesta C): lo mismo que la hoja del móvil ---------- */
+
+.panelDia {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+}
+
+.panelTitulo {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.panelSubtitulo {
+  margin: calc(-1 * var(--space-sm)) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.descanso {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
 }

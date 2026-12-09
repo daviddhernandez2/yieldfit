@@ -224,7 +224,7 @@ export const me = async (req, res, next) => {
   }
 };
 
-// PUT /api/auth/me/preferencias  { modo?, esfuerzo?, tipoSerie?, perfilResistencia? }
+// PUT /api/auth/me/preferencias  { modo?, esfuerzo?, tipoSerie?, perfilResistencia?, lugar? }
 // Cambia las preferencias del usuario (bloques 5c y 13, D7). Acepta cualquier subconjunto y solo
 // toca las que vienen (Object.hasOwn, no su valor: `false` es un valor). Una clave que no es una
 // preferencia se rechaza con 400 (compartido/preferencias.js): así el rol, el email o la

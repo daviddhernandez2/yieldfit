@@ -1,10 +1,10 @@
 ---
 id: "13"
 titulo: "Datos de entrenamiento y volumen"
-estado: en curso
-orden: 1
+estado: cerrado
+orden:
 inicio: 2026-12-02
-cierre:
+cierre: 2026-12-09
 tags: [bloque]
 ---
 # Bloque 13 — Datos de entrenamiento y volumen
@@ -719,7 +719,7 @@ siguiente.
        abierta) y la sección (`mobile/src/inicio/volumen/`), con el detalle bajo la fila. Las guías
        discontinuas, en SVG (en iOS un borde discontinuo solo sale con los cuatro lados).
      - [x] Cierre: DECISIONS (0081), esta página y NOW.md.
-- [ ] **13e — Estadísticas de fuerza y peso corporal** (en curso)
+- [x] **13e — Estadísticas de fuerza y peso corporal** (cerrado el 2026-12-08; decisión 0082)
    - Decidido por David (2026-12-08):
      - **Sección Fuerza** en Inicio, tercera pastilla (Resumen · Volumen · Fuerza), **solo en Pro**.
        Lista para elegir el ejercicio y su detalle; en escritorio manda la gráfica del ejercicio
@@ -759,10 +759,42 @@ siguiente.
        de la gráfica principal). El servidor devuelve también la recta de la tendencia.
      - [x] App: la pastilla Fuerza y la sección (versión de móvil de la web; gráficas con
        react-native-svg y el mismo eje que la web, en compartido/grafica.js).
-     - [ ] Widget Peso corporal (catálogo, web y app).
-     - [ ] Cierre: DECISIONS (0082), esta página, NOW.md y repensar el modo por defecto (Pro).
-- [ ] **13f — Stats en la sesión activa (D10).** (D9, aplicar cambios a la rutina, se hizo en el
-  13c-bis.)
+     - [x] Widget Peso corporal (catálogo, web y app), en P, M y G. Pide solo las 12 semanas
+       (`GET /api/peso-corporal?desde`, con `desdeSemanas`); la media móvil de 7 registros y los
+       meses que caben, en `compartido/pesoCorporal.js`. Tocarlo lleva a la tarjeta de Perfil
+       (`#peso-corporal` en la web, `?ir=peso` en la app). Por defecto, M.
+     - [x] Cierre: DECISIONS (0082), esta página y NOW.md. **Modo por defecto: sigue Pro** (David,
+       2026-12-08); se vuelve a mirar en el lanzamiento (15). Comprobado en el navegador a 375, 390,
+       1024, 1280 y WebKit (sección Fuerza y widget).
+- [x] **13f — Stats en la sesión activa (D10).** (cerrado el 2026-12-09; decisión 0085) (D9,
+  aplicar cambios a la rutina, se hizo en el 13c-bis.) Plan aprobado por David el 2026-12-09: las repeticiones de hoy, las de esa serie la vez
+  anterior (o la última apuntada hoy); "para batirlo", redondeado hacia arriba a 2,5 kg (1 kg en
+  mancuernas); `previous-sets` se queda para las versiones de la app en TestFlight; el panel empieza
+  plegado y se recuerda si se abrió.
+     - [x] Diseño en el artefacto (tarjeta PanelDatos), aprobado por David el 2026-12-09.
+     - [x] Varios ejercicios abiertos a la vez en la sesión en curso (pedido por David; web y app).
+     - [x] Servidor: `GET /api/sessions/contexto` (lo de la serie anterior y los datos del panel).
+       Devuelve `anteriores` (lo de `previous-sets`), `datos` por ejercicio de fuerza (`record1RM`,
+       `mejoresPorReps` de 1 a 20 reps, `tendencia` con las 8 últimas sesiones y `musculos`),
+       `volumen` de esta semana sin la sesión en curso y el último `pesoCorporal`. Lee el historial
+       de esos ejercicios una vez por sesión, con el índice de la serie anterior. La regla de qué
+       cuenta para el volumen pasa a `compartido/volumen.js` (`cuentaParaVolumen`, `sumarAporte`)
+       para que la sesión en curso sume igual que la sección Volumen.
+     - [x] `compartido/`: para batirlo, repeticiones de hoy y volumen en directo.
+       `compartido/panelDatos.js` calcula todo el panel de un ejercicio (`panelDeEjercicio`) y sus
+       textos; el reducer guarda el contexto (`guardarContexto`, `añadirContexto`). La recta de la
+       tendencia (`tendencia`) pasa a `compartido/fuerza.js` para que el % de hoy sea el de Fuerza.
+       El contexto manda también `sumaPesoCorporal` y `cargaPorLado` (el lastre y el redondeo).
+     - [x] Web: el panel. `PanelDatos` dentro de cada ejercicio abierto, plegado al empezar y
+       recordado entre ejercicios (`yieldfit_panel_datos_abierto`); en Lite, solo Récord y Para
+       batirlo. El contexto se pide una vez al empezar y al reemplazar o añadir un ejercicio
+       (`getPreviousSets` desaparece de la web; `previous-sets` sigue para la app de TestFlight).
+     - [x] App: el panel. `src/sesion/PanelDatos.jsx` (la chispa con react-native-svg; dos columnas),
+       el contexto al empezar y al reemplazar o añadir (`src/sesion/contexto.js`) y lo abierto,
+       recordado en expo-secure-store como el descanso y olvidado al cerrar sesión.
+     - [x] Cierre del 13f y del bloque 13: DECISIONS (0085), esta página, NOW.md y el roadmap.
+       Comprobado en el navegador a 375, 390, 1024, 1280 y WebKit (plegado, abierto y "Récord
+       hoy"). La app, con el export de iOS; en el simulador, pendiente.
 
 ## Hecho
 

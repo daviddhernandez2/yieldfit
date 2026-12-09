@@ -5,7 +5,10 @@ import { ejerciciosBorradosConSeries, serieAnterior, avisoEjerciciosBorrados, co
 import { cambiosRutina, rutinaActualizada } from "@compartido/cambiosRutina.js";
 import { esCalentamiento } from "@compartido/series.js";
 import { preferenciasEfectivas } from "@compartido/preferencias.js";
-import { createSession, getPreviousSets, getPreviousNote } from "@/api/sessions.js";
+import { createSession, getContexto, getPreviousNote } from "@/api/sessions.js";
+import { panelDeEjercicio } from "@compartido/panelDatos.js";
+import PanelDatos from "@/pages/ActiveSession/PanelDatos.jsx";
+import { leerPanelAbierto, guardarPanelAbierto } from "@/utils/panelDatos.js";
 import { recordsDeSesion } from "@compartido/records.js";
 import { listExercises } from "@/api/exercises.js";
 import { updateWorkout } from "@/api/workouts.js";
@@ -17,7 +20,7 @@ import Proximamente from "@/components/Proximamente/Proximamente.jsx";
 import NombreEjercicio from "@/components/NombreEjercicio/NombreEjercicio.jsx";
 import PictogramaEjercicio from "@/components/PictogramaEjercicio/PictogramaEjercicio.jsx";
 import ListaOrdenable, { Asa } from "@/components/ListaOrdenable/ListaOrdenable.jsx";
-import { indiceTrasMover } from "@compartido/orden.js";
+import { abiertosTrasMover, alternarAbierto, indiceTrasMover } from "@compartido/orden.js";
 import useOpcionesEjercicio from "@/hooks/useOpcionesEjercicio.js";
 import styles from "@/pages/ActiveSession/ActiveSession.module.css";
 import { formatCronometro, formatFechaRelativa } from "@compartido/formato.js";
@@ -25,6 +28,9 @@ import AreaTexto from "@/components/AreaTexto/AreaTexto.jsx";
 import EsfuerzoSerie from "@/pages/ActiveSession/EsfuerzoSerie.jsx";
 import { useAuth } from "@/hooks/useAuth.js";
 import { seMuestra } from "@compartido/esfuerzo.js";
+import SelectorLugar from "@/components/SelectorLugar/SelectorLugar.jsx";
+import useLugares from "@/hooks/useLugares.js";
+import { nombreDeLugar } from "@compartido/lugares.js";
 
 // Formatea segundos como MM:SS. Sigue creciendo pasada la hora (65:30).
 // Cronómetro y descanso: "07:05", y desde la hora "1:30:05" (compartido/formato.js, bloque 11d).
@@ -88,7 +94,7 @@ const IconTrash = () => (
 //  - restTimer: descanso actual (no persiste); recuerda el ejercicio y el id de la serie
 //    y el timestamp exacto en que se marcó completada. Se calcula por
 //    diferencia de tiempos para ser preciso aunque el navegador se pause.
-//  - expandedIndex: qué ejercicio está expandido (acordeón).
+//  - abiertos: las posiciones de los ejercicios abiertos (varios a la vez, 13f).
 export default function ActiveSession() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -99,8 +105,11 @@ export default function ActiveSession() {
   // Solo para los textos de grupo y tipo bajo cada nombre ("Máquinas" con tilde). Si no
   // llegan (sin cobertura), NombreEjercicio muestra el valor guardado.
   const { opciones } = useOpcionesEjercicio();
-  // Al volver de añadir ejercicios (bloque 11d) se abre el primero añadido; si no, el primero.
-  const [expandedIndex, setExpandedIndex] = useState(() => location.state?.abrir ?? 0);
+  // El nombre de un músculo ("Pecho") para el panel de datos; sin opciones, el valor tal cual.
+  const etiquetaMusculo = (valor) => opciones?.musculos?.find((m) => m.value === valor)?.label ?? valor;
+  // Al volver de añadir ejercicios (bloque 11d) se abre el primero añadido; si no, el primero. Se
+  // pueden abrir varios a la vez (13f): cada uno se abre y se cierra por su cuenta.
+  const [abiertos, setAbiertos] = useState(() => [location.state?.abrir ?? 0]);
   // Esfuerzo por serie (bloque 5c): se ve solo con RPE o RIR elegido en Perfil, y con el rango que
   // manda el servidor. `esfuerzoAbierto` es el id de la serie con los valores abiertos: uno solo,
   // así que abrir otra cierra la anterior.
@@ -117,6 +126,25 @@ export default function ActiveSession() {
   // El descanso en marcha: { exerciseIndex, setId, completedAt }. La serie va por su id y no por su
   // posición: un calentamiento añadido (13c-bis) mueve las series de detrás.
   const [restTimer, setRestTimer] = useState(null);
+  // Si el panel de datos (13f) está abierto: uno para todos los ejercicios, y se recuerda en este
+  // dispositivo. En Lite, el panel enseña solo el récord y el peso que lo bate.
+  const [panelAbierto, setPanelAbierto] = useState(leerPanelAbierto);
+  const alternarPanel = () =>
+    setPanelAbierto((abierto) => {
+      guardarPanelAbierto(!abierto);
+      return !abierto;
+    });
+  const lite = preferenciasEfectivas(user?.preferencias).modo === "lite";
+  // El lugar del entrenamiento (bloque 19), solo con la preferencia encendida (en Lite, siempre
+  // apagada). Al empezar llega el de la última sesión con el contexto (guardarContexto).
+  const conLugar = preferenciasEfectivas(user?.preferencias).lugar;
+  const { lugares, crear: crearLugar } = useLugares(conLugar);
+  // Un lugar que ya no existe (se quitó en otro dispositivo después de la última sesión) cuenta
+  // como ninguno: si se enviara, el servidor rechazaría la sesión.
+  const lugarPerdido = Boolean(lugares && session?.lugarId && !nombreDeLugar(lugares, session.lugarId));
+  useEffect(() => {
+    if (lugarPerdido) dispatch({ type: "elegirLugar", lugarId: null });
+  }, [lugarPerdido]);
   // Si la nota de la última vez se ve entera o recortada a 2 líneas (bloque 11d).
   const [notaAbierta, setNotaAbierta] = useState(false);
   const [confirmTerminar, setConfirmTerminar] = useState(false);
@@ -157,30 +185,31 @@ export default function ActiveSession() {
     if (session) writeActiveSession(session);
   }, [session]);
 
-  // Serie anterior: se pide UNA vez por sesión activa y se guarda dentro de ella (y por
-  // tanto en localStorage). Si falla (p. ej. sin cobertura), el entreno sigue igual, sin
-  // "anterior", y se reintenta la próxima vez que se abra la sesión. También cubre las
-  // sesiones empezadas antes de que existiera la función: no tienen `anteriores`.
-  const faltanAnteriores = Boolean(session) && !session.anteriores;
+  // La vez anterior y los datos del panel (13f): se piden UNA vez por sesión activa
+  // (GET /api/sessions/contexto) y se guardan dentro de ella (y por tanto en localStorage). Si
+  // falla (p. ej. sin cobertura), el entreno sigue igual, sin "anterior" ni panel, y se reintenta
+  // la próxima vez que se abra la sesión. También cubre las sesiones empezadas antes del 13f:
+  // tienen `anteriores` pero no `contexto`.
+  const faltaContexto = Boolean(session) && !session.contexto;
   useEffect(() => {
-    if (!faltanAnteriores) return;
+    if (!faltaContexto) return;
     let montado = true;
     // Los bloqueados (cardio) no tienen series en la sesión: no necesitan "anterior".
     const ids = session.ejercicios.filter((ej) => !ej.bloqueado).map((ej) => ej.exerciseId);
     if (ids.length === 0) return;
-    getPreviousSets(ids)
+    getContexto(ids)
       .then((response) => {
-        if (montado) dispatch({ type: "guardarAnteriores", anteriores: response.data.anteriores });
+        if (montado) dispatch({ type: "guardarContexto", contexto: response.data });
       })
       .catch(() => {
-        // Sin "anterior" no se rompe nada: se ignora a propósito.
+        // Sin "anterior" ni panel no se rompe nada: se ignora a propósito.
       });
     return () => {
       montado = false;
     };
     // Solo depende de si faltan: `session` cambia con cada tecla y no debe repetir la petición.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [faltanAnteriores]);
+  }, [faltaContexto]);
 
   // "La nota de la última vez" (bloque 11d): igual que la serie anterior, se pide una vez y se
   // guarda en la sesión (y en localStorage), así se sigue viendo al recargar sin cobertura.
@@ -257,11 +286,11 @@ export default function ActiveSession() {
   const handleMoverEjercicio = (desde, hasta) => {
     dispatch({ type: "moverEjercicio", desde, hasta });
     setRestTimer((t) => t && { ...t, exerciseIndex: indiceTrasMover(t.exerciseIndex, desde, hasta) });
-    setExpandedIndex((i) => indiceTrasMover(i, desde, hasta));
+    setAbiertos((actuales) => abiertosTrasMover(actuales, desde, hasta));
   };
 
   const handleToggleExpand = (index) => {
-    setExpandedIndex((actual) => (actual === index ? actual : index));
+    setAbiertos((actuales) => alternarAbierto(actuales, index));
   };
 
   const resumen = calcularResumen(session);
@@ -317,7 +346,7 @@ export default function ActiveSession() {
     setSubmitting(true);
     try {
       // Lo que se envía, igual que en la app móvil (compartido/sesionActiva.js).
-      const payload = construirEnvio(session, { idsBorrados, ahora: Date.now() });
+      const payload = construirEnvio(session, { idsBorrados, ahora: Date.now(), conLugar });
 
       const { data } = await createSession(payload);
       // Cambios respecto a la rutina (13c-bis), sin los ejercicios que ya no existen: se calculan
@@ -391,6 +420,17 @@ export default function ActiveSession() {
               year: "numeric",
             })}
           </p>
+          {conLugar && lugares && (
+            <div className={styles.lugar}>
+              <SelectorLugar
+                lugares={lugares}
+                valor={session.lugarId}
+                ultimoId={session.ultimoLugarId}
+                onElegir={(lugarId) => dispatch({ type: "elegirLugar", lugarId })}
+                onCrear={crearLugar}
+              />
+            </div>
+          )}
         </div>
         <div className={styles.chrono}>{formatTiempo(elapsedSeconds)}</div>
       </header>
@@ -422,7 +462,9 @@ export default function ActiveSession() {
         {(id, asa) => {
           const exerciseIndex = session.ejercicios.findIndex((e) => e.exerciseId === id);
           const ej = session.ejercicios[exerciseIndex];
-          const isExpanded = expandedIndex === exerciseIndex;
+          const isExpanded = abiertos.includes(exerciseIndex);
+          // El panel de datos (13f), solo del que está abierto: null sin contexto o en cardio.
+          const panel = isExpanded ? panelDeEjercicio(session, exerciseIndex) : null;
           // En Lite, el calentamiento no se ve ni cuenta en "2/4" (13c-bis).
           const visibles = seriesVisibles(ej, conCalentamiento);
           const setsCompletados = visibles.filter(({ set }) => set.completada).length;
@@ -461,6 +503,7 @@ export default function ActiveSession() {
                   type="button"
                   className={styles.exerciseHeader}
                   onClick={() => handleToggleExpand(exerciseIndex)}
+                  aria-expanded={isExpanded}
                 >
                   <NombreEjercicio className={styles.exerciseName} nombre={ej.exerciseNombre} grupoMuscular={ej.grupoMuscular} tipo={ej.tipo} opciones={opciones} />
                   <span className={styles.exerciseMeta}>
@@ -476,6 +519,15 @@ export default function ActiveSession() {
 
               {isExpanded && (
                 <div className={styles.exerciseBody}>
+                  {panel && (
+                    <PanelDatos
+                      panel={panel}
+                      lite={lite}
+                      abierto={panelAbierto}
+                      onAlternar={alternarPanel}
+                      etiquetaMusculo={etiquetaMusculo}
+                    />
+                  )}
                   <div className={styles.setsHeader}>
                     <span>#</span>
                     <span>Peso (kg)</span>

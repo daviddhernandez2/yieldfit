@@ -12,6 +12,9 @@
 export const ICONOS = {
   inicio: [["rect",{"x":3,"y":3,"width":7,"height":9,"rx":1.5}],["rect",{"x":14,"y":3,"width":7,"height":5,"rx":1.5}],["rect",{"x":14,"y":12,"width":7,"height":9,"rx":1.5}],["rect",{"x":3,"y":16,"width":7,"height":5,"rx":1.5}]],
   historial: [["path",{"d":"M3 12a9 9 0 1 0 3-6.7"}],["polyline",{"points":"3 4 3 9 8 9"}],["polyline",{"points":"12 7 12 12 16 14"}]],
+  // La pestaña Calendario (bloque 8c, tarjeta Calendario): un concepto, un icono. "historial" se queda
+  // para lo que siga siendo historial.
+  calendario: [["rect",{"x":3.5,"y":5,"width":17,"height":15.5,"rx":3}],["path",{"d":"M8 3v4"}],["path",{"d":"M16 3v4"}],["path",{"d":"M3.5 10h17"}]],
   entrenar: [["path",{"d":"M6 9v6"}],["path",{"d":"M18 9v6"}],["rect",{"x":2,"y":8,"width":4,"height":8,"rx":1}],["rect",{"x":18,"y":8,"width":4,"height":8,"rx":1}],["line",{"x1":6,"y1":12,"x2":18,"y2":12}]],
   ejercicios: [["line",{"x1":8,"y1":6,"x2":21,"y2":6}],["line",{"x1":8,"y1":12,"x2":21,"y2":12}],["line",{"x1":8,"y1":18,"x2":21,"y2":18}],["line",{"x1":3,"y1":6,"x2":3.01,"y2":6}],["line",{"x1":3,"y1":12,"x2":3.01,"y2":12}],["line",{"x1":3,"y1":18,"x2":3.01,"y2":18}]],
   perfil: [["path",{"d":"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"}],["circle",{"cx":12,"cy":7,"r":4}]],
@@ -38,4 +41,8 @@ export const ICONOS = {
   // Reportar un fallo: un bicho. Era un SVG suelto en ReportarFallo.jsx.
   reportar: [["rect",{"x":8,"y":6,"width":8,"height":14,"rx":4}],["path",{"d":"M9 7.5 7 5M15 7.5 17 5"}],["path",{"d":"M8 11H4M20 11h-4M8 16H4.5M19.5 16H16"}],["path",{"d":"M12 12v8"}]],
   nota: [["path",{"d":"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"}],["polyline",{"points":"14 3 14 8 19 8"}],["line",{"x1":9,"y1":13,"x2":15,"y2":13}],["line",{"x1":9,"y1":17,"x2":13,"y2":17}]],
+  // El lugar del entrenamiento (bloque 19): un pin. Sin GPS: solo nombra dónde entrenaste.
+  lugar: [["path",{"d":"M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"}],["circle",{"cx":12,"cy":11,"r":2}]],
+  // Las carpetas de rutinas (bloque 16): "Gestionar carpetas" en la lista de Entrenar.
+  carpeta: [["path",{"d":"M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"}]],
 };

@@ -22,8 +22,31 @@
 /* Wrapper del logo. Fade-in inicial breve para que el símbolo entre con
    suavidad en lugar de aparecer de golpe. */
 .logoWrapper {
+  position: relative;
   opacity: 0;
   animation: introLogoIn 600ms ease-out forwards;
+}
+
+/* Sin el hueco de debajo de una imagen en línea: la caja mide lo mismo que el icono. */
+.logoWrapper svg {
+  display: block;
+}
+
+/* El contorno de luz de la baldosa (bloque 9e): el de la navegación de la app (color-glass-border),
+   por dentro del borde. Es un degradado, y un borde de CSS no los admite: se pinta el degradado en
+   toda la caja y la máscara deja solo el anillo del relleno (padding), quitando la zona del contenido.
+   El radio y el grosor llegan de Intro.jsx (compartido/marca.js). Se escala con el icono. */
+.logoWrapper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: var(--ancho-contorno);
+  border-radius: var(--radio-baldosa);
+  background: var(--color-glass-border);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
 }
 
 @keyframes introLogoIn {

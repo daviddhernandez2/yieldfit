@@ -10,7 +10,7 @@
 //     repeticiones, la intensidad y el esfuerzo las necesitan.
 
 import { esCalentamiento } from '../../compartido/series.js';
-import { REPS_RECORD, SESIONES_1RM_ACTUAL, ZONAS_INTENSIDAD, zonaDeIntensidad } from '../../compartido/fuerza.js';
+import { MAX_REPS_PANEL, REPS_RECORD, SESIONES_1RM_ACTUAL, SESIONES_TENDENCIA_PANEL, ZONAS_INTENSIDAD, zonaDeIntensidad } from '../../compartido/fuerza.js';
 import { reducirSerie } from './progreso.js';
 
 const DIA_MS = 24 * 60 * 60 * 1000;
@@ -252,4 +252,32 @@ export const calcularDetalleFuerza = ({ sesiones, ejercicio, desde = null, fecha
     relativa: relativa && reducirSerie(relativa, PUNTOS_DETALLE),
     esfuerzo: reducirSerie(esfuerzoPorSesion(delPeriodo, id, pesoEn), PUNTOS_DETALLE),
   };
+};
+
+// --- Panel de datos de la sesión en curso (13f) ---
+
+// La mejor marca real para cada número de reps de 1 a `max`: posición i = el mayor peso levantado en
+// una serie de al menos i + 1 reps (null si no hay ninguna), como recordsPorReps pero para todas las
+// reps. Así el cliente busca la de las reps de hoy sin volver a preguntar.
+export const mejoresPorReps = (sesiones, id, pesoEn, max = MAX_REPS_PANEL) => {
+  const mejores = Array(max).fill(null);
+  for (const sesion of sesiones) {
+    for (const s of seriesQueCuentan(sesion, id, pesoEn)) {
+      if (!(s.carga > 0)) continue;
+      const hasta = Math.min(s.reps, max);
+      for (let i = 0; i < hasta; i++) if (mejores[i] === null || s.carga > mejores[i]) mejores[i] = redondear(s.carga);
+    }
+  }
+  return mejores;
+};
+
+// El 1RM de las últimas `n` sesiones con el ejercicio, [{ fecha, valor }] de más antigua a más
+// reciente: la línea de la tendencia. `sesiones`, de más antigua a más reciente.
+export const ultimos1RM = (sesiones, id, n = SESIONES_TENDENCIA_PANEL) => {
+  const puntos = [];
+  for (const sesion of sesiones) {
+    const valor = Math.max(0, ...sesion.ejercicios.filter((ej) => String(ej.exerciseId) === id).map((ej) => ej.mejor1RM ?? 0));
+    if (valor > 0) puntos.push({ fecha: sesion.fecha, valor });
+  }
+  return puntos.slice(-n);
 };

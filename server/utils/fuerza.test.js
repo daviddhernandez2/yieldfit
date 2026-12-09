@@ -9,6 +9,8 @@ import {
   distribucionIntensidad,
   esfuerzoPorSesion,
   PUNTOS_LISTA,
+  mejoresPorReps,
+  ultimos1RM,
 } from './fuerza.js';
 
 let fallos = 0;
@@ -118,6 +120,24 @@ ok('detalle: sin peso registrado, sin fuerza relativa',
   calcularDetalleFuerza({ sesiones: historial, ejercicio: { _id: 'press', nombre: 'Press' } }).relativa, null);
 ok('detalle: sin sesiones en el periodo, null',
   calcularDetalleFuerza({ sesiones: historial, ejercicio: { _id: 'press', nombre: 'Press' }, desde: dia(30) }), null);
+
+// --- Panel de la sesión en curso (13f) ---
+{
+  const h = [
+    sesion(0, [ej('press', 100, [s(80, 8), s(90, 3), s(40, 10, { tipoSerie: 'calentamiento' })])]),
+    sesion(7, [ej('press', 0, [s(0, 12)])]), // sin peso: no es marca ni punto de la tendencia
+    sesion(14, [ej('press', 104, [s(85, 6)]), ej('remo', 90, [s(70, 8)])]),
+    sesion(21, [ej('dominadas', 95, [s(10, 5)], { sumaPesoCorporalSnapshot: true })]),
+  ];
+  const m = mejoresPorReps(h, 'press', () => null, 10);
+  ok('mejoresPorReps: con al menos N reps, el mayor peso', m, [90, 90, 90, 85, 85, 85, 80, 80, null, null]);
+  ok('mejoresPorReps: el calentamiento no cuenta', m[9], null);
+  ok('mejoresPorReps: con más reps que el máximo, cuenta en el último', mejoresPorReps([sesion(0, [ej('press', 90, [s(50, 25)])])], 'press', () => null, 3), [50, 50, 50]);
+  ok('mejoresPorReps: suma el peso corporal de ese día', mejoresPorReps(h, 'dominadas', () => 80, 5), [90, 90, 90, 90, 90]);
+  ok('mejoresPorReps: sin peso corporal registrado no cuenta', mejoresPorReps(h, 'dominadas', () => null, 2), [null, null]);
+  ok('ultimos1RM: solo las sesiones con 1RM, de la más antigua a la más reciente', ultimos1RM(h, 'press').map((p) => p.valor), [100, 104]);
+  ok('ultimos1RM: como mucho n', ultimos1RM(h, 'press', 1).map((p) => p.valor), [104]);
+}
 
 console.log(fallos ? `\n${fallos} fallo(s)` : '\nTodo bien');
 process.exit(fallos ? 1 : 0);

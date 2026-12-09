@@ -20,6 +20,12 @@ export const PERIODO_FUERZA_POR_DEFECTO = '3M';
 // esas reps.
 export const REPS_RECORD = [1, 3, 5, 8, 10];
 
+// Panel de datos de la sesión en curso (13f): la mejor marca se manda para cada número de reps de
+// 1 a MAX_REPS_PANEL (con más, se usa la de MAX_REPS_PANEL), y la tendencia, con el 1RM de las
+// últimas SESIONES_TENDENCIA_PANEL sesiones.
+export const MAX_REPS_PANEL = 20;
+export const SESIONES_TENDENCIA_PANEL = 8;
+
 // Zonas de intensidad, en % del mejor 1RM que tenías ese día. `hasta` no entra en la zona
 // (70 % es de la zona 70–80); la última no tiene techo.
 export const ZONAS_INTENSIDAD = [

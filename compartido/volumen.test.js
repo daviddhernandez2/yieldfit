@@ -1,7 +1,7 @@
 // Pruebas de compartido/volumen.js (bloque 13d). Desde la raíz:
 //   node compartido/volumen.test.js
 
-import { estadoVolumen, textoEstadoVolumen, formatSeries, fraccionBarra, textoSemanaVolumen, textoFechasSemana, textoLunes, textoAccesibleMusculo, musculosPorZona, PERIODOS_VOLUMEN, MARCAS_ESCALA, diferenciaReferencia, textoEstadoConDiferencia, textoFechasRango, textoMediaRango, textoDias, textoSeriesEjercicio, musculosEntrenados, nombrePerfil, repartoPerfiles, textoPerfilesMusculo } from './volumen.js';
+import { estadoVolumen, textoEstadoVolumen, formatSeries, fraccionBarra, textoSemanaVolumen, textoFechasSemana, textoLunes, textoAccesibleMusculo, musculosPorZona, PERIODOS_VOLUMEN, MARCAS_ESCALA, diferenciaReferencia, textoEstadoConDiferencia, textoFechasRango, textoMediaRango, textoDias, textoSeriesEjercicio, musculosEntrenados, nombrePerfil, repartoPerfiles, textoPerfilesMusculo, cuentaParaVolumen, sumarAporte } from './volumen.js';
 
 let fallos = 0;
 const ok = (desc, real, esperado) => {
@@ -44,6 +44,14 @@ ok('nombres de perfil', ['alargado', 'sinClasificar'].map(nombrePerfil), ['Alarg
 ok('reparto en %, sin los vacíos y sumando 100', repartoPerfiles({ alargado: 2, medio: 0, acortado: 1, constante: 0, sinClasificar: 0 }).map((f) => [f.perfil, f.porcentaje]), [['alargado', 67], ['acortado', 33]]);
 ok('reparto vacío', repartoPerfiles({ alargado: 0 }), []);
 ok('texto del reparto de un músculo', textoPerfilesMusculo({ alargado: 7, medio: 0, acortado: 0, constante: 3, sinClasificar: 0 }), '70 % alargado · 30 % constante');
+
+// La regla de qué cuenta, compartida con la sesión en curso (13f).
+ok('cuenta una serie con reps', cuentaParaVolumen({ peso: 80, reps: 8 }), true);
+ok('no cuenta el calentamiento', cuentaParaVolumen({ peso: 40, reps: 10, tipoSerie: 'calentamiento' }), false);
+ok('no cuenta sin reps', cuentaParaVolumen({ peso: 80, reps: 0 }), false);
+const musculosPress = [{ musculo: 'pecho', factor: 1 }, { musculo: 'triceps', factor: 0.5 }];
+ok('sumarAporte: cada serie suma su factor', sumarAporte({ pecho: 2 }, musculosPress, [{ reps: 8 }, { reps: 8 }]), { pecho: 4, triceps: 1 });
+ok('sumarAporte: sin mapa no suma nada', sumarAporte({}, [], [{ reps: 8 }]), {});
 
 if (fallos) {
   console.log(`\n${fallos} prueba(s) fallida(s)`);

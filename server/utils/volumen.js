@@ -19,6 +19,7 @@
 // MEDIA SEMANAL (lo único comparable con la referencia de 10–20) y el tonelaje, el total.
 
 import { diaLocal, lunesDe, sumarDias } from './actividad.js';
+import { cuentaParaVolumen, sumarAporte } from '../../compartido/volumen.js';
 
 // Semanas de la tendencia de cada músculo (las barras del detalle) como mínimo; con un rango más
 // largo, las del rango (26 o 52).
@@ -30,8 +31,7 @@ export const ultimaSemanaDelPeriodo = (semana, semanas) => (semanas === 1 ? sema
 // Cuántas semanas se leen: las del periodo y, si son menos, las 12 de la tendencia.
 const semanasDeLectura = (semanas) => Math.max(semanas, SEMANAS_TENDENCIA);
 
-const esCalentamiento = (s) => s.tipoSerie === 'calentamiento';
-const cuenta = (s) => !esCalentamiento(s) && Number(s.reps) > 0;
+const cuenta = cuentaParaVolumen;
 const deFuerza = (ej) => ej.trackingSnapshot !== 'tiempo_distancia';
 
 // El lunes de la semana que se ve: `semana` semanas antes de la actual (0 = esta).
@@ -178,4 +178,29 @@ export const calcularTonelaje = ({ sesiones, ejercicios, pesoEn = () => null }) 
     .filter((f) => f.kg > 0)
     .map((f) => ({ ...f, kg: Math.round(f.kg) }))
     .sort((a, b) => b.kg - a.kg || a.nombre.localeCompare(b.nombre, 'es'));
+};
+
+// --- Volumen de esta semana para la sesión en curso (13f) ---
+
+// Desde cuándo leer las sesiones de esta semana: un día antes del lunes, por la zona horaria (las
+// que caigan antes del lunes local las quita seriesDeEstaSemana).
+export const desdeEstaSemana = (zona, ahora = new Date()) =>
+  new Date(`${sumarDias(lunesDeSemana(0, zona, ahora), -1)}T00:00:00Z`);
+
+// Las series efectivas de esta semana por músculo, { musculo: series }, con las mismas reglas que la
+// sección Volumen (sumarAporte, compartido). Solo los músculos de `musculos` (los de los ejercicios
+// de la sesión). La sesión en curso aún no está guardada: lo suyo lo suma el cliente al marcar.
+//   sesiones: [{ fecha, ejercicios: [{ exerciseId, trackingSnapshot, sets }] }]
+//   ejercicios: Map id → { musculos? }
+export const seriesDeEstaSemana = ({ sesiones, ejercicios, musculos, zona, ahora = new Date() }) => {
+  const lunes = lunesDeSemana(0, zona, ahora);
+  const acumulado = {};
+  for (const sesion of sesiones) {
+    if (lunesDe(diaLocal(new Date(sesion.fecha), zona)) !== lunes) continue;
+    for (const ej of sesion.ejercicios) {
+      if (!deFuerza(ej)) continue;
+      sumarAporte(acumulado, ejercicios.get(String(ej.exerciseId))?.musculos ?? [], ej.sets ?? []);
+    }
+  }
+  return Object.fromEntries(musculos.map((m) => [m, acumulado[m] ?? 0]));
 };

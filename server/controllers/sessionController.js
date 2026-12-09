@@ -7,6 +7,10 @@ import { evaluarEjercicioEnSesion, recalcularRecords } from '../utils/records.js
 import { pesoCorporalEn } from '../utils/pesoCorporal.js';
 import { zonaValida } from '../utils/zona.js';
 import { seriesAnteriores } from '../utils/seriesAnteriores.js';
+import PesoCorporal from '../models/PesoCorporal.js';
+import { pesoEnFecha } from '../../compartido/pesoCorporal.js';
+import { mejoresPorReps, ultimos1RM } from '../utils/fuerza.js';
+import { desdeEstaSemana, seriesDeEstaSemana } from '../utils/volumen.js';
 
 // Verifica que el workoutId (si viene) pertenezca al usuario.
 const verificarOwnershipDeWorkout = async (workoutId, userId) => {
@@ -315,6 +319,39 @@ export const records = async (req, res, next) => {
 
 const MAX_EJERCICIOS_ANTERIORES = 30;
 
+// Los ids de ?exerciseIds=a,b,c sin repetir, o null si la lista no es válida (vacía, más de
+// MAX_EJERCICIOS_ANTERIORES o algún id mal formado). Lo comparten previous-sets y contexto.
+const leerIdsEjercicios = (req) => {
+  const ids = [...new Set(String(req.query.exerciseIds ?? '').split(',').filter(Boolean))];
+  if (ids.length === 0 || ids.length > MAX_EJERCICIOS_ANTERIORES || !ids.every((id) => mongoose.isValidObjectId(id))) return null;
+  return ids;
+};
+const idsNoValidos = (res) =>
+  res.status(400).json({
+    error: 'Validation Error',
+    message: `exerciseIds tiene que ser una lista de 1 a ${MAX_EJERCICIOS_ANTERIORES} ids separados por comas`,
+  });
+
+// Para cada ejercicio, las series de la ÚLTIMA sesión guardada que lo incluye: { <id>: { fecha, sets } }.
+// Una consulta por ejercicio, en paralelo. Cada una usa el índice { userId, ejercicios.exerciseId,
+// fecha } y lee un solo documento; $elemMatch en la proyección devuelve solo ese ejercicio.
+const leerAnteriores = async (userId, ids) => {
+  const ultimas = await Promise.all(
+    ids.map((id) =>
+      Session.findOne({ userId, 'ejercicios.exerciseId': id }, { fecha: 1, ejercicios: { $elemMatch: { exerciseId: id } } })
+        .sort({ fecha: -1 })
+        .lean()
+    )
+  );
+  const anteriores = {};
+  ultimas.forEach((sesion, i) => {
+    if (!sesion) return;
+    // Qué se envía de cada serie (con el rpe y el tipo, 13c), en utils/seriesAnteriores.js.
+    anteriores[ids[i]] = { fecha: sesion.fecha, sets: seriesAnteriores(sesion.ejercicios[0].sets) };
+  });
+  return anteriores;
+};
+
 // GET /api/sessions/previous-sets?exerciseIds=a,b,c
 // Para cada ejercicio, las series de la ÚLTIMA sesión guardada que lo incluye, en
 // cualquier rutina (DECISIONS.md, 0029). La sesión activa lo pide al abrirse para
@@ -322,45 +359,113 @@ const MAX_EJERCICIOS_ANTERIORES = 30;
 // Devuelve { anteriores: { <exerciseId>: { fecha, sets } } }; los ejercicios que no se
 // han hecho nunca no aparecen. Solo busca en las sesiones del usuario: un id ajeno
 // simplemente no encuentra nada.
+// Desde el 13f la web y la app nuevas piden contexto, que lo incluye; esta se queda para las
+// versiones de la app que ya están instaladas (TestFlight).
 export const previousSets = async (req, res, next) => {
   try {
-    const ids = [...new Set(String(req.query.exerciseIds ?? '').split(',').filter(Boolean))];
-    if (
-      ids.length === 0 ||
-      ids.length > MAX_EJERCICIOS_ANTERIORES ||
-      !ids.every((id) => mongoose.isValidObjectId(id))
-    ) {
-      return res.status(400).json({
-        error: 'Validation Error',
-        message: `exerciseIds tiene que ser una lista de 1 a ${MAX_EJERCICIOS_ANTERIORES} ids separados por comas`,
-      });
-    }
+    const ids = leerIdsEjercicios(req);
+    if (!ids) return idsNoValidos(res);
+    res.status(200).json({ anteriores: await leerAnteriores(req.user._id, ids) });
+  } catch (error) {
+    next(error);
+  }
+};
 
-    // Una consulta por ejercicio, en paralelo. Cada una usa el índice
-    // { userId, ejercicios.exerciseId, fecha } y lee un solo documento. $elemMatch en la
-    // proyección devuelve solo ese ejercicio de la sesión, no los demás.
-    const ultimas = await Promise.all(
-      ids.map((id) =>
-        Session.findOne(
-          { userId: req.user._id, 'ejercicios.exerciseId': id },
-          { fecha: 1, ejercicios: { $elemMatch: { exerciseId: id } } }
-        )
-          .sort({ fecha: -1 })
-          .lean()
-      )
+// GET /api/sessions/contexto?exerciseIds=a,b,c&zona=Europe/Madrid
+// Todo lo que la sesión en curso necesita de antes, en UNA petición al empezar (13f, D10 del bloque
+// 13): se guarda en la sesión, así que no hay llamadas entre series y vale sin conexión (bloque 14).
+// Devuelve:
+//   anteriores: lo de previous-sets;
+//   datos: { <id>: { record1RM, mejoresPorReps, tendencia, musculos } }, solo de los de fuerza:
+//     - record1RM: la marca actual (Exercise.record1RM) o null;
+//     - mejoresPorReps: [kg o null] × MAX_REPS_PANEL, la posición i con al menos i + 1 reps;
+//     - tendencia: el 1RM de las últimas SESIONES_TENDENCIA_PANEL sesiones, [{ fecha, valor }];
+//     - musculos: su mapa [{ musculo, factor }] (para sumar lo de hoy al volumen);
+//   volumen: { <musculo>: series } de esta semana, de los músculos de esos ejercicios, sin hoy;
+//   pesoCorporal: el último registro en kg o null (el 1RM en directo de dominadas y fondos).
+// Lee todo el historial de esos ejercicios (mejoresPorReps y la tendencia), pero una sola vez por
+// sesión, con el índice { userId, ejercicios.exerciseId, fecha } y solo sus series.
+export const contexto = async (req, res, next) => {
+  try {
+    const ids = leerIdsEjercicios(req);
+    if (!ids) return idsNoValidos(res);
+    const zona = req.query.zona ?? 'UTC';
+    if (!zonaValida(zona)) return res.status(400).json({ error: 'Validation Error', message: 'zona horaria no válida' });
+    const userId = req.user._id;
+    const ahora = new Date();
+
+    const [anteriores, pedidos, ultimoPeso] = await Promise.all([
+      leerAnteriores(userId, ids),
+      Exercise.find({ userId, _id: { $in: ids } }, { tracking: 1, record1RM: 1, musculos: 1, sumaPesoCorporal: 1 }).lean(),
+      PesoCorporal.findOne({ userId }, { _id: 0, kg: 1 }).sort({ fecha: -1 }).lean(),
+    ]);
+    const deFuerza = pedidos.filter((ej) => ej.tracking === '1RM');
+    const idsFuerza = deFuerza.map((ej) => ej._id);
+    const musculos = [...new Set(deFuerza.flatMap((ej) => (ej.musculos ?? []).map((m) => m.musculo)))];
+
+    const [historial, registros, semana] = await Promise.all([
+      idsFuerza.length
+        ? Session.aggregate([
+            { $match: { userId, 'ejercicios.exerciseId': { $in: idsFuerza } } },
+            { $sort: { fecha: 1 } },
+            {
+              $project: {
+                _id: 0,
+                fecha: 1,
+                ejercicios: {
+                  $map: {
+                    input: { $filter: { input: '$ejercicios', cond: { $in: ['$$this.exerciseId', idsFuerza] } } },
+                    in: {
+                      exerciseId: '$$this.exerciseId',
+                      mejor1RM: '$$this.mejor1RM',
+                      sumaPesoCorporalSnapshot: '$$this.sumaPesoCorporalSnapshot',
+                      sets: { $map: { input: '$$this.sets', as: 's', in: { peso: '$$s.peso', reps: '$$s.reps', tipoSerie: '$$s.tipoSerie' } } },
+                    },
+                  },
+                },
+              },
+            },
+          ])
+        : [],
+      // Todo el peso corporal solo si algún ejercicio lo suma (pocos registros: uno al día como mucho).
+      deFuerza.some((ej) => ej.sumaPesoCorporal)
+        ? PesoCorporal.find({ userId }, { _id: 0, fecha: 1, kg: 1 }).sort({ fecha: 1 }).lean()
+        : [],
+      musculos.length
+        ? Session.find(
+            { userId, fecha: { $gte: desdeEstaSemana(zona, ahora) } },
+            { _id: 0, fecha: 1, 'ejercicios.exerciseId': 1, 'ejercicios.trackingSnapshot': 1, 'ejercicios.sets.reps': 1, 'ejercicios.sets.tipoSerie': 1 }
+          ).lean()
+        : [],
+    ]);
+    const pesoEn = (fecha) => pesoEnFecha(registros, fecha)?.kg ?? null;
+    // Los músculos de los ejercicios de las sesiones de la semana (no solo los pedidos): un músculo
+    // suma lo de todos los ejercicios que lo trabajan.
+    const idsSemana = [...new Set(semana.flatMap((s) => s.ejercicios.map((ej) => String(ej.exerciseId))))];
+    const mapas = idsSemana.length ? await Exercise.find({ userId, _id: { $in: idsSemana } }, { musculos: 1 }).lean() : [];
+
+    const datos = Object.fromEntries(
+      deFuerza.map((ej) => {
+        const id = String(ej._id);
+        return [
+          id,
+          {
+            record1RM: ej.record1RM ?? null,
+            mejoresPorReps: mejoresPorReps(historial, id, pesoEn),
+            tendencia: ultimos1RM(historial, id),
+            musculos: ej.musculos ?? [],
+          },
+        ];
+      })
     );
-
-    const anteriores = {};
-    ultimas.forEach((sesion, i) => {
-      if (!sesion) return;
-      anteriores[ids[i]] = {
-        fecha: sesion.fecha,
-        // Qué se envía de cada serie (con el rpe y el tipo, 13c), en utils/seriesAnteriores.js.
-        sets: seriesAnteriores(sesion.ejercicios[0].sets),
-      };
+    const volumen = seriesDeEstaSemana({
+      sesiones: semana,
+      ejercicios: new Map(mapas.map((ej) => [String(ej._id), ej])),
+      musculos,
+      zona,
+      ahora,
     });
-
-    res.status(200).json({ anteriores });
+    res.status(200).json({ anteriores, datos, volumen, pesoCorporal: ultimoPeso?.kg ?? null });
   } catch (error) {
     next(error);
   }

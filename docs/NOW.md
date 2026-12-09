@@ -11,8 +11,8 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 ## Bloque en curso
 
 [13 — Datos de entrenamiento y volumen](bloques/13-datos-y-volumen.md): hecho hasta el 13e
-(sección Fuerza y widget Peso corporal, 0082). 13f en curso: diseño aprobado y varios ejercicios
-abiertos a la vez; sigue el servidor.
+(sección Fuerza y widget Peso corporal, 0082). 13f en curso: diseño, varios ejercicios abiertos a la
+vez y el servidor (`/api/sessions/contexto`) hechos; sigue `compartido/`.
 
 Cerrado el 2026-12-09: [8c — Calendario: historial y planificador](bloques/8c-planificador.md) (0084).
 

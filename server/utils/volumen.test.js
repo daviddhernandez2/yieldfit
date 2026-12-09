@@ -1,6 +1,6 @@
 // Pruebas del volumen (utils/volumen.js, bloque 13d). Desde /server:
 //   node utils/volumen.test.js
-import { calcularVolumen, calcularTonelaje, lunesDeSemana, ventanaDeLectura, SEMANAS_TENDENCIA } from './volumen.js';
+import { calcularVolumen, calcularTonelaje, lunesDeSemana, ventanaDeLectura, SEMANAS_TENDENCIA, desdeEstaSemana, seriesDeEstaSemana } from './volumen.js';
 
 let fallos = 0;
 const ok = (desc, real, esperado) => {
@@ -89,6 +89,20 @@ ok('tonelaje con la convención de carga, de más a menos', t, [
   { exerciseId: 'curl', nombre: 'Curl mancuernas', kg: 560 },
 ]);
 ok('sin peso corporal registrado, solo el lastre', calcularTonelaje({ sesiones: sesiones.slice(1, 2), ejercicios }).find((f) => f.exerciseId === 'fondos').kg, 160);
+
+// --- Esta semana, para la sesión en curso (13f) ---
+ok('desdeEstaSemana: un día antes del lunes', desdeEstaSemana(M, ahora).toISOString(), '2026-12-06T00:00:00.000Z');
+{
+  const semana = [
+    sesion('2026-12-06T23:30:00Z', [ej('press', [serie(80, 8)])]), // domingo en UTC, lunes 7 a las 00:30 en Madrid: cuenta
+    sesion('2026-12-06T20:00:00Z', [ej('press', [serie(80, 8)])]), // domingo 6 en Madrid: no
+    sesion('2026-12-08T18:00:00Z', [ej('press', [serie(80, 8), serie(40, 10, 'calentamiento')]), ej('fondos', [serie(0, 10), serie(0, 10)])]),
+    sesion('2026-12-08T19:00:00Z', [ej('carrera', [serie(0, 0)], { trackingSnapshot: 'tiempo_distancia' })]),
+  ];
+  ok('seriesDeEstaSemana: con factor, sin calentamiento ni lo de antes del lunes',
+    seriesDeEstaSemana({ sesiones: semana, ejercicios, musculos: ['pecho', 'triceps', 'dorsal'], zona: M, ahora }),
+    { pecho: 3, triceps: 3, dorsal: 0 });
+}
 
 if (fallos) {
   console.log(`\n${fallos} prueba(s) fallida(s)`);

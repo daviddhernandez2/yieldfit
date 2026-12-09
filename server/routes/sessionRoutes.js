@@ -1,5 +1,5 @@
 import express from 'express';
-import { list, getOne, create, update, remove, previousSets, previousNote, days, records } from '../controllers/sessionController.js';
+import { list, getOne, create, update, remove, previousSets, contexto, previousNote, days, records } from '../controllers/sessionController.js';
 import { requireAuth } from '../middlewares/authMiddleware.js';
 
 const router = express.Router();
@@ -7,9 +7,10 @@ const router = express.Router();
 router.use(requireAuth);
 
 router.get('/', list);
-// Antes de '/:id': si no, Express tomaría "previous-sets", "previous-note", "days" o "records"
+// Antes de '/:id': si no, Express tomaría "previous-sets", "contexto", "previous-note", "days" o "records"
 // por un id.
 router.get('/previous-sets', previousSets);
+router.get('/contexto', contexto);
 router.get('/previous-note', previousNote);
 router.get('/days', days);
 router.get('/records', records);

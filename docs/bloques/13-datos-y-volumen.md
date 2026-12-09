@@ -773,7 +773,13 @@ siguiente.
   plegado y se recuerda si se abrió.
      - [x] Diseño en el artefacto (tarjeta PanelDatos), aprobado por David el 2026-12-09.
      - [x] Varios ejercicios abiertos a la vez en la sesión en curso (pedido por David; web y app).
-     - [ ] Servidor: `GET /api/sessions/contexto` (lo de la serie anterior y los datos del panel).
+     - [x] Servidor: `GET /api/sessions/contexto` (lo de la serie anterior y los datos del panel).
+       Devuelve `anteriores` (lo de `previous-sets`), `datos` por ejercicio de fuerza (`record1RM`,
+       `mejoresPorReps` de 1 a 20 reps, `tendencia` con las 8 últimas sesiones y `musculos`),
+       `volumen` de esta semana sin la sesión en curso y el último `pesoCorporal`. Lee el historial
+       de esos ejercicios una vez por sesión, con el índice de la serie anterior. La regla de qué
+       cuenta para el volumen pasa a `compartido/volumen.js` (`cuentaParaVolumen`, `sumarAporte`)
+       para que la sesión en curso sume igual que la sección Volumen.
      - [ ] `compartido/`: para batirlo, repeticiones de hoy y volumen en directo.
      - [ ] Web: el panel.
      - [ ] App: el panel.

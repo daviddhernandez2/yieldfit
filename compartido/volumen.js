@@ -1,6 +1,22 @@
 // La sección Volumen de Inicio (bloque 13d, tarjeta Volumen), igual en la web y en la app: la banda
 // de referencia, el estado de cada músculo y los textos. El cálculo lo hace el servidor
-// (server/utils/volumen.js); aquí solo cómo se enseña.
+// (server/utils/volumen.js); aquí, cómo se enseña y la regla de qué cuenta, que comparte con la sesión
+// en curso (13f).
+
+import { esCalentamiento } from './series.js';
+
+// Qué serie cuenta para el volumen (D2 del bloque 13): de fuerza, que no sea calentamiento y con reps.
+// Lo usan el servidor (utils/volumen.js) y la sesión en curso (13f), para que sumen igual.
+export const cuentaParaVolumen = (serie) => !esCalentamiento(serie) && Number(serie?.reps) > 0;
+
+// Suma a `acumulado` ({ musculo: series }) lo que aportan unas series de un ejercicio: cada serie que
+// cuenta suma su factor a cada músculo (1 al primario, 0,5 al secundario). Devuelve `acumulado`.
+export const sumarAporte = (acumulado, musculos = [], sets = []) => {
+  const n = sets.filter(cuentaParaVolumen).length;
+  if (n === 0) return acumulado;
+  for (const { musculo, factor } of musculos) acumulado[musculo] = (acumulado[musculo] ?? 0) + n * factor;
+  return acumulado;
+};
 
 // Referencia orientativa de series efectivas por músculo y semana (en unidades fraccionadas: el
 // primario cuenta 1 y el secundario 0,5, compartido/musculos.js). No es una recomendación: se dice

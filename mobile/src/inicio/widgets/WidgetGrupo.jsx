@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import Svg, { Path } from 'react-native-svg';
-import { desdeDePeriodo } from '@compartido/periodos.js';
+import { PERSONALIZADO, diasDePeriodo, limitesDeRango, textoRango } from '@compartido/periodos.js';
 import { filasNecesarias } from '@compartido/reticula.js';
 import BotonIcono from '@/componentes/BotonIcono.jsx';
 import GraficaProgreso from '@/componentes/GraficaProgreso.jsx';
 import MenuOpciones from '@/componentes/MenuOpciones.jsx';
 import { api } from '@/api/sesion.js';
 import { tokens, fuente } from '@/tema/index.js';
+import HojaPeriodo from '../HojaPeriodo.jsx';
 import MarcoWidget from '../MarcoWidget.jsx';
 import Cargando from '../Cargando.jsx';
 import Variacion from '../Variacion.jsx';
@@ -23,11 +24,15 @@ const EJERCICIOS_VISIBLES = 3; // los que caben en un G bajo la gráfica
 //     edición y se guarda en el servidor (onCambiarRango).
 //   - La gráfica (96 px), tres ejercicios en filas de 32 px y "+N ejercicios", que despliega el
 //     resto: el widget pide las filas que necesita (onCambiarFilas) y lo de debajo baja.
-export default function WidgetGrupo({ grupo, rango, rangos, onCambiarRango, onCambiarFilas, atenuado }) {
+// Bloque 20: al final del menú, "Personalizado…" abre la hoja de fechas; con él, el botón enseña los
+// días ("15 sept – 2 dic"). dias: { desde, hasta } de Personalizado; onCambiarRango(valor, dias).
+export default function WidgetGrupo({ grupo, rango, dias, rangos, onCambiarRango, onCambiarFilas, atenuado }) {
   const [progreso, setProgreso] = useState(null);
   const [error, setError] = useState('');
   const [desplegado, setDesplegado] = useState(false);
   const [altoContenido, setAltoContenido] = useState(0);
+  const [hoja, setHoja] = useState(false);
+  const personalizado = rango === PERSONALIZADO && Boolean(dias?.desde && dias?.hasta);
   const vacio = !grupo.todos && grupo.exerciseIds.length === 0;
 
   useEffect(() => {
@@ -37,8 +42,8 @@ export default function WidgetGrupo({ grupo, rango, rangos, onCambiarRango, onCa
     setProgreso(null);
     (async () => {
       try {
-        const desde = desdeDePeriodo(rango);
-        const consulta = `grupo=${encodeURIComponent(grupo._id)}${desde ? `&desde=${encodeURIComponent(desde)}` : ''}`;
+        const { desde, hasta } = limitesDeRango(rango, dias ?? {});
+        const consulta = `grupo=${encodeURIComponent(grupo._id)}${desde ? `&desde=${encodeURIComponent(desde)}` : ''}${hasta ? `&hasta=${encodeURIComponent(hasta)}` : ''}`;
         const r = await api.pedir(`/progress?${consulta}`);
         const datos = await r.json().catch(() => null);
         if (!r.ok) throw new Error(datos?.message ?? 'No se ha podido cargar.');
@@ -50,7 +55,9 @@ export default function WidgetGrupo({ grupo, rango, rangos, onCambiarRango, onCa
     return () => {
       montado = false;
     };
-  }, [rango, grupo._id, vacio]);
+    // Los días, por su valor: el objeto `dias` es nuevo en cada repintado.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rango, dias?.desde, dias?.hasta, grupo._id, vacio]);
 
   const ejercicios = progreso?.ejercicios ?? [];
   const ocultos = Math.max(0, ejercicios.length - EJERCICIOS_VISIBLES);
@@ -66,16 +73,19 @@ export default function WidgetGrupo({ grupo, rango, rangos, onCambiarRango, onCa
   }, [abierto, altoContenido, onCambiarFilas]);
 
   const rangoActual = rangos.find((r) => r.valor === rango) ?? rangos.at(-1);
-  const textoRango = rangoActual.valor === 'TOTAL' ? rangoActual.etiqueta : rangoActual.titulo;
+  // "1 año"; "todo el historial" no cabe: "Total". Con Personalizado, los días.
+  const texto = personalizado ? textoRango(PERSONALIZADO, dias) : textoRango(rangoActual.valor);
+  const enElRango = personalizado ? 'este periodo' : rangoActual.titulo;
   const editar = () => router.push({ pathname: '/grupo', params: { id: grupo._id } });
   const menuRango = (
     <MenuOpciones
-      texto={textoRango}
-      etiqueta={`Rango de ${grupo.nombre}: ${rangoActual.titulo}`}
+      texto={texto}
+      etiqueta={`Rango de ${grupo.nombre}: ${personalizado ? texto : rangoActual.titulo}`}
       opciones={rangos.map((r) => ({ valor: r.valor, texto: r.titulo }))}
-      valor={rangoActual.valor}
-      onElegir={onCambiarRango}
+      valor={personalizado ? PERSONALIZADO : rangoActual.valor}
+      onElegir={(valor) => onCambiarRango(valor)}
       alinear="fin"
+      extra={{ texto: 'Personalizado…', elegida: personalizado, onElegir: () => setHoja(true) }}
     />
   );
 
@@ -99,7 +109,7 @@ export default function WidgetGrupo({ grupo, rango, rangos, onCambiarRango, onCa
           {menuRango}
         </View>
         <Text style={[e.mensaje, e.separado]}>
-          {progreso.sesiones === 0 && rangoActual.valor === 'TOTAL' ? 'Aún no hay sesiones.' : `Pocas sesiones en ${rangoActual.titulo}: cada ejercicio necesita dos.`}
+          {progreso.sesiones === 0 && rangoActual.valor === 'TOTAL' && !personalizado ? 'Aún no hay sesiones.' : `Pocas sesiones en ${enElRango}: cada ejercicio necesita dos.`}
         </Text>
       </>
     );
@@ -140,6 +150,15 @@ export default function WidgetGrupo({ grupo, rango, rangos, onCambiarRango, onCa
       atenuado={atenuado}
     >
       {cuerpo}
+      <HojaPeriodo
+        visible={hoja}
+        inicial={personalizado ? dias : diasDePeriodo(rangoActual.valor)}
+        onCerrar={() => setHoja(false)}
+        onAplicar={(elegidos) => {
+          setHoja(false);
+          onCambiarRango(PERSONALIZADO, elegidos);
+        }}
+      />
     </MarcoWidget>
   );
 }

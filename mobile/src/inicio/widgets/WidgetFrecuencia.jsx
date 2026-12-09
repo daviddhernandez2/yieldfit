@@ -1,15 +1,18 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg';
-import { mediaPorSemana, mesesDeSemanas, textoSemana } from '@compartido/actividad.js';
+import { mediaPorSemana, mesesDeSemanas, semanasDeFrecuencia, textoSemana } from '@compartido/actividad.js';
 import { formatDuracion } from '@compartido/formato.js';
+import { mesesQueCaben } from '@compartido/pesoCorporal.js';
+import MenuOpciones from '@/componentes/MenuOpciones.jsx';
 import { tokens, fuente } from '@/tema/index.js';
 import MarcoWidget from '../MarcoWidget.jsx';
 import Cargando from '../Cargando.jsx';
 import { e } from '../estilos.js';
 import { MEDIDAS } from '../medidas.js';
 
-const SEMANAS = 12; // las que se muestran (el servidor manda más, para la Racha)
+// Con más semanas que estas, solo lleva punto la elegida: 53 puntos en un M se pisan.
+const MAX_PUNTOS = 26;
 // Alto de la línea por tamaño, el de la web (lo que cabe en el contenido con los meses debajo,
 // 4 + 12 px): M 68 y G 190. Con más, se salía por abajo del relleno.
 const ALTO_LINEA = { M: 68, G: 190 };
@@ -34,7 +37,8 @@ function LineaSemanas({ semanas, alto, elegida, onElegir }) {
   const x = (i) => (n === 1 ? ancho / 2 : MARGEN + (i * (ancho - 2 * MARGEN)) / (n - 1));
   const y = (v) => alto - 5 - (v / max) * (alto - 14);
   const trazo = semanas.map((s, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(s.sesiones).toFixed(1)}`).join(' ');
-  const meses = mesesDeSemanas(semanas);
+  // Se omite un mes si no cabe hasta el siguiente (en 1A, 12 meses en un M no caben todos).
+  const meses = mesesQueCaben(mesesDeSemanas(semanas), x);
   const elegirEn = (px) => {
     if (!ancho || n < 2) return;
     const i = Math.round(((px - MARGEN) / (ancho - 2 * MARGEN)) * (n - 1));
@@ -70,7 +74,7 @@ function LineaSemanas({ semanas, alto, elegida, onElegir }) {
             <Line x1={x(elegida)} x2={x(elegida)} y1={0} y2={alto} stroke={tokens.color.borderStrong} strokeDasharray="2 3" />
             <Path d={`${trazo} L${x(actual)} ${alto} L${x(0)} ${alto} Z`} fill={`url(#${id})`} />
             <Path d={trazo} fill="none" stroke={tokens.color.chartGain} strokeWidth={1.5} strokeLinejoin="round" />
-            {semanas.map((sem, i) => (
+            {semanas.map((sem, i) => (n > MAX_PUNTOS && i !== elegida ? null : (
               <Circle
                 key={sem.inicio}
                 cx={x(i)}
@@ -80,7 +84,7 @@ function LineaSemanas({ semanas, alto, elegida, onElegir }) {
                 stroke={tokens.color.chartGain}
                 strokeWidth={1.5}
               />
-            ))}
+            )))}
           </Svg>
           <View style={estilos.meses}>
             {meses.map((m) => (
@@ -105,11 +109,15 @@ function LineaSemanas({ semanas, alto, elegida, onElegir }) {
 
 // Frecuencia semanal (M y G; revisión del 2026-12-07, "como la de Strava"), como en la web. Arriba,
 // la semana elegida: sus sesiones en la cifra y, en el pie, cuál es y su tiempo. Por defecto, esta
-// semana. Debajo, la línea de las 12 últimas semanas. La media sigue en el dato de la cabecera.
+// semana. Debajo, la línea de las semanas del rango. La media sigue en el dato de la cabecera y, tras
+// ella, el menú del rango (bloque 20; antes, 12 semanas fijas): 3M, 6M o 1A, sin Personalizado.
 //   - M: el resumen a la izquierda (132 px) y la línea a la derecha.
 //   - G: el resumen arriba y la línea a todo el ancho.
-export default function WidgetFrecuencia({ tamano, actividad, error, atenuado }) {
-  const semanas = (actividad?.semanas ?? []).slice(-SEMANAS);
+// Props: tamano, actividad, error, atenuado, rango, rangos (los del catálogo para este widget) y
+// onCambiarRango(valor).
+export default function WidgetFrecuencia({ tamano, actividad, error, atenuado, rango, rangos = [], onCambiarRango }) {
+  const semanas = (actividad?.semanas ?? []).slice(-semanasDeFrecuencia(rango));
+  const actualRango = rangos.find((r) => r.valor === rango);
   const actual = semanas.length - 1;
   const [elegidaGuardada, setElegida] = useState(null);
   const elegida = elegidaGuardada ?? actual; // null: esta semana, aunque lleguen datos nuevos
@@ -154,7 +162,23 @@ export default function WidgetFrecuencia({ tamano, actividad, error, atenuado })
   }
 
   return (
-    <MarcoWidget etiqueta="Frecuencia semanal" dato={actividad ? `${mediaPorSemana(semanas).toLocaleString('es-ES')} por semana` : null} atenuado={atenuado}>
+    <MarcoWidget
+      etiqueta="Frecuencia semanal"
+      dato={actividad ? `${mediaPorSemana(semanas).toLocaleString('es-ES')} por semana ·` : null}
+      menu={
+        !atenuado && rangos.length > 0 ? (
+          <MenuOpciones
+            texto={actualRango?.etiqueta ?? rango}
+            etiqueta={`Rango de la frecuencia semanal: ${actualRango?.titulo ?? rango}`}
+            opciones={rangos.map((r) => ({ valor: r.valor, texto: r.titulo }))}
+            valor={rango}
+            onElegir={(valor) => onCambiarRango?.(valor)}
+            alinear="fin"
+          />
+        ) : null
+      }
+      atenuado={atenuado}
+    >
       {cuerpo}
     </MarcoWidget>
   );

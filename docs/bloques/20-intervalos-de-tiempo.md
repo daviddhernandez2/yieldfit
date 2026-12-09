@@ -61,5 +61,5 @@ N días" (lo cubren los atajos y no deja mirar un tramo del pasado) y Volumen si
 - [x] Diseño en el artefacto (tarjeta Intervalos, aprobada el 2026-12-09): el selector con Personalizado y la hoja de fechas, en la web y en la app.
 - [x] Servidor y `compartido/`: la lista en `compartido/periodos.js` (antes `rangos.js`), los rangos de los widgets con Personalizado y su corrección al leer, `hasta` en Fuerza, tramos de 1 a 52 semanas en Volumen y 53 semanas de actividad.
 - [x] Web: la hoja de fechas (`HojaPeriodo`, alto fijo), la pastilla del calendario en Fuerza y Volumen, "Personalizado…" en los menús de Grupo y Peso corporal, el rango de Peso corporal y Frecuencia semanal, y `GET /api/estadisticas/primera` (el límite de la hoja).
-- [ ] App.
+- [x] App: lo mismo que la web (`mobile/src/inicio/HojaPeriodo.jsx` con la lógica de `compartido/`), con el menú de Peso corporal por encima de la tarjeta que se toca.
 - [ ] Cierre: DECISIONS, esta página, NOW.md y el roadmap.

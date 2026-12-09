@@ -3,16 +3,19 @@ import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { router } from 'expo-router';
 import { formatKg } from '@compartido/formato.js';
+import { PERIODOS, PERSONALIZADO, diasDePeriodo, primerDiaDeRango, textoRango } from '@compartido/periodos.js';
 import {
-  cuandoRegistro, mediaMovil, mesesDeRegistros, mesesQueCaben, registrosDeSemanas, tendenciaPeso,
+  cambioPeso, cuandoRegistro, mediaMovil, mesesDeRegistros, mesesQueCaben, registrosEntre,
 } from '@compartido/pesoCorporal.js';
 import { tokens, fuente } from '@/tema/index.js';
+import Icono from '@/componentes/Icono.jsx';
+import MenuOpciones from '@/componentes/MenuOpciones.jsx';
+import HojaPeriodo from '../HojaPeriodo.jsx';
 import MarcoWidget from '../MarcoWidget.jsx';
 import Cargando from '../Cargando.jsx';
 import { e } from '../estilos.js';
 import { MEDIDAS } from '../medidas.js';
 
-const SEMANAS = 12; // las de la gráfica de Perfil
 // Alto de la gráfica, el de la web: M como Frecuencia semanal (68 + meses); G, lo que queda de 312.
 const ALTO_GRAFICA = { M: 68, G: 162 };
 const IZQUIERDA = 4; // márgenes a los lados: el último punto es más grande y necesita algo más
@@ -26,15 +29,15 @@ const Flecha = ({ sube }) => (
   </Svg>
 );
 
-// "↘ 1,2 kg en 12 sem" o "Sin cambios en 12 sem"; null con menos de dos registros. En una fila: la
-// flecha es un Svg y no cabe dentro de un Text.
-function Tendencia({ kg, style }) {
+// "↘ 1,2 kg en 3 meses" o "Sin cambios en 3 meses"; null con menos de dos registros. En una fila:
+// la flecha es un Svg y no cabe dentro de un Text.
+function Tendencia({ kg, enRango, style }) {
   if (kg === null) return null;
   return (
     <View style={[estilos.tendencia, style]}>
       {kg === 0 ? null : <Flecha sube={kg > 0} />}
       <Text style={estilos.textoPie} numberOfLines={1}>
-        {kg === 0 ? 'Sin cambios' : `${formatKg(Math.abs(kg))} kg`} en {SEMANAS} sem
+        {kg === 0 ? 'Sin cambios' : `${formatKg(Math.abs(kg))} kg`} {enRango}
       </Text>
     </View>
   );
@@ -86,19 +89,68 @@ function GraficaPeso({ registros, media, alto }) {
   );
 }
 
-// Peso corporal (13e), como en la web: el último registro de las 12 últimas semanas, cuándo fue y la
-// tendencia. En Lite y en Pro, y todo en gris y blanco. Tocarlo lleva a la tarjeta de Perfil.
+// Peso corporal (13e), como en la web: el último registro del rango, cuándo fue y la tendencia del
+// rango. En Lite y en Pro, y todo en gris y blanco. Tocarlo lleva a la tarjeta de Perfil. Bloque 20:
+// el rango (antes, 12 semanas fijas) se elige en el menú de la cabecera, con "Personalizado…".
 //   - P: la cifra y un pie de dos líneas: cuándo y la tendencia.
 //   - M: ese resumen a la izquierda (132 px) y la gráfica a la derecha.
 //   - G: la cifra, el pie en una línea con la media, la gráfica a todo el ancho y la leyenda.
-// Props: tamano, registros (undefined mientras carga), error, atenuado.
-export default function WidgetPesoCorporal({ tamano, registros, error, atenuado }) {
-  const dato = tamano === 'P' ? null : `${SEMANAS} semanas`;
+// Props: tamano, registros (desde el primer día que necesite el rango; undefined mientras carga),
+// error, atenuado, rango, dias ({ desde, hasta } de Personalizado), rangos (la lista común) y
+// onCambiarRango(valor, dias).
+export default function WidgetPesoCorporal({ tamano, registros, error, atenuado, rango, dias, rangos = [], onCambiarRango }) {
+  const [hoja, setHoja] = useState(false);
   const irAPerfil = atenuado ? undefined : () => router.push({ pathname: '/perfil', params: { ir: 'peso' } });
+  const personalizado = rango === PERSONALIZADO && Boolean(dias?.desde && dias?.hasta);
+  const periodo = PERIODOS.find((p) => p.valor === rango) ?? PERIODOS[1];
+  const enRango = personalizado ? 'en el periodo' : periodo.valor === 'TOTAL' ? 'en total' : `en ${periodo.titulo}`;
 
-  if (error || registros === undefined || registros.length === 0) {
+  // El menú: en P, la etiqueta corta ("3M") y, con Personalizado, el calendario; si no, "3 meses" o
+  // los días. En el modo edición no se cambia (el widget está atenuado).
+  const textoMenu = personalizado
+    ? tamano === 'P'
+      ? <Icono nombre="calendario" tam={14} />
+      : textoRango(PERSONALIZADO, dias)
+    : textoRango(periodo.valor, {}, { corto: tamano === 'P' });
+  const menu = atenuado ? null : (
+    <MenuOpciones
+      texto={textoMenu}
+      etiqueta={`Rango del peso corporal: ${personalizado ? textoRango(PERSONALIZADO, dias) : periodo.titulo}`}
+      opciones={rangos.map((r) => ({ valor: r.valor, texto: r.titulo }))}
+      valor={personalizado ? PERSONALIZADO : periodo.valor}
+      onElegir={(valor) => onCambiarRango?.(valor)}
+      alinear="fin"
+      extra={{ texto: 'Personalizado…', elegida: personalizado, onElegir: () => setHoja(true) }}
+    />
+  );
+  const hojaPeriodo = (
+    <HojaPeriodo
+      visible={hoja}
+      inicial={personalizado ? dias : diasDePeriodo(periodo.valor)}
+      onCerrar={() => setHoja(false)}
+      onAplicar={(elegidos) => {
+        setHoja(false);
+        onCambiarRango?.(PERSONALIZADO, elegidos);
+      }}
+    />
+  );
+
+  const lista = registros
+    ? registrosEntre(registros, primerDiaDeRango(personalizado ? PERSONALIZADO : periodo.valor, dias ?? {}), personalizado ? dias.hasta : undefined)
+    : [];
+
+  if (error || registros === undefined || lista.length === 0) {
+    const sinNinguno = registros?.length === 0;
+    // La hoja va fuera del marco: su contenido no recibe toques (pointerEvents) en esta tarjeta.
     return (
-      <MarcoWidget etiqueta="Peso corporal" dato={dato} etiquetaAccesible="Peso corporal: sin registros. Registrar tu peso" onPress={irAPerfil} atenuado={atenuado}>
+      <>
+      <MarcoWidget
+        etiqueta="Peso corporal"
+        menu={menu}
+        etiquetaAccesible={sinNinguno ? 'Peso corporal: sin registros. Registrar tu peso' : 'Peso corporal: sin registros en este periodo. Ver en Perfil'}
+        onPress={irAPerfil}
+        atenuado={atenuado}
+      >
         {error ? (
           <Text style={e.error}>No se ha podido cargar.</Text>
         ) : registros === undefined ? (
@@ -106,18 +158,18 @@ export default function WidgetPesoCorporal({ tamano, registros, error, atenuado 
         ) : (
           <>
             <Text style={estilos.vacio}>Sin registros</Text>
-            <Text style={e.pie}>Toca para registrar tu peso</Text>
+            <Text style={e.pie}>{sinNinguno ? 'Toca para registrar tu peso' : 'Ninguno en este periodo'}</Text>
           </>
         )}
       </MarcoWidget>
+      {hojaPeriodo}
+      </>
     );
   }
 
-  const tramo = registrosDeSemanas(registros, SEMANAS);
-  const lista = tramo.length ? tramo : registros.slice(-1);
   const ultimo = lista.at(-1);
   const media = mediaMovil(lista);
-  const tendencia = tendenciaPeso(lista, SEMANAS);
+  const tendencia = cambioPeso(lista);
   const cuando = cuandoRegistro(ultimo.fecha);
   const cifra = (
     <View style={e.cifra}>
@@ -128,7 +180,7 @@ export default function WidgetPesoCorporal({ tamano, registros, error, atenuado 
     </View>
   );
   const accesible = `Peso corporal: ${formatKg(ultimo.kg)} kg, ${cuando}${
-    tendencia ? `, ${tendencia > 0 ? 'sube' : 'baja'} ${formatKg(Math.abs(tendencia))} kg en ${SEMANAS} semanas` : ''
+    tendencia ? `, ${tendencia > 0 ? 'sube' : 'baja'} ${formatKg(Math.abs(tendencia))} kg ${enRango}` : ''
   }. Ver en Perfil`;
 
   let cuerpo;
@@ -139,7 +191,7 @@ export default function WidgetPesoCorporal({ tamano, registros, error, atenuado 
         <View style={estilos.pieG}>
           <Text style={estilos.textoPie}>{cuando}</Text>
           {tendencia !== null ? <Text style={estilos.textoPie}> · </Text> : null}
-          <Tendencia kg={tendencia} />
+          <Tendencia kg={tendencia} enRango={enRango} />
           <Text style={estilos.textoPie} numberOfLines={1}> · media {formatKg(media.at(-1))} kg</Text>
         </View>
         <View style={e.separado}>
@@ -156,7 +208,7 @@ export default function WidgetPesoCorporal({ tamano, registros, error, atenuado 
       <View style={tamano === 'M' ? estilos.resumenM : null}>
         {cifra}
         <Text style={e.pie} numberOfLines={1}>{cuando}</Text>
-        <Tendencia kg={tendencia} />
+        <Tendencia kg={tendencia} enRango={enRango} />
       </View>
     );
     cuerpo = tamano === 'M' ? (
@@ -168,9 +220,12 @@ export default function WidgetPesoCorporal({ tamano, registros, error, atenuado 
   }
 
   return (
-    <MarcoWidget etiqueta="Peso corporal" dato={dato} etiquetaAccesible={accesible} onPress={irAPerfil} atenuado={atenuado}>
-      {cuerpo}
-    </MarcoWidget>
+    <>
+      <MarcoWidget etiqueta="Peso corporal" menu={menu} etiquetaAccesible={accesible} onPress={irAPerfil} atenuado={atenuado}>
+        {cuerpo}
+      </MarcoWidget>
+      {hojaPeriodo}
+    </>
   );
 }
 

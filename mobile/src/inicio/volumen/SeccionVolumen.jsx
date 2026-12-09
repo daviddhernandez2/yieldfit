@@ -2,6 +2,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Line, Rect } from 'react-native-svg';
 import { etiquetaDe } from '@compartido/opciones.js';
+import { diasDeSemanas, hoyLocal, semanasPersonalizadas } from '@compartido/periodos.js';
 import {
   BANDA_VOLUMEN,
   ESCALA_VOLUMEN,
@@ -28,6 +29,8 @@ import {
 import BotonIcono from '@/componentes/BotonIcono.jsx';
 import Esqueleto, { ZonaCarga } from '@/componentes/Esqueleto.jsx';
 import FiltroLugar, { SoloEn } from '@/inicio/FiltroLugar.jsx';
+import HojaPeriodo from '@/inicio/HojaPeriodo.jsx';
+import PastillaPersonalizado from '@/inicio/PastillaPersonalizado.jsx';
 import { useOpciones } from '@/datos/opciones.js';
 import { MEDIDAS } from '@/inicio/medidas.js';
 import Tarjeta from '@/inicio/TarjetaSeccion.jsx';
@@ -53,6 +56,10 @@ export default function SeccionVolumen({ conPerfil, filtroLugar, version, pedir 
   // El periodo: cuántas semanas (1 = una semana) y, con una, cuál (0 = esta).
   const [semanas, setSemanas] = useState(1);
   const [semana, setSemana] = useState(0);
+  // Personalizado (bloque 20): sus días (de lunes a domingo) o null, y si su hoja está abierta. Con
+  // él, `semanas` y `semana` son las que salen de esos días.
+  const [dias, setDias] = useState(null);
+  const [hojaPeriodo, setHojaPeriodo] = useState(false);
   const [estado, setEstado] = useState({ datos: null, error: '' });
   const [elegido, setElegido] = useState(null); // el músculo abierto (su valor)
   // El lugar del filtro (bloque 19): manda en toda la sección, como el periodo.
@@ -62,13 +69,13 @@ export default function SeccionVolumen({ conPerfil, filtroLugar, version, pedir 
     let montado = true;
     // Los datos anteriores se quedan mientras llegan los nuevos (no parpadea al cambiar).
     setEstado((e) => ({ datos: e.datos, error: '' }));
-    pedir(`/estadisticas/volumen?zona=${encodeURIComponent(zona())}&semanas=${semanas}&semana=${semanas === 1 ? semana : 0}${lugar ? `&lugar=${lugar}` : ''}`)
+    pedir(`/estadisticas/volumen?zona=${encodeURIComponent(zona())}&semanas=${semanas}&semana=${semanas === 1 || dias ? semana : 0}${lugar ? `&lugar=${lugar}` : ''}`)
       .then((d) => montado && setEstado({ datos: d.volumen, error: '' }))
       .catch(() => montado && setEstado({ datos: null, error: 'No se ha podido cargar el volumen. Revisa la conexión.' }));
     return () => {
       montado = false;
     };
-  }, [semanas, semana, lugar, version, pedir]);
+  }, [semanas, semana, dias, lugar, version, pedir]);
 
   const datos = estado.datos;
   const zonas = datos && opciones ? musculosPorZona(datos.musculos, opciones.musculos) : null;
@@ -79,13 +86,32 @@ export default function SeccionVolumen({ conPerfil, filtroLugar, version, pedir 
       <Periodo
         semanas={semanas}
         semana={semana}
+        personalizado={dias !== null}
         periodo={datos?.periodo}
         onSemanas={(n) => {
           setSemanas(n);
           setSemana(0);
+          setDias(null);
         }}
         onSemana={setSemana}
+        onPersonalizado={() => setHojaPeriodo(true)}
         soloEn={<SoloEn filtro={filtroLugar} />}
+      />
+      <HojaPeriodo
+        visible={hojaPeriodo}
+        semanas
+        // Abre con las semanas que se ven (con una semana suelta de hoy, la pasada: la de hoy no se elige).
+        inicial={dias ?? diasDeSemanas(semanas, semanas === 1 ? semana : 0, hoyLocal())}
+        onCerrar={() => setHojaPeriodo(false)}
+        onAplicar={(elegidos) => {
+          const elegidas = semanasPersonalizadas(elegidos, hoyLocal());
+          setHojaPeriodo(false);
+          if (elegidas.error) return; // la hoja no deja aplicar algo así; por si acaso
+          setSemanas(elegidas.semanas);
+          setSemana(elegidas.semana);
+          // Una sola semana es la vista de Semana, con sus flechas.
+          setDias(elegidas.semanas === 1 ? null : elegidos);
+        }}
       />
       <FiltroLugar filtro={filtroLugar} />
 
@@ -160,12 +186,12 @@ export default function SeccionVolumen({ conPerfil, filtroLugar, version, pedir 
 
 // El periodo de la sección: Semana · 4S · 3M · 6M · 1A y, debajo, las flechas de la semana o la
 // línea de la media con sus fechas.
-function Periodo({ semanas, semana, periodo, onSemanas, onSemana, soloEn }) {
+function Periodo({ semanas, semana, personalizado, periodo, onSemanas, onSemana, onPersonalizado, soloEn }) {
   return (
     <View style={estilos.periodo}>
       <View style={estilos.rangos} accessibilityRole="radiogroup" accessibilityLabel="Periodo">
         {PERIODOS_VOLUMEN.map((p) => {
-          const elegido = semanas === p.semanas;
+          const elegido = !personalizado && semanas === p.semanas;
           return (
             <Pressable
               key={p.semanas}
@@ -180,6 +206,13 @@ function Periodo({ semanas, semana, periodo, onSemanas, onSemana, soloEn }) {
             </Pressable>
           );
         })}
+        <PastillaPersonalizado
+          elegida={personalizado}
+          onTocar={onPersonalizado}
+          estiloRango={estilos.rango}
+          estiloElegido={estilos.rangoElegido}
+          estiloPulsado={estilos.pulsado}
+        />
       </View>
       {semanas === 1 ? (
         <View style={estilos.semana}>
@@ -199,6 +232,14 @@ function Periodo({ semanas, semana, periodo, onSemanas, onSemana, soloEn }) {
         <Text style={estilos.textoPeriodo} accessibilityLiveRegion="polite">
           <Text style={estilos.textoPeriodoFuerte}>{textoMediaRango(semanas)}</Text>
           {periodo?.semanas === semanas ? ` · ${textoFechasRango(periodo.inicio, periodo.fin)}` : ''}
+          {personalizado ? (
+            <>
+              {'  '}
+              <Text style={estilos.cambiar} onPress={onPersonalizado} accessibilityRole="button">
+                Cambiar
+              </Text>
+            </>
+          ) : null}
           {soloEn}
         </Text>
       )}
@@ -424,6 +465,7 @@ const estilos = StyleSheet.create({
   semanaFechas: { ...fuente(), marginTop: 2, fontSize: tokens.letra.xs, color: tokens.color.textMuted },
   textoPeriodo: { ...fuente(), fontSize: 13, lineHeight: 18, color: tokens.color.textMuted },
   textoPeriodoFuerte: { ...fuente(tokens.peso.medium), color: tokens.color.text },
+  cambiar: { ...fuente(), color: tokens.color.accent },
 
   // Resumen, leyenda y escala
   resumen: { flexDirection: 'row', flexWrap: 'wrap', columnGap: tokens.espacio.md, rowGap: tokens.espacio.xs },

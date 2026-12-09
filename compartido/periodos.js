@@ -145,6 +145,10 @@ export const tocarDia = ({ desde, hasta }, activa, dia) => {
 // para poder ajustarlo; Desde se vuelve a elegir tocando su caja.
 export const cajaTrasTocar = () => 'hasta';
 
+// El subtítulo de la hoja en Volumen: tocar un día elige su semana, y sin avisarlo parecía un fallo
+// (David, al probarlo en el iPhone).
+export const AVISO_SEMANAS = 'En Volumen se eligen semanas enteras, de lunes a domingo';
+
 // Lo que se marca en el mes: en Volumen (semanas), de su lunes al domingo de Hasta; si no, los días.
 export const extremosMarcados = ({ desde, hasta }, semanas = false) => ({
   desde: desde && semanas ? lunesDeDia(desde) : desde,

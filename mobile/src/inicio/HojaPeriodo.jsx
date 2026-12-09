@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { fechaLarga } from '@compartido/planificador.js';
 import {
+  AVISO_SEMANAS,
   MESES_CORTOS,
   cajaTrasTocar,
   celdasDelMes,
@@ -45,7 +46,7 @@ const ALTO_CUERPO = 48 + 8 + 20 + 6 * 40 + 6 * 2;
 // hasta }) y onCerrar. El contenido se monta al abrirse, así que abre siempre con `inicial`.
 export default function HojaPeriodo({ visible, ...resto }) {
   return (
-    <Hoja visible={visible} titulo="Periodo personalizado" onCerrar={resto.onCerrar}>
+    <Hoja visible={visible} titulo="Periodo personalizado" subtitulo={resto.semanas ? AVISO_SEMANAS : undefined} onCerrar={resto.onCerrar}>
       {visible ? <Contenido {...resto} /> : null}
     </Hoja>
   );

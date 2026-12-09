@@ -6,6 +6,7 @@ import GrupoBotones from '@/components/GrupoBotones/GrupoBotones.jsx';
 import Hoja from '@/components/Hoja/Hoja.jsx';
 import { fechaLarga } from '@compartido/planificador.js';
 import {
+  AVISO_SEMANAS,
   MESES_CORTOS,
   cajaTrasTocar,
   celdasDelMes,
@@ -91,7 +92,7 @@ export default function HojaPeriodo({ inicial, semanas = false, onAplicar, onCer
   const celdas = celdasDelMes(mes.anio, mes.mes);
 
   return (
-    <Hoja titulo="Periodo personalizado" onCerrar={onCerrar} centrada>
+    <Hoja titulo="Periodo personalizado" subtitulo={semanas ? AVISO_SEMANAS : undefined} onCerrar={onCerrar} centrada>
       <div className={styles.cajas} role="group" aria-label="Qué fecha eliges">
         {caja('desde', 'Desde')}
         {caja('hasta', 'Hasta')}

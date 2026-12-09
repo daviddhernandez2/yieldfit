@@ -40,13 +40,14 @@ perfil de resistencia en cada uno.
 músculos), una matriz grupo × perfil (no cabe bien a 375 px) y un anillo por perfil (no dice más que la
 barra al 100 %).
 
-**Por decidir en el diseño:** los colores (A o B) y si los chips de músculos del formulario de
-ejercicio se agrupan también por los 6 grupos (lo hacen solos si cambian las zonas).
+**Decidido en el diseño (2026-12-09):** colores **A** (todo verde; el ámbar habría pasado a significar
+"falta" fuera de las gráficas) y los chips de músculos del formulario de ejercicio se agrupan también
+por los 6 grupos.
 
 ## Pasos
 
-- [ ] Diseño en el artefacto: las dos opciones de color, el radar, el reparto por grupo y la tabla con
-  los totales, en la web y en la app.
+- [x] Diseño en el artefacto (tarjeta Volumen de un vistazo, aprobada el 2026-12-09 con la opción A):
+  el radar, el reparto por grupo y la tabla con los totales, en la web y en la app.
 - [ ] `compartido/` y servidor: los grupos de los músculos, los totales, la media y la geometría del
   radar, con sus pruebas.
 - [ ] Web.

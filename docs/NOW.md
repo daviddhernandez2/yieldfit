@@ -10,7 +10,8 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 
 ## Bloque en curso
 
-Ninguno.
+[19 — Lugar del entrenamiento](bloques/19-lugar-del-entrenamiento.md): plan aprobado el 2026-12-09;
+sigue el diseño en el artefacto.
 
 Cerrados el 2026-12-09: [13 — Datos de entrenamiento y volumen](bloques/13-datos-y-volumen.md)
 (el 13f, datos en la sesión en curso, con 0085) y
@@ -18,7 +19,7 @@ Cerrados el 2026-12-09: [13 — Datos de entrenamiento y volumen](bloques/13-dat
 
 ## Siguiente
 
-[19 — Lugar del entrenamiento](bloques/19-lugar-del-entrenamiento.md): planificarlo.
+El 19 ([19](bloques/19-lugar-del-entrenamiento.md)).
 
 ## Pendiente en producción
 

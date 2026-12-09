@@ -2979,3 +2979,42 @@ el volumen de la semana sin salir de la sesión. David pidió además abrir vari
 **Consecuencias:** la sesión lleva consigo todo lo que necesita, lo que deja preparado el uso sin
 conexión (14). `previous-sets` se quita cuando ninguna versión instalada lo use. Con esto se cierra
 el bloque 13.
+
+## 0086 — Lugar del entrenamiento: dónde se hizo cada sesión y filtrar por él
+
+Fecha: 2026-12-09 · Estado: vigente · Bloque: 19
+
+**Contexto:** David entrena en sitios distintos (gimnasio, casa, de viaje) con material distinto, y
+mezclarlos desfigura el volumen y la fuerza del 13. Quiere apuntar dónde se hizo cada sesión, sin
+GPS, y poder mirar Volumen y Fuerza de un solo sitio.
+
+**Decisión:**
+- **Modelo:** colección `Lugar { userId, nombre }` (como mucho 20 por usuario; nombre único sin
+  distinguir mayúsculas ni tildes, con un índice con collation `es`, fuerza 1) y `Session.lugarId`
+  opcional, con índice parcial. El servidor comprueba que el lugar es del usuario, como con los
+  ejercicios.
+- **Por id y sin snapshot del nombre:** renombrar cambia el nombre en todo el historial. Quitar un
+  lugar deja sus sesiones sin lugar, en la misma transacción, y no borra nada más.
+- **Preferencia `lugar`**, apagada por defecto y solo en Pro (fija en Lite). Apagada no se ve nada y
+  no se envía el lugar; lo guardado se conserva.
+- **En la sesión:** un chip bajo la fecha que propone el lugar de la última sesión
+  (`ultimoLugarId`, en `GET /sessions/contexto`: sin peticiones nuevas). En la sesión, `undefined` es
+  "aún sin decidir" y `null`, "sin lugar" elegido a propósito; la propuesta no pisa lo elegido. El
+  mismo chip al editar, y el lugar en el detalle.
+- **Filtro** `?lugar=<id>` en Volumen y Fuerza. No se filtran los récords (`record1RM`, la marca PR,
+  los récords por repeticiones ni la referencia de la intensidad): un récord es tuyo en cualquier
+  sitio. Las sesiones sin lugar solo cuentan en "Todos".
+- **Web y app** comparten los límites y la validación (`compartido/lugares.js`) y el reducer.
+
+**Alternativas descartadas:**
+- *`tipo` del lugar (gimnasio, casa…):* solo serviría para un icono; se puede añadir sin migrar.
+- *Snapshot del nombre en la sesión, como el del ejercicio:* el lugar no cambia lo que se hizo, y
+  renombrar debe verse en todo el historial.
+- *GPS o lugar automático:* permisos y batería para algo que se elige con un toque.
+- *Filtrar también los récords:* un récord en casa sigue siendo tu récord.
+- *Aceptar en el servidor un lugar ya borrado al guardar la sesión:* el cliente lo cambia a "sin
+  lugar" antes de enviar; es raro (quitarlo en otro dispositivo a mitad de sesión).
+
+**Consecuencias:** las máquinas de cada sitio (para proponer ejercicios equivalentes al cambiar de
+gimnasio) van aparte, fuera de este bloque. El uso sin conexión (14) hereda un `lugarId` que puede
+crearse sin red: al hacerlo, el lugar nuevo tendrá que ir en la cola antes que la sesión.

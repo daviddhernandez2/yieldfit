@@ -1,10 +1,10 @@
 ---
 id: "19"
 titulo: "Lugar del entrenamiento"
-estado: en curso
-orden: 1
+estado: cerrado
+orden:
 inicio: 2026-12-09
-cierre:
+cierre: 2026-12-09
 tags: [bloque]
 ---
 # Bloque 19 — Lugar del entrenamiento
@@ -83,4 +83,12 @@ del 13d–13e son lo que se filtra, así que conviene tenerlos antes.
   - Sesión en curso, edición y detalle como en la web. Perfil: "Tus lugares" con deslizar para
     quitar (`useDeslizarParaQuitar`, el de las series) y la acción de VoiceOver.
   - Volumen y Fuerza: `FiltroLugar` y "· solo en Casa"; el lugar elegido se recuerda como la sección.
-- [ ] Cierre: DECISIONS, esta página, NOW.md y el roadmap.
+- [x] Cierre: DECISIONS ([0086](../../DECISIONS.md)), esta página, NOW.md y el roadmap.
+
+## Cierre (2026-12-09)
+
+- Probado en la web a 375, 390, 1024 y 1280 px y en WebKit: proponer el último lugar, crear (y el
+  nombre repetido), guardar la sesión con su lugar, editar, renombrar, quitar (las sesiones quedan
+  sin lugar) y los filtros de Volumen y Fuerza, sin scroll horizontal.
+- **Pendiente en producción:** se ve con el despliegue de `main` (servidor y web) y la próxima
+  compilación de TestFlight. No necesita migración: las sesiones antiguas quedan sin lugar.

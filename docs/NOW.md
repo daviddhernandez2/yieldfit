@@ -10,16 +10,16 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 
 ## Bloque en curso
 
-[19 — Lugar del entrenamiento](bloques/19-lugar-del-entrenamiento.md): diseño, servidor, `compartido/`,
-web y app hechos; falta el cierre (con la revisión en el simulador).
+Ninguno.
 
-Cerrados el 2026-12-09: [13 — Datos de entrenamiento y volumen](bloques/13-datos-y-volumen.md)
+Cerrados el 2026-12-09: [19 — Lugar del entrenamiento](bloques/19-lugar-del-entrenamiento.md) (0086),
+[13 — Datos de entrenamiento y volumen](bloques/13-datos-y-volumen.md)
 (el 13f, datos en la sesión en curso, con 0085) y
 [8c — Calendario: historial y planificador](bloques/8c-planificador.md) (0084).
 
 ## Siguiente
 
-El 19 ([19](bloques/19-lugar-del-entrenamiento.md)).
+El 16 ([16 — Carpetas de rutinas y rutinas plantilla](bloques/16-carpetas-de-rutinas.md)).
 
 ## Pendiente en producción
 
@@ -28,6 +28,7 @@ El 19 ([19](bloques/19-lugar-del-entrenamiento.md)).
   ([pendiente en producción](bloques/7b-importar-strong.md#pendiente-en-producción)).
 - **13f:** la app nueva pide `/api/sessions/contexto`: la próxima compilación de TestFlight, con
   el servidor ya desplegado. La de ahora sigue con `previous-sets`.
+- **19:** el despliegue de `main` y la próxima compilación de TestFlight; sin migración.
 - **13:** nada más. Las migraciones del 13a-bis (2026-12-04) y la sesión del 13b (2026-12-07) están
   hechas ([operaciones](operaciones.md#sesión-de-producción-del-13b-una-sola-todo-junto)).
 

@@ -11,6 +11,7 @@ import { api } from '@/api/sesion.js';
 import { useOpciones } from '@/datos/opciones.js';
 import { crearId, guardado } from '@/sesion/index.js';
 import { dejarAcciones } from '@/sesion/buzon.js';
+import { pedirContexto } from '@/sesion/contexto.js';
 import { sesionPrestada } from '@/sesion/edicion.js';
 import { tokens, MAQUETA, fuente } from '@/tema/index.js';
 
@@ -61,15 +62,14 @@ export default function Elegir() {
       actuales.some((e) => e._id === ex._id) ? actuales.filter((e) => e._id !== ex._id) : añadiendo ? [...actuales, ex] : [ex]
     );
 
-  // La vez anterior de los nuevos, con poca espera: con mala cobertura se vuelve sin ella.
+  // La vez anterior y los datos del panel (13f) de los nuevos, con poca espera: con mala cobertura se
+  // vuelve sin ellos. añadirAnteriores cubre las sesiones empezadas antes del 13f (sin contexto, que
+  // añadirContexto no crea).
   const anterioresDe = async (ids) => {
     if (editando) return []; // en el historial no hay "vez anterior" que mostrar
     try {
-      const r = await Promise.race([
-        api.pedir(`/sessions/previous-sets?exerciseIds=${ids.join(',')}`),
-        new Promise((resolver) => setTimeout(resolver, ESPERA_ANTERIOR_MS)),
-      ]);
-      if (r?.ok) return [{ type: 'añadirAnteriores', anteriores: (await r.json()).anteriores }];
+      const contexto = await Promise.race([pedirContexto(ids), new Promise((resolver) => setTimeout(resolver, ESPERA_ANTERIOR_MS))]);
+      if (contexto) return [{ type: 'añadirAnteriores', anteriores: contexto.anteriores }, { type: 'añadirContexto', contexto }];
     } catch {
       // Sin "anterior" para los nuevos no se rompe nada.
     }

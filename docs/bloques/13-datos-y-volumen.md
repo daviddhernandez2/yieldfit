@@ -789,7 +789,9 @@ siguiente.
        recordado entre ejercicios (`yieldfit_panel_datos_abierto`); en Lite, solo Récord y Para
        batirlo. El contexto se pide una vez al empezar y al reemplazar o añadir un ejercicio
        (`getPreviousSets` desaparece de la web; `previous-sets` sigue para la app de TestFlight).
-     - [ ] App: el panel.
+     - [x] App: el panel. `src/sesion/PanelDatos.jsx` (la chispa con react-native-svg; dos columnas),
+       el contexto al empezar y al reemplazar o añadir (`src/sesion/contexto.js`) y lo abierto,
+       recordado en expo-secure-store como el descanso y olvidado al cerrar sesión.
      - [ ] Cierre del 13f y del bloque 13.
 
 ## Hecho

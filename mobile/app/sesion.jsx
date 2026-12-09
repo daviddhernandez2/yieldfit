@@ -23,6 +23,7 @@ import { etiquetaDe } from '@compartido/opciones.js';
 import { elegirPictograma, figuraAPintar } from '@compartido/trazosPictograma.js';
 import { recordsDeSesion } from '@compartido/records.js';
 import { abiertosTrasMover, alternarAbierto } from '@compartido/orden.js';
+import { panelDeEjercicio } from '@compartido/panelDatos.js';
 import Boton from '@/componentes/Boton.jsx';
 import BotonEliminar from '@/componentes/BotonEliminar.jsx';
 import { preguntar } from '@/componentes/Dialogo.jsx';
@@ -37,6 +38,9 @@ import { useUsuario } from '@/datos/usuario.js';
 import { crearId, guardado } from '@/sesion/index.js';
 import { lineaGrupoTipo, textoSiguiente } from '@/sesion/textos.js';
 import { recogerAcciones } from '@/sesion/buzon.js';
+import { idsSinBloquear, pedirContexto } from '@/sesion/contexto.js';
+import { panelAbierto as recuerdoPanel } from '@/sesion/panelAbierto.js';
+import PanelDatos from '@/sesion/PanelDatos.jsx';
 import FilaSerie from '@/sesion/FilaSerie.jsx';
 import EsfuerzoSerie from '@/sesion/EsfuerzoSerie.jsx';
 import Reloj from '@/sesion/Reloj.jsx';
@@ -102,6 +106,18 @@ export default function Sesion() {
   // Calentamientos (13c): se marcan si la preferencia está activada; en Lite, nunca (las que ya había
   // se siguen viendo en su grupo).
   const conCalentamiento = preferenciasEfectivas(usuario?.preferencias).tipoSerie;
+  // Panel de datos (13f): en Lite, solo Récord y Para batirlo.
+  const lite = preferenciasEfectivas(usuario?.preferencias).modo === 'lite';
+  const etiquetaMusculo = (valor) => (opciones?.musculos ? etiquetaDe(opciones.musculos, valor) : valor);
+  // Plegado al empezar; si se deja abierto, se abre en todos los ejercicios y la próxima vez.
+  const [panelAbierto, setPanelAbierto] = useState(false);
+  useEffect(() => {
+    recuerdoPanel.leer().then(setPanelAbierto);
+  }, []);
+  const alternarPanel = () => {
+    recuerdoPanel.guardar(!panelAbierto);
+    setPanelAbierto(!panelAbierto);
+  };
 
   // Los ejercicios abiertos, por posición: varios a la vez (13f); cada uno se abre y se cierra solo.
   const [abiertos, setAbiertos] = useState([0]);
@@ -163,19 +179,20 @@ export default function Sesion() {
     return () => sub.remove();
   }, [sincronizarDescanso]);
 
-  // La vez anterior y la nota de la última vez: una vez por sesión y guardadas en ella, como en la
-  // web (así siguen al reabrir sin cobertura). Si fallan, se reintenta la próxima vez que se abra.
-  const faltanAnteriores = Boolean(sesion) && !sesion.anteriores;
+  // La vez anterior y los datos del panel (13f, GET /sessions/contexto), y la nota de la última vez:
+  // una vez por sesión y guardados en ella, como en la web (así siguen al reabrir sin cobertura). Si
+  // fallan, se reintenta la próxima vez que se abra. También cubre las sesiones empezadas antes del
+  // 13f, que tienen `anteriores` pero no `contexto`.
+  const faltaContexto = Boolean(sesion) && !sesion.contexto;
   useEffect(() => {
-    if (!faltanAnteriores) return;
-    const ids = [...new Set(sesion.ejercicios.filter((ej) => !ej.bloqueado).map((ej) => ej.exerciseId))];
+    if (!faltaContexto) return;
+    const ids = idsSinBloquear(sesion);
     if (ids.length === 0) return;
-    api
-      .pedir(`/sessions/previous-sets?exerciseIds=${ids.join(',')}`)
-      .then(async (r) => r.ok && dispatch({ type: 'guardarAnteriores', anteriores: (await r.json()).anteriores }))
+    pedirContexto(ids)
+      .then((contexto) => contexto && !cerrando.current && dispatch({ type: 'guardarContexto', contexto }))
       .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [faltanAnteriores]);
+  }, [faltaContexto]);
   const faltaNota = Boolean(sesion?.workoutId) && sesion.notaAnterior === undefined;
   useEffect(() => {
     if (!faltaNota) return;
@@ -411,6 +428,8 @@ export default function Sesion() {
             const completo = visibles.length > 0 && hechas === visibles.length;
             const estaAbierto = abiertos.includes(exerciseIndex) && !ej.bloqueado;
             const linea = lineaGrupoTipo(ej, opciones, etiquetaDe);
+            // El panel de datos (13f), solo del que está abierto: null sin contexto o en cardio.
+            const panel = estaAbierto ? panelDeEjercicio(sesion, exerciseIndex) : null;
             return (
               <View style={[estilos.tarjeta, ej.bloqueado && estilos.tarjetaBloqueada]}>
                 {/* Abierta (lo activo) o con todas sus series hechas (como exerciseCardCompleted en la
@@ -450,6 +469,7 @@ export default function Sesion() {
 
                 {estaAbierto ? (
                   <View style={estilos.series}>
+                    {panel ? <PanelDatos panel={panel} lite={lite} abierto={panelAbierto} onAlternar={alternarPanel} etiquetaMusculo={etiquetaMusculo} /> : null}
                     {/* Las columnas, en versalitas pequeñas, con los anchos de FilaSerie. */}
                     <View style={estilos.columnas} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                       <Text style={[estilos.columna, { width: 24 }]}>#</Text>

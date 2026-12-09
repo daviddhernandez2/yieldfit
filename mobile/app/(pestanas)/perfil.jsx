@@ -10,6 +10,7 @@ import { api } from '@/api/sesion.js';
 import { ponerUsuario, useUsuario } from '@/datos/usuario.js';
 import { guardado } from '@/sesion/index.js';
 import { descanso } from '@/descanso/index.js';
+import { panelAbierto } from '@/sesion/panelAbierto.js';
 import { vaciarWidget } from '@/widget/index.js';
 import { URL_PRIVACIDAD, URL_SOPORTE } from '@/datos/enlaces.js';
 import { preguntar } from '@/componentes/Dialogo.jsx';
@@ -39,6 +40,7 @@ import { ContornoCristal } from '@/componentes/Cristal.jsx';
 const limpiarMovil = async () => {
   await guardado.olvidar();
   await descanso.terminar();
+  await panelAbierto.olvidar();
   vaciarWidget();
   ponerUsuario(null);
 };

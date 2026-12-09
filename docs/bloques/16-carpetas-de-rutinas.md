@@ -39,8 +39,8 @@ rutina sirve de base) y duplicar desde el cliente (el servidor copia todo y vali
 
 ## Pasos
 
-- [ ] Diseño en el artefacto: la lista con carpetas, Gestionar carpetas, Mover a…, Duplicar y
-  "de Torso", en la web y en la app.
+- [x] Diseño en el artefacto (tarjeta Carpetas, aprobada el 2026-12-09): la lista con carpetas,
+  Gestionar carpetas, Mover a…, Duplicar y "de Torso", en la web y en la app. Icono nuevo `carpeta`.
 - [ ] Servidor.
 - [ ] `compartido/`.
 - [ ] Web.

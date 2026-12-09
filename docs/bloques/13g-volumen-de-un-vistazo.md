@@ -51,5 +51,5 @@ por los 6 grupos.
 - [x] `compartido/` y servidor: los grupos de los músculos, los totales, la media y la geometría del
   radar, con sus pruebas.
 - [x] Web (radar con SVG propio y la geometría de `compartido/`, no Recharts: la app no puede usarlo).
-- [ ] App.
+- [x] App (los nombres del radar, en Pressable sobre el SVG: VoiceOver y 48 px). La revisión en el iPhone es de David.
 - [ ] Cierre: DECISIONS, esta página, NOW.md y el roadmap.

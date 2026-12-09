@@ -10,8 +10,8 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 
 ## Bloque en curso
 
-[13g — Volumen de un vistazo](bloques/13g-volumen-de-un-vistazo.md): plan, diseño, `compartido/`, servidor y web hechos; sigue
-la app.
+[13g — Volumen de un vistazo](bloques/13g-volumen-de-un-vistazo.md): plan, diseño, `compartido/`, servidor, web y app hechos; falta revisar
+la app en el iPhone y el cierre.
 
 Cerrados el 2026-12-09: [16 — Carpetas de rutinas y rutinas plantilla](bloques/16-carpetas-de-rutinas.md) (0087),
 [19 — Lugar del entrenamiento](bloques/19-lugar-del-entrenamiento.md) (0086),

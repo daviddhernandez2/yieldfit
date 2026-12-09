@@ -13,7 +13,7 @@ import {
   fraccionBarra,
   musculosEntrenados,
   musculosPorZona,
-  repartoPerfiles,
+  textoAccesibleGrupo,
   textoAccesibleMusculo,
   textoDias,
   textoEstadoConDiferencia,
@@ -31,13 +31,16 @@ import FiltroLugar, { SoloEn } from '@/inicio/FiltroLugar.jsx';
 import { useOpciones } from '@/datos/opciones.js';
 import { MEDIDAS } from '@/inicio/medidas.js';
 import Tarjeta from '@/inicio/TarjetaSeccion.jsx';
+import PerfilGrupos from '@/inicio/volumen/PerfilGrupos.jsx';
+import RadarGrupos from '@/inicio/volumen/RadarGrupos.jsx';
 import { tokens, fuente, fuenteMono } from '@/tema/index.js';
 
 // La sección Volumen de Inicio en la app (bloque 13d, tarjeta Volumen del design system), como
 // client/src/pages/Dashboard/volumen/SeccionVolumen.jsx en la web. Orden fijo, no son widgets:
-// el periodo, las series efectivas por músculo (con el detalle del elegido debajo de su fila),
-// el tonelaje por ejercicio y el reparto por perfil. El cálculo lo hace el servidor; los textos,
-// la banda y el estado, compartido/volumen.js (los mismos que en la web).
+// el periodo, el radar por grupo (13g), las series efectivas por músculo agrupadas con el total de
+// cada grupo (con el detalle del elegido debajo de su fila), el reparto por perfil de cada grupo y el
+// tonelaje por ejercicio. El cálculo lo hace el servidor; los textos, la banda, el estado y la
+// geometría del radar, compartido/volumen.js (los mismos que en la web).
 // Props: conPerfil (la preferencia "Perfil de resistencia"), version (cambia al volver a la
 // pestaña: se pide de nuevo) y pedir (el GET de Inicio, que lleva al login si la sesión caducó).
 
@@ -86,6 +89,8 @@ export default function SeccionVolumen({ conPerfil, filtroLugar, version, pedir 
       />
       <FiltroLugar filtro={filtroLugar} />
 
+      <RadarGrupos zonas={zonas} semanas={datos?.periodo.semanas ?? semanas} />
+
       <Tarjeta etiqueta="Series efectivas por músculo" dato={semanas === 1 ? 'Por semana' : 'Media semanal'}>
         {estado.error ? <Text style={estilos.error}>{estado.error}</Text> : null}
         {!estado.error && !zonas ? (
@@ -114,16 +119,14 @@ export default function SeccionVolumen({ conPerfil, filtroLugar, version, pedir 
             <View style={estilos.leyenda}>
               <View style={estilos.muestra} />
               <Text style={estilos.textoLeyenda}>
-                Referencia orientativa: {BANDA_VOLUMEN.min}–{BANDA_VOLUMEN.max} series a la semana
+                Referencia orientativa: {BANDA_VOLUMEN.min}–{BANDA_VOLUMEN.max} series a la semana por músculo
               </Text>
             </View>
             <Escala />
 
             {zonas.map((z) => (
               <View key={z.zona}>
-                <Text style={estilos.zona} accessibilityRole="header">
-                  {z.zona.toUpperCase()}
-                </Text>
+                <CabeceraGrupo zona={z} semanas={datos.periodo.semanas} />
                 {z.filas.map((m, i) => {
                   const abierto = elegido === m.musculo;
                   return (
@@ -149,8 +152,8 @@ export default function SeccionVolumen({ conPerfil, filtroLugar, version, pedir 
         ) : null}
       </Tarjeta>
 
+      <PerfilGrupos perfiles={datos?.perfiles} zonas={zonas} rango={rango} semanas={datos?.periodo.semanas} conPerfil={conPerfil} />
       <Tonelaje filas={datos?.tonelaje} rango={rango} error={estado.error} />
-      <Perfiles perfiles={datos?.perfiles} rango={rango} semanas={datos?.periodo.semanas} conPerfil={conPerfil} />
     </View>
   );
 }
@@ -238,8 +241,32 @@ function Guias() {
   );
 }
 
-const COLOR_RELLENO = { bajo: tokens.color.borderStrong, en: tokens.color.chartGain, sobre: tokens.color.text };
-const COLOR_VALOR = { sin: tokens.color.textMuted, bajo: tokens.color.textMuted, en: tokens.color.accent, sobre: tokens.color.text };
+// La cabecera de un grupo (13g): su nombre, su media por músculo (si tiene más de uno) y su total en
+// la columna de las series. El total es la suma de sus músculos, no las series que se hicieron.
+function CabeceraGrupo({ zona, semanas }) {
+  return (
+    <View style={[estilos.filaColumnas, estilos.grupo]} accessible accessibilityRole="header" accessibilityLabel={textoAccesibleGrupo(zona, semanas)}>
+      <Text style={[estilos.colNombre, estilos.grupoNombre]} numberOfLines={1}>
+        {zona.zona.toUpperCase()}
+      </Text>
+      <Text style={[estilos.colPista, estilos.grupoMedia]}>
+        {zona.filas.length > 1 ? (
+          <>
+            media <Text style={estilos.grupoCifra}>{formatSeries(zona.media)}</Text>
+          </>
+        ) : null}
+      </Text>
+      <Text style={[estilos.colValor, estilos.grupoTotal]}>{formatSeries(zona.total)}</Text>
+      <Text style={[estilos.colDiferencia, estilos.grupoUnidad]}>total</Text>
+    </View>
+  );
+}
+
+// Opción A del 13g: todo verde según cuánto se llega. Por debajo, verde oscuro; dentro, verde pleno
+// ("llego"); por encima, verde pleno hasta 20 y lo que sobra en blanco. Nunca rojo (no es una
+// pérdida). Antes, gris por debajo, que se confundía con "sin series".
+const COLOR_RELLENO = { bajo: tokens.color.green700, en: tokens.color.chartGain, sobre: tokens.color.chartGain };
+const COLOR_VALOR = { sin: tokens.color.textMuted, bajo: tokens.color.textMuted, en: tokens.color.accent, sobre: tokens.color.accent };
 
 function FilaMusculo({ musculo, semanas, primera, abierto, onTocar }) {
   const estado = estadoVolumen(musculo.series);
@@ -257,7 +284,16 @@ function FilaMusculo({ musculo, semanas, primera, abierto, onTocar }) {
       <View style={[estilos.colPista, estilos.celdaPista]}>
         <Guias />
         <View style={estilos.pista}>
-          {estado !== 'sin' ? <View style={[estilos.relleno, { width: pct(fraccionBarra(musculo.series)), backgroundColor: COLOR_RELLENO[estado] }]} /> : null}
+          {estado !== 'sin' ? (
+            <View
+              style={[
+                estilos.relleno,
+                { width: pct(fraccionBarra(Math.min(musculo.series, BANDA_VOLUMEN.max))), backgroundColor: COLOR_RELLENO[estado] },
+                estado === 'sobre' && estilos.rellenoCortado,
+              ]}
+            />
+          ) : null}
+          {estado === 'sobre' ? <View style={[estilos.exceso, { left: pct(FIN_BANDA), width: pct(fraccionBarra(musculo.series) - FIN_BANDA) }]} /> : null}
         </View>
       </View>
       <Text style={[estilos.colValor, estilos.valor, { color: COLOR_VALOR[estado] }]}>{formatSeries(musculo.series)}</Text>
@@ -366,47 +402,6 @@ function Tonelaje({ filas, rango, error }) {
   );
 }
 
-// Colores del reparto: el verde de datos cada vez más tenue y gris para "sin clasificar" (sin
-// rojo: no es una pérdida). Por posición en la lista del servidor, como en la web.
-const OPACIDADES = [1, 0.6, 0.35, 0.18];
-const tonoDe = (perfil, i) =>
-  perfil === 'sinClasificar' ? { backgroundColor: tokens.color.borderStrong } : { backgroundColor: tokens.color.accent, opacity: OPACIDADES[i % OPACIDADES.length] };
-
-function Perfiles({ perfiles, rango, semanas, conPerfil }) {
-  const orden = perfiles ? Object.keys(perfiles) : [];
-  const filas = repartoPerfiles(perfiles);
-  return (
-    <Tarjeta etiqueta="Reparto por perfil de resistencia" dato={rango ? `${semanas} semanas` : 'La semana'}>
-      {!conPerfil ? (
-        <Text style={estilos.nota}>Se ve si activas «Perfil de resistencia» en Perfil → Qué datos registrar.</Text>
-      ) : !perfiles ? (
-        <Esqueleto alto={40} />
-      ) : filas.length === 0 ? (
-        <Text style={estilos.nota}>Sin series en este periodo.</Text>
-      ) : (
-        <>
-          <View style={estilos.apilada} accessible accessibilityRole="image" accessibilityLabel={filas.map((f) => `${f.nombre} ${f.porcentaje} %`).join(', ')}>
-            {filas.map((f) => (
-              <View key={f.perfil} style={[{ width: pct(f.porcentaje / 100) }, tonoDe(f.perfil, orden.indexOf(f.perfil))]} />
-            ))}
-          </View>
-          <View style={estilos.leyendaPerfiles}>
-            {filas.map((f) => (
-              <View key={f.perfil} style={estilos.perfil}>
-                <View style={[estilos.muestraPerfil, tonoDe(f.perfil, orden.indexOf(f.perfil))]} />
-                <Text style={estilos.textoPerfil} numberOfLines={1}>
-                  {f.nombre}
-                </Text>
-                <Text style={estilos.porcentaje}>{f.porcentaje} %</Text>
-              </View>
-            ))}
-          </View>
-        </>
-      )}
-    </Tarjeta>
-  );
-}
-
 // Columnas de una fila de músculo y de la escala: nombre · barra · series · diferencia (las de la web).
 const COLUMNAS = { nombre: 108, valor: 40, diferencia: 36, hueco: 10 };
 
@@ -449,7 +444,13 @@ const estilos = StyleSheet.create({
   tituloColumna: { ...fuenteMono, fontSize: 11, color: tokens.color.textMuted },
 
   // Músculos
-  zona: { ...fuente(tokens.peso.medium), paddingTop: tokens.espacio.md, paddingBottom: 6, fontSize: 11, letterSpacing: 0.66, color: tokens.color.textMuted },
+  // Cabecera de grupo (13g): las columnas de las filas, con el total en la de las series.
+  grupo: { alignItems: 'flex-end', paddingTop: 18, paddingBottom: 6, borderBottomWidth: 1, borderBottomColor: tokens.color.border },
+  grupoNombre: { ...fuente(tokens.peso.medium), fontSize: 11, letterSpacing: 0.66, color: tokens.color.text },
+  grupoMedia: { ...fuente(), fontSize: tokens.letra.xs, color: tokens.color.textMuted },
+  grupoCifra: { ...fuenteMono },
+  grupoTotal: { ...fuenteMono, fontSize: tokens.letra.sm, fontVariant: ['tabular-nums'], color: tokens.color.text },
+  grupoUnidad: { ...fuente(), fontSize: 11, color: tokens.color.textMuted },
   musculo: { minHeight: 40, borderTopWidth: 1, borderTopColor: tokens.color.border, borderRadius: tokens.radio.sm },
   primeraFila: { borderTopWidth: 0 },
   abierto: { backgroundColor: tokens.color.accentSoft },
@@ -459,6 +460,8 @@ const estilos = StyleSheet.create({
   // Translúcida para que la franja se siga viendo a través de la pista.
   pista: { height: 8, overflow: 'hidden', backgroundColor: tokens.color.border, borderRadius: tokens.radio.pill },
   relleno: { height: '100%', borderRadius: tokens.radio.pill },
+  rellenoCortado: { borderTopRightRadius: 0, borderBottomRightRadius: 0 },
+  exceso: { position: 'absolute', top: 0, bottom: 0, backgroundColor: tokens.color.text, borderTopRightRadius: tokens.radio.pill, borderBottomRightRadius: tokens.radio.pill },
   valor: { ...fuenteMono, alignSelf: 'center', fontSize: tokens.letra.sm, fontVariant: ['tabular-nums'] },
   diferencia: { ...fuenteMono, alignSelf: 'center', fontSize: tokens.letra.xs, color: tokens.color.textMuted },
   claro: { color: tokens.color.text },
@@ -494,12 +497,4 @@ const estilos = StyleSheet.create({
   rellenoTonelaje: { height: '100%', backgroundColor: tokens.color.accentMedium, borderRadius: tokens.radio.pill },
   verMas: { marginTop: tokens.espacio.sm, minHeight: 32, justifyContent: 'center' },
   textoVerMas: { ...fuente(), fontSize: 13, color: tokens.color.accent },
-
-  // Perfil
-  apilada: { flexDirection: 'row', gap: 2, height: 12, overflow: 'hidden', borderRadius: tokens.radio.pill },
-  leyendaPerfiles: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 6, columnGap: MEDIDAS.separacion, marginTop: MEDIDAS.separacion },
-  perfil: { flexDirection: 'row', alignItems: 'center', gap: 6, width: '46%' },
-  muestraPerfil: { width: 10, height: 10, borderRadius: 3 },
-  textoPerfil: { ...fuente(), flex: 1, fontSize: 13, color: tokens.color.text },
-  porcentaje: { ...fuenteMono, fontSize: 13, color: tokens.color.text },
 });

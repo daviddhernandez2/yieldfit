@@ -3058,3 +3058,44 @@ crearla desde cero. El 17 necesita además poder copiar una rutina de ejemplo.
 sin conexión (14) hereda que mover y duplicar necesitan red: la cola tendrá que crear la carpeta
 antes de mover la rutina a ella.
 
+
+## 0088 — Volumen de un vistazo: colores, radar y grupos grandes
+
+Fecha: 2026-12-09 · Estado: vigente · Bloque: 13g
+
+**Contexto:** la sección Volumen de Inicio (13d) se leía músculo a músculo. El gris "por debajo" se
+confundía con "sin datos", no había un resumen por grupo muscular y el reparto por perfil de
+resistencia era una sola barra que no decía de qué grupo era cada parte.
+
+**Decisión:**
+- **Colores (opción A):** todo verde según cuánto se llega. Por debajo de 10, verde oscuro
+  (`green-700`); dentro de 10–20, verde pleno (`chart-gain`); por encima, verde pleno hasta 20 y lo
+  que sobra en blanco. Sin series, la pista vacía. Nunca rojo: no es una pérdida.
+- **Los 6 grupos grandes** (Pecho, Espalda, Hombros, Brazos, Piernas y Core) son las zonas de
+  `OPCIONES_MUSCULO`: agrupan la tabla, el radar y los chips del formulario de ejercicio. Solo cambia
+  la etiqueta de la zona, que no se guarda en ningún documento: sin migración.
+- **Radar al principio de la sección**, con la **media por músculo** de cada grupo en la escala de
+  las barras (0–25) y la franja 10–20 como anillo. Tocar un grupo da su total.
+- **Tabla** con una cabecera por grupo: su total (la suma de sus músculos, en unidades fraccionadas)
+  y su media.
+- **Reparto por perfil:** una barra al 100 % de "Todos" y otra por grupo, en el orden de la longitud
+  del músculo (alargado → medio → acortado, verdes de más a menos), con constante en gris y sin
+  clasificar al final.
+- **Geometría en `compartido/volumen.js`** (`geometriaRadar`, `repartoPorGrupo`, total y media en
+  `musculosPorZona`), con pruebas. La web y la app la pintan con **SVG propio**, no con el
+  `RadarChart` de Recharts que decía el plan: la app no puede usar Recharts y así las dos se ven
+  igual. En la app, los nombres de los ejes son `Pressable` encima del SVG (VoiceOver, 48 px, Geist).
+- **Orden:** en el móvil, radar, tabla, perfil y tonelaje; en escritorio, radar y perfil arriba,
+  luego la lista con el detalle y el tonelaje.
+
+**Alternativas descartadas:**
+- *Ámbar por debajo (opción B):* se ve antes, pero el ámbar pasaría a significar "falta" fuera de las
+  gráficas.
+- *Radar con el total del grupo:* Piernas (5 músculos) aplastaría a Pecho (1).
+- *Matriz grupo × perfil:* no cabe bien a 375 px.
+- *Un anillo por perfil:* no dice más que la barra al 100 %.
+
+**Consecuencias:** el total de un grupo no son las series hechas: un ejercicio con dos músculos del
+mismo grupo suma a los dos (la sentadilla suma 1,5 a Piernas por serie). Por eso el radar usa la
+media y el total queda como dato. El 20 (intervalos) cambiará el selector del periodo de esta
+sección, no lo que se pinta.

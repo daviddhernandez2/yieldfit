@@ -2,7 +2,7 @@
 id: "20"
 titulo: "Intervalos de tiempo"
 estado: pendiente
-orden: 2
+orden: 1
 inicio:
 cierre:
 tags: [bloque]

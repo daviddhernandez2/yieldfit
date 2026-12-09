@@ -1,10 +1,10 @@
 ---
 id: "13g"
 titulo: "Volumen de un vistazo"
-estado: en curso
-orden: 1
+estado: cerrado
+orden:
 inicio: 2026-12-09
-cierre:
+cierre: 2026-12-09
 tags: [bloque]
 ---
 # Bloque 13g — Volumen de un vistazo
@@ -52,4 +52,13 @@ por los 6 grupos.
   radar, con sus pruebas.
 - [x] Web (radar con SVG propio y la geometría de `compartido/`, no Recharts: la app no puede usarlo).
 - [x] App (los nombres del radar, en Pressable sobre el SVG: VoiceOver y 48 px). La revisión en el iPhone es de David.
-- [ ] Cierre: DECISIONS, esta página, NOW.md y el roadmap.
+- [x] Cierre: DECISIONS ([0088](../../DECISIONS.md)), esta página, NOW.md y el roadmap.
+
+## Cierre (2026-12-09)
+
+- **Comprobado:** las pruebas de `compartido/`, servidor y cliente, el lint, el build y la exportación
+  de iOS; la web en el navegador a 375, 390, 1024 y 1280 px y en WebKit (radar, cabeceras de grupo,
+  tramo blanco, perfil por grupo, periodos y sin scroll horizontal).
+- **Cambio sobre el plan:** el radar es SVG propio en las dos plataformas, no Recharts (0088).
+- **Queda:** la revisión de la app en el iPhone es de David. En producción, el despliegue de `main` y
+  la próxima compilación de TestFlight; sin migración.

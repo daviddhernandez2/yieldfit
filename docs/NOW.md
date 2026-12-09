@@ -10,10 +10,10 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 
 ## Bloque en curso
 
-[13g — Volumen de un vistazo](bloques/13g-volumen-de-un-vistazo.md): plan, diseño, `compartido/`, servidor, web y app hechos; falta revisar
-la app en el iPhone y el cierre.
+Ninguno: el 13g está cerrado. La revisión de su app en el iPhone es de David.
 
-Cerrados el 2026-12-09: [16 — Carpetas de rutinas y rutinas plantilla](bloques/16-carpetas-de-rutinas.md) (0087),
+Cerrados el 2026-12-09: [13g — Volumen de un vistazo](bloques/13g-volumen-de-un-vistazo.md) (0088),
+[16 — Carpetas de rutinas y rutinas plantilla](bloques/16-carpetas-de-rutinas.md) (0087),
 [19 — Lugar del entrenamiento](bloques/19-lugar-del-entrenamiento.md) (0086),
 [13 — Datos de entrenamiento y volumen](bloques/13-datos-y-volumen.md)
 (el 13f, datos en la sesión en curso, con 0085) y
@@ -33,9 +33,12 @@ después, el 14.
   el servidor ya desplegado. La de ahora sigue con `previous-sets`.
 - **19:** el despliegue de `main` y la próxima compilación de TestFlight; sin migración.
 - **16:** lo mismo: el despliegue de `main` y la próxima compilación de TestFlight; sin migración.
+- **13g:** lo mismo; sin migración.
 - **13:** nada más. Las migraciones del 13a-bis (2026-12-04) y la sesión del 13b (2026-12-07) están
   hechas ([operaciones](operaciones.md#sesión-de-producción-del-13b-una-sola-todo-junto)).
 
 ## Decisiones pendientes de David
 
-Ninguna.
+- **Cuándo va el 10b** ([pictogramas animados](bloques/10b-pictogramas-animados.md), aplazado): David
+  quiere retomarlo con renders 3D de un pipeline propio, en otro repositorio. Probado con 4 ejercicios
+  (2026-12-09): se leen bien en la vista ampliada, no a 32–48 px. Falta decidir si va antes del 20.

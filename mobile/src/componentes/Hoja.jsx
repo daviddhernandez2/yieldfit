@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BotonIcono from '@/componentes/BotonIcono.jsx';
@@ -10,7 +11,14 @@ import { tokens, fuente } from '@/tema/index.js';
 // conviene que use esta.
 // Props: visible, titulo, subtitulo, onCerrar, children y desplazable (false mientras se arrastra una
 // fila dentro, como en "Gestionar carpetas", para que la hoja no se desplace con el dedo).
+//
+// Solo se desplaza si el contenido no cabe (bloque 20): si no, el ScrollView se queda los toques que
+// mueven un poco el dedo y el botón de debajo no se entera (en el mes de Personalizado, tocar un día
+// "a veces no hacía nada").
 export default function Hoja({ visible, titulo, subtitulo, onCerrar, children, desplazable = true }) {
+  const [altoVisible, setAltoVisible] = useState(0);
+  const [altoContenido, setAltoContenido] = useState(0);
+  const noCabe = altoContenido > altoVisible + 1;
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onCerrar}>
       <KeyboardAvoidingView style={estilos.velo} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -25,7 +33,14 @@ export default function Hoja({ visible, titulo, subtitulo, onCerrar, children, d
             </View>
             <BotonIcono icono="cerrar" etiqueta="Cerrar" variante="sinFondo" onPress={onCerrar} />
           </View>
-          <ScrollView scrollEnabled={desplazable} contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
+          <ScrollView
+            scrollEnabled={desplazable && noCabe}
+            alwaysBounceVertical={false}
+            onLayout={(ev) => setAltoVisible(ev.nativeEvent.layout.height)}
+            onContentSizeChange={(_ancho, alto) => setAltoContenido(alto)}
+            contentContainerStyle={estilos.contenido}
+            keyboardShouldPersistTaps="handled"
+          >
             {children}
           </ScrollView>
         </SafeAreaView>

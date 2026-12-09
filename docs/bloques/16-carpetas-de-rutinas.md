@@ -50,7 +50,9 @@ rutina sirve de base) y duplicar desde el cliente (el servidor copia todo y vali
   - `compartido/carpetas.js`: la validación del nombre y `nombreCopia` (recorta el original para
     que quepa en 60 caracteres), con sus pruebas.
   - Carpeta en el borrado de cuenta y en las colecciones de los scripts.
-- [ ] `compartido/`.
+- [x] `compartido/`: `agruparPorCarpeta` (las secciones de la lista, "Sin carpeta" al final y solo
+  con rutinas; sin carpetas, la lista de siempre), `nombrePlantilla` ("de Torso"),
+  `textoCabeceraCarpeta` (VoiceOver) y `alternarPlegada` (lo que recuerda cada dispositivo).
 - [ ] Web.
 - [ ] App.
 - [ ] Cierre: DECISIONS, esta página, NOW.md y el roadmap.

@@ -10,8 +10,8 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 
 ## Bloque en curso
 
-[16 — Carpetas de rutinas y rutinas plantilla](bloques/16-carpetas-de-rutinas.md): plan, diseño y
-servidor hechos; sigue `compartido/`.
+[16 — Carpetas de rutinas y rutinas plantilla](bloques/16-carpetas-de-rutinas.md): plan, diseño,
+servidor y `compartido/` hechos; sigue la web.
 
 Cerrados el 2026-12-09: [19 — Lugar del entrenamiento](bloques/19-lugar-del-entrenamiento.md) (0086),
 [13 — Datos de entrenamiento y volumen](bloques/13-datos-y-volumen.md)

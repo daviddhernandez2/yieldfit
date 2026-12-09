@@ -63,12 +63,14 @@ cada bloque, en [roadmap.md](roadmap.md); el estado, en el frontmatter de cada p
 | 12d — Publicar en la App Store | [bloques/12d-publicar-app-store.md](bloques/12d-publicar-app-store.md) |
 | 12e — Espaciados de la app como la web | [bloques/12e-espaciados-app.md](bloques/12e-espaciados-app.md) |
 | 13 — Datos de entrenamiento y volumen | [bloques/13-datos-y-volumen.md](bloques/13-datos-y-volumen.md) |
+| 13g — Volumen de un vistazo | [bloques/13g-volumen-de-un-vistazo.md](bloques/13g-volumen-de-un-vistazo.md) |
 | 14 — Uso sin conexión | [bloques/14-uso-sin-conexion.md](bloques/14-uso-sin-conexion.md) |
 | 15 — Lanzamiento | [bloques/15-lanzamiento.md](bloques/15-lanzamiento.md) |
 | 16 — Carpetas de rutinas y rutinas plantilla | [bloques/16-carpetas-de-rutinas.md](bloques/16-carpetas-de-rutinas.md) |
 | 17 — Web pública: contenido, calculadoras y captación | [bloques/17-web-publica.md](bloques/17-web-publica.md) |
 | 18 — Preparadores y asesorados | [bloques/18-preparadores-y-asesorados.md](bloques/18-preparadores-y-asesorados.md) |
 | 19 — Lugar del entrenamiento | [bloques/19-lugar-del-entrenamiento.md](bloques/19-lugar-del-entrenamiento.md) |
+| 20 — Intervalos de tiempo | [bloques/20-intervalos-de-tiempo.md](bloques/20-intervalos-de-tiempo.md) |
 
 ## Cómo mantener esta documentación
 

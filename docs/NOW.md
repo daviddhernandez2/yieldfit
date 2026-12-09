@@ -10,7 +10,8 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 
 ## Bloque en curso
 
-Ninguno.
+[13g — Volumen de un vistazo](bloques/13g-volumen-de-un-vistazo.md): plan aprobado; sigue el diseño
+(las dos opciones de color).
 
 Cerrados el 2026-12-09: [16 — Carpetas de rutinas y rutinas plantilla](bloques/16-carpetas-de-rutinas.md) (0087),
 [19 — Lugar del entrenamiento](bloques/19-lugar-del-entrenamiento.md) (0086),
@@ -20,7 +21,8 @@ Cerrados el 2026-12-09: [16 — Carpetas de rutinas y rutinas plantilla](bloques
 
 ## Siguiente
 
-El 14 ([14 — Uso sin conexión](bloques/14-uso-sin-conexion.md)).
+El 20 ([20 — Intervalos de tiempo](bloques/20-intervalos-de-tiempo.md)), con la ideación ya aprobada;
+después, el 14.
 
 ## Pendiente en producción
 

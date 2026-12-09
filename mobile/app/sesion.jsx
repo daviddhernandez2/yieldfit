@@ -22,7 +22,7 @@ import { seMuestra } from '@compartido/esfuerzo.js';
 import { etiquetaDe } from '@compartido/opciones.js';
 import { elegirPictograma, figuraAPintar } from '@compartido/trazosPictograma.js';
 import { recordsDeSesion } from '@compartido/records.js';
-import { indiceTrasMover } from '@compartido/orden.js';
+import { abiertosTrasMover, alternarAbierto } from '@compartido/orden.js';
 import Boton from '@/componentes/Boton.jsx';
 import BotonEliminar from '@/componentes/BotonEliminar.jsx';
 import { preguntar } from '@/componentes/Dialogo.jsx';
@@ -103,7 +103,8 @@ export default function Sesion() {
   // se siguen viendo en su grupo).
   const conCalentamiento = preferenciasEfectivas(usuario?.preferencias).tipoSerie;
 
-  const [abierto, setAbierto] = useState(0);
+  // Los ejercicios abiertos, por posición: varios a la vez (13f); cada uno se abre y se cierra solo.
+  const [abiertos, setAbiertos] = useState([0]);
   const [esfuerzoAbierto, setEsfuerzoAbierto] = useState(null);
   const [notaAbierta, setNotaAbierta] = useState(false);
   // Descanso en curso: { fin, exerciseIndex?, setIndex? }. El sistema guarda la hora de fin; la
@@ -145,7 +146,7 @@ export default function Sesion() {
       if (acciones.length === 0) return;
       acciones.forEach(dispatch);
       const añadir = acciones.find((a) => a.type === 'añadirEjercicios');
-      if (añadir) setAbierto(sesion.ejercicios.length);
+      if (añadir) setAbiertos((actuales) => (actuales.includes(sesion.ejercicios.length) ? actuales : alternarAbierto(actuales, sesion.ejercicios.length)));
     }, [sesion])
   );
 
@@ -227,10 +228,10 @@ export default function Sesion() {
   };
 
   // Arrastrar un ejercicio (como la web, bloque 9b): el reducer cambia el orden; el ejercicio
-  // abierto señala por posición, así que se recoloca para seguir al mismo (el descanso va por id).
+  // abiertos señalan por posición, así que se recolocan para seguir a los mismos (el descanso va por id).
   const moverEjercicio = (desde, hasta) => {
     dispatch({ type: 'moverEjercicio', desde, hasta });
-    setAbierto((i) => indiceTrasMover(i, desde, hasta));
+    setAbiertos((actuales) => abiertosTrasMover(actuales, desde, hasta));
   };
 
   const resumen = calcularResumen(sesion);
@@ -408,7 +409,7 @@ export default function Sesion() {
             const visibles = seriesVisibles(ej, conCalentamiento);
             const hechas = visibles.filter(({ set }) => set.completada).length;
             const completo = visibles.length > 0 && hechas === visibles.length;
-            const estaAbierto = abierto === exerciseIndex && !ej.bloqueado;
+            const estaAbierto = abiertos.includes(exerciseIndex) && !ej.bloqueado;
             const linea = lineaGrupoTipo(ej, opciones, etiquetaDe);
             return (
               <View style={[estilos.tarjeta, ej.bloqueado && estilos.tarjetaBloqueada]}>
@@ -426,7 +427,7 @@ export default function Sesion() {
                     <Miniatura id={null} tam={40} />
                   )}
                   <Pressable
-                    onPress={() => !ej.bloqueado && setAbierto(exerciseIndex)}
+                    onPress={() => !ej.bloqueado && setAbiertos((actuales) => alternarAbierto(actuales, exerciseIndex))}
                     disabled={ej.bloqueado}
                     accessibilityRole="button"
                     accessibilityState={{ expanded: estaAbierto, disabled: ej.bloqueado }}

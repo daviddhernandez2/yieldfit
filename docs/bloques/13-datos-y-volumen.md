@@ -767,7 +767,17 @@ siguiente.
        2026-12-08); se vuelve a mirar en el lanzamiento (15). Comprobado en el navegador a 375, 390,
        1024, 1280 y WebKit (sección Fuerza y widget).
 - [ ] **13f — Stats en la sesión activa (D10).** (D9, aplicar cambios a la rutina, se hizo en el
-  13c-bis.)
+  13c-bis.) Plan aprobado por David el 2026-12-09: las repeticiones de hoy, las de esa serie la vez
+  anterior (o la última apuntada hoy); "para batirlo", redondeado hacia arriba a 2,5 kg (1 kg en
+  mancuernas); `previous-sets` se queda para las versiones de la app en TestFlight; el panel empieza
+  plegado y se recuerda si se abrió.
+     - [x] Diseño en el artefacto (tarjeta PanelDatos), aprobado por David el 2026-12-09.
+     - [x] Varios ejercicios abiertos a la vez en la sesión en curso (pedido por David; web y app).
+     - [ ] Servidor: `GET /api/sessions/contexto` (lo de la serie anterior y los datos del panel).
+     - [ ] `compartido/`: para batirlo, repeticiones de hoy y volumen en directo.
+     - [ ] Web: el panel.
+     - [ ] App: el panel.
+     - [ ] Cierre del 13f y del bloque 13.
 
 ## Hecho
 

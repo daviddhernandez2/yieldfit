@@ -1,5 +1,5 @@
 // Pruebas de compartido/orden.js. Desde la raíz: node compartido/orden.test.js
-import { moverElemento, indiceTrasMover } from './orden.js';
+import { moverElemento, indiceTrasMover, alternarAbierto, abiertosTrasMover } from './orden.js';
 
 let fallos = 0;
 const ok = (desc, real, esperado) => {
@@ -25,6 +25,11 @@ for (let desde = 0; desde < 4; desde++) {
   }
 }
 ok('indiceTrasMover sigue al mismo elemento en los 16 movimientos posibles', coincide, true);
+
+ok('alternarAbierto abre uno más sin cerrar los demás', alternarAbierto([0], 2), [0, 2]);
+ok('alternarAbierto cierra el que ya estaba abierto', alternarAbierto([0, 2], 0), [2]);
+ok('alternarAbierto deja la lista ordenada', alternarAbierto([3], 1), [1, 3]);
+ok('abiertosTrasMover sigue a los mismos ejercicios', abiertosTrasMover([0, 2], 0, 3), [1, 3]);
 
 console.log(fallos === 0 ? '\nTODO CORRECTO' : `\n${fallos} FALLOS`);
 if (fallos > 0) process.exitCode = 1;

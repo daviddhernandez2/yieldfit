@@ -17,7 +17,7 @@ import Proximamente from "@/components/Proximamente/Proximamente.jsx";
 import NombreEjercicio from "@/components/NombreEjercicio/NombreEjercicio.jsx";
 import PictogramaEjercicio from "@/components/PictogramaEjercicio/PictogramaEjercicio.jsx";
 import ListaOrdenable, { Asa } from "@/components/ListaOrdenable/ListaOrdenable.jsx";
-import { indiceTrasMover } from "@compartido/orden.js";
+import { abiertosTrasMover, alternarAbierto, indiceTrasMover } from "@compartido/orden.js";
 import useOpcionesEjercicio from "@/hooks/useOpcionesEjercicio.js";
 import styles from "@/pages/ActiveSession/ActiveSession.module.css";
 import { formatCronometro, formatFechaRelativa } from "@compartido/formato.js";
@@ -88,7 +88,7 @@ const IconTrash = () => (
 //  - restTimer: descanso actual (no persiste); recuerda el ejercicio y el id de la serie
 //    y el timestamp exacto en que se marcó completada. Se calcula por
 //    diferencia de tiempos para ser preciso aunque el navegador se pause.
-//  - expandedIndex: qué ejercicio está expandido (acordeón).
+//  - abiertos: las posiciones de los ejercicios abiertos (varios a la vez, 13f).
 export default function ActiveSession() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -99,8 +99,9 @@ export default function ActiveSession() {
   // Solo para los textos de grupo y tipo bajo cada nombre ("Máquinas" con tilde). Si no
   // llegan (sin cobertura), NombreEjercicio muestra el valor guardado.
   const { opciones } = useOpcionesEjercicio();
-  // Al volver de añadir ejercicios (bloque 11d) se abre el primero añadido; si no, el primero.
-  const [expandedIndex, setExpandedIndex] = useState(() => location.state?.abrir ?? 0);
+  // Al volver de añadir ejercicios (bloque 11d) se abre el primero añadido; si no, el primero. Se
+  // pueden abrir varios a la vez (13f): cada uno se abre y se cierra por su cuenta.
+  const [abiertos, setAbiertos] = useState(() => [location.state?.abrir ?? 0]);
   // Esfuerzo por serie (bloque 5c): se ve solo con RPE o RIR elegido en Perfil, y con el rango que
   // manda el servidor. `esfuerzoAbierto` es el id de la serie con los valores abiertos: uno solo,
   // así que abrir otra cierra la anterior.
@@ -257,11 +258,11 @@ export default function ActiveSession() {
   const handleMoverEjercicio = (desde, hasta) => {
     dispatch({ type: "moverEjercicio", desde, hasta });
     setRestTimer((t) => t && { ...t, exerciseIndex: indiceTrasMover(t.exerciseIndex, desde, hasta) });
-    setExpandedIndex((i) => indiceTrasMover(i, desde, hasta));
+    setAbiertos((actuales) => abiertosTrasMover(actuales, desde, hasta));
   };
 
   const handleToggleExpand = (index) => {
-    setExpandedIndex((actual) => (actual === index ? actual : index));
+    setAbiertos((actuales) => alternarAbierto(actuales, index));
   };
 
   const resumen = calcularResumen(session);
@@ -422,7 +423,7 @@ export default function ActiveSession() {
         {(id, asa) => {
           const exerciseIndex = session.ejercicios.findIndex((e) => e.exerciseId === id);
           const ej = session.ejercicios[exerciseIndex];
-          const isExpanded = expandedIndex === exerciseIndex;
+          const isExpanded = abiertos.includes(exerciseIndex);
           // En Lite, el calentamiento no se ve ni cuenta en "2/4" (13c-bis).
           const visibles = seriesVisibles(ej, conCalentamiento);
           const setsCompletados = visibles.filter(({ set }) => set.completada).length;
@@ -461,6 +462,7 @@ export default function ActiveSession() {
                   type="button"
                   className={styles.exerciseHeader}
                   onClick={() => handleToggleExpand(exerciseIndex)}
+                  aria-expanded={isExpanded}
                 >
                   <NombreEjercicio className={styles.exerciseName} nombre={ej.exerciseNombre} grupoMuscular={ej.grupoMuscular} tipo={ej.tipo} opciones={opciones} />
                   <span className={styles.exerciseMeta}>

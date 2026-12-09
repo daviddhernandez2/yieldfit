@@ -1,9 +1,9 @@
 ---
 id: "16"
 titulo: "Carpetas de rutinas y rutinas plantilla"
-estado: pendiente
+estado: en curso
 orden: 1
-inicio:
+inicio: 2026-12-09
 cierre:
 tags: [bloque]
 ---
@@ -12,3 +12,37 @@ tags: [bloque]
 [← Índice](../README.md)
 
 Carpetas de un nivel y copias de una rutina base que guardan de qué plantilla vienen. Detalle en [la visión](../vision.md#16--carpetas-de-rutinas-y-rutinas-plantilla).
+
+## Plan (aprobado por David el 2026-12-09)
+
+- **Carpetas:** colección `Carpeta { userId, nombre, orden }`, **sin límite** (decisión de David,
+  como las rutinas) y con el nombre único por usuario sin distinguir mayúsculas ni tildes (como
+  Lugar, 0086). `Workout.carpetaId` opcional; el servidor comprueba que la carpeta es del usuario.
+- **Quitar una carpeta** no borra sus rutinas: pasan a "Sin carpeta" en la misma transacción, tras
+  confirmarlo.
+- **La lista de rutinas:** una sección por carpeta, en su orden, con la cabecera para plegarla y
+  desplegarla, y "Sin carpeta" al final. Empiezan abiertas y cada dispositivo recuerda cómo se
+  dejaron. Sin carpetas, la lista es la de siempre. Dentro de cada carpeta, el orden de hoy (la más
+  nueva primero).
+- **Gestionar carpetas:** crear, renombrar, ordenar (arrastrando, con `ListaOrdenable`) y quitar.
+- **Mover una rutina:** el campo "Carpeta" en su formulario y "Mover a…" en sus acciones.
+- **Plantillas:** "Duplicar" en las acciones de una rutina. La copia la hace el servidor
+  (`POST /api/workouts/:id/copia`): "Torso (copia)", en la misma carpeta, y se abre su formulario.
+  Guarda `plantillaId`, siempre la rutina original (duplicar una copia no encadena). En la lista,
+  "de Torso" bajo el nombre. Editar la plantilla no cambia las copias; borrarla deja las copias sin
+  ese "de …".
+- **Lite y Pro**, las dos cosas. Las sesiones, las estadísticas y el planificador no cambian.
+
+**Descartado:** subcarpetas (más pantallas en el móvil), etiquetas (una rutina en varias carpetas
+complica la lista), chips de filtro (esconden las demás rutinas), una marca `esPlantilla` (cualquier
+rutina sirve de base) y duplicar desde el cliente (el servidor copia todo y valida).
+
+## Pasos
+
+- [ ] Diseño en el artefacto: la lista con carpetas, Gestionar carpetas, Mover a…, Duplicar y
+  "de Torso", en la web y en la app.
+- [ ] Servidor.
+- [ ] `compartido/`.
+- [ ] Web.
+- [ ] App.
+- [ ] Cierre: DECISIONS, esta página, NOW.md y el roadmap.

@@ -10,7 +10,8 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 
 ## Bloque en curso
 
-Ninguno.
+[16 — Carpetas de rutinas y rutinas plantilla](bloques/16-carpetas-de-rutinas.md): plan aprobado;
+sigue el diseño.
 
 Cerrados el 2026-12-09: [19 — Lugar del entrenamiento](bloques/19-lugar-del-entrenamiento.md) (0086),
 [13 — Datos de entrenamiento y volumen](bloques/13-datos-y-volumen.md)
@@ -19,7 +20,7 @@ Cerrados el 2026-12-09: [19 — Lugar del entrenamiento](bloques/19-lugar-del-en
 
 ## Siguiente
 
-El 16 ([16 — Carpetas de rutinas y rutinas plantilla](bloques/16-carpetas-de-rutinas.md)).
+El 14 ([14 — Uso sin conexión](bloques/14-uso-sin-conexion.md)).
 
 ## Pendiente en producción
 

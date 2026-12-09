@@ -3099,3 +3099,44 @@ resistencia era una sola barra que no decía de qué grupo era cada parte.
 mismo grupo suma a los dos (la sentadilla suma 1,5 a Piernas por serie). Por eso el radar usa la
 media y el total queda como dato. El 20 (intervalos) cambiará el selector del periodo de esta
 sección, no lo que se pinta.
+
+## 0089 — Intervalos de tiempo: una lista y Personalizado
+
+Fecha: 2026-12-09 · Estado: vigente · Bloque: 20
+
+**Contexto:** cada sitio de Inicio tenía su lista de intervalos (los grupos, Fuerza y Volumen) y los
+widgets de Peso corporal y Frecuencia semanal, una ventana fija de 12 semanas. No había forma de
+mirar un tramo del pasado.
+
+**Decisión:**
+- **Una lista en `compartido/periodos.js`:** 1M, 3M, 6M, 1A y Total, con la misma etiqueta y el
+  mismo cálculo de fechas en la web, la app y el servidor, y **Personalizado** (`desde` y `hasta`,
+  días `AAAA-MM-DD`) al final de cada selector. Volumen: Semana, 1M, 3M, 6M y 1A, sin Total.
+  Frecuencia: 3M, 6M y 1A (13, 26 y 53 semanas). Peso corporal: toda la lista, 3M por defecto.
+- **Widgets antiguos** con 1S, 5A o 10A se corrigen al leerlos (1S → 1M; 5A y 10A → Total): sin
+  migración.
+- **La hoja de fechas** (`HojaPeriodo`, hoja en la app y diálogo de 400 px en escritorio) con alto
+  fijo: el mes siempre en 6 filas, la vista de año del mismo alto y el resumen en dos líneas.
+  **Mandan las cajas Desde y Hasta:** el día tocado va a la activa, y tras elegir Desde la activa
+  pasa a Hasta (probado por David en el iPhone). Si una fecha cruza la otra, la otra se mueve al
+  mismo día. Ni días futuros ni anteriores a la primera sesión (`GET /api/estadisticas/primera`, una
+  sola sesión por el índice `{ userId, fecha }`).
+- **Volumen elige semanas enteras** (de lunes a domingo, sin la de hoy y como mucho 52), y la hoja lo
+  avisa en su subtítulo. David prefirió mantener las semanas a calcular días sueltos.
+- **Tarjeta que se toca y tiene menú** (Peso corporal, Grupo): la tarjeta es un contenedor con un
+  botón que la cubre y el menú encima, en la web y en la app.
+- **`Hoja` de la app solo se desplaza si su contenido no cabe:** si no, el `ScrollView` se quedaba
+  los toques que se movían un poco y los días no respondían.
+- Sin librerías nuevas: el mes es el de `ElegirDia`.
+
+**Alternativas descartadas:**
+- *Listas distintas por sección:* es lo que se quería quitar.
+- *"Últimos N días":* lo cubren los atajos y no deja mirar un tramo del pasado.
+- *Campos de fecha nativos:* en iOS, una dependencia, y no enseñan el rango.
+- *Dos toques seguidos en el mes (inicio y fin):* con las cajas se ve qué fecha cambia.
+- *Volumen sin límite o con días sueltos:* se calcula al leer y crece con el historial; los días
+  sueltos romperían la media semanal.
+
+**Consecuencias:** la app nueva necesita el servidor del 20 desplegado (rangos nuevos y
+`/estadisticas/primera`). El peso corporal se carga desde el primer día que pida algún widget
+(`todo` con Total) y solo hay un widget de cada tipo por Dashboard.

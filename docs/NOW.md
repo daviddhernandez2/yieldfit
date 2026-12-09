@@ -10,10 +10,10 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 
 ## Bloque en curso
 
-[20 — Intervalos de tiempo](bloques/20-intervalos-de-tiempo.md): plan, diseño, servidor y `compartido/`
-hechos, la web y la app; falta que David lo pruebe en el iPhone y el cierre. La revisión de la app del 13g en el iPhone es de David.
+Ninguno. La revisión de la app del 13g en el iPhone es de David.
 
-Cerrados el 2026-12-09: [13g — Volumen de un vistazo](bloques/13g-volumen-de-un-vistazo.md) (0088),
+Cerrados el 2026-12-09: [20 — Intervalos de tiempo](bloques/20-intervalos-de-tiempo.md) (0089),
+[13g — Volumen de un vistazo](bloques/13g-volumen-de-un-vistazo.md) (0088),
 [16 — Carpetas de rutinas y rutinas plantilla](bloques/16-carpetas-de-rutinas.md) (0087),
 [19 — Lugar del entrenamiento](bloques/19-lugar-del-entrenamiento.md) (0086),
 [13 — Datos de entrenamiento y volumen](bloques/13-datos-y-volumen.md)
@@ -22,7 +22,10 @@ Cerrados el 2026-12-09: [13g — Volumen de un vistazo](bloques/13g-volumen-de-u
 
 ## Siguiente
 
-El 14 ([uso sin conexión](bloques/14-uso-sin-conexion.md)).
+Un bloque corto para el tonelaje por ejercicio de Volumen (por planificar; antes, su diseño en el
+artefacto): el total y su cambio frente al periodo anterior, una cabecera que diga qué se mide, el
+cambio por fila y las últimas 12 semanas al tocar un ejercicio. Después, el 14
+([uso sin conexión](bloques/14-uso-sin-conexion.md)).
 
 ## Pendiente en producción
 
@@ -34,6 +37,8 @@ El 14 ([uso sin conexión](bloques/14-uso-sin-conexion.md)).
 - **19:** el despliegue de `main` y la próxima compilación de TestFlight; sin migración.
 - **16:** lo mismo: el despliegue de `main` y la próxima compilación de TestFlight; sin migración.
 - **13g:** lo mismo; sin migración.
+- **20:** lo mismo; sin migración. La app nueva pide `/api/estadisticas/primera` y los rangos
+  nuevos: el servidor tiene que estar desplegado antes de subir la compilación.
 - **13:** nada más. Las migraciones del 13a-bis (2026-12-04) y la sesión del 13b (2026-12-07) están
   hechas ([operaciones](operaciones.md#sesión-de-producción-del-13b-una-sola-todo-junto)).
 

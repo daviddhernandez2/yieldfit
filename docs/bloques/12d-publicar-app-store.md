@@ -2,7 +2,7 @@
 id: "12d"
 titulo: "Publicar en la App Store"
 estado: pendiente
-orden: 6
+orden: 5
 inicio:
 cierre:
 tags: [bloque]

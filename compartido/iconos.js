@@ -41,4 +41,6 @@ export const ICONOS = {
   // Reportar un fallo: un bicho. Era un SVG suelto en ReportarFallo.jsx.
   reportar: [["rect",{"x":8,"y":6,"width":8,"height":14,"rx":4}],["path",{"d":"M9 7.5 7 5M15 7.5 17 5"}],["path",{"d":"M8 11H4M20 11h-4M8 16H4.5M19.5 16H16"}],["path",{"d":"M12 12v8"}]],
   nota: [["path",{"d":"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"}],["polyline",{"points":"14 3 14 8 19 8"}],["line",{"x1":9,"y1":13,"x2":15,"y2":13}],["line",{"x1":9,"y1":17,"x2":13,"y2":17}]],
+  // El lugar del entrenamiento (bloque 19): un pin. Sin GPS: solo nombra dónde entrenaste.
+  lugar: [["path",{"d":"M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"}],["circle",{"cx":12,"cy":11,"r":2}]],
 };

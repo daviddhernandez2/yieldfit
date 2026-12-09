@@ -28,6 +28,9 @@ import AreaTexto from "@/components/AreaTexto/AreaTexto.jsx";
 import EsfuerzoSerie from "@/pages/ActiveSession/EsfuerzoSerie.jsx";
 import { useAuth } from "@/hooks/useAuth.js";
 import { seMuestra } from "@compartido/esfuerzo.js";
+import SelectorLugar from "@/components/SelectorLugar/SelectorLugar.jsx";
+import useLugares from "@/hooks/useLugares.js";
+import { nombreDeLugar } from "@compartido/lugares.js";
 
 // Formatea segundos como MM:SS. Sigue creciendo pasada la hora (65:30).
 // Cronómetro y descanso: "07:05", y desde la hora "1:30:05" (compartido/formato.js, bloque 11d).
@@ -132,6 +135,16 @@ export default function ActiveSession() {
       return !abierto;
     });
   const lite = preferenciasEfectivas(user?.preferencias).modo === "lite";
+  // El lugar del entrenamiento (bloque 19), solo con la preferencia encendida (en Lite, siempre
+  // apagada). Al empezar llega el de la última sesión con el contexto (guardarContexto).
+  const conLugar = preferenciasEfectivas(user?.preferencias).lugar;
+  const { lugares, crear: crearLugar } = useLugares(conLugar);
+  // Un lugar que ya no existe (se quitó en otro dispositivo después de la última sesión) cuenta
+  // como ninguno: si se enviara, el servidor rechazaría la sesión.
+  const lugarPerdido = Boolean(lugares && session?.lugarId && !nombreDeLugar(lugares, session.lugarId));
+  useEffect(() => {
+    if (lugarPerdido) dispatch({ type: "elegirLugar", lugarId: null });
+  }, [lugarPerdido]);
   // Si la nota de la última vez se ve entera o recortada a 2 líneas (bloque 11d).
   const [notaAbierta, setNotaAbierta] = useState(false);
   const [confirmTerminar, setConfirmTerminar] = useState(false);
@@ -333,7 +346,7 @@ export default function ActiveSession() {
     setSubmitting(true);
     try {
       // Lo que se envía, igual que en la app móvil (compartido/sesionActiva.js).
-      const payload = construirEnvio(session, { idsBorrados, ahora: Date.now() });
+      const payload = construirEnvio(session, { idsBorrados, ahora: Date.now(), conLugar });
 
       const { data } = await createSession(payload);
       // Cambios respecto a la rutina (13c-bis), sin los ejercicios que ya no existen: se calculan
@@ -407,6 +420,17 @@ export default function ActiveSession() {
               year: "numeric",
             })}
           </p>
+          {conLugar && lugares && (
+            <div className={styles.lugar}>
+              <SelectorLugar
+                lugares={lugares}
+                valor={session.lugarId}
+                ultimoId={session.ultimoLugarId}
+                onElegir={(lugarId) => dispatch({ type: "elegirLugar", lugarId })}
+                onCrear={crearLugar}
+              />
+            </div>
+          )}
         </div>
         <div className={styles.chrono}>{formatTiempo(elapsedSeconds)}</div>
       </header>

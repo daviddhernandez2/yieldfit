@@ -29,6 +29,8 @@ import PictogramaEjercicio from "@/components/PictogramaEjercicio/PictogramaEjer
 import ListaOrdenable, { Asa } from "@/components/ListaOrdenable/ListaOrdenable.jsx";
 import Icono from "@/components/Icono/Icono.jsx";
 import EsfuerzoSerie from "@/pages/ActiveSession/EsfuerzoSerie.jsx";
+import SelectorLugar from "@/components/SelectorLugar/SelectorLugar.jsx";
+import useLugares from "@/hooks/useLugares.js";
 import activa from "@/pages/ActiveSession/ActiveSession.module.css";
 import styles from "@/pages/EditSession/EditSession.module.css";
 
@@ -139,6 +141,9 @@ function Editor({ id, borrador, abrir }) {
   const [esfuerzoAbierto, setEsfuerzoAbierto] = useState(null);
   const cerrarEsfuerzo = useCallback(() => setEsfuerzoAbierto(null), []);
   const [expandedIndex, setExpandedIndex] = useState(abrir);
+  // El lugar (bloque 19): el mismo chip que en la sesión en curso, con la preferencia encendida.
+  // Apagada no se ve, y al guardar se envía el que ya tenía (construirEdicion), sin cambiarlo.
+  const { lugares, crear: crearLugar } = useLugares(prefs.lugar);
 
   // Los campos de cuándo y cuánto son texto: lo que se escribe puede estar a medias o mal. Solo
   // cuando se lee bien pasa a la sesión (editarDatos); si no, el aviso de abajo y no se guarda.
@@ -228,6 +233,17 @@ function Editor({ id, borrador, abrir }) {
         <span className={styles.titulo}>Editar sesión</span>
       </header>
       <h1 className={activa.title}>{sesion.nombre}</h1>
+      {prefs.lugar && lugares && (
+        <div className={activa.lugar}>
+          <SelectorLugar
+            lugares={lugares}
+            valor={sesion.lugarId}
+            titulo="¿Dónde entrenaste?"
+            onElegir={(lugarId) => dispatch({ type: "elegirLugar", lugarId })}
+            onCrear={crearLugar}
+          />
+        </div>
+      )}
 
       {/* Cuándo y cuánto: Fecha y Hora en una fila, Duración debajo; desde 600 px, todo en una. */}
       <div className={styles.cuando}>

@@ -19,18 +19,24 @@ export const getRecordEjercicio = (exerciseId) => {
 // Inicio (bloque 13d) de un periodo. semanas: 1 (una semana; semana: 0 = esta, 1 = la pasada…) o
 // 4, 13, 26 y 52 (la media de las semanas completas anteriores; semana, 0). Trae también el
 // tonelaje del periodo. Las semanas, en la zona del dispositivo.
-export const getVolumen = (semanas = 1, semana = 0) => {
+//
+// lugar (bloque 19, opcional, en las tres de Volumen y Fuerza): el id de un lugar para contar solo
+// las sesiones hechas allí. Sin él, todas.
+export const getVolumen = (semanas = 1, semana = 0, lugar = null) => {
   const zona = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  return apiClient.get('/estadisticas/volumen', { params: { zona, semanas, semana } });
+  return apiClient.get('/estadisticas/volumen', { params: { zona, semanas, semana, ...(lugar && { lugar }) } });
 };
+
+// Los parámetros de Fuerza: desde y lugar, cada uno solo si hay.
+const paramsFuerza = (desde, lugar) => ({ ...(desde && { desde }), ...(lugar && { lugar }) });
 
 // GET /api/estadisticas/fuerza?desde=… → { fuerza: [...] }: la lista de la sección Fuerza de Inicio
 // (bloque 13e), los más entrenados del periodo primero. desde (ISO) lo calcula el cliente con su
 // reloj (compartido/rangos.js); sin él, todo el historial.
-export const getFuerza = (desde) => apiClient.get('/estadisticas/fuerza', { params: desde ? { desde } : {} });
+export const getFuerza = (desde, lugar = null) => apiClient.get('/estadisticas/fuerza', { params: paramsFuerza(desde, lugar) });
 
 // GET /api/estadisticas/fuerza/:exerciseId?desde=… → { fuerza }: el detalle de un ejercicio (récords
 // por repeticiones, intensidad, fuerza relativa y esfuerzo), o { fuerza: null } sin sesiones en el
 // periodo.
-export const getFuerzaEjercicio = (exerciseId, desde) =>
-  apiClient.get(`/estadisticas/fuerza/${exerciseId}`, { params: desde ? { desde } : {} });
+export const getFuerzaEjercicio = (exerciseId, desde, lugar = null) =>
+  apiClient.get(`/estadisticas/fuerza/${exerciseId}`, { params: paramsFuerza(desde, lugar) });

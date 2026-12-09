@@ -103,6 +103,7 @@ ok('sin contexto, sin panel', panelDeEjercicio({ ejercicios: [{ exerciseId: id, 
   ok('añadirContexto sin contexto previo: no lo crea', sesionReducer(base, { type: 'añadirContexto', contexto }), base);
   // El lugar (bloque 19): se propone el de la última sesión solo si no se ha elegido ninguno.
   ok('guardarContexto: propone el lugar de la última sesión', sesionReducer(base, { type: 'guardarContexto', contexto: { ...contexto, ultimoLugarId: 'g1' } }).lugarId, 'g1');
+  ok('guardarContexto: guarda el de la última sesión aparte', sesionReducer(base, { type: 'guardarContexto', contexto: { ...contexto, ultimoLugarId: 'g1' } }).ultimoLugarId, 'g1');
   ok('guardarContexto: sin lugar la última vez, null', sesionReducer(base, { type: 'guardarContexto', contexto }).lugarId, null);
   const elegido = sesionReducer(base, { type: 'elegirLugar', lugarId: 'c1' });
   ok('elegirLugar', elegido.lugarId, 'c1');

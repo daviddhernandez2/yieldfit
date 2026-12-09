@@ -8,6 +8,7 @@ import MarcaPR from '@/components/MarcaPR/MarcaPR.jsx';
 import Miniatura from '@/components/Miniatura/Miniatura.jsx';
 import useEscritorio from '@/hooks/useEscritorio.js';
 import GraficaFuerza from '@/pages/Dashboard/fuerza/GraficaFuerza.jsx';
+import FiltroLugar, { SoloEn } from '@/pages/Dashboard/FiltroLugar.jsx';
 import { desdeDeRango } from '@compartido/rangos.js';
 import { rpeARir } from '@compartido/esfuerzo.js';
 import { formatKg } from '@compartido/formato.js';
@@ -39,19 +40,22 @@ import styles from '@/pages/Dashboard/fuerza/SeccionFuerza.module.css';
 //     su nombre abre una hoja para cambiar de ejercicio sin volver.
 //   - Escritorio (≥ 1024 px): manda la gráfica del ejercicio elegido (8 de 12 columnas) y la lista
 //     queda a su derecha; debajo, el resto del detalle y Comparar.
-// Props: esfuerzo (la preferencia: 'no', 'rpe' o 'rir').
+// Props: esfuerzo (la preferencia: 'no', 'rpe' o 'rir') y filtroLugar (bloque 19, como en
+// Volumen). Con un lugar, la lista y el detalle cuentan solo sus sesiones; "Tu récord" y "Te
+// falta" siguen siendo los de todos los lugares (el servidor no filtra los récords).
 
 const VISIBLES = 7;
 const CHIPS_COMPARAR = 8;
 const COLORES = ['var(--chart-series-1)', 'var(--chart-series-2)', 'var(--chart-series-3)', 'var(--chart-series-4)'];
 const kg = (n) => `${formatKg(Math.round(n * 10) / 10)} kg`;
 
-export default function SeccionFuerza({ esfuerzo }) {
+export default function SeccionFuerza({ esfuerzo, filtroLugar }) {
   const escritorio = useEscritorio();
   const [periodo, setPeriodo] = useState(PERIODO_FUERZA_POR_DEFECTO);
   // El inicio del periodo se calcula una vez por periodo (con el reloj del dispositivo, como los
   // grupos): si cambiara en cada render, las peticiones se repetirían sin parar.
   const desde = useMemo(() => desdeDeRango(periodo), [periodo]);
+  const lugar = filtroLugar?.valor ?? null;
   const [lista, setLista] = useState({ datos: null, error: '' });
   // El ejercicio abierto (su id), o null. En escritorio, sin elegir, el primero de la lista.
   const [elegido, setElegido] = useState(null);
@@ -62,13 +66,13 @@ export default function SeccionFuerza({ esfuerzo }) {
   useEffect(() => {
     let montado = true;
     setLista((l) => ({ datos: l.datos, error: '' }));
-    getFuerza(desde)
+    getFuerza(desde, lugar)
       .then((r) => montado && setLista({ datos: r.data.fuerza, error: '' }))
       .catch(() => montado && setLista({ datos: null, error: 'No se han podido cargar tus ejercicios. Revisa la conexión.' }));
     return () => {
       montado = false;
     };
-  }, [desde]);
+  }, [desde, lugar]);
 
   const ejercicios = lista.datos;
   const idAbierto = elegido ?? (escritorio ? ejercicios?.[0]?.exerciseId ?? null : null);
@@ -78,13 +82,13 @@ export default function SeccionFuerza({ esfuerzo }) {
     if (!idAbierto) return undefined;
     let montado = true;
     setDetalle((d) => ({ datos: d.id === idAbierto ? d.datos : null, error: '', id: idAbierto }));
-    getFuerzaEjercicio(idAbierto, desde)
+    getFuerzaEjercicio(idAbierto, desde, lugar)
       .then((r) => montado && setDetalle({ datos: r.data.fuerza, error: '', id: idAbierto }))
       .catch(() => montado && setDetalle({ datos: null, error: 'No se ha podido cargar este ejercicio.', id: idAbierto }));
     return () => {
       montado = false;
     };
-  }, [idAbierto, desde]);
+  }, [idAbierto, desde, lugar]);
 
   // Al abrir un ejercicio en el móvil, la vista empieza arriba (si no, se abriría a media página).
   const abrir = (id) => {
@@ -94,7 +98,12 @@ export default function SeccionFuerza({ esfuerzo }) {
   };
 
   const datosDetalle = detalle.id === idAbierto ? detalle.datos : null;
-  const periodoBarra = <Periodo periodo={periodo} onPeriodo={setPeriodo} desde={desde} ejercicios={ejercicios} />;
+  const periodoBarra = (
+    <>
+      <Periodo periodo={periodo} onPeriodo={setPeriodo} desde={desde} ejercicios={ejercicios} soloEn={<SoloEn filtro={filtroLugar} />} />
+      <FiltroLugar filtro={filtroLugar} />
+    </>
+  );
 
   if (lista.error) {
     return (
@@ -110,7 +119,7 @@ export default function SeccionFuerza({ esfuerzo }) {
       <div className={comun.seccion}>
         {periodoBarra}
         <section className={`${comun.tarjeta} glassCard`}>
-          <p className={styles.vacio}>Sin sesiones de fuerza en este periodo.</p>
+          <p className={styles.vacio}>Sin sesiones de fuerza en este periodo{lugar ? ' en este lugar' : ''}.</p>
         </section>
       </div>
     );
@@ -177,7 +186,7 @@ export default function SeccionFuerza({ esfuerzo }) {
 
 // El periodo, arriba: los botones y las fechas que abarca. En Total, desde la primera sesión del
 // periodo que haya en la lista.
-function Periodo({ periodo, onPeriodo, desde, ejercicios }) {
+function Periodo({ periodo, onPeriodo, desde, ejercicios, soloEn }) {
   const primera = ejercicios?.length ? Math.min(...ejercicios.map((e) => new Date(e.puntos[0].fecha).getTime())) : null;
   const texto = desde ? `${textoFechaCorta(desde)} – ${textoFechaCorta(new Date())}` : primera ? `Desde el ${textoFechaCorta(primera)}` : '';
   return (
@@ -198,6 +207,7 @@ function Periodo({ periodo, onPeriodo, desde, ejercicios }) {
       </div>
       <span className={comun.textoPeriodo} aria-live="polite">
         {texto}
+        {soloEn}
       </span>
     </div>
   );

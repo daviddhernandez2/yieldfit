@@ -1,0 +1,74 @@
+/* "Tus lugares" en Perfil → Entrenamiento (bloque 19, tarjeta Lugar del design system). */
+.lugares {
+  margin-top: var(--space-sm);
+}
+
+/* Rótulo en versalitas, como los de PanelDatos. */
+.rotulo {
+  margin: var(--space-md) 0 var(--space-xs);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Filas de 52 px: el nombre (que se toca para renombrar) y la papelera. */
+.fila {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 52px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.nombre {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+  border: none;
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.nombre:hover {
+  color: var(--color-accent);
+}
+
+.mas {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.mas:hover {
+  color: var(--color-text);
+}
+
+.ayuda {
+  margin-top: var(--space-sm);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.error {
+  margin-top: var(--space-xs);
+  color: var(--color-error);
+  font-size: var(--font-size-sm);
+}

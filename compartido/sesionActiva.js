@@ -364,13 +364,15 @@ export const sesionReducer = (sesion, accion) => {
     // Lo que devuelve GET /api/sessions/contexto (13f): la vez anterior, como guardarAnteriores, y los
     // datos del panel de cada ejercicio (compartido/panelDatos.js) en `contexto`.
     // El lugar (bloque 19): el de la última sesión (`ultimoLugarId`) se propone solo si aún no se
-    // ha elegido ninguno (`lugarId` undefined); null es "sin lugar" elegido a propósito.
+    // ha elegido ninguno (`lugarId` undefined); null es "sin lugar" elegido a propósito. Se guarda
+    // también aparte, para el "Tu última sesión" de la lista de lugares.
     case 'guardarContexto': {
       const { anteriores, datos, volumen, pesoCorporal, ultimoLugarId } = accion.contexto;
       return {
         ...sesion,
         anteriores,
         contexto: { datos, volumen, pesoCorporal },
+        ultimoLugarId: ultimoLugarId ?? null,
         ...(sesion.lugarId === undefined && { lugarId: ultimoLugarId ?? null }),
       };
     }

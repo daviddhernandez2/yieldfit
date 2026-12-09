@@ -16,6 +16,9 @@ import { preferenciasEfectivas } from '@compartido/preferencias.js';
 import { esCalentamiento } from '@compartido/series.js';
 import { numerosDeSerie, ordenarPorTipo } from '@compartido/sesionActiva.js';
 import { formatFechaSesion, pesoTotal as calcularPesoTotal, totalSeries } from '@compartido/historial.js';
+import Icono from '@/components/Icono/Icono.jsx';
+import useLugares from '@/hooks/useLugares.js';
+import { nombreDeLugar } from '@compartido/lugares.js';
 import styles from '@/pages/SessionDetail/SessionDetail.module.css';
 
 // Detalle de una sesión pasada. Solo lectura.
@@ -37,6 +40,11 @@ export default function SessionDetail() {
   const [error, setError] = useState('');
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  // El lugar (bloque 19), en la línea de la fecha. La sesión guarda solo el id: el nombre sale de
+  // la lista de lugares, que solo se pide con la preferencia encendida y si la sesión tiene uno.
+  const conLugar = preferenciasEfectivas(user?.preferencias).lugar;
+  const { lugares } = useLugares(conLugar && Boolean(session?.lugarId));
+  const nombreLugar = conLugar ? nombreDeLugar(lugares, session?.lugarId) : null;
 
   useEffect(() => {
     const cargar = async () => {
@@ -76,9 +84,6 @@ export default function SessionDetail() {
 
   return (
     <div className={styles.page}>
-      {/* Header: título + fecha a la izquierda, botón atrás a la derecha.
-          Se invierte respecto al patrón habitual porque el foco principal
-          en esta vista es el nombre de la sesión, no la navegación. */}
       {/* Header: botón atrás delante, título y fecha a la derecha del botón.
           Es un patrón más convencional para pantallas de detalle: la
           navegación queda pegada al inicio de la línea de lectura. */}
@@ -86,7 +91,18 @@ export default function SessionDetail() {
         <BotonIcono icono="atras" etiqueta="Volver al calendario" onClick={() => navigate('/history')} />
         <div className={styles.headerText}>
           <h1 className={styles.title}>{session.nombre}</h1>
-          <p className={styles.subtitle}>{formatFechaSesion(session.fecha, { mesLargo: true })}</p>
+          <p className={styles.subtitle}>
+            {formatFechaSesion(session.fecha, { mesLargo: true })}
+            {nombreLugar && (
+              <>
+                {' · '}
+                <span className={styles.lugar}>
+                  <Icono nombre="lugar" tam={14} />
+                  {nombreLugar}
+                </span>
+              </>
+            )}
+          </p>
         </div>
         {/* Editar (bloque 13-4c): a la derecha, como "Editar inicio". `desdeDetalle` hace que la
             edición parta de lo guardado y no de un borrador viejo. replace: al guardar o cancelar

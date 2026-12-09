@@ -10,8 +10,8 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 
 ## Bloque en curso
 
-[19 — Lugar del entrenamiento](bloques/19-lugar-del-entrenamiento.md): diseño, servidor y `compartido/`
-hechos; sigue la web.
+[19 — Lugar del entrenamiento](bloques/19-lugar-del-entrenamiento.md): diseño, servidor, `compartido/`
+y web hechos; sigue la app.
 
 Cerrados el 2026-12-09: [13 — Datos de entrenamiento y volumen](bloques/13-datos-y-volumen.md)
 (el 13f, datos en la sesión en curso, con 0085) y

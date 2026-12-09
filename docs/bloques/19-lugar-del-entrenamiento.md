@@ -68,6 +68,14 @@ del 13d–13e son lo que se filtra, así que conviene tenerlos antes.
   - `construirEnvio(…, { conLugar })`: sin la preferencia, el lugar propuesto no se envía.
   - Editar: `sesionDesdeGuardada` trae `lugarId` (null si no tiene) y `construirEdicion` lo manda
     siempre, también null para quitarlo.
-- [ ] Web.
+- [x] Web.
+  - `SelectorLugar` (components/): el chip y su lista, hoja en el móvil y menú en escritorio; con
+    `filtro`, "Todos los lugares" y sin crear. `CampoLugar`, el campo de crear y renombrar.
+  - `useLugares` pide la lista solo con la preferencia encendida y la mantiene con cada cambio.
+  - Sesión en curso y edición: el chip bajo la fecha y el título. La sesión guarda `ultimoLugarId`
+    para "Tu última sesión"; un lugar que ya no existe se cambia a ninguno antes de enviar.
+  - Detalle: el lugar en la línea de la fecha. Perfil: el interruptor y "Tus lugares".
+  - Volumen y Fuerza: `FiltroLugar` bajo el periodo, `?lugar=` en la URL (al recargar se fía de
+    ella mientras llegan los lugares) y "· solo en Casa" en la línea del periodo.
 - [ ] App.
 - [ ] Cierre: DECISIONS, esta página, NOW.md y el roadmap.

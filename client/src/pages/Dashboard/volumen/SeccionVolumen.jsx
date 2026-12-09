@@ -4,6 +4,7 @@ import Esqueleto, { ZonaCarga } from '@/components/Esqueleto/Esqueleto.jsx';
 import Icono from '@/components/Icono/Icono.jsx';
 import useEscritorio from '@/hooks/useEscritorio.js';
 import useOpcionesEjercicio from '@/hooks/useOpcionesEjercicio.js';
+import FiltroLugar, { SoloEn } from '@/pages/Dashboard/FiltroLugar.jsx';
 import { etiquetaDe } from '@compartido/opciones.js';
 import {
   BANDA_VOLUMEN,
@@ -38,12 +39,14 @@ import styles from '@/pages/Dashboard/volumen/SeccionVolumen.module.css';
 //     las 4, 13, 26 o 52 semanas completas anteriores. Una sola petición trae todo.
 //   - En el móvil, el detalle se abre debajo de la fila del músculo; en escritorio (≥ 1024 px),
 //     a la derecha de la lista, con el primero entrenado elegido al entrar.
-// Props: conPerfil (la preferencia "Perfil de resistencia").
+// Props: conPerfil (la preferencia "Perfil de resistencia") y filtroLugar (bloque 19: { lugares,
+// valor, onElegir } con la preferencia del lugar encendida, o null). El lugar manda en toda la
+// sección, como el periodo.
 
 const TONELAJE_VISIBLES = 5;
 const pct = (fraccion) => `${fraccion * 100}%`;
 
-export default function SeccionVolumen({ conPerfil }) {
+export default function SeccionVolumen({ conPerfil, filtroLugar }) {
   const escritorio = useEscritorio();
   const { opciones } = useOpcionesEjercicio();
   // El periodo: cuántas semanas (1 = una semana) y, con una, cuál (0 = esta).
@@ -52,18 +55,19 @@ export default function SeccionVolumen({ conPerfil }) {
   const [estado, setEstado] = useState({ datos: null, error: '' });
   // El músculo abierto (su valor), o null. En escritorio siempre hay uno.
   const [elegido, setElegido] = useState(null);
+  const lugar = filtroLugar?.valor ?? null;
 
   useEffect(() => {
     let montado = true;
     // Los datos anteriores se quedan mientras llegan los nuevos (no parpadea al cambiar).
     setEstado((e) => ({ datos: e.datos, error: '' }));
-    getVolumen(semanas, semanas === 1 ? semana : 0)
+    getVolumen(semanas, semanas === 1 ? semana : 0, lugar)
       .then((r) => montado && setEstado({ datos: r.data.volumen, error: '' }))
       .catch(() => montado && setEstado({ datos: null, error: 'No se ha podido cargar el volumen. Revisa la conexión.' }));
     return () => {
       montado = false;
     };
-  }, [semanas, semana]);
+  }, [semanas, semana, lugar]);
 
   const datos = estado.datos;
   const musculoElegido =
@@ -160,7 +164,9 @@ export default function SeccionVolumen({ conPerfil }) {
           setSemana(0);
         }}
         onSemana={setSemana}
+        soloEn={<SoloEn filtro={filtroLugar} />}
       />
+      <FiltroLugar filtro={filtroLugar} />
 
       {escritorio ? (
         <div className={styles.reticula}>
@@ -187,7 +193,7 @@ export default function SeccionVolumen({ conPerfil }) {
 
 // El periodo de la sección: los botones (Semana · 4S · 3M · 6M · 1A) y, debajo, las flechas de la
 // semana o la línea de la media con sus fechas.
-function Periodo({ semanas, semana, periodo, onSemanas, onSemana }) {
+function Periodo({ semanas, semana, periodo, onSemanas, onSemana, soloEn }) {
   return (
     <div className={styles.periodo}>
       <div className={styles.rangos} role="group" aria-label="Periodo">
@@ -211,7 +217,12 @@ function Periodo({ semanas, semana, periodo, onSemanas, onSemana }) {
           </button>
           <div className={styles.semanaTexto} aria-live="polite">
             <strong>{textoSemanaVolumen(semana)}</strong>
-            {periodo?.semanas === 1 && <small>{textoFechasSemana(periodo.inicio, periodo.fin)}</small>}
+            {periodo?.semanas === 1 && (
+              <small>
+                {textoFechasSemana(periodo.inicio, periodo.fin)}
+                {soloEn}
+              </small>
+            )}
           </div>
           <button type="button" className={styles.flecha} onClick={() => onSemana(Math.max(0, semana - 1))} disabled={semana === 0} aria-label="Semana siguiente">
             <Icono nombre="adelante" tam={16} />
@@ -221,6 +232,7 @@ function Periodo({ semanas, semana, periodo, onSemanas, onSemana }) {
         <p className={styles.textoPeriodo} aria-live="polite">
           <b>{textoMediaRango(semanas)}</b>
           {periodo?.semanas === semanas && ` · ${textoFechasRango(periodo.inicio, periodo.fin)}`}
+          {soloEn}
         </p>
       )}
     </div>

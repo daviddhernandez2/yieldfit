@@ -34,6 +34,8 @@ import CeldaEditable from '@/pages/Dashboard/CeldaEditable.jsx';
 import SeccionVolumen from '@/pages/Dashboard/volumen/SeccionVolumen.jsx';
 import SeccionFuerza from '@/pages/Dashboard/fuerza/SeccionFuerza.jsx';
 import { preferenciasEfectivas } from '@compartido/preferencias.js';
+import { nombreDeLugar } from '@compartido/lugares.js';
+import useLugares from '@/hooks/useLugares.js';
 import { hayCambios } from '@compartido/cambios.js';
 import {
   cambiarTamano,
@@ -168,6 +170,16 @@ export default function Dashboard() {
   const seccion = prefs.modo !== 'lite' && !editando && SECCIONES.some((s) => s.valor === pedida) ? pedida : null;
   const enResumen = seccion === null;
   const irASeccion = (valor) => setParams(valor ? { seccion: valor } : {}, { replace: true });
+  // Filtro por lugar de Volumen y Fuerza (bloque 19), con la preferencia encendida. Va en la URL
+  // (?lugar=<id>), como la sección. Mientras llegan los lugares se fía de la URL (al recargar no se
+  // piden primero los datos de todos); después, un id que ya no es tuyo cuenta como "Todos". Al
+  // cambiar de sección se vuelve a "Todos", como el periodo. El chip, solo con algún lugar.
+  const { lugares } = useLugares(prefs.lugar && seccion !== null);
+  const pedidoLugar = params.get('lugar');
+  const lugarElegido = prefs.lugar && pedidoLugar && (lugares === null || nombreDeLugar(lugares, pedidoLugar)) ? pedidoLugar : null;
+  const filtroLugar = prefs.lugar
+    ? { lugares, valor: lugarElegido, onElegir: (id) => setParams(id ? { seccion, lugar: id } : { seccion }, { replace: true }) }
+    : null;
   const aviso = useAvisoSalir(conCambios);
   const sensores = useSensors(
     // distance: hay que mover 4 px antes de que empiece el arrastre (un toque sin querer no mueve).
@@ -406,8 +418,8 @@ export default function Dashboard() {
         </div>
       )}
 
-      {seccion === 'volumen' && <SeccionVolumen conPerfil={prefs.perfilResistencia} />}
-      {seccion === 'fuerza' && <SeccionFuerza esfuerzo={prefs.esfuerzo} />}
+      {seccion === 'volumen' && <SeccionVolumen conPerfil={prefs.perfilResistencia} filtroLugar={filtroLugar} />}
+      {seccion === 'fuerza' && <SeccionFuerza esfuerzo={prefs.esfuerzo} filtroLugar={filtroLugar} />}
 
       {enResumen && error && <p className={styles.feedbackError}>{error}</p>}
       {(errorGuardar || errorEmpezar) && (

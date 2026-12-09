@@ -1,10 +1,10 @@
 ---
 id: "8c"
 titulo: "Calendario: historial y planificador"
-estado: en curso
-orden: 1
+estado: cerrado
+orden:
 inicio: 2026-12-08
-cierre:
+cierre: 2026-12-09
 tags: [bloque]
 ---
 # Bloque 8c — Calendario: historial y planificador
@@ -75,11 +75,21 @@ con el mismo contenido que la hoja (`cuerpoDia` y `cuerpoMover`). Mover es igual
 
 ## App
 
-La pestaña Calendario de la app es la web en el móvil: Próximos (una tarjeta por plan, Empezar en lo
-de hoy), el mes con los tres estados y la leyenda, y Hechos. El día tocado se abre en una hoja
+La pestaña Calendario de la app tiene las piezas de la web en el móvil, pero con el mes primero
+(decisión de David, 2026-12-09): el mes con los tres estados y la leyenda, Próximos (una tarjeta por
+plan, Empezar en lo de hoy) y Hechos. El día tocado se abre en una hoja
 (`mobile/src/componentes/Hoja.jsx`) con las mismas piezas que la web, en `mobile/src/historial/`:
 `SeccionPlan`, `DetalleDia`, `FormPlanificar` y `ElegirDia`. Empezar usa el mismo flujo que Entrenar
 (`empezarConPregunta`). Las peticiones, en `mobile/src/api/planificados.js`.
+
+## Widget Próximo entrenamiento
+
+Sustituye a Empezar rutina en la web y la app (el `tipo` sigue siendo `empezarRutina`). Pide los tres
+próximos con `cargarProximos` (el mismo que Próximos) y el resumen de la rutina del primero. Empezar
+usa el flujo de siempre (`useStartSession` en la web, `empezarConPregunta` en la app) con un paso
+`antes` que mueve el plan a hoy solo si la sesión arranca. Planificar abre el Calendario en hoy (en la
+web, por el estado de la navegación; en la app, por parámetros). `normalizarWidgets` deja un solo
+widget y quita el `workoutId` de los antiguos.
 
 ## Pasos
 
@@ -90,4 +100,5 @@ de hoy), el mes con los tres estados y la leyenda, y Hechos. El día tocado se a
 - [x] App: lo mismo (como la web en el móvil: Próximos, el mes con sus estados y la hoja del día).
 - [x] Widget Próximo entrenamiento (sustituye a Empezar rutina) en la web y la API.
 - [x] Widget Próximo entrenamiento en la app.
-- [ ] Cierre: DECISIONS, esta página, NOW.md y navegador.
+- [x] Cierre: [0084](../../DECISIONS.md), esta página, NOW.md y navegador (375, 390, 1024, 1280 y
+  WebKit).

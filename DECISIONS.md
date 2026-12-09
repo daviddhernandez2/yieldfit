@@ -2910,3 +2910,37 @@ copiar sus colores. La web lo pinta con un `::after` y una máscara (un borde de
 degradados); la app, con un trazo en el SVG y el token leído con `tema/degradado.js`.
 `mobile/assets/arranque.png` se regenera si cambian el icono o el token, y el arranque nuevo se ve con
 la próxima compilación de TestFlight. La línea de CLAUDE.md sobre el negro de la intro sigue vigente.
+
+## 0084 — Calendario: planificar entrenamientos y el widget Próximo entrenamiento
+
+Fecha: 2026-12-09 · Estado: vigente · Bloque: 8c
+
+**Contexto:** el Historial solo enseñaba lo hecho. David pidió planificar los próximos entrenamientos
+en la misma pestaña y que el widget Empezar rutina dejara de apuntar a una rutina fija.
+
+**Decisión:**
+- **Modelo:** `EntrenoPlanificado { userId, fecha, workoutId, nota? }`, un documento por día. La
+  fecha es el día a las 00:00 UTC. "Repetir cada semana durante N semanas" (de 2 a 12) crea copias
+  normales, que se mueven o se quitan una a una. Como mucho 200 planes futuros.
+- **Hecho se deduce:** un plan está hecho si ese día hay una sesión de esa rutina. No se guarda ni en
+  el plan ni en la sesión (`compartido/planificador.js`). Lo que no se hizo queda en gris, nunca en
+  rojo.
+- **Pestaña Calendario** (web y app): Próximos, el mes con tres estados (hecho, planificado y no
+  hecho) y Hechos. El día tocado se abre en una hoja. En escritorio, dos columnas de tarjetas: el mes
+  y Hechos a la izquierda, el día y Próximos a la derecha (propuesta C).
+- **Widget Próximo entrenamiento:** el siguiente plan del Calendario, sin elegir nada. Si no es de
+  hoy, Empezar lo mueve a hoy, pero solo cuando la sesión empieza de verdad (tras la pregunta de
+  sesión en curso). Sin planes, Planificar abre el Calendario en hoy. El `tipo` sigue siendo
+  `empezarRutina`; los dashboards antiguos se normalizan solos (un widget y sin `workoutId`).
+
+**Alternativas descartadas:**
+- *Una regla de repetición* (tipo calendario, con excepciones): más difícil de editar y de explicar.
+- *Guardar el plan en la sesión:* sobra, porque empezar desde el plan ya crea esa sesión.
+- *El primer escritorio* (celdas altas con píldoras y un panel distinto): se alejaba del móvil.
+- *Subir el estado de los planes a la página:* el panel del escritorio usa un portal y el contenido
+  se queda en el calendario.
+- *Un tipo de widget nuevo:* obligaba a migrar los dashboards; renombrar es gratis.
+
+**Consecuencias:** borrar una rutina ya no toca el dashboard. `cargarProximos` (web y app) es lo
+único que sabe qué es "lo próximo", y lo comparten Próximos y el widget. Fuera de este bloque:
+recordatorios, programas de varias semanas y planes en el widget de iOS.

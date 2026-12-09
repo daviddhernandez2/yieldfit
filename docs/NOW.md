@@ -1,5 +1,5 @@
 ---
-actualizado: 2026-12-08
+actualizado: 2026-12-09
 ---
 # Ahora
 
@@ -11,16 +11,13 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 ## Bloque en curso
 
 [13 — Datos de entrenamiento y volumen](bloques/13-datos-y-volumen.md): hecho hasta el 13e
-(sección Fuerza y widget Peso corporal, 0082). El 13f va después del 8c.
+(sección Fuerza y widget Peso corporal, 0082); sigue el 13f.
 
-Cerrado el 2026-12-08: [9e — Contorno del icono de la intro](bloques/9e-fondo-mas-claro.md) (0083).
-
-[8c — Calendario: historial y planificador](bloques/8c-planificador.md): diseño aprobado; la API, la
-web y la app hechas; widget Próximo entrenamiento hecho en la web y la app; sigue el cierre del bloque.
+Cerrado el 2026-12-09: [8c — Calendario: historial y planificador](bloques/8c-planificador.md) (0084).
 
 ## Siguiente
 
-El 13f ([13](bloques/13-datos-y-volumen.md)), al cerrar el 8c.
+El 13f ([13](bloques/13-datos-y-volumen.md)).
 
 ## Pendiente en producción
 

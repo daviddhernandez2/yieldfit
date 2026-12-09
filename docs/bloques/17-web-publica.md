@@ -2,7 +2,7 @@
 id: "17"
 titulo: "Web pública: contenido, calculadoras y captación"
 estado: pendiente
-orden: 8
+orden: 7
 inicio:
 cierre:
 tags: [bloque]

@@ -203,6 +203,13 @@ const sessionSchema = new mongoose.Schema(
     importacion: {
       type: importacionSchema,
     },
+    // Dónde se hizo (bloque 19), opcional: sin campo si no se eligió (las anteriores al bloque y las
+    // importadas tampoco lo tienen). Solo el id, sin copia del nombre: renombrar el lugar lo cambia
+    // en todo el historial, y quitarlo deja la sesión sin lugar (lugarController → remove).
+    lugarId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Lugar',
+    },
     ejercicios: {
       type: [sessionExerciseSchema],
       validate: {
@@ -278,6 +285,16 @@ sessionSchema.index(
 sessionSchema.index(
   { userId: 1, 'importacion.lote': 1 },
   { name: 'importacion_lote', partialFilterExpression: { 'importacion.lote': { $type: 'objectId' } } }
+);
+
+// Las sesiones de un lugar (bloque 19), para dejarlas sin lugar al quitarlo. Parcial, solo con las que
+// tienen lugar. Como en el de importacion_lote, la consulta tiene que llevar
+// { $eq: lugarId, $type: 'objectId' }: con la igualdad sola, MongoDB no deduce que cumple el filtro del
+// índice y recorre todas las sesiones del usuario. El filtro de Volumen y Fuerza no lo necesita: lee
+// un periodo con el índice { userId, fecha } y descarta las de otros lugares.
+sessionSchema.index(
+  { userId: 1, lugarId: 1 },
+  { name: 'sesiones_por_lugar', partialFilterExpression: { lugarId: { $type: 'objectId' } } }
 );
 
 const Session = mongoose.model('Session', sessionSchema);

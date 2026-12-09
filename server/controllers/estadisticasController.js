@@ -9,7 +9,7 @@ import { PERIODOS_VOLUMEN } from '../../compartido/volumen.js';
 import { zonaValida } from '../utils/zona.js';
 import { pesoEnFecha } from '../../compartido/pesoCorporal.js';
 import { calcularListaFuerza, calcularDetalleFuerza } from '../utils/fuerza.js';
-import { leerFecha } from '../utils/parametros.js';
+import { leerFecha, leerLugarFiltro } from '../utils/parametros.js';
 
 // GET /api/estadisticas/actividad?zona=Europe/Madrid
 // Datos de los widgets Frecuencia semanal y Racha del Dashboard (bloque 9d):
@@ -109,7 +109,11 @@ const ejerciciosDe = async (userId, sesiones, campos) => {
   return new Map(lista.map((ej) => [String(ej._id), ej]));
 };
 
-// GET /api/estadisticas/volumen?zona=Europe/Madrid&semanas=1&semana=0
+// El filtro de lugar (bloque 19, ?lugar=<id>) de Volumen y Fuerza. Sin él, todos los lugares; las
+// sesiones sin lugar solo cuentan así. El récord (record1RM) nunca se filtra: es tuyo en cualquier sitio.
+const lugarNoValido = (res) => res.status(400).json({ error: 'Validation Error', message: 'lugar tiene que ser un id válido' });
+
+// GET /api/estadisticas/volumen?zona=Europe/Madrid&semanas=1&semana=0&lugar=<id>?
 // La sección Volumen de Inicio (bloque 13d), de un periodo: una semana (`semanas=1`, la `semana`
 // semanas antes de la actual: 0 = esta) o la media semanal de las `semanas` semanas completas
 // anteriores (4, 13, 26 o 52; entonces `semana` tiene que ser 0). Series efectivas por músculo, su
@@ -136,10 +140,12 @@ export const volumen = async (req, res, next) => {
         message: `semana tiene que ser un entero entre 0 y ${MAX_SEMANAS_VOLUMEN} (0 con un rango de semanas)`,
       });
     }
+    const lugar = leerLugarFiltro(req.query.lugar);
+    if (lugar === undefined) return lugarNoValido(res);
     const ahora = new Date();
     const { desde, hasta } = ventanaDeLectura(semana, zona, ahora, semanas);
     const sesiones = await Session.find(
-      { userId: req.user._id, fecha: { $gte: desde, $lt: hasta } },
+      { userId: req.user._id, fecha: { $gte: desde, $lt: hasta }, ...(lugar && { lugarId: lugar }) },
       {
         _id: 0,
         fecha: 1,
@@ -198,7 +204,7 @@ const fechasDeRecord = async (userId) => {
   return new Map(filas.map((f) => [String(f._id), f.fecha]));
 };
 
-// GET /api/estadisticas/fuerza?desde=…
+// GET /api/estadisticas/fuerza?desde=…&lugar=<id>?
 // La lista de la sección: { fuerza: [{ exerciseId, nombre, presetId, grupoMuscular, sesiones,
 // actual, kgMes, cambio, record, distanciaRecord, enRecord, fechaRecord, puntos }] }, los más
 // entrenados del periodo primero. El cálculo, en utils/fuerza.js.
@@ -210,11 +216,13 @@ export const fuerza = async (req, res, next) => {
   try {
     const desde = desdeDelPeriodo(req.query.desde);
     if (desde === undefined) return desdeNoValido(res);
+    const lugar = leerLugarFiltro(req.query.lugar);
+    if (lugar === undefined) return lugarNoValido(res);
     const userId = req.user._id;
     const [ejercicios, sesiones, fechasRecord] = await Promise.all([
       Exercise.find({ userId, tracking: '1RM' }, { nombre: 1, presetId: 1, grupoMuscular: 1, record1RM: 1 }).lean(),
       Session.find(
-        { userId, ...(desde && { fecha: { $gte: desde } }) },
+        { userId, ...(desde && { fecha: { $gte: desde } }), ...(lugar && { lugarId: lugar }) },
         { _id: 0, fecha: 1, 'ejercicios.exerciseId': 1, 'ejercicios.mejor1RM': 1 }
       )
         .sort({ fecha: 1 })
@@ -227,7 +235,7 @@ export const fuerza = async (req, res, next) => {
   }
 };
 
-// GET /api/estadisticas/fuerza/:exerciseId?desde=…
+// GET /api/estadisticas/fuerza/:exerciseId?desde=…&lugar=<id>?
 // El detalle de un ejercicio: { fuerza: { …lo de la lista, recordsPorReps, intensidad, relativa,
 // esfuerzo } }, o { fuerza: null } si no tiene sesiones en el periodo. Un ejercicio ajeno o
 // inexistente, 404; uno de cardio, 400 (no tiene 1RM).
@@ -245,6 +253,8 @@ export const fuerzaEjercicio = async (req, res, next) => {
     }
     const desde = desdeDelPeriodo(req.query.desde);
     if (desde === undefined) return desdeNoValido(res);
+    const lugar = leerLugarFiltro(req.query.lugar);
+    if (lugar === undefined) return lugarNoValido(res);
     const userId = req.user._id;
     const ejercicio = await Exercise.findOne(
       { _id: exerciseId, userId },
@@ -264,6 +274,7 @@ export const fuerzaEjercicio = async (req, res, next) => {
           $project: {
             _id: 0,
             fecha: 1,
+            lugarId: 1,
             ejercicios: {
               $map: {
                 input: { $filter: { input: '$ejercicios', cond: { $eq: ['$$this.exerciseId', ejercicio._id] } } },
@@ -292,7 +303,16 @@ export const fuerzaEjercicio = async (req, res, next) => {
     const pesoEn = (fecha) => pesoEnFecha(registros, fecha)?.kg ?? null;
     const conRecord = sesiones.findLast((s) => s.ejercicios.some((ej) => ej.esPR));
     res.status(200).json({
-      fuerza: calcularDetalleFuerza({ sesiones, ejercicio, desde, fechaRecord: conRecord?.fecha ?? null, pesoEn }),
+      fuerza: calcularDetalleFuerza({
+        sesiones,
+        ejercicio,
+        desde,
+        fechaRecord: conRecord?.fecha ?? null,
+        pesoEn,
+        // Con un lugar, solo sus sesiones cuentan para el periodo; los récords por repeticiones y el
+        // mejor 1RM de referencia de la intensidad siguen siendo de todas (un récord es un récord).
+        ...(lugar && { cuenta: (s) => String(s.lugarId) === String(lugar) }),
+      }),
     });
   } catch (error) {
     next(error);

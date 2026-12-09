@@ -50,11 +50,19 @@ del 13d–13e son lo que se filtra, así que conviene tenerlos antes.
 
 ## Pasos
 
-- [ ] Diseño en el artefacto: el chip y su lista en SesionActiva, "Lugares" en Perfil y el selector
-  en Volumen y Fuerza.
-- [ ] Servidor: modelo y CRUD `/api/lugares`; `lugarId` al crear y editar sesiones; el último lugar en
+- [x] Diseño en el artefacto (tarjeta Lugar: el chip y su lista en la sesión, "Tus lugares" en Perfil
+  y el filtro de Volumen y Fuerza), aprobado por David el 2026-12-09. Icono nuevo `lugar` (un pin).
+- [x] Servidor: modelo y CRUD `/api/lugares`; `lugarId` al crear y editar sesiones; el último lugar en
   `contexto`; el filtro en volumen y fuerza; la preferencia; los lugares en el borrado de cuenta.
-- [ ] `compartido/`: la preferencia, la acción del reducer, el envío y la edición.
+  - `Lugar` en la colección `lugares`, con índice único `{ userId, nombre }` con colación española
+    de fuerza 1: "Casa", "casa" y "Cása" chocan (409). Límites en `compartido/lugares.js`.
+  - Quitar un lugar, en una transacción: borra el lugar y hace `$unset` de `lugarId` en sus sesiones,
+    con el índice parcial `sesiones_por_lugar` (la consulta lleva `$type`, como la del lote del 7b).
+  - `contexto` devuelve `ultimoLugarId`: el de la última sesión, tenga o no (un documento).
+  - El filtro (`?lugar=`) solo descarta sesiones; en el detalle de Fuerza, los récords por
+    repeticiones y la referencia de la intensidad siguen siendo de todas (`cuenta` en `utils/fuerza.js`).
+  - La preferencia `lugar` (falsa por defecto y fija en Lite) en `compartido/preferencias.js`.
+- [ ] `compartido/`: la acción del reducer, el envío y la edición (la preferencia entró con el servidor).
 - [ ] Web.
 - [ ] App.
 - [ ] Cierre: DECISIONS, esta página, NOW.md y el roadmap.

@@ -85,6 +85,8 @@ const userSchema = new mongoose.Schema(
       tipoSerie: { type: Boolean, default: PREFERENCIAS_POR_DEFECTO.tipoSerie },
       // Ver y editar el perfil de resistencia (D11).
       perfilResistencia: { type: Boolean, default: PREFERENCIAS_POR_DEFECTO.perfilResistencia },
+      // Apuntar el lugar de cada sesión y filtrar por él (bloque 19).
+      lugar: { type: Boolean, default: PREFERENCIAS_POR_DEFECTO.lugar },
     },
   },
   {

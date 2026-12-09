@@ -138,8 +138,10 @@ export const recordsPorReps = (sesiones, id, pesoEn) => {
 // La intensidad de las series del periodo: cada serie, en % del mejor 1RM que tenías ese día (el
 // mejor de todas tus sesiones hasta esa, incluida). Por eso necesita el historial de antes del
 // periodo: sin él, el primer día del periodo cada serie mediría contra sí misma.
+// `cuenta(sesion)`: qué sesiones del periodo entran (el filtro de lugar, bloque 19). El mejor 1RM de
+// referencia sale de todas: un récord es tuyo en cualquier sitio.
 // Devuelve { series, zonas: [{ ...zona, series, porcentaje }] }.
-export const distribucionIntensidad = (sesiones, id, desde, pesoEn) => {
+export const distribucionIntensidad = (sesiones, id, desde, pesoEn, cuenta = () => true) => {
   const cuentas = ZONAS_INTENSIDAD.map(() => 0);
   let mejor = 0;
   let total = 0;
@@ -148,7 +150,7 @@ export const distribucionIntensidad = (sesiones, id, desde, pesoEn) => {
     for (const ej of sesion.ejercicios) {
       if (String(ej.exerciseId) === id && ej.mejor1RM > mejor) mejor = ej.mejor1RM;
     }
-    if (new Date(sesion.fecha).getTime() < inicio || !(mejor > 0)) continue;
+    if (new Date(sesion.fecha).getTime() < inicio || !(mejor > 0) || !cuenta(sesion)) continue;
     for (const s of seriesQueCuentan(sesion, id, pesoEn)) {
       if (!(s.carga > 0)) continue;
       cuentas[zonaDeIntensidad((s.carga / mejor) * 100)]++;
@@ -193,11 +195,13 @@ export const fuerzaRelativa = (puntos, pesoEn) => {
 //   desde: inicio del periodo (Date), o null para todo el historial.
 //   fechaRecord: la fecha del último récord (esPR), o null.
 //   pesoEn: (fecha) → kg o null (compartido/pesoCorporal.js → pesoEnFecha).
+//   cuenta: (sesion) → si entra en el periodo; el filtro de lugar (bloque 19). Los récords por
+//           repeticiones y la referencia de la intensidad son siempre de todas las sesiones.
 // Devuelve null si el ejercicio no tiene ninguna sesión con 1RM en el periodo.
-export const calcularDetalleFuerza = ({ sesiones, ejercicio, desde = null, fechaRecord = null, pesoEn = () => null }) => {
+export const calcularDetalleFuerza = ({ sesiones, ejercicio, desde = null, fechaRecord = null, pesoEn = () => null, cuenta = () => true }) => {
   const id = String(ejercicio._id);
   const inicio = desde ? new Date(desde).getTime() : -Infinity;
-  const delPeriodo = sesiones.filter((s) => new Date(s.fecha).getTime() >= inicio);
+  const delPeriodo = sesiones.filter((s) => new Date(s.fecha).getTime() >= inicio && cuenta(s));
   const puntos = serieDe1RM(delPeriodo, id);
   if (puntos.length === 0) return null;
   const relativa = fuerzaRelativa(puntos, pesoEn);
@@ -213,7 +217,7 @@ export const calcularDetalleFuerza = ({ sesiones, ejercicio, desde = null, fecha
     // calculan antes, con todos.
     puntos: reducirSerie(puntos, PUNTOS_DETALLE),
     recordsPorReps: recordsPorReps(sesiones, id, pesoEn),
-    intensidad: distribucionIntensidad(sesiones, id, desde, pesoEn),
+    intensidad: distribucionIntensidad(sesiones, id, desde, pesoEn, cuenta),
     relativa: relativa && reducirSerie(relativa, PUNTOS_DETALLE),
     esfuerzo: reducirSerie(esfuerzoPorSesion(delPeriodo, id, pesoEn), PUNTOS_DETALLE),
   };

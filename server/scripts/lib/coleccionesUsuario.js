@@ -16,4 +16,5 @@ export const COLECCIONES_DEL_USUARIO = [
   'emparejamientoimports',
   'pesocorporals',
   'entrenoplanificados',
+  'lugares',
 ];

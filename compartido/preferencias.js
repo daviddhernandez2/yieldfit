@@ -30,11 +30,14 @@ export const PREFERENCIAS_POR_DEFECTO = {
   tipoSerie: true,
   // El campo del formulario del ejercicio y la gráfica de perfiles en Volumen (D11).
   perfilResistencia: false,
+  // Apuntar dónde se entrena y filtrar Volumen y Fuerza por lugar (bloque 19).
+  lugar: false,
 };
 
-// En Lite: sin RPE/RIR, sin marcar calentamientos (13c, decisión B) y sin perfil de resistencia
-// (tabla de vision.md). Lo ya marcado se conserva: en Lite solo no se puede marcar.
-export const FIJAS_EN_LITE = { esfuerzo: 'no', tipoSerie: false, perfilResistencia: false };
+// En Lite: sin RPE/RIR, sin marcar calentamientos (13c, decisión B), sin perfil de resistencia
+// (tabla de vision.md) y sin lugar (bloque 19). Lo ya marcado se conserva: en Lite solo no se ve ni
+// se puede marcar.
+export const FIJAS_EN_LITE = { esfuerzo: 'no', tipoSerie: false, perfilResistencia: false, lugar: false };
 
 // Lo que ve el usuario: las guardadas (con sus valores por defecto) y, en Lite, las fijas encima.
 // `preferencias` puede venir incompleta o sin definir (una cuenta antigua).
@@ -50,6 +53,7 @@ const VALIDAS = {
   esfuerzo: (v) => VALORES_ESFUERZO.includes(v),
   tipoSerie: (v) => typeof v === 'boolean',
   perfilResistencia: (v) => typeof v === 'boolean',
+  lugar: (v) => typeof v === 'boolean',
 };
 export const CAMPOS_PREFERENCIAS = Object.keys(VALIDAS);
 
@@ -58,6 +62,7 @@ const MENSAJES = {
   esfuerzo: `esfuerzo tiene que ser uno de: ${VALORES_ESFUERZO.join(', ')}`,
   tipoSerie: 'tipoSerie tiene que ser true o false',
   perfilResistencia: 'perfilResistencia tiene que ser true o false',
+  lugar: 'lugar tiene que ser true o false',
 };
 
 // Valida un cambio de preferencias (el cuerpo de PUT /api/auth/me/preferencias). Devuelve el

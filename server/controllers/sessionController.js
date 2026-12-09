@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import Session from '../models/Session.js';
 import Exercise from '../models/Exercise.js';
 import Workout from '../models/Workout.js';
+import Lugar from '../models/Lugar.js';
 import { mejor1RMDeEjercicio } from '../../compartido/unaRM.js';
 import { evaluarEjercicioEnSesion, recalcularRecords } from '../utils/records.js';
 import { pesoCorporalEn } from '../utils/pesoCorporal.js';
@@ -17,6 +18,20 @@ const verificarOwnershipDeWorkout = async (workoutId, userId) => {
   if (!workoutId) return true;
   const count = await Workout.countDocuments({ _id: workoutId, userId });
   return count === 1;
+};
+
+// El lugar de la sesión que manda el cliente (bloque 19), al crear y al editar:
+//   - sin el campo (undefined): no se toca → { sinCambio: true };
+//   - null o '': sin lugar → { lugarId: undefined };
+//   - un id: tiene que ser un lugar del usuario → { lugarId }.
+// Devuelve { error } con el mensaje si no vale.
+const leerLugar = async (valor, userId) => {
+  if (valor === undefined) return { sinCambio: true };
+  if (valor === null || valor === '') return { lugarId: undefined };
+  if (!mongoose.isValidObjectId(valor) || !(await Lugar.exists({ _id: valor, userId }))) {
+    return { error: 'El lugar indicado no existe o no pertenece al usuario' };
+  }
+  return { lugarId: valor };
 };
 
 // Construye los subdocumentos sessionExercise; la validación de los ejercicios que comparten crear
@@ -384,7 +399,8 @@ export const previousSets = async (req, res, next) => {
 //     - musculos: su mapa [{ musculo, factor }] (para sumar lo de hoy al volumen);
 //     - sumaPesoCorporal y cargaPorLado: cómo se lee su peso (el 1RM en directo y el redondeo);
 //   volumen: { <musculo>: series } de esta semana, de los músculos de esos ejercicios, sin hoy;
-//   pesoCorporal: el último registro en kg o null (el 1RM en directo de dominadas y fondos).
+//   pesoCorporal: el último registro en kg o null (el 1RM en directo de dominadas y fondos);
+//   ultimoLugarId: el lugar de la última sesión o null, el que se propone al empezar (bloque 19).
 // Lee todo el historial de esos ejercicios (mejoresPorReps y la tendencia), pero una sola vez por
 // sesión, con el índice { userId, ejercicios.exerciseId, fecha } y solo sus series.
 export const contexto = async (req, res, next) => {
@@ -396,10 +412,13 @@ export const contexto = async (req, res, next) => {
     const userId = req.user._id;
     const ahora = new Date();
 
-    const [anteriores, pedidos, ultimoPeso] = await Promise.all([
+    const [anteriores, pedidos, ultimoPeso, ultimaSesion] = await Promise.all([
       leerAnteriores(userId, ids),
       Exercise.find({ userId, _id: { $in: ids } }, { tracking: 1, record1RM: 1, musculos: 1, sumaPesoCorporal: 1, cargaPorLado: 1 }).lean(),
       PesoCorporal.findOne({ userId }, { _id: 0, kg: 1 }).sort({ fecha: -1 }).lean(),
+      // El lugar que se propone (bloque 19): el de la última sesión, tenga o no. Un documento, con el
+      // índice { userId, fecha }.
+      Session.findOne({ userId }, { _id: 0, lugarId: 1 }).sort({ fecha: -1 }).lean(),
     ]);
     const deFuerza = pedidos.filter((ej) => ej.tracking === '1RM');
     const idsFuerza = deFuerza.map((ej) => ej._id);
@@ -469,7 +488,7 @@ export const contexto = async (req, res, next) => {
       zona,
       ahora,
     });
-    res.status(200).json({ anteriores, datos, volumen, pesoCorporal: ultimoPeso?.kg ?? null });
+    res.status(200).json({ anteriores, datos, volumen, pesoCorporal: ultimoPeso?.kg ?? null, ultimoLugarId: ultimaSesion?.lugarId ?? null });
   } catch (error) {
     next(error);
   }
@@ -535,7 +554,7 @@ export const getOne = async (req, res, next) => {
 // de cada Exercise. El modelo exige al menos 1 ejercicio.
 export const create = async (req, res, next) => {
   try {
-    const { workoutId, nombre, fecha, duracionSegundos, notas, ejercicios = [] } = req.body;
+    const { workoutId, nombre, fecha, duracionSegundos, notas, lugarId, ejercicios = [] } = req.body;
 
     const workoutOk = await verificarOwnershipDeWorkout(workoutId, req.user._id);
     if (!workoutOk) {
@@ -543,6 +562,11 @@ export const create = async (req, res, next) => {
         error: 'Validation Error',
         message: 'La rutina indicada no existe o no pertenece al usuario',
       });
+    }
+
+    const lugar = await leerLugar(lugarId, req.user._id);
+    if (lugar.error) {
+      return res.status(400).json({ error: 'Validation Error', message: lugar.error });
     }
 
     const construidos = await construirEjercicios(ejercicios, req.user._id);
@@ -560,6 +584,7 @@ export const create = async (req, res, next) => {
       fecha,
       duracionSegundos,
       notas: limpiarNotas(notas),
+      lugarId: lugar.lugarId,
       ejercicios: construidos.ejercicios,
     });
     // Se valida antes de usar session.fecha en la consulta de abajo: una fecha no válida
@@ -639,8 +664,8 @@ export const create = async (req, res, next) => {
 };
 
 // PUT /api/sessions/:id (bloque 13-4c, D8)
-// Edita una sesión del historial: fecha, duración, notas y los ejercicios con sus series (añadir,
-// quitar, reordenar, cambiar peso, reps, RPE y tipo). El nombre, la rutina y `importacion` no
+// Edita una sesión del historial: fecha, duración, notas, lugar (bloque 19) y los ejercicios con sus
+// series (añadir, quitar, reordenar, cambiar peso, reps, RPE y tipo). El nombre, la rutina y `importacion` no
 // cambian: una sesión importada sigue siéndolo y "deshacer la importación" la encuentra.
 //
 // Lo calculado lo rehace el servidor, nunca lo manda el cliente: el mejor1RM de cada ejercicio
@@ -651,12 +676,22 @@ export const create = async (req, res, next) => {
 // otro dispositivo la cambió antes: 409 y no se pisa nada. Se comprueba dentro de la transacción,
 // así que dos ediciones a la vez no pasan las dos.
 export const update = async (req, res, next) => {
-  const { fecha, duracionSegundos, notas, ejercicios, updatedAt } = req.body;
+  const { fecha, duracionSegundos, notas, lugarId, ejercicios, updatedAt } = req.body;
   if (!updatedAt || Number.isNaN(new Date(updatedAt).getTime())) {
     return res.status(400).json({
       error: 'Validation Error',
       message: 'Falta la versión de la sesión que se editó (updatedAt)',
     });
+  }
+  // El lugar se comprueba antes de la transacción: es otra colección y no depende de la sesión.
+  let lugar;
+  try {
+    lugar = await leerLugar(lugarId, req.user._id);
+  } catch (error) {
+    return next(error);
+  }
+  if (lugar.error) {
+    return res.status(400).json({ error: 'Validation Error', message: lugar.error });
   }
   const transaccion = await mongoose.startSession();
   try {
@@ -690,6 +725,7 @@ export const update = async (req, res, next) => {
       if (fecha !== undefined) session.fecha = fecha;
       if (duracionSegundos !== undefined) session.duracionSegundos = duracionSegundos;
       if (notas !== undefined) session.notas = limpiarNotas(notas);
+      if (!lugar.sinCambio) session.lugarId = lugar.lugarId;
 
       // Antes de usar session.fecha: una fecha no válida responde 400 (en el catch).
       await session.validate();

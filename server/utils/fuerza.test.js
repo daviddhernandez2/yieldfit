@@ -121,6 +121,19 @@ ok('detalle: sin peso registrado, sin fuerza relativa',
 ok('detalle: sin sesiones en el periodo, null',
   calcularDetalleFuerza({ sesiones: historial, ejercicio: { _id: 'press', nombre: 'Press' }, desde: dia(30) }), null);
 
+// Filtro de lugar (bloque 19): solo la sesión del día 20 es "en casa". El periodo y sus gráficas
+// solo la ven a ella; los récords por reps y la referencia de la intensidad siguen siendo de todas.
+{
+  const enCasa = (sesion) => sesion.fecha.getTime() === dia(20).getTime();
+  const enLugar = calcularDetalleFuerza({ sesiones: historial, ejercicio: { _id: 'press', nombre: 'Press', record1RM: 125 }, desde: dia(10), cuenta: enCasa });
+  ok('lugar: solo los puntos de sus sesiones', enLugar.puntos.map((x) => x.valor), [125]);
+  ok('lugar: el récord sigue siendo el de todos los sitios', enLugar.record, 125);
+  ok('lugar: los récords por reps, de todas las sesiones', enLugar.recordsPorReps.map((r) => r.peso), detalle.recordsPorReps.map((r) => r.peso));
+  ok('lugar: la intensidad cuenta solo sus series (el día 20: 2)', enLugar.intensidad.series, 2);
+  ok('lugar sin sesiones en el periodo: null',
+    calcularDetalleFuerza({ sesiones: historial, ejercicio: { _id: 'press', nombre: 'Press' }, cuenta: () => false }), null);
+}
+
 // --- Panel de la sesión en curso (13f) ---
 {
   const h = [

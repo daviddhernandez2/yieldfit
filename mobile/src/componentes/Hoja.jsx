@@ -8,8 +8,9 @@ import { tokens, fuente } from '@/tema/index.js';
 // de volver (onRequestClose). Con el teclado abierto (la nota), sube con él.
 // La de Fuerza (13e, HojaEjercicios) es la misma idea con su propio código; si aparece una tercera,
 // conviene que use esta.
-// Props: visible, titulo, subtitulo, onCerrar, children.
-export default function Hoja({ visible, titulo, subtitulo, onCerrar, children }) {
+// Props: visible, titulo, subtitulo, onCerrar, children y desplazable (false mientras se arrastra una
+// fila dentro, como en "Gestionar carpetas", para que la hoja no se desplace con el dedo).
+export default function Hoja({ visible, titulo, subtitulo, onCerrar, children, desplazable = true }) {
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onCerrar}>
       <KeyboardAvoidingView style={estilos.velo} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -24,7 +25,7 @@ export default function Hoja({ visible, titulo, subtitulo, onCerrar, children })
             </View>
             <BotonIcono icono="cerrar" etiqueta="Cerrar" variante="sinFondo" onPress={onCerrar} />
           </View>
-          <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
+          <ScrollView scrollEnabled={desplazable} contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
             {children}
           </ScrollView>
         </SafeAreaView>

@@ -1,27 +1,12 @@
 import { useEffect, useState } from 'react';
 import { api } from '@/api/sesion.js';
+import { enviar } from '@/api/enviar.js';
 
 // Los lugares del entrenamiento en la app (bloque 19), como client/src/api/lugares.js y
 // hooks/useLugares.js en la web. Cada usuario tiene los suyos (como mucho 20) y la sesión guarda
 // solo el id: renombrar uno cambia el nombre en todo el historial.
 
-const SIN_CONEXION = 'No se ha podido guardar. Revisa la conexión.';
 const porNombre = (a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' });
-
-// Una petición que cambia algo: devuelve el cuerpo (null si es 204) o lanza un Error con el texto
-// del servidor (409 repetido, 400 límite o nombre) o, sin respuesta, el de la conexión.
-const enviar = async (ruta, metodo, cuerpo) => {
-  let r;
-  try {
-    r = await api.pedir(ruta, { method: metodo, ...(cuerpo && { body: JSON.stringify(cuerpo) }) });
-  } catch {
-    throw new Error(SIN_CONEXION);
-  }
-  if (r.status === 204) return null;
-  const datos = await r.json().catch(() => null);
-  if (!r.ok) throw new Error(datos?.message ?? SIN_CONEXION);
-  return datos;
-};
 
 // La lista y las tres cosas que se le pueden hacer. Se pide al montarse y cada vez que cambia
 // `version` (Inicio la sube al volver a la pestaña: los lugares se pueden cambiar en Perfil);

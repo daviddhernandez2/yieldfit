@@ -60,5 +60,13 @@ rutina sirve de base) y duplicar desde el cliente (el servidor copia todo y vali
   - "Mover a…" y "Gestionar carpetas" son hojas en el móvil y diálogos en escritorio (`Hoja`
     con `centrada`). El campo del nombre es `CampoNombre`, común con el de los lugares.
   - El formulario lleva el campo Carpeta (solo si tienes alguna) y la nota de la copia.
-- [ ] App.
+- [x] App.
+  - Entrenar en secciones como en la web; el móvil recuerda las plegadas en `expo-secure-store` y
+    las olvida al cerrar sesión.
+  - El diálogo de la rutina gana acciones de texto (`secundarias` en `preguntar`): Duplicar y
+    "Mover a…". La hoja se abre cuando el diálogo ya se ha ido: dos ventanas modales a la vez en
+    iOS no siempre se presentan.
+  - "Gestionar carpetas" en una hoja: arrastrar desde el asa, deslizar para quitar y la
+    confirmación dentro de la misma hoja. El campo del nombre es `CampoNombre`, común con lugares.
+  - El formulario lleva el Selector de carpeta y la nota de la copia.
 - [ ] Cierre: DECISIONS, esta página, NOW.md y el roadmap.

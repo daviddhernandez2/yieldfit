@@ -19,6 +19,8 @@ import Esqueleto, { ZonaCarga } from '@/componentes/Esqueleto.jsx';
 import Icono from '@/componentes/Icono.jsx';
 import ListaOrdenable, { Asa } from '@/componentes/ListaOrdenable.jsx';
 import SelectorIcono from '@/componentes/SelectorIcono.jsx';
+import Selector from '@/componentes/Selector.jsx';
+import { useCarpetas } from '@/carpetas/carpetas.js';
 import { PICTOGRAMAS_ACTIVOS } from '@compartido/pictogramas.js';
 import SelectorPasos from '@/componentes/SelectorPasos.jsx';
 import { api } from '@/api/sesion.js';
@@ -30,7 +32,8 @@ import { ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
 
 // Crear y editar una rutina (bloque 12c, paso 5): el WorkoutForm de la web. /rutina para una nueva y
 // /rutina?id=… para editarla, a pantalla completa. De arriba abajo, como en la web:
-//   - el nombre y el icono (SelectorIcono, opcional);
+//   - el nombre, la carpeta (solo si tienes alguna; bloque 16) y el icono (SelectorIcono, opcional);
+//     en una copia, la nota "Copia de «Torso». Si cambias Torso, esta rutina no cambia.";
 //   - los ejercicios añadidos, en el orden de la rutina, que se cambia arrastrando desde el asa ⋮⋮;
 //     cada uno con sus series y su descanso (selectores por pasos) y quitar;
 //   - "Añadir desde tu catálogo": el buscador; tocar un ejercicio lo añade o lo quita;
@@ -42,6 +45,11 @@ export default function Rutina() {
   const opciones = useOpciones();
   const [nombre, setNombre] = useState('');
   const [icono, setIcono] = useState(null);
+  // Carpeta (bloque 16): su id o '' ("Sin carpeta").
+  const [carpetaId, setCarpetaId] = useState('');
+  const { carpetas } = useCarpetas();
+  // En una copia, el nombre de su plantilla para la nota; null si no es copia o ya no está.
+  const [plantilla, setPlantilla] = useState(null);
   const [ejercicios, setEjercicios] = useState([]);
   // Calentamiento (13c-bis): en Lite no se ve, pero los que tenga la rutina viajan en `ejercicios`
   // tal cual llegaron y se guardan igual.
@@ -50,8 +58,12 @@ export default function Rutina() {
   const [error, setError] = useState('');
   const [guardando, setGuardando] = useState(false);
   const [arrastrando, setArrastrando] = useState(false);
-  const [inicial, setInicial] = useState(editando ? null : { nombre: '', icono: null, ejercicios: [] });
-  const aviso = useAvisoSalir(hayCambios(inicial, { nombre, icono, ejercicios }));
+  const [inicial, setInicial] = useState(editando ? null : { nombre: '', icono: null, carpetaId: '', ejercicios: [] });
+  const aviso = useAvisoSalir(hayCambios(inicial, { nombre, icono, carpetaId, ejercicios }));
+  // El campo Carpeta solo sale con alguna carpeta y solo entonces se envía: si no han cargado,
+  // guardar no puede sacar la rutina de la suya. Una carpeta ya quitada cuenta como "Sin carpeta".
+  const conCarpetas = (carpetas?.length ?? 0) > 0;
+  const carpetaElegida = carpetas?.some((c) => c._id === carpetaId) ? carpetaId : '';
 
   useEffect(() => {
     (async () => {
@@ -63,8 +75,16 @@ export default function Rutina() {
           const { workout } = await rRutina.json();
           setNombre(workout.nombre);
           setIcono(workout.icono ?? null);
+          setCarpetaId(workout.carpetaId ?? '');
           setEjercicios(workout.ejercicios);
-          setInicial({ nombre: workout.nombre, icono: workout.icono ?? null, ejercicios: workout.ejercicios });
+          setInicial({ nombre: workout.nombre, icono: workout.icono ?? null, carpetaId: workout.carpetaId ?? '', ejercicios: workout.ejercicios });
+          // Una copia (Duplicar): se pide su plantilla solo para nombrarla en la nota.
+          if (workout.plantillaId) {
+            api
+              .pedir(`/workouts/${workout.plantillaId}`)
+              .then(async (r) => r.ok && setPlantilla((await r.json()).workout.nombre))
+              .catch(() => {});
+          }
         }
       } catch {
         router.back();
@@ -91,7 +111,8 @@ export default function Rutina() {
       // icono: null quita el que hubiera. El servidor pone el `orden` según la posición.
       const r = await api.pedir(editando ? `/workouts/${id}` : '/workouts', {
         method: editando ? 'PUT' : 'POST',
-        body: JSON.stringify({ nombre: nombre.trim(), icono, ejercicios }),
+        // carpetaId null = "Sin carpeta": el servidor la quita.
+        body: JSON.stringify({ nombre: nombre.trim(), icono, ejercicios, ...(conCarpetas && { carpetaId: carpetaElegida || null }) }),
       });
       if (!r.ok) {
         const d = await r.json().catch(() => null);
@@ -147,6 +168,19 @@ export default function Rutina() {
         ) : (
           <ScrollView scrollEnabled={!arrastrando} contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
             <Campo etiqueta="Nombre" value={nombre} onChangeText={setNombre} placeholder="Ej. Push, Día de empuje..." autoFocus={!editando} />
+            {conCarpetas || plantilla ? (
+              <View>
+                {conCarpetas ? (
+                  <Selector
+                    etiqueta="Carpeta"
+                    valor={carpetaElegida}
+                    opciones={[...carpetas.map((c) => ({ value: c._id, label: c.nombre })), { value: '', label: 'Sin carpeta' }]}
+                    onCambiar={setCarpetaId}
+                  />
+                ) : null}
+                {plantilla ? <Text style={estilos.notaCopia}>Copia de «{plantilla}». Si cambias {plantilla}, esta rutina no cambia.</Text> : null}
+              </View>
+            ) : null}
             {/* Oculto mientras los pictogramas estén apagados: todas las opciones serían la misma pesa. El
                 icono que ya tenga la rutina se conserva al guardar. */}
             {PICTOGRAMAS_ACTIVOS ? <SelectorIcono valor={icono} onCambiar={setIcono} /> : null}
@@ -293,6 +327,7 @@ const estilos = StyleSheet.create({
   // Como .addedItem de la web: 16 de relleno y entre la cabecera y los controles.
   añadido: { gap: tokens.espacio.md, padding: tokens.espacio.md, borderRadius: tokens.radio.lg, ...estiloCristal() },
   añadidoCabecera: { flexDirection: 'row', alignItems: 'center', gap: tokens.espacio.sm },
+  notaCopia: { ...fuente(), marginTop: tokens.espacio.sm, fontSize: tokens.letra.sm, lineHeight: 20, color: tokens.color.textMuted },
   nombreEj: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.base, color: tokens.color.text },
   lineaEj: { ...fuente(), fontSize: tokens.letra.xs, color: tokens.color.textMuted },
   proximamente: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.xs, color: tokens.color.textMuted },

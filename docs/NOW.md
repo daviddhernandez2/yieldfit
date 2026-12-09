@@ -11,7 +11,7 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 ## Bloque en curso
 
 [16 — Carpetas de rutinas y rutinas plantilla](bloques/16-carpetas-de-rutinas.md): plan, diseño,
-servidor, `compartido/` y web hechos; sigue la app.
+servidor, `compartido/`, web y app hechos; falta el cierre.
 
 Cerrados el 2026-12-09: [19 — Lugar del entrenamiento](bloques/19-lugar-del-entrenamiento.md) (0086),
 [13 — Datos de entrenamiento y volumen](bloques/13-datos-y-volumen.md)

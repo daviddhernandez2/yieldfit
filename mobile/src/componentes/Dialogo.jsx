@@ -18,13 +18,15 @@ import { tokens, fuente, fuenteMono } from '@/tema/index.js';
 // Opcionales (13c-bis, "¿Actualizar la rutina?"): `hecho`, una línea verde con el check encima del
 // título ("Sesión guardada"), y `lista`, filas [{ que, como, cifras?, hablado }] entre líneas finas
 // bajo el mensaje (las cifras, en Geist Mono). Si son muchas, la lista se desplaza.
+// `secundarias` (bloque 16, tarjeta Carpetas): acciones de texto gris bajo los botones, [{ texto, valor }]
+// ("Duplicar" y "Mover a…" al tocar una rutina); devuelven su valor como un botón.
 let actual = null;
 const oyentes = new Set();
 const avisar = () => oyentes.forEach((f) => f());
 
-export const preguntar = ({ titulo, mensaje, botones, hecho, lista }) =>
+export const preguntar = ({ titulo, mensaje, botones, hecho, lista, secundarias }) =>
   new Promise((resolver) => {
-    actual = { titulo, mensaje, botones, hecho, lista, resolver };
+    actual = { titulo, mensaje, botones, hecho, lista, secundarias, resolver };
     avisar();
   });
 
@@ -74,6 +76,15 @@ export function DialogoHost() {
                 <Boton key={b.texto} texto={b.texto} variante={b.variante ?? 'outline'} onPress={() => responder(b.valor)} estilo={estilos.boton} />
               ))}
             </View>
+            {d.secundarias ? (
+              <View style={estilos.secundarias}>
+                {d.secundarias.map((b) => (
+                  <Pressable key={b.texto} onPress={() => responder(b.valor)} accessibilityRole="button" hitSlop={4} style={({ pressed }) => [estilos.secundaria, pressed && estilos.secundariaPulsada]}>
+                    <Text style={estilos.secundariaTexto}>{b.texto}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            ) : null}
           </Pressable>
         ) : null}
       </Pressable>
@@ -106,4 +117,9 @@ const estilos = StyleSheet.create({
   // GrupoBotones: wrap-reverse deja la acción principal (la última) arriba al apilarse.
   botones: { flexDirection: 'row', flexWrap: 'wrap-reverse', gap: tokens.espacio.sm, columnGap: tokens.espacio.md, marginTop: tokens.espacio.md },
   boton: { flexGrow: 1 },
+  // Acciones de texto de 44 de alto, centradas bajo los botones.
+  secundarias: { flexDirection: 'row', justifyContent: 'center', gap: tokens.espacio.lg, marginTop: -tokens.espacio.xs },
+  secundaria: { minHeight: 44, justifyContent: 'center', paddingHorizontal: tokens.espacio.xs },
+  secundariaPulsada: { opacity: 0.6 },
+  secundariaTexto: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
 });

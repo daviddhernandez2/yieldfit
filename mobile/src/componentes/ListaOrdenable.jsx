@@ -12,7 +12,8 @@ import { tokens, MAQUETA } from '@/tema/index.js';
 // Solo el asa (⋮⋮) arrastra: deslizar el resto de la fila sigue haciendo scroll. Mientras se
 // arrastra, la fila sigue al dedo (por encima, con el borde verde) y las demás se apartan para
 // dejarle hueco donde caería; al soltar, onMover(desde, hasta). onArrastrando avisa para que la
-// pantalla pare su scroll mientras tanto.
+// pantalla pare su scroll mientras tanto. `hueco`: el espacio entre filas; 0 en las listas de filas
+// separadas por una línea ("Gestionar carpetas", bloque 16).
 // Entre filas, el de las listas de tarjetas de la web (la sesión y el editor de rutinas: 16).
 const HUECO = MAQUETA.tarjetas;
 
@@ -26,7 +27,7 @@ export function Asa(props) {
   );
 }
 
-export default function ListaOrdenable({ ids, onMover, onArrastrando, children }) {
+export default function ListaOrdenable({ ids, onMover, onArrastrando, hueco = HUECO, children }) {
   const [arrastre, setArrastre] = useState(null); // { desde, hasta }
   const dy = useRef(new Animated.Value(0)).current;
   const medidas = useRef({}); // id → { y, alto }
@@ -94,14 +95,14 @@ export default function ListaOrdenable({ ids, onMover, onArrastrando, children }
   // mueven lo que mide la fila arrastrada (más el hueco entre filas), hacia donde estaba ella.
   const apartar = (i) => {
     if (!arrastre || i === arrastre.desde) return 0;
-    const alto = (medidas.current[ids[arrastre.desde]]?.alto ?? 0) + HUECO;
+    const alto = (medidas.current[ids[arrastre.desde]]?.alto ?? 0) + hueco;
     if (arrastre.desde < arrastre.hasta && i > arrastre.desde && i <= arrastre.hasta) return -alto;
     if (arrastre.desde > arrastre.hasta && i < arrastre.desde && i >= arrastre.hasta) return alto;
     return 0;
   };
 
   return (
-    <View style={estilos.lista}>
+    <View style={{ gap: hueco }}>
       {ids.map((id, i) => {
         const esta = arrastre?.desde === i;
         return (
@@ -121,7 +122,6 @@ export default function ListaOrdenable({ ids, onMover, onArrastrando, children }
 }
 
 const estilos = StyleSheet.create({
-  lista: { gap: HUECO },
   asa: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radio.sm },
   // La que se mueve: por encima, algo transparente y con el borde verde, como en la web.
   arrastrando: { zIndex: 5, opacity: 0.9, borderRadius: tokens.radio.lg, borderWidth: 1, borderColor: tokens.color.borderAccent },

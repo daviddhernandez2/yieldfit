@@ -124,9 +124,10 @@ export default function Historial() {
   const cabecera = (
     <View style={estilos.encabezado}>
       {records.length > 0 ? <AvisoRecords records={records} onCerrar={() => setRecords([])} /> : null}
-      {/* Se ven también sin sesiones: se puede planificar antes de haber entrenado. */}
-      <Proximos version={version} onEmpezar={empezar} onAbrir={abrirDia} />
+      {/* Se ven también sin sesiones: se puede planificar antes de haber entrenado. El mes va
+          primero y Próximos debajo (decisión de David, 2026-12-09; en la web, al revés). */}
       <Calendario version={version} onCambio={() => setVersion((v) => v + 1)} onEmpezar={empezar} pedido={pedido} />
+      <Proximos version={version} onEmpezar={empezar} onAbrir={abrirDia} />
       {sesiones?.length ? <Text style={estilos.seccion} accessibilityRole="header">Hechos</Text> : null}
     </View>
   );

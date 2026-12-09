@@ -1,7 +1,7 @@
 // Pruebas de compartido/volumen.js (bloque 13d). Desde la raíz:
 //   node compartido/volumen.test.js
 
-import { estadoVolumen, textoEstadoVolumen, formatSeries, fraccionBarra, textoSemanaVolumen, textoFechasSemana, textoLunes, textoAccesibleMusculo, musculosPorZona, PERIODOS_VOLUMEN, MARCAS_ESCALA, diferenciaReferencia, textoEstadoConDiferencia, textoFechasRango, textoMediaRango, textoDias, textoSeriesEjercicio, musculosEntrenados, nombrePerfil, repartoPerfiles, textoPerfilesMusculo, cuentaParaVolumen, sumarAporte } from './volumen.js';
+import { estadoVolumen, textoEstadoVolumen, formatSeries, fraccionBarra, textoSemanaVolumen, textoFechasSemana, textoLunes, textoAccesibleMusculo, musculosPorZona, PERIODOS_VOLUMEN, MARCAS_ESCALA, diferenciaReferencia, textoEstadoConDiferencia, textoFechasRango, textoMediaRango, textoDias, textoSeriesEjercicio, musculosEntrenados, nombrePerfil, repartoPerfiles, textoPerfilesMusculo, cuentaParaVolumen, sumarAporte, textoAccesibleGrupo, geometriaRadar, repartoPorGrupo } from './volumen.js';
 
 let fallos = 0;
 const ok = (desc, real, esperado) => {
@@ -33,12 +33,41 @@ ok('días', [textoDias(1), textoDias(3)], ['1 día de entrenamiento', '3 días d
 ok('series de un ejercicio: semana y rango', [textoSeriesEjercicio(1), textoSeriesEjercicio(3), textoSeriesEjercicio(2.5, 4)], ['1 serie', '3 series', '2,5 series/sem']);
 
 const OPC = [
-  { value: 'pecho', label: 'Pecho', zona: 'Torso' },
-  { value: 'espalda-alta', label: 'Espalda alta (trapecio y romboides)', zona: 'Torso' },
-  { value: 'biceps', label: 'Bíceps', zona: 'Brazo' },
+  { value: 'pecho', label: 'Pecho', zona: 'Pecho' },
+  { value: 'dorsal', label: 'Dorsal', zona: 'Espalda' },
+  { value: 'espalda-alta', label: 'Espalda alta (trapecio y romboides)', zona: 'Espalda' },
+  { value: 'biceps', label: 'Bíceps', zona: 'Brazos' },
 ];
-const zonas = musculosPorZona([{ musculo: 'pecho', series: 14 }, { musculo: 'espalda-alta', series: 0 }, { musculo: 'biceps', series: 4 }], OPC);
-ok('por zona, en orden y con el nombre corto', zonas.map((z) => [z.zona, z.filas.map((f) => f.nombre)]), [['Torso', ['Pecho', 'Espalda alta']], ['Brazo', ['Bíceps']]]);
+const P = (alargado, medio = 0) => ({ alargado, medio, acortado: 0, constante: 0, sinClasificar: 0 });
+const zonas = musculosPorZona(
+  [
+    { musculo: 'pecho', series: 14, perfiles: P(10, 4) },
+    { musculo: 'dorsal', series: 12.5, perfiles: P(2.5, 10) },
+    { musculo: 'espalda-alta', series: 0, perfiles: P(0) },
+    { musculo: 'biceps', series: 0, perfiles: P(0) },
+  ],
+  OPC,
+);
+ok('por zona, en orden y con el nombre corto', zonas.map((z) => [z.zona, z.filas.map((f) => f.nombre)]), [['Pecho', ['Pecho']], ['Espalda', ['Dorsal', 'Espalda alta']], ['Brazos', ['Bíceps']]]);
+ok('total y media por músculo de cada zona', zonas.map((z) => [z.total, z.media]), [[14, 14], [12.5, 6.25], [0, 0]]);
+ok('lector: un grupo de varios músculos', textoAccesibleGrupo(zonas[1]), 'Espalda: 12,5 series en 2 músculos, 6,3 de media por músculo. Por debajo de la referencia');
+ok('lector: un grupo de un músculo, con un rango', textoAccesibleGrupo(zonas[0], 4), 'Pecho: 14 series de media a la semana en 1 músculo. En la referencia');
+
+const radar = geometriaRadar(zonas, 300, 50);
+ok('radar: centro y radio', [radar.centro, radar.radio], [150, 100]);
+ok('radar: el primer eje apunta arriba y llega al borde con 25', radar.ejes[0].fin, [150, 50]);
+ok('radar: la media en su sitio (14 de 25 → 56 del radio)', radar.ejes[0].punto, [150, 94]);
+ok('radar: sin series, en el centro', radar.ejes[2].punto, [150, 150]);
+ok('radar: estado del eje por la media', radar.ejes.map((e) => e.estado), ['en', 'bajo', 'sin']);
+ok('radar: anclas de los nombres (arriba, derecha, izquierda)', radar.ejes.map((e) => e.etiqueta.ancla), ['middle', 'start', 'end']);
+ok('radar: anillos cada 5, con las guías en 10 y 20', radar.anillos.map((a) => [a.valor, a.guia]), [[5, false], [10, true], [15, false], [20, true], [25, false]]);
+ok('radar: la banda son dos contornos', radar.banda.split('Z').filter((t) => t.trim()).length, 2);
+ok('radar: más de 25 se queda en el borde', geometriaRadar([{ zona: 'A', media: 40, total: 40 }], 300, 50).ejes[0].punto, [150, 50]);
+
+const porGrupo = repartoPorGrupo(zonas, P(12.5, 14));
+ok('reparto por grupo: Todos primero y luego cada zona', porGrupo.map((g) => g.grupo), ['Todos', 'Pecho', 'Espalda', 'Brazos']);
+ok('reparto por grupo: suma los perfiles de sus músculos', porGrupo[2].filas.map((f) => [f.perfil, f.porcentaje]), [['alargado', 20], ['medio', 80]]);
+ok('reparto por grupo: sin series, vacío', porGrupo[3].filas, []);
 ok('músculos entrenados', musculosEntrenados([{ series: 1 }, { series: 0 }, { series: 0.5 }]), 2);
 ok('nombres de perfil', ['alargado', 'sinClasificar'].map(nombrePerfil), ['Alargado', 'Sin clasificar']);
 ok('reparto en %, sin los vacíos y sumando 100', repartoPerfiles({ alargado: 2, medio: 0, acortado: 1, constante: 0, sinClasificar: 0 }).map((f) => [f.perfil, f.porcentaje]), [['alargado', 67], ['acortado', 33]]);

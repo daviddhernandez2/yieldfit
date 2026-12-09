@@ -138,7 +138,11 @@ export const textoAccesibleMusculo = (nombre, series, semanas = 1) =>
   `${nombre}: ${formatSeries(series)} series efectivas${semanas > 1 ? ' de media a la semana' : ''}. ${textoEstadoConDiferencia(series)}`;
 
 // Los músculos de la respuesta agrupados por zona, en el orden del servidor, con su nombre corto
-// ("Espalda alta", sin el paréntesis): [{ zona, filas: [{ ...musculo, nombre }] }].
+// ("Espalda alta", sin el paréntesis): [{ zona, filas: [{ ...musculo, nombre }], total, media }].
+// Desde el 13g las zonas son los 6 grupos grandes (los de grupoMuscular: Pecho, Espalda, Hombros,
+// Brazos, Piernas y Core), y cada una lleva su total (la suma de sus músculos, la cabecera de la
+// tabla) y su media por músculo (el radar: comparable con la referencia 10–20 aunque un grupo tenga
+// 5 músculos y otro 1).
 // `opciones`: OPCIONES_MUSCULO (GET /api/exercises/opciones → musculos). Uno sin opción (no
 // debería pasar) sale con su valor.
 export const musculosPorZona = (musculos, opciones = []) => {
@@ -151,7 +155,66 @@ export const musculosPorZona = (musculos, opciones = []) => {
     if (!grupo) zonas.push((grupo = { zona, filas: [] }));
     grupo.filas.push({ ...m, nombre: opcion ? opcion.label.replace(/\s*\(.*\)\s*$/, '') : m.musculo });
   }
-  return zonas;
+  return zonas.map((z) => {
+    const total = z.filas.reduce((s, f) => s + (f.series ?? 0), 0);
+    return { ...z, total, media: total / z.filas.length };
+  });
+};
+
+// Lo que dice el lector de la cabecera de un grupo y de su eje en el radar:
+// "Piernas: 45 series en 5 músculos, 9 de media por músculo. Por debajo de la referencia".
+export const textoAccesibleGrupo = ({ zona, total, media, filas }, semanas = 1) =>
+  `${zona}: ${formatSeries(total)} series${semanas > 1 ? ' de media a la semana' : ''} en ${filas.length} ${filas.length === 1 ? 'músculo' : 'músculos'}` +
+  `${filas.length > 1 ? `, ${formatSeries(media)} de media por músculo` : ''}. ${textoEstadoVolumen(media)}`;
+
+// La geometría del radar (13g), la misma en la web y en la app (las dos lo pintan con SVG): un eje
+// por zona, empezando arriba y en el sentido del reloj, con la media por músculo en la escala de las
+// barras (0 a ESCALA_VOLUMEN; más, en el borde). `tam`: el lado del cuadrado; `margen`: lo que se
+// deja alrededor para los nombres. Devuelve:
+//   - centro, radio;
+//   - anillos: [{ valor, puntos }] cada 5 series, con `guia` en los bordes de la referencia (10 y 20);
+//   - banda: el trazado (path, regla evenodd) del anillo entre 10 y 20;
+//   - poligono: los puntos de las medias;
+//   - ejes: [{ zona, media, total, estado, punto, fin, etiqueta: { x, y, ancla } }]; `ancla` es el
+//     textAnchor del nombre ('middle', 'start' o 'end').
+export const geometriaRadar = (zonas, tam, margen = 44) => {
+  const centro = tam / 2;
+  const radio = tam / 2 - margen;
+  const n = zonas.length;
+  const redondo = (x) => Math.round(x * 10) / 10;
+  const punto = (i, valor) => {
+    const angulo = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+    const r = (radio * Math.min(Math.max(valor, 0), ESCALA_VOLUMEN)) / ESCALA_VOLUMEN;
+    return [redondo(centro + Math.cos(angulo) * r), redondo(centro + Math.sin(angulo) * r)];
+  };
+  const contorno = (valor) => zonas.map((_, i) => punto(i, valor));
+  const texto = (lista) => lista.map((p) => p.join(',')).join(' ');
+  const trazo = (lista) => `M${lista.map((p) => p.join(' ')).join(' L')} Z`;
+  const anillos = [5, 10, 15, 20, 25].map((valor) => ({
+    valor,
+    puntos: texto(contorno(valor)),
+    guia: valor === BANDA_VOLUMEN.min || valor === BANDA_VOLUMEN.max,
+  }));
+  return {
+    centro,
+    radio,
+    anillos,
+    // El exterior en un sentido y el interior al revés: con evenodd queda el anillo.
+    banda: `${trazo(contorno(BANDA_VOLUMEN.max))} ${trazo(contorno(BANDA_VOLUMEN.min).reverse())}`,
+    poligono: texto(zonas.map((z, i) => punto(i, z.media))),
+    ejes: zonas.map((z, i) => {
+      const [x, y] = punto(i, ESCALA_VOLUMEN * 1.22);
+      return {
+        zona: z.zona,
+        media: z.media,
+        total: z.total,
+        estado: estadoVolumen(z.media),
+        punto: punto(i, z.media),
+        fin: punto(i, ESCALA_VOLUMEN),
+        etiqueta: { x, y, ancla: Math.abs(x - centro) < 4 ? 'middle' : x > centro ? 'start' : 'end' },
+      };
+    }),
+  };
 };
 
 // Cuántos de los músculos tienen alguna serie esa semana.
@@ -179,3 +242,19 @@ export const textoPerfilesMusculo = (perfiles) =>
   repartoPerfiles(perfiles)
     .map((f) => `${f.porcentaje} % ${f.nombre.toLowerCase()}`)
     .join(' · ');
+
+// El reparto por perfil de cada grupo (13g): una fila de "Todos" (el de la respuesta) y una por zona,
+// con la suma de los perfiles de sus músculos: [{ grupo, filas: repartoPerfiles(...) }]. Las filas
+// salen en el orden del servidor, que es el de la longitud del músculo (alargado, medio, acortado),
+// con constante y sin clasificar al final. Un grupo sin series trae `filas: []` (la pantalla dice "—").
+export const repartoPorGrupo = (zonas, perfilesTodos) => {
+  const sumar = (lista) =>
+    lista.reduce((acc, p) => {
+      for (const [k, n] of Object.entries(p ?? {})) acc[k] = (acc[k] ?? 0) + n;
+      return acc;
+    }, {});
+  return [
+    { grupo: 'Todos', filas: repartoPerfiles(perfilesTodos) },
+    ...zonas.map((z) => ({ grupo: z.zona, filas: repartoPerfiles(sumar(z.filas.map((f) => f.perfiles))) })),
+  ];
+};

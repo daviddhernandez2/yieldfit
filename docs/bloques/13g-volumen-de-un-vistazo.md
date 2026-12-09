@@ -48,7 +48,7 @@ por los 6 grupos.
 
 - [x] Diseño en el artefacto (tarjeta Volumen de un vistazo, aprobada el 2026-12-09 con la opción A):
   el radar, el reparto por grupo y la tabla con los totales, en la web y en la app.
-- [ ] `compartido/` y servidor: los grupos de los músculos, los totales, la media y la geometría del
+- [x] `compartido/` y servidor: los grupos de los músculos, los totales, la media y la geometría del
   radar, con sus pruebas.
 - [ ] Web.
 - [ ] App.

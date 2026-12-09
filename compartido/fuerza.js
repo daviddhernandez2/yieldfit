@@ -62,6 +62,50 @@ export const base100 = (puntos) => {
   return puntos.map((p) => ({ fecha: p.fecha, valor: Math.round((p.valor / primero) * 10000) / 100 }));
 };
 
+const DIA_MS = 24 * 60 * 60 * 1000;
+// Días de un mes medio (365,25 / 12): la tendencia se da en kg al mes.
+const DIAS_MES = 30.44;
+const redondear = (n, decimales = 2) => {
+  const f = 10 ** decimales;
+  return Math.round(n * f) / f;
+};
+
+// Tendencia de una serie [{ fecha, valor }] (de más antigua a más reciente): la recta que mejor
+// se ajusta a TODOS los puntos (mínimos cuadrados), y no el primer día contra el último, que
+// depende de un solo día bueno o malo.
+//   - kgMes: la pendiente de la recta, en kg al mes.
+//   - porcentaje: cuánto sube la recta entre el primer y el último día, en % de donde empieza.
+//   - recta: sus dos extremos, [{ fecha, valor }] del primer y el último día (la línea discontinua
+//     de la gráfica; se calcula aquí, con todos los puntos, y no en el cliente con los reducidos).
+// null con menos de dos días distintos: con un solo día no hay recta.
+export const tendencia = (puntos) => {
+  if (!puntos || puntos.length < 2) return null;
+  const t0 = new Date(puntos[0].fecha).getTime();
+  const xs = puntos.map((p) => (new Date(p.fecha).getTime() - t0) / DIA_MS);
+  const ys = puntos.map((p) => p.valor);
+  const n = puntos.length;
+  const xMedia = xs.reduce((a, b) => a + b, 0) / n;
+  const yMedia = ys.reduce((a, b) => a + b, 0) / n;
+  let num = 0;
+  let den = 0;
+  for (let i = 0; i < n; i++) {
+    num += (xs[i] - xMedia) * (ys[i] - yMedia);
+    den += (xs[i] - xMedia) ** 2;
+  }
+  if (den === 0) return null; // todos el mismo día
+  const pendiente = num / den; // kg por día
+  const inicio = yMedia + pendiente * (xs[0] - xMedia);
+  const fin = yMedia + pendiente * (xs[n - 1] - xMedia);
+  return {
+    kgMes: redondear(pendiente * DIAS_MES),
+    porcentaje: inicio > 0 ? redondear(((fin - inicio) / inicio) * 100) : null,
+    recta: [
+      { fecha: puntos[0].fecha, valor: redondear(inicio) },
+      { fecha: puntos[n - 1].fecha, valor: redondear(fin) },
+    ],
+  };
+};
+
 // --- Textos (web y app) ---
 
 // Signo menos de verdad (U+2212), como en Volumen: el guion se lee peor junto a las cifras.

@@ -12,7 +12,7 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 
 [13 — Datos de entrenamiento y volumen](bloques/13-datos-y-volumen.md): hecho hasta el 13e
 (sección Fuerza y widget Peso corporal, 0082). 13f en curso: diseño, varios ejercicios abiertos a la
-vez y el servidor (`/api/sessions/contexto`) hechos; sigue `compartido/`.
+vez y el servidor (`/api/sessions/contexto`) y `compartido/` hechos; sigue el panel en la web.
 
 Cerrado el 2026-12-09: [8c — Calendario: historial y planificador](bloques/8c-planificador.md) (0084).
 

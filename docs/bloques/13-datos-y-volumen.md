@@ -780,7 +780,11 @@ siguiente.
        de esos ejercicios una vez por sesión, con el índice de la serie anterior. La regla de qué
        cuenta para el volumen pasa a `compartido/volumen.js` (`cuentaParaVolumen`, `sumarAporte`)
        para que la sesión en curso sume igual que la sección Volumen.
-     - [ ] `compartido/`: para batirlo, repeticiones de hoy y volumen en directo.
+     - [x] `compartido/`: para batirlo, repeticiones de hoy y volumen en directo.
+       `compartido/panelDatos.js` calcula todo el panel de un ejercicio (`panelDeEjercicio`) y sus
+       textos; el reducer guarda el contexto (`guardarContexto`, `añadirContexto`). La recta de la
+       tendencia (`tendencia`) pasa a `compartido/fuerza.js` para que el % de hoy sea el de Fuerza.
+       El contexto manda también `sumaPesoCorporal` y `cargaPorLado` (el lastre y el redondeo).
      - [ ] Web: el panel.
      - [ ] App: el panel.
      - [ ] Cierre del 13f y del bloque 13.

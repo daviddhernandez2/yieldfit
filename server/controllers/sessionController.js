@@ -376,11 +376,13 @@ export const previousSets = async (req, res, next) => {
 // 13): se guarda en la sesión, así que no hay llamadas entre series y vale sin conexión (bloque 14).
 // Devuelve:
 //   anteriores: lo de previous-sets;
-//   datos: { <id>: { record1RM, mejoresPorReps, tendencia, musculos } }, solo de los de fuerza:
+//   datos: { <id>: { record1RM, mejoresPorReps, tendencia, musculos, sumaPesoCorporal, cargaPorLado } },
+//     solo de los de fuerza:
 //     - record1RM: la marca actual (Exercise.record1RM) o null;
 //     - mejoresPorReps: [kg o null] × MAX_REPS_PANEL, la posición i con al menos i + 1 reps;
 //     - tendencia: el 1RM de las últimas SESIONES_TENDENCIA_PANEL sesiones, [{ fecha, valor }];
 //     - musculos: su mapa [{ musculo, factor }] (para sumar lo de hoy al volumen);
+//     - sumaPesoCorporal y cargaPorLado: cómo se lee su peso (el 1RM en directo y el redondeo);
 //   volumen: { <musculo>: series } de esta semana, de los músculos de esos ejercicios, sin hoy;
 //   pesoCorporal: el último registro en kg o null (el 1RM en directo de dominadas y fondos).
 // Lee todo el historial de esos ejercicios (mejoresPorReps y la tendencia), pero una sola vez por
@@ -396,7 +398,7 @@ export const contexto = async (req, res, next) => {
 
     const [anteriores, pedidos, ultimoPeso] = await Promise.all([
       leerAnteriores(userId, ids),
-      Exercise.find({ userId, _id: { $in: ids } }, { tracking: 1, record1RM: 1, musculos: 1, sumaPesoCorporal: 1 }).lean(),
+      Exercise.find({ userId, _id: { $in: ids } }, { tracking: 1, record1RM: 1, musculos: 1, sumaPesoCorporal: 1, cargaPorLado: 1 }).lean(),
       PesoCorporal.findOne({ userId }, { _id: 0, kg: 1 }).sort({ fecha: -1 }).lean(),
     ]);
     const deFuerza = pedidos.filter((ej) => ej.tracking === '1RM');
@@ -454,6 +456,8 @@ export const contexto = async (req, res, next) => {
             mejoresPorReps: mejoresPorReps(historial, id, pesoEn),
             tendencia: ultimos1RM(historial, id),
             musculos: ej.musculos ?? [],
+            sumaPesoCorporal: Boolean(ej.sumaPesoCorporal),
+            cargaPorLado: Boolean(ej.cargaPorLado),
           },
         ];
       })

@@ -10,12 +10,9 @@
 //     repeticiones, la intensidad y el esfuerzo las necesitan.
 
 import { esCalentamiento } from '../../compartido/series.js';
-import { MAX_REPS_PANEL, REPS_RECORD, SESIONES_1RM_ACTUAL, SESIONES_TENDENCIA_PANEL, ZONAS_INTENSIDAD, zonaDeIntensidad } from '../../compartido/fuerza.js';
+import { MAX_REPS_PANEL, REPS_RECORD, SESIONES_1RM_ACTUAL, SESIONES_TENDENCIA_PANEL, ZONAS_INTENSIDAD, tendencia, zonaDeIntensidad } from '../../compartido/fuerza.js';
 import { reducirSerie } from './progreso.js';
 
-const DIA_MS = 24 * 60 * 60 * 1000;
-// Días de un mes medio (365,25 / 12): la tendencia se da en kg al mes.
-const DIAS_MES = 30.44;
 // Puntos de cada serie de la lista (para Comparar). Bastan para una gráfica de 300 px y así la
 // respuesta no crece con años de historial. El detalle manda hasta 150, como el progreso.
 export const PUNTOS_LISTA = 60;
@@ -26,41 +23,9 @@ const redondear = (n, decimales = 2) => {
   return Math.round(n * f) / f;
 };
 
-// Tendencia de una serie [{ fecha, valor }] (de más antigua a más reciente): la recta que mejor
-// se ajusta a TODOS los puntos (mínimos cuadrados), y no el primer día contra el último, que
-// depende de un solo día bueno o malo.
-//   - kgMes: la pendiente de la recta, en kg al mes.
-//   - porcentaje: cuánto sube la recta entre el primer y el último día, en % de donde empieza.
-//   - recta: sus dos extremos, [{ fecha, valor }] del primer y el último día (la línea discontinua
-//     de la gráfica; se calcula aquí, con todos los puntos, y no en el cliente con los reducidos).
-// null con menos de dos días distintos: con un solo día no hay recta.
-export const tendencia = (puntos) => {
-  if (!puntos || puntos.length < 2) return null;
-  const t0 = new Date(puntos[0].fecha).getTime();
-  const xs = puntos.map((p) => (new Date(p.fecha).getTime() - t0) / DIA_MS);
-  const ys = puntos.map((p) => p.valor);
-  const n = puntos.length;
-  const xMedia = xs.reduce((a, b) => a + b, 0) / n;
-  const yMedia = ys.reduce((a, b) => a + b, 0) / n;
-  let num = 0;
-  let den = 0;
-  for (let i = 0; i < n; i++) {
-    num += (xs[i] - xMedia) * (ys[i] - yMedia);
-    den += (xs[i] - xMedia) ** 2;
-  }
-  if (den === 0) return null; // todos el mismo día
-  const pendiente = num / den; // kg por día
-  const inicio = yMedia + pendiente * (xs[0] - xMedia);
-  const fin = yMedia + pendiente * (xs[n - 1] - xMedia);
-  return {
-    kgMes: redondear(pendiente * DIAS_MES),
-    porcentaje: inicio > 0 ? redondear(((fin - inicio) / inicio) * 100) : null,
-    recta: [
-      { fecha: puntos[0].fecha, valor: redondear(inicio) },
-      { fecha: puntos[n - 1].fecha, valor: redondear(fin) },
-    ],
-  };
-};
+// La tendencia (la recta de mínimos cuadrados) vive en compartido/fuerza.js desde el 13f: el panel de
+// la sesión en curso la recalcula con la sesión de hoy. Se reexporta para las pruebas de aquí.
+export { tendencia };
 
 // El 1RM "actual": el mejor de las últimas SESIONES_1RM_ACTUAL sesiones.
 export const actualDe = (puntos) => {

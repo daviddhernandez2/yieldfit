@@ -361,6 +361,26 @@ export const sesionReducer = (sesion, accion) => {
       if (!sesion.anteriores) return sesion;
       return { ...sesion, anteriores: { ...sesion.anteriores, ...accion.anteriores } };
 
+    // Lo que devuelve GET /api/sessions/contexto (13f): la vez anterior, como guardarAnteriores, y los
+    // datos del panel de cada ejercicio (compartido/panelDatos.js) en `contexto`.
+    case 'guardarContexto': {
+      const { anteriores, datos, volumen, pesoCorporal } = accion.contexto;
+      return { ...sesion, anteriores, contexto: { datos, volumen, pesoCorporal } };
+    }
+
+    // El contexto de un ejercicio que entra a mitad de sesión (al reemplazar o añadir). Se suma al que
+    // ya había; si la sesión aún no tiene (la carga inicial falló), no se crea, como en
+    // añadirAnteriores: así la próxima vez que se abra lo pide todo.
+    case 'añadirContexto': {
+      if (!sesion.contexto) return sesion;
+      const { anteriores, datos, volumen } = accion.contexto;
+      return {
+        ...sesion,
+        anteriores: { ...sesion.anteriores, ...anteriores },
+        contexto: { ...sesion.contexto, datos: { ...sesion.contexto.datos, ...datos }, volumen: { ...volumen, ...sesion.contexto.volumen } },
+      };
+    }
+
     // Reemplazar un ejercicio por otro (bloque 6, 0031): el nuevo ocupa el mismo sitio, con
     // el mismo número de series (al menos 1), de cada tipo (13c-bis), y los mismos descansos, y los
     // campos vacíos. Lo hecho del ejercicio anterior se pierde (la pantalla lo confirma antes).

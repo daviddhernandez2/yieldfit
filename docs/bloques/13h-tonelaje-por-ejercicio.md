@@ -44,7 +44,9 @@ año anterior (con poco historial no hay dato).
 ## Pasos
 
 - [x] Plan y diseño en el artefacto (tarjeta Tonelaje, aprobada el 2026-12-09).
-- [ ] Servidor y `compartido/`: el periodo anterior, las semanas de cada ejercicio, los textos y el %.
+- [x] Servidor y `compartido/`: el periodo anterior, las semanas de cada ejercicio, los textos y el %.
+  `tonelaje` sigue siendo la lista de filas (con `anterior` y `semanas`) para que las apps de antes
+  no se rompan; el total, el anterior y los lunes de la gráfica van en `tonelajeTotal`.
 - [ ] Web: la tarjeta y la hoja del ejercicio.
 - [ ] App: lo mismo.
 - [ ] Cierre: DECISIONS, esta página, NOW.md y el roadmap.

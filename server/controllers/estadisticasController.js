@@ -130,11 +130,13 @@ const lugarNoValido = (res) => res.status(400).json({ error: 'Validation Error',
 // MAX_SEMANAS_PERSONALIZADO, 52) que acaban `semana` semanas antes de la actual (0 o 1, la pasada;
 // más, un tramo del pasado: Personalizado, bloque 20). Series efectivas por músculo, su
 // tendencia, qué aporta cada ejercicio, "sin detallar", el reparto por perfil y el tonelaje por
-// ejercicio. { volumen } con la forma de calcularVolumen (utils/volumen.js).
+// ejercicio con el del periodo anterior (13h). { volumen } con la forma de calcularVolumen
+// (utils/volumen.js).
 //
 // Se calcula al leer (13, "Cómo se calcula"): los músculos y el perfil son editables y un agregado
-// guardado habría que rehacerlo en cada cambio. No crece con el historial: lee como mucho un año
-// de sesiones (el rango más largo), solo los campos que cuentan, con el índice { userId, fecha }.
+// guardado habría que rehacerlo en cada cambio. No crece con el historial: lee como mucho dos años
+// de sesiones (el rango más largo, un año, y el anterior para comparar el tonelaje), solo los campos
+// que cuentan, con el índice { userId, fecha }.
 export const volumen = async (req, res, next) => {
   try {
     const zona = req.query.zona ?? 'UTC';

@@ -77,5 +77,10 @@ del 13d–13e son lo que se filtra, así que conviene tenerlos antes.
   - Detalle: el lugar en la línea de la fecha. Perfil: el interruptor y "Tus lugares".
   - Volumen y Fuerza: `FiltroLugar` bajo el periodo, `?lugar=` en la URL (al recargar se fía de
     ella mientras llegan los lugares) y "· solo en Casa" en la línea del periodo.
-- [ ] App.
+- [x] App.
+  - `src/lugares/`: la API y `useLugares` (se vuelve a pedir con `version` en Inicio), `SelectorLugar`
+    (siempre hoja) y `CampoLugar`.
+  - Sesión en curso, edición y detalle como en la web. Perfil: "Tus lugares" con deslizar para
+    quitar (`useDeslizarParaQuitar`, el de las series) y la acción de VoiceOver.
+  - Volumen y Fuerza: `FiltroLugar` y "· solo en Casa"; el lugar elegido se recuerda como la sección.
 - [ ] Cierre: DECISIONS, esta página, NOW.md y el roadmap.

@@ -27,6 +27,7 @@ import {
 } from '@compartido/volumen.js';
 import BotonIcono from '@/componentes/BotonIcono.jsx';
 import Esqueleto, { ZonaCarga } from '@/componentes/Esqueleto.jsx';
+import FiltroLugar, { SoloEn } from '@/inicio/FiltroLugar.jsx';
 import { useOpciones } from '@/datos/opciones.js';
 import { MEDIDAS } from '@/inicio/medidas.js';
 import Tarjeta from '@/inicio/TarjetaSeccion.jsx';
@@ -44,25 +45,27 @@ const TONELAJE_VISIBLES = 5;
 const pct = (fraccion) => `${fraccion * 100}%`;
 const zona = () => Intl.DateTimeFormat().resolvedOptions().timeZone ?? 'UTC';
 
-export default function SeccionVolumen({ conPerfil, version, pedir }) {
+export default function SeccionVolumen({ conPerfil, filtroLugar, version, pedir }) {
   const opciones = useOpciones();
   // El periodo: cuántas semanas (1 = una semana) y, con una, cuál (0 = esta).
   const [semanas, setSemanas] = useState(1);
   const [semana, setSemana] = useState(0);
   const [estado, setEstado] = useState({ datos: null, error: '' });
   const [elegido, setElegido] = useState(null); // el músculo abierto (su valor)
+  // El lugar del filtro (bloque 19): manda en toda la sección, como el periodo.
+  const lugar = filtroLugar?.valor ?? null;
 
   useEffect(() => {
     let montado = true;
     // Los datos anteriores se quedan mientras llegan los nuevos (no parpadea al cambiar).
     setEstado((e) => ({ datos: e.datos, error: '' }));
-    pedir(`/estadisticas/volumen?zona=${encodeURIComponent(zona())}&semanas=${semanas}&semana=${semanas === 1 ? semana : 0}`)
+    pedir(`/estadisticas/volumen?zona=${encodeURIComponent(zona())}&semanas=${semanas}&semana=${semanas === 1 ? semana : 0}${lugar ? `&lugar=${lugar}` : ''}`)
       .then((d) => montado && setEstado({ datos: d.volumen, error: '' }))
       .catch(() => montado && setEstado({ datos: null, error: 'No se ha podido cargar el volumen. Revisa la conexión.' }));
     return () => {
       montado = false;
     };
-  }, [semanas, semana, version, pedir]);
+  }, [semanas, semana, lugar, version, pedir]);
 
   const datos = estado.datos;
   const zonas = datos && opciones ? musculosPorZona(datos.musculos, opciones.musculos) : null;
@@ -79,7 +82,9 @@ export default function SeccionVolumen({ conPerfil, version, pedir }) {
           setSemana(0);
         }}
         onSemana={setSemana}
+        soloEn={<SoloEn filtro={filtroLugar} />}
       />
+      <FiltroLugar filtro={filtroLugar} />
 
       <Tarjeta etiqueta="Series efectivas por músculo" dato={semanas === 1 ? 'Por semana' : 'Media semanal'}>
         {estado.error ? <Text style={estilos.error}>{estado.error}</Text> : null}
@@ -152,7 +157,7 @@ export default function SeccionVolumen({ conPerfil, version, pedir }) {
 
 // El periodo de la sección: Semana · 4S · 3M · 6M · 1A y, debajo, las flechas de la semana o la
 // línea de la media con sus fechas.
-function Periodo({ semanas, semana, periodo, onSemanas, onSemana }) {
+function Periodo({ semanas, semana, periodo, onSemanas, onSemana, soloEn }) {
   return (
     <View style={estilos.periodo}>
       <View style={estilos.rangos} accessibilityRole="radiogroup" accessibilityLabel="Periodo">
@@ -178,7 +183,12 @@ function Periodo({ semanas, semana, periodo, onSemanas, onSemana }) {
           <BotonIcono icono="atras" etiqueta="Semana anterior" onPress={() => onSemana(semana + 1)} />
           <View style={estilos.semanaTexto} accessibilityLiveRegion="polite">
             <Text style={estilos.semanaTitulo}>{textoSemanaVolumen(semana)}</Text>
-            {periodo?.semanas === 1 ? <Text style={estilos.semanaFechas}>{textoFechasSemana(periodo.inicio, periodo.fin)}</Text> : null}
+            {periodo?.semanas === 1 ? (
+              <Text style={estilos.semanaFechas}>
+                {textoFechasSemana(periodo.inicio, periodo.fin)}
+                {soloEn}
+              </Text>
+            ) : null}
           </View>
           <BotonIcono icono="adelante" etiqueta="Semana siguiente" onPress={() => onSemana(Math.max(0, semana - 1))} desactivado={semana === 0} />
         </View>
@@ -186,6 +196,7 @@ function Periodo({ semanas, semana, periodo, onSemanas, onSemana }) {
         <Text style={estilos.textoPeriodo} accessibilityLiveRegion="polite">
           <Text style={estilos.textoPeriodoFuerte}>{textoMediaRango(semanas)}</Text>
           {periodo?.semanas === semanas ? ` · ${textoFechasRango(periodo.inicio, periodo.fin)}` : ''}
+          {soloEn}
         </Text>
       )}
     </View>

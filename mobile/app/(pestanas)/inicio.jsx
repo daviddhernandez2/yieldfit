@@ -18,6 +18,8 @@ import { cambiarPlanificado, cargarProximos } from '@/api/planificados.js';
 import { useUsuario } from '@/datos/usuario.js';
 import SeccionVolumen from '@/inicio/volumen/SeccionVolumen.jsx';
 import SeccionFuerza from '@/inicio/fuerza/SeccionFuerza.jsx';
+import { useLugares } from '@/lugares/lugares.js';
+import { nombreDeLugar } from '@compartido/lugares.js';
 import { crearId, guardado } from '@/sesion/index.js';
 import { empezarConPregunta } from '@/sesion/empezarConPregunta.js';
 import { MEDIDAS } from '@/inicio/medidas.js';
@@ -72,6 +74,8 @@ const SECCIONES = [
   { valor: 'fuerza', etiqueta: 'Fuerza' },
 ];
 let ultimaSeccion = 'resumen';
+// El lugar del filtro de Volumen y Fuerza (bloque 19), recordado igual que la sección.
+let ultimoLugar = null;
 
 
 // GET a la API: devuelve los datos o lanza un error (y lleva al inicio de sesión si caducó).
@@ -425,6 +429,22 @@ export default function Inicio() {
   // La sección que se ve: null es Resumen (también en Lite y editando).
   const seccionVisible = pro && !editando && SECCIONES.some((s) => s.valor === seccion) ? seccion : null;
   const enResumen = seccionVisible === null;
+  // Filtro por lugar de Volumen y Fuerza (bloque 19), con la preferencia encendida. Los lugares se
+  // piden de nuevo con `version` (al volver a la pestaña: pueden haber cambiado en Perfil); uno que
+  // ya no existe cuenta como "Todos". El chip, solo con algún lugar (FiltroLugar).
+  const [lugarFiltro, setLugarFiltro] = useState(ultimoLugar);
+  const { lugares } = useLugares(prefs.lugar && !enResumen, version);
+  const lugarElegido = prefs.lugar && lugarFiltro && (lugares === null || nombreDeLugar(lugares, lugarFiltro)) ? lugarFiltro : null;
+  const filtroLugar = prefs.lugar
+    ? {
+        lugares,
+        valor: lugarElegido,
+        onElegir: (id) => {
+          ultimoLugar = id;
+          setLugarFiltro(id);
+        },
+      }
+    : null;
 
   return (
     // La cabecera de la app (CabeceraApp): a la izquierda, editar el inicio (solo en Resumen); editando, Cancelar a la
@@ -454,9 +474,9 @@ export default function Inicio() {
             ))}
           </View>
         ) : null}
-        {seccionVisible === 'volumen' ? <SeccionVolumen conPerfil={prefs.perfilResistencia} version={version} pedir={pedir} /> : null}
+        {seccionVisible === 'volumen' ? <SeccionVolumen conPerfil={prefs.perfilResistencia} filtroLugar={filtroLugar} version={version} pedir={pedir} /> : null}
         {seccionVisible === 'fuerza' ? (
-          <SeccionFuerza esfuerzo={prefs.esfuerzo} version={version} pedir={pedir} alAbrir={() => scroll.current?.scrollTo({ y: 0, animated: false })} />
+          <SeccionFuerza esfuerzo={prefs.esfuerzo} filtroLugar={filtroLugar} version={version} pedir={pedir} alAbrir={() => scroll.current?.scrollTo({ y: 0, animated: false })} />
         ) : null}
         {enResumen && error ? <Text style={estilos.error} accessibilityRole="alert">{error}</Text> : null}
         {enResumen && errorGuardar ? <Text style={estilos.error} accessibilityRole="alert">{errorGuardar}</Text> : null}

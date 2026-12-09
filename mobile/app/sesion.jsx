@@ -41,6 +41,9 @@ import { recogerAcciones } from '@/sesion/buzon.js';
 import { idsSinBloquear, pedirContexto } from '@/sesion/contexto.js';
 import { panelAbierto as recuerdoPanel } from '@/sesion/panelAbierto.js';
 import PanelDatos from '@/sesion/PanelDatos.jsx';
+import SelectorLugar from '@/lugares/SelectorLugar.jsx';
+import { useLugares } from '@/lugares/lugares.js';
+import { nombreDeLugar } from '@compartido/lugares.js';
 import FilaSerie from '@/sesion/FilaSerie.jsx';
 import EsfuerzoSerie from '@/sesion/EsfuerzoSerie.jsx';
 import Reloj from '@/sesion/Reloj.jsx';
@@ -108,6 +111,16 @@ export default function Sesion() {
   const conCalentamiento = preferenciasEfectivas(usuario?.preferencias).tipoSerie;
   // Panel de datos (13f): en Lite, solo Récord y Para batirlo.
   const lite = preferenciasEfectivas(usuario?.preferencias).modo === 'lite';
+  // El lugar del entrenamiento (bloque 19), solo con la preferencia encendida (en Lite, siempre
+  // apagada). Al empezar llega el de la última sesión con el contexto (guardarContexto).
+  const conLugar = preferenciasEfectivas(usuario?.preferencias).lugar;
+  const { lugares, crear: crearLugar } = useLugares(conLugar);
+  // Un lugar que ya no existe (se quitó en otro dispositivo) cuenta como ninguno: si se enviara, el
+  // servidor rechazaría la sesión.
+  const lugarPerdido = Boolean(lugares && sesion?.lugarId && !nombreDeLugar(lugares, sesion.lugarId));
+  useEffect(() => {
+    if (lugarPerdido) dispatch({ type: 'elegirLugar', lugarId: null });
+  }, [lugarPerdido]);
   const etiquetaMusculo = (valor) => (opciones?.musculos ? etiquetaDe(opciones.musculos, valor) : valor);
   // Plegado al empezar; si se deja abierto, se abre en todos los ejercicios y la próxima vez.
   const [panelAbierto, setPanelAbierto] = useState(false);
@@ -293,7 +306,7 @@ export default function Sesion() {
   const guardar = async (idsBorrados) => {
     setGuardando(true);
     cerrando.current = true;
-    const r = await guardado.terminar(sesion, construirEnvio(sesion, { idsBorrados, ahora: Date.now() }));
+    const r = await guardado.terminar(sesion, construirEnvio(sesion, { idsBorrados, ahora: Date.now(), conLugar }));
     setGuardando(false);
     if (r.estado === 'error') {
       cerrando.current = false;
@@ -406,6 +419,17 @@ export default function Sesion() {
             <Text style={estilos.subtitulo} numberOfLines={1}>
               {new Date(sesion.startTime).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
             </Text>
+            {conLugar && lugares ? (
+              <View style={estilos.lugar}>
+                <SelectorLugar
+                  lugares={lugares}
+                  valor={sesion.lugarId}
+                  ultimoId={sesion.ultimoLugarId}
+                  onElegir={(lugarId) => dispatch({ type: 'elegirLugar', lugarId })}
+                  onCrear={crearLugar}
+                />
+              </View>
+            ) : null}
           </View>
           {sesion.notaAnterior ? (
             <Pressable onPress={() => setNotaAbierta((a) => !a)} accessibilityRole="button" accessibilityState={{ expanded: notaAbierta }} style={estilos.notaAnterior}>
@@ -590,6 +614,7 @@ const estilos = StyleSheet.create({
   titulos: { gap: 2, marginBottom: tokens.espacio.sm }, // + el hueco de la lista: 24, como la web
   titulo: { ...fuente(tokens.peso.bold), fontSize: tokens.letra['2xl'], letterSpacing: -0.4, color: tokens.color.text },
   subtitulo: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
+  lugar: { marginTop: tokens.espacio.sm }, // el chip del lugar (bloque 19), bajo la fecha
   // 16 entre bloques, como la lista de tarjetas de la web; los de debajo de la lista suman su margen
   // para llegar a los 24 de la web entre secciones (y 40 antes de Terminar y de Descartar).
   contenido: { paddingHorizontal: MAQUETA.margen, paddingTop: tokens.espacio.sm, paddingBottom: tokens.espacio['2xl'], gap: MAQUETA.tarjetas },

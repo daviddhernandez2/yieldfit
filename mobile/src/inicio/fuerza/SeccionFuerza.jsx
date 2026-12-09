@@ -27,6 +27,7 @@ import Miniatura from '@/componentes/Miniatura.jsx';
 import GraficaFuerza from '@/inicio/fuerza/GraficaFuerza.jsx';
 import { MEDIDAS } from '@/inicio/medidas.js';
 import Tarjeta, { TarjetaSinCabecera } from '@/inicio/TarjetaSeccion.jsx';
+import FiltroLugar, { SoloEn } from '@/inicio/FiltroLugar.jsx';
 import { tokens, fuente, fuenteMono } from '@/tema/index.js';
 
 // La sección Fuerza de Inicio en la app (bloque 13e, tarjeta Fuerza del design system, revisión 1),
@@ -43,13 +44,20 @@ const CHIPS_COMPARAR = 8;
 const COLORES = [tokens.color.chartSeries1, tokens.color.chartSeries2, tokens.color.chartSeries3, tokens.color.chartSeries4];
 const redondear = (n) => Math.round(n * 10) / 10;
 const kg = (n) => `${formatKg(redondear(n))} kg`;
-const conDesde = (ruta, desde) => (desde ? `${ruta}?desde=${encodeURIComponent(desde)}` : ruta);
+// La ruta con sus parámetros: desde y lugar (bloque 19), cada uno solo si hay.
+const conDesde = (ruta, desde, lugar) => {
+  const params = [desde && `desde=${encodeURIComponent(desde)}`, lugar && `lugar=${lugar}`].filter(Boolean);
+  return params.length ? `${ruta}?${params.join('&')}` : ruta;
+};
 
-export default function SeccionFuerza({ esfuerzo, version, pedir, alAbrir }) {
+export default function SeccionFuerza({ esfuerzo, filtroLugar, version, pedir, alAbrir }) {
   const [periodo, setPeriodo] = useState(PERIODO_FUERZA_POR_DEFECTO);
   // El inicio del periodo se calcula una vez por periodo: si cambiara en cada render, las
   // peticiones se repetirían sin parar.
   const desde = useMemo(() => desdeDeRango(periodo), [periodo]);
+  // El lugar del filtro (bloque 19): la lista y el detalle cuentan solo sus sesiones; "Tu récord" y
+  // "Te falta" siguen siendo los de todos los lugares (el servidor no filtra los récords).
+  const lugar = filtroLugar?.valor ?? null;
   const [lista, setLista] = useState({ datos: null, error: '' });
   const [elegido, setElegido] = useState(null); // el ejercicio abierto (su id), o null: la lista
   const [detalle, setDetalle] = useState({ datos: null, error: '', id: null });
@@ -59,13 +67,13 @@ export default function SeccionFuerza({ esfuerzo, version, pedir, alAbrir }) {
     let montado = true;
     // Los datos anteriores se quedan mientras llegan los nuevos (no parpadea al cambiar).
     setLista((l) => ({ datos: l.datos, error: '' }));
-    pedir(conDesde('/estadisticas/fuerza', desde))
+    pedir(conDesde('/estadisticas/fuerza', desde, lugar))
       .then((d) => montado && setLista({ datos: d.fuerza, error: '' }))
       .catch(() => montado && setLista({ datos: null, error: 'No se han podido cargar tus ejercicios. Revisa la conexión.' }));
     return () => {
       montado = false;
     };
-  }, [desde, version, pedir]);
+  }, [desde, lugar, version, pedir]);
 
   const ejercicios = lista.datos;
   const resumen = ejercicios?.find((e) => e.exerciseId === elegido) ?? null;
@@ -74,13 +82,13 @@ export default function SeccionFuerza({ esfuerzo, version, pedir, alAbrir }) {
     if (!elegido) return undefined;
     let montado = true;
     setDetalle((d) => ({ datos: d.id === elegido ? d.datos : null, error: '', id: elegido }));
-    pedir(conDesde(`/estadisticas/fuerza/${elegido}`, desde))
+    pedir(conDesde(`/estadisticas/fuerza/${elegido}`, desde, lugar))
       .then((d) => montado && setDetalle({ datos: d.fuerza, error: '', id: elegido }))
       .catch(() => montado && setDetalle({ datos: null, error: 'No se ha podido cargar este ejercicio.', id: elegido }));
     return () => {
       montado = false;
     };
-  }, [elegido, desde, version, pedir]);
+  }, [elegido, desde, lugar, version, pedir]);
 
   const abrir = (id) => {
     setElegido(id);
@@ -89,7 +97,12 @@ export default function SeccionFuerza({ esfuerzo, version, pedir, alAbrir }) {
   };
 
   const datos = detalle.id === elegido ? detalle.datos : null;
-  const barra = <Periodo periodo={periodo} onPeriodo={setPeriodo} desde={desde} ejercicios={ejercicios} />;
+  const barra = (
+    <>
+      <Periodo periodo={periodo} onPeriodo={setPeriodo} desde={desde} ejercicios={ejercicios} soloEn={<SoloEn filtro={filtroLugar} />} />
+      <FiltroLugar filtro={filtroLugar} />
+    </>
+  );
 
   if (lista.error) {
     return (
@@ -105,7 +118,7 @@ export default function SeccionFuerza({ esfuerzo, version, pedir, alAbrir }) {
       <View style={estilos.seccion}>
         {barra}
         <Tarjeta etiqueta="Ejercicios de fuerza">
-          <Text style={estilos.explica}>Sin sesiones de fuerza en este periodo.</Text>
+          <Text style={estilos.explica}>Sin sesiones de fuerza en este periodo{lugar ? ' en este lugar' : ''}.</Text>
         </Tarjeta>
       </View>
     );
@@ -145,7 +158,7 @@ export default function SeccionFuerza({ esfuerzo, version, pedir, alAbrir }) {
 
 // El periodo, arriba: los botones y las fechas que abarca. En Total, desde la primera sesión del
 // periodo que haya en la lista.
-function Periodo({ periodo, onPeriodo, desde, ejercicios }) {
+function Periodo({ periodo, onPeriodo, desde, ejercicios, soloEn }) {
   const primera = ejercicios?.length ? Math.min(...ejercicios.map((e) => new Date(e.puntos[0].fecha).getTime())) : null;
   const texto = desde ? `${textoFechaCorta(desde)} – ${textoFechaCorta(new Date())}` : primera ? `Desde el ${textoFechaCorta(primera)}` : '';
   return (
@@ -170,6 +183,7 @@ function Periodo({ periodo, onPeriodo, desde, ejercicios }) {
       </View>
       <Text style={estilos.textoPeriodo} accessibilityLiveRegion="polite">
         {texto}
+        {soloEn}
       </Text>
     </View>
   );

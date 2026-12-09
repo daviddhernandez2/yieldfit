@@ -1,10 +1,10 @@
 ---
 id: "16"
 titulo: "Carpetas de rutinas y rutinas plantilla"
-estado: en curso
-orden: 1
+estado: cerrado
+orden:
 inicio: 2026-12-09
-cierre:
+cierre: 2026-12-09
 tags: [bloque]
 ---
 # Bloque 16 — Carpetas de rutinas y rutinas plantilla
@@ -69,4 +69,14 @@ rutina sirve de base) y duplicar desde el cliente (el servidor copia todo y vali
   - "Gestionar carpetas" en una hoja: arrastrar desde el asa, deslizar para quitar y la
     confirmación dentro de la misma hoja. El campo del nombre es `CampoNombre`, común con lugares.
   - El formulario lleva el Selector de carpeta y la nota de la copia.
-- [ ] Cierre: DECISIONS, esta página, NOW.md y el roadmap.
+- [x] Cierre: DECISIONS ([0087](../../DECISIONS.md)), esta página, NOW.md y el roadmap.
+
+## Cierre (2026-12-09)
+
+- Probado en la web a 375, 390, 1024 y 1280 px y en WebKit: secciones, plegar (se recuerda al
+  recargar), "de Torso", "Mover a…" (también a una carpeta nueva y el nombre repetido), Duplicar y
+  el formulario de la copia, renombrar, ordenar con el teclado y quitar (sus rutinas quedan sin
+  carpeta), sin scroll horizontal. La app: el export de iOS compila; la revisión en el iPhone,
+  de David.
+- **Pendiente en producción:** se ve con el despliegue de `main` (servidor y web) y la próxima
+  compilación de TestFlight. No necesita migración: las rutinas de hoy quedan sin carpeta.

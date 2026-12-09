@@ -3018,3 +3018,43 @@ GPS, y poder mirar Volumen y Fuerza de un solo sitio.
 **Consecuencias:** las máquinas de cada sitio (para proponer ejercicios equivalentes al cambiar de
 gimnasio) van aparte, fuera de este bloque. El uso sin conexión (14) hereda un `lugarId` que puede
 crearse sin red: al hacerlo, el lugar nuevo tendrá que ir en la cola antes que la sesión.
+
+## 0087 — Carpetas de rutinas y rutinas plantilla
+
+Fecha: 2026-12-09 · Estado: vigente · Bloque: 16
+
+**Contexto:** con varias rutinas por sitio (gimnasio, casa, viaje) y variantes de una misma rutina
+(corta, larga, sin material), la lista de Entrenar se hace larga, y sacar una variante obligaba a
+crearla desde cero. El 17 necesita además poder copiar una rutina de ejemplo.
+
+**Decisión:**
+- **Carpetas de un nivel:** colección `Carpeta { userId, nombre, orden }`, **sin límite** (decisión
+  de David, como las rutinas), con el nombre único sin distinguir mayúsculas ni tildes (índice con
+  collation `es`, fuerza 1, como Lugar en 0086). `Workout.carpetaId` opcional; el servidor
+  comprueba que es del usuario y `null` la quita.
+- **Orden de las carpetas** elegido por el usuario: `PUT /api/carpetas/orden` recibe todas las ids
+  o responde 409 (otro dispositivo cambió la lista). Las rutinas de dentro, en el orden de siempre.
+- **Quitar una carpeta** deja sus rutinas en "Sin carpeta", en la misma transacción.
+- **Plantillas:** `POST /api/workouts/:id/copia` hace la copia en el servidor ("Torso (copia)",
+  misma carpeta) y le guarda `plantillaId`, siempre la original (duplicar una copia no encadena).
+  La copia es independiente: editar la plantilla no la cambia. Borrar la plantilla quita
+  `plantillaId` de sus copias.
+- **La lista** (`agruparPorCarpeta`, en `compartido/`): una sección por carpeta, plegable, y "Sin
+  carpeta" al final solo si tiene rutinas. Sin carpetas, la de siempre. Qué secciones están
+  plegadas es de cada dispositivo (`localStorage` en la web, `expo-secure-store` en la app).
+- **Web y app** iguales; Lite y Pro, las dos cosas. Las sesiones, las estadísticas y el
+  planificador no cambian.
+
+**Alternativas descartadas:**
+- *Subcarpetas:* más pantallas en el móvil para pocas rutinas.
+- *Etiquetas (una rutina en varias):* complica la lista y "Mover a…".
+- *Chips de filtro por carpeta:* esconden las demás rutinas.
+- *Marca `esPlantilla`:* cualquier rutina sirve de base.
+- *Duplicar en el cliente:* el servidor copia todo (también los calentamientos que Lite no ve) y
+  valida.
+- *Guardar las plegadas en el servidor:* en el móvil y en el ordenador se quieren distintas.
+
+**Consecuencias:** el 17 podrá ofrecer rutinas de ejemplo para copiar con el mismo `copia`. El uso
+sin conexión (14) hereda que mover y duplicar necesitan red: la cola tendrá que crear la carpeta
+antes de mover la rutina a ella.
+

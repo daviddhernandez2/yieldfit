@@ -10,7 +10,8 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 
 ## Bloque en curso
 
-Ninguno: el 13g está cerrado. La revisión de su app en el iPhone es de David.
+[20 — Intervalos de tiempo](bloques/20-intervalos-de-tiempo.md): plan y diseño aprobados; sigue el
+servidor con `compartido/`. La revisión de la app del 13g en el iPhone es de David.
 
 Cerrados el 2026-12-09: [13g — Volumen de un vistazo](bloques/13g-volumen-de-un-vistazo.md) (0088),
 [16 — Carpetas de rutinas y rutinas plantilla](bloques/16-carpetas-de-rutinas.md) (0087),
@@ -21,8 +22,7 @@ Cerrados el 2026-12-09: [13g — Volumen de un vistazo](bloques/13g-volumen-de-u
 
 ## Siguiente
 
-El 20 ([20 — Intervalos de tiempo](bloques/20-intervalos-de-tiempo.md)), con la ideación ya aprobada;
-después, el 14.
+El 14 ([uso sin conexión](bloques/14-uso-sin-conexion.md)).
 
 ## Pendiente en producción
 
@@ -41,4 +41,4 @@ después, el 14.
 
 - **Cuándo va el 10b** ([pictogramas animados](bloques/10b-pictogramas-animados.md), aplazado): David
   quiere retomarlo con renders 3D de un pipeline propio, en otro repositorio. Probado con 4 ejercicios
-  (2026-12-09): se leen bien en la vista ampliada, no a 32–48 px. Falta decidir si va antes del 20.
+  (2026-12-09): se leen bien en la vista ampliada, no a 32–48 px. Falta decidir dónde va, tras el 20.

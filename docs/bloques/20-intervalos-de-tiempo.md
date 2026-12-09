@@ -1,9 +1,9 @@
 ---
 id: "20"
 titulo: "Intervalos de tiempo"
-estado: pendiente
+estado: en curso
 orden: 1
-inicio:
+inicio: 2026-12-09
 cierre:
 tags: [bloque]
 ---
@@ -39,13 +39,26 @@ el calendario (hoja en el móvil, diálogo en escritorio).
   semanas que no acabe en la actual; el rango del widget admite `PERSONALIZADO` con sus dos fechas, y
   el peso corporal y la frecuencia, su rango.
 
+**Decidido en el diseño (2026-12-09, tarjeta Intervalos):**
+- **Personalizado**, en las secciones, es la última pastilla, solo con el icono del calendario (con el
+  texto no cabe a 375 px); en los widgets, "Personalizado…" al final del menú del rango.
+- **La hoja** (diálogo de 400 px en escritorio) abre con las fechas del periodo que se ve y en el mes
+  de Hasta. **Mandan las cajas Desde y Hasta** (David): el día tocado va a la caja activa, que no
+  cambia sola; si una queda al otro lado de la otra, la otra se mueve al mismo día.
+- **Alto fijo** (David): el mes ocupa siempre 6 filas, la vista de año (entre flechas) y sus 12 meses
+  el mismo alto, y el resumen dos líneas.
+- Ni días futuros ni anteriores a la primera sesión. En Volumen, semanas enteras, sin la de hoy y como
+  mucho 52.
+- Sin librerías nuevas: el mes es el de ElegirDia. Descartados los campos de fecha nativos (en iOS,
+  una dependencia, y no enseñan el rango) y los dos toques seguidos en el mes.
+
 **Descartado:** listas distintas por sección (lo que se quiere quitar), un Personalizado de "últimos
 N días" (lo cubren los atajos y no deja mirar un tramo del pasado) y Volumen sin límite.
 
 ## Pasos
 
 - [x] Ideación: qué intervalos tiene cada sitio (arriba).
-- [ ] Diseño en el artefacto: el selector con Personalizado y la hoja de fechas, en la web y en la app.
+- [x] Diseño en el artefacto (tarjeta Intervalos, aprobada el 2026-12-09): el selector con Personalizado y la hoja de fechas, en la web y en la app.
 - [ ] Servidor y `compartido/`.
 - [ ] Web.
 - [ ] App.

@@ -43,8 +43,9 @@ el calendario (hoja en el móvil, diálogo en escritorio).
 - **Personalizado**, en las secciones, es la última pastilla, solo con el icono del calendario (con el
   texto no cabe a 375 px); en los widgets, "Personalizado…" al final del menú del rango.
 - **La hoja** (diálogo de 400 px en escritorio) abre con las fechas del periodo que se ve y en el mes
-  de Hasta. **Mandan las cajas Desde y Hasta** (David): el día tocado va a la caja activa, que no
-  cambia sola; si una queda al otro lado de la otra, la otra se mueve al mismo día.
+  de Hasta. **Mandan las cajas Desde y Hasta** (David): el día tocado va a la caja activa; si una
+  queda al otro lado de la otra, la otra se mueve al mismo día. Al probarlo en el iPhone (David), tras
+  elegir Desde la caja activa pasa sola a Hasta: el segundo toque se esperaba en Hasta.
 - **Alto fijo** (David): el mes ocupa siempre 6 filas, la vista de año (entre flechas) y sus 12 meses
   el mismo alto, y el resumen dos líneas.
 - Ni días futuros ni anteriores a la primera sesión. En Volumen, semanas enteras, sin la de hoy y como

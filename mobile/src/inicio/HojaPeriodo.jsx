@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { fechaLarga } from '@compartido/planificador.js';
 import {
   MESES_CORTOS,
+  cajaTrasTocar,
   celdasDelMes,
   extremosMarcados,
   hoyLocal,
@@ -35,7 +36,8 @@ const ALTO_CUERPO = 48 + 8 + 20 + 6 * 40 + 6 * 2;
 // La hoja de Personalizado en la app (bloque 20, tarjeta Intervalos), como HojaPeriodo en la web:
 // Desde y Hasta arriba, el mes con el rango marcado, el resumen y Cancelar / Aplicar. La lógica (qué
 // día va a qué caja, los límites, el resumen) es la de compartido/periodos.js.
-//   - Mandan las cajas (David): el día tocado va a la caja activa, que no cambia sola.
+//   - Mandan las cajas (David): el día tocado va a la caja activa; tras elegir Desde, la activa pasa
+//     sola a Hasta (al probarlo en el iPhone, el segundo toque se esperaba en Hasta).
 //   - Alto fijo: el mes ocupa siempre 6 filas y la vista del año, el mismo alto.
 //   - Ni días futuros ni anteriores a la primera sesión (se pide al abrir).
 //   - semanas (Volumen): tocar un día elige su semana entera, sin la de hoy y como mucho 52.
@@ -80,6 +82,11 @@ function Contenido({ inicial, semanas = false, onAplicar, onCerrar }) {
   const elegidos = { desde: acotar(dias.desde ?? limites.min, limites), hasta: acotar(dias.hasta, limites) };
   const marcados = extremosMarcados(elegidos, semanas);
   const resumen = resumenHoja(elegidos, semanas);
+  // El día va a la caja activa; después, la activa pasa a Hasta (compartido: cajaTrasTocar).
+  const tocar = (dia) => {
+    setDias(tocarDia(elegidos, activa, dia));
+    setActiva(cajaTrasTocar());
+  };
   const mesMin = mesDe(limites.min);
   const mesMax = mesDe(limites.max);
 
@@ -171,16 +178,21 @@ function Contenido({ inicial, semanas = false, onAplicar, onCerrar }) {
                     <Pressable
                       key={dia}
                       disabled={fuera}
-                      onPress={() => setDias(tocarDia(elegidos, activa, dia))}
+                      onPress={() => tocar(dia)}
                       accessibilityRole="button"
                       accessibilityLabel={`${fechaLarga(dia)} de ${dia.slice(0, 4)}`}
                       accessibilityState={{ disabled: fuera, selected: extremo }}
                       style={estilos.celda}
                     >
-                      {enBanda && !(ini && fin) ? <View style={[estilos.banda, ini && estilos.bandaIni, fin && estilos.bandaFin]} /> : null}
-                      <View style={[estilos.circulo, dia === hoy && estilos.hoy, extremo && estilos.extremo]}>
-                        <Text style={[estilos.numero, fuera && estilos.fuera]}>{Number(dia.slice(8, 10))}</Text>
-                      </View>
+                      {({ pressed }) => (
+                        <>
+                          {enBanda && !(ini && fin) ? <View style={[estilos.banda, ini && estilos.bandaIni, fin && estilos.bandaFin]} /> : null}
+                          {/* Al pulsar, el círculo se ilumina: se ve que el toque ha llegado. */}
+                          <View style={[estilos.circulo, pressed && estilos.pulsado, dia === hoy && estilos.hoy, extremo && estilos.extremo]}>
+                            <Text style={[estilos.numero, fuera && estilos.fuera]}>{Number(dia.slice(8, 10))}</Text>
+                          </View>
+                        </>
+                      )}
                     </Pressable>
                   );
                 })}
@@ -229,7 +241,7 @@ const estilos = StyleSheet.create({
   cuerpo: { height: ALTO_CUERPO, marginTop: tokens.espacio.md, overflow: 'hidden' },
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 48, marginBottom: tokens.espacio.sm },
   titulo: { minHeight: 36, justifyContent: 'center', paddingHorizontal: tokens.espacio.sm, borderRadius: tokens.radio.pill },
-  pulsado: { backgroundColor: tokens.color.hover },
+  pulsado: { backgroundColor: tokens.color.accentSoft },
   textoTitulo: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.base, color: tokens.color.text },
   fila: { flexDirection: 'row' },
   filaDias: { height: 40, marginTop: 2 },

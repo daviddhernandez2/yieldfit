@@ -4,7 +4,7 @@ process.env.TZ = 'Europe/Madrid';
 const {
   PERIODOS, PERIODOS_FRECUENCIA, normalizarPeriodo, desdeDePeriodo, esDia, hoyLocal, errorPersonalizado,
   limitesPersonalizado, diasDePeriodo, lunesDeDia, semanasPersonalizadas, textoDias, diasEntre, tocarDia,
-  extremosMarcados, limitesHoja, textoCaja, resumenHoja, celdasDelMes, diasDeSemanas, limitesDeRango, textoRango, primerDiaDeRango,
+  extremosMarcados, limitesHoja, textoCaja, resumenHoja, celdasDelMes, diasDeSemanas, limitesDeRango, textoRango, primerDiaDeRango, cajaTrasTocar,
 } = await import('./periodos.js');
 
 let fallos = 0;
@@ -71,6 +71,7 @@ ok('Desde activa: solo cambia Desde', tocarDia(r, 'desde', '2026-09-01'), { desd
 ok('Desde después de Hasta: Hasta se mueve al mismo día', tocarDia(r, 'desde', '2026-11-03'), { desde: '2026-11-03', hasta: '2026-11-03' });
 ok('Hasta activa: solo cambia Hasta', tocarDia(r, 'hasta', '2026-11-30'), { desde: '2026-09-15', hasta: '2026-11-30' });
 ok('Hasta antes de Desde: Desde se mueve', tocarDia(r, 'hasta', '2026-09-02'), { desde: '2026-09-02', hasta: '2026-09-02' });
+ok('tras Desde, la caja pasa a Hasta; tras Hasta, se queda', [cajaTrasTocar('desde'), cajaTrasTocar('hasta')], ['hasta', 'hasta']);
 ok('sin Hasta todavía', tocarDia({ desde: null, hasta: null }, 'desde', '2026-09-02'), { desde: '2026-09-02', hasta: null });
 ok('semanas: de lunes a domingo', extremosMarcados({ desde: '2026-06-03', hasta: '2026-11-25' }, true), { desde: '2026-06-01', hasta: '2026-11-29' });
 ok('días: tal cual', extremosMarcados(r), r);

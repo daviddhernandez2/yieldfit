@@ -133,12 +133,17 @@ export const textoDias = (desde, hasta, hoy = null) => {
 // Cuántos días van de `desde` a `hasta`, los dos incluidos.
 export const diasEntre = (desde, hasta) => Math.round((Date.parse(`${hasta}T00:00:00Z`) - Date.parse(`${desde}T00:00:00Z`)) / 86400000) + 1;
 
-// Tocar un día en el mes (David): va a la caja activa ('desde' o 'hasta'), que no cambia sola. Si
-// Desde queda después de Hasta (o al revés), la otra se mueve al mismo día.
+// Tocar un día en el mes (David): va a la caja activa ('desde' o 'hasta'). Si Desde queda después
+// de Hasta (o al revés), la otra se mueve al mismo día.
 export const tocarDia = ({ desde, hasta }, activa, dia) => {
   if (activa === 'desde') return { desde: dia, hasta: hasta && dia > hasta ? dia : hasta };
   return { desde: desde && dia < desde ? dia : desde, hasta: dia };
 };
+
+// La caja activa después de tocar un día. Tras elegir Desde, pasa sola a Hasta: el segundo toque es
+// Hasta, como se espera (David, al probarlo en el iPhone, 2026-12-09). Con Hasta, se queda en Hasta
+// para poder ajustarlo; Desde se vuelve a elegir tocando su caja.
+export const cajaTrasTocar = () => 'hasta';
 
 // Lo que se marca en el mes: en Volumen (semanas), de su lunes al domingo de Hasta; si no, los días.
 export const extremosMarcados = ({ desde, hasta }, semanas = false) => ({

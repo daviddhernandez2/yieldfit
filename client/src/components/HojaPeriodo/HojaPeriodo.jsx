@@ -7,6 +7,7 @@ import Hoja from '@/components/Hoja/Hoja.jsx';
 import { fechaLarga } from '@compartido/planificador.js';
 import {
   MESES_CORTOS,
+  cajaTrasTocar,
   celdasDelMes,
   extremosMarcados,
   hoyLocal,
@@ -29,7 +30,8 @@ const acotar = (dia, { min, max }) => (dia && dia < min ? min : dia && dia > max
 // rango marcado, el resumen y Cancelar / Aplicar. En el móvil sube desde abajo; en escritorio, un
 // diálogo de 400 px (Hoja centrada). La lógica (qué día va a qué caja, los límites, el resumen) está
 // en compartido/periodos.js, la misma que usa la app.
-//   - Mandan las cajas (David): el día tocado va a la caja activa, que no cambia sola.
+//   - Mandan las cajas (David): el día tocado va a la caja activa; tras elegir Desde, la activa pasa
+//     sola a Hasta (al probarlo en el iPhone, el segundo toque se esperaba en Hasta).
 //   - Alto fijo: el mes ocupa siempre 6 filas y la vista de año, el mismo alto; el resumen reserva
 //     dos líneas. La hoja no se mueve al cambiar de mes.
 //   - Ni días futuros ni anteriores a la primera sesión (se pide al abrir: una sesión, indexada).
@@ -62,6 +64,11 @@ export default function HojaPeriodo({ inicial, semanas = false, onAplicar, onCer
   const elegidos = { desde: acotar(dias.desde ?? limites.min, limites), hasta: acotar(dias.hasta, limites) };
   const marcados = extremosMarcados(elegidos, semanas);
   const resumen = resumenHoja(elegidos, semanas);
+  // El día va a la caja activa; después, la activa pasa a Hasta (compartido: cajaTrasTocar).
+  const tocar = (dia) => {
+    setDias(tocarDia(elegidos, activa, dia));
+    setActiva(cajaTrasTocar());
+  };
   const mesMin = mesDe(limites.min);
   const mesMax = mesDe(limites.max);
 
@@ -175,7 +182,7 @@ export default function HojaPeriodo({ inicial, semanas = false, onAplicar, onCer
                     disabled={fuera}
                     aria-pressed={Boolean(extremo)}
                     aria-label={`${fechaLarga(dia)} de ${dia.slice(0, 4)}`}
-                    onClick={() => setDias(tocarDia(elegidos, activa, dia))}
+                    onClick={() => tocar(dia)}
                   >
                     <span>{Number(dia.slice(8, 10))}</span>
                   </button>

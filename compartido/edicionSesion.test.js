@@ -42,6 +42,13 @@ ok('sin cambios: mismas series (renumeradas por grupo y orden)', igual.ejercicio
 ]);
 ok('sin cambios: el _id de cada ejercicio y el cardio tal cual', [igual.ejercicios.map((e) => e._id), igual.ejercicios[1].sets], [['e-a', 'e-b'], guardada.ejercicios[1].sets]);
 ok('sin cambios: versión, fecha y notas', [igual.updatedAt, igual.fecha, igual.notas], ['2026-12-01T19:00:00.000Z', '2026-12-01T18:00:00.000Z', 'Bien']);
+// El lugar (bloque 19): sin lugar, null (y se manda null, que no cambia nada); con uno, se conserva y se
+// puede cambiar o quitar con el reducer.
+ok('lugar: sin lugar guardado, null', [sesion.lugarId, igual.lugarId], [null, null]);
+const conLugar = sesionDesdeGuardada({ ...guardada, lugarId: 'g1' }, crearId);
+ok('lugar: el guardado se conserva', construirEdicion(conLugar).lugarId, 'g1');
+ok('lugar: cambiarlo', construirEdicion(sesionReducer(conLugar, { type: 'elegirLugar', lugarId: 'c1' })).lugarId, 'c1');
+ok('lugar: quitarlo', construirEdicion(sesionReducer(conLugar, { type: 'elegirLugar', lugarId: null })).lugarId, null);
 
 // Cambiar el tipo: la normal pasa a calentamiento y va al final de su grupo.
 let t = sesionReducer(sesion, { type: 'cambiarTipoSerie', exerciseIndex: 0, setIndex: 1 });

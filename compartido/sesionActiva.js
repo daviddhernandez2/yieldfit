@@ -363,10 +363,21 @@ export const sesionReducer = (sesion, accion) => {
 
     // Lo que devuelve GET /api/sessions/contexto (13f): la vez anterior, como guardarAnteriores, y los
     // datos del panel de cada ejercicio (compartido/panelDatos.js) en `contexto`.
+    // El lugar (bloque 19): el de la última sesión (`ultimoLugarId`) se propone solo si aún no se
+    // ha elegido ninguno (`lugarId` undefined); null es "sin lugar" elegido a propósito.
     case 'guardarContexto': {
-      const { anteriores, datos, volumen, pesoCorporal } = accion.contexto;
-      return { ...sesion, anteriores, contexto: { datos, volumen, pesoCorporal } };
+      const { anteriores, datos, volumen, pesoCorporal, ultimoLugarId } = accion.contexto;
+      return {
+        ...sesion,
+        anteriores,
+        contexto: { datos, volumen, pesoCorporal },
+        ...(sesion.lugarId === undefined && { lugarId: ultimoLugarId ?? null }),
+      };
     }
+
+    // Elegir el lugar de la sesión (bloque 19): un id, o null para "sin lugar".
+    case 'elegirLugar':
+      return { ...sesion, lugarId: accion.lugarId ?? null };
 
     // El contexto de un ejercicio que entra a mitad de sesión (al reemplazar o añadir). Se suma al que
     // ya había; si la sesión aún no tiene (la carga inicial falló), no se crea, como en
@@ -474,13 +485,16 @@ export const calcularResumen = (session) => {
 // existiendo (idsBorrados: Set de los que ya no), con peso y reps como números y el RPE solo si se
 // eligió. El tipo y la hora de completarla (13c), solo si los tiene: una serie normal no lleva
 // tipoSerie. `ahora` (ms) da la duración. Las notas vacías no se envían.
-export const construirEnvio = (session, { idsBorrados = new Set(), ahora }) => ({
+// `conLugar`: la preferencia del lugar (bloque 19) efectiva. Apagada, el lugar propuesto no se envía:
+// lo que no se ve no se guarda.
+export const construirEnvio = (session, { idsBorrados = new Set(), ahora, conLugar = false }) => ({
   nombre: session.nombre,
   workoutId: session.workoutId,
   fecha: new Date(session.startTime).toISOString(),
   duracionSegundos: Math.floor((ahora - session.startTime) / 1000),
   // Vacía o solo espacios: no se envía (el servidor tampoco la guardaría).
   notas: session.notas?.trim() || undefined,
+  ...(conLugar && session.lugarId && { lugarId: session.lugarId }),
   ejercicios: session.ejercicios
     .filter((ej) => ej.sets.some((s) => s.completada))
     .filter((ej) => !idsBorrados.has(ej.exerciseId))

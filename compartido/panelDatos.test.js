@@ -101,6 +101,13 @@ ok('sin contexto, sin panel', panelDeEjercicio({ ejercicios: [{ exerciseId: id, 
   const mas = sesionReducer(guardada, { type: 'añadirContexto', contexto: { anteriores: { remo: { fecha: 'y', sets: [] } }, datos: { remo: { record1RM: 80 } }, volumen: { pecho: 99, dorsal: 5 } } });
   ok('añadirContexto: suma el nuevo sin pisar el volumen que ya había', [Object.keys(mas.contexto.datos), mas.contexto.volumen, Object.keys(mas.anteriores)], [[id, 'remo'], { pecho: 3, dorsal: 5 }, [id, 'remo']]);
   ok('añadirContexto sin contexto previo: no lo crea', sesionReducer(base, { type: 'añadirContexto', contexto }), base);
+  // El lugar (bloque 19): se propone el de la última sesión solo si no se ha elegido ninguno.
+  ok('guardarContexto: propone el lugar de la última sesión', sesionReducer(base, { type: 'guardarContexto', contexto: { ...contexto, ultimoLugarId: 'g1' } }).lugarId, 'g1');
+  ok('guardarContexto: sin lugar la última vez, null', sesionReducer(base, { type: 'guardarContexto', contexto }).lugarId, null);
+  const elegido = sesionReducer(base, { type: 'elegirLugar', lugarId: 'c1' });
+  ok('elegirLugar', elegido.lugarId, 'c1');
+  ok('guardarContexto no pisa el elegido', sesionReducer(elegido, { type: 'guardarContexto', contexto: { ...contexto, ultimoLugarId: 'g1' } }).lugarId, 'c1');
+  ok('guardarContexto no pisa "sin lugar" elegido', sesionReducer(sesionReducer(base, { type: 'elegirLugar', lugarId: null }), { type: 'guardarContexto', contexto: { ...contexto, ultimoLugarId: 'g1' } }).lugarId, null);
 }
 
 console.log(fallos ? `\n${fallos} fallo(s)` : '\nTodo bien');

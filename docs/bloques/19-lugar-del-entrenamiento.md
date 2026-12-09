@@ -62,7 +62,12 @@ del 13d–13e son lo que se filtra, así que conviene tenerlos antes.
   - El filtro (`?lugar=`) solo descarta sesiones; en el detalle de Fuerza, los récords por
     repeticiones y la referencia de la intensidad siguen siendo de todas (`cuenta` en `utils/fuerza.js`).
   - La preferencia `lugar` (falsa por defecto y fija en Lite) en `compartido/preferencias.js`.
-- [ ] `compartido/`: la acción del reducer, el envío y la edición (la preferencia entró con el servidor).
+- [x] `compartido/`: la acción del reducer, el envío y la edición (la preferencia entró con el servidor).
+  - `elegirLugar` (un id o null) y `guardarContexto`, que propone `ultimoLugarId` solo si aún no se ha
+    elegido (`lugarId` undefined; null es "sin lugar" a propósito).
+  - `construirEnvio(…, { conLugar })`: sin la preferencia, el lugar propuesto no se envía.
+  - Editar: `sesionDesdeGuardada` trae `lugarId` (null si no tiene) y `construirEdicion` lo manda
+    siempre, también null para quitarlo.
 - [ ] Web.
 - [ ] App.
 - [ ] Cierre: DECISIONS, esta página, NOW.md y el roadmap.

@@ -2944,3 +2944,38 @@ en la misma pestaña y que el widget Empezar rutina dejara de apuntar a una ruti
 **Consecuencias:** borrar una rutina ya no toca el dashboard. `cargarProximos` (web y app) es lo
 único que sabe qué es "lo próximo", y lo comparten Próximos y el widget. Fuera de este bloque:
 recordatorios, programas de varias semanas y planes en el widget de iOS.
+
+## 0085 — Datos en la sesión en curso: el panel de cada ejercicio
+
+Fecha: 2026-12-09 · Estado: vigente · Bloque: 13f
+
+**Contexto:** D10 del bloque 13: mientras se entrena, ver el récord, qué peso lo bate, la tendencia y
+el volumen de la semana sin salir de la sesión. David pidió además abrir varios ejercicios a la vez.
+
+**Decisión:**
+- **Una petición por sesión:** `GET /api/sessions/contexto` (la vez anterior, los datos de cada
+  ejercicio de fuerza, el volumen de esta semana y el último peso corporal) al empezar, guardada en
+  la sesión. Entre series no se pide nada; al reemplazar o añadir, solo lo de los que entran.
+- **El cálculo, en `compartido/panelDatos.js`**, igual en la web y la app:
+  - repeticiones de hoy: las de la siguiente serie sin hacer según la vez anterior; si no hay, las
+    de la última apuntada hoy; si tampoco, las de la primera serie normal de la vez anterior;
+  - "para batirlo": Epley al revés, redondeado hacia arriba a 2,5 kg (1 kg con carga por lado) y
+    como lastre si el ejercicio suma el peso corporal;
+  - "récord hoy" es provisional: el récord oficial lo marca el servidor al guardar (0051).
+- **Las mismas reglas que Inicio:** el volumen, con `cuentaParaVolumen` (`compartido/volumen.js`);
+  la tendencia, con la recta de Fuerza (`compartido/fuerza.js`).
+- **El panel** empieza plegado y recuerda si se dejó abierto (localStorage en la web, secure-store
+  en la app), y se olvida al cerrar sesión. En Lite, solo Récord y Para batirlo.
+- **Varios ejercicios abiertos** (`abiertos`, por posición, que siguen a los ejercicios al
+  reordenar; `compartido/orden.js`).
+- `previous-sets` se queda en el servidor para las versiones de la app en TestFlight.
+
+**Alternativas descartadas:**
+- *Pedir los datos al abrir cada ejercicio:* peticiones entre series y nada sin cobertura.
+- *"Para batirlo" calculado en el servidor:* no seguiría lo que se apunta hoy.
+- *Quitar `previous-sets` ya:* rompería la app instalada desde TestFlight.
+- *Un solo ejercicio abierto (acordeón):* David quiere saltar entre ejercicios sin cerrarlos.
+
+**Consecuencias:** la sesión lleva consigo todo lo que necesita, lo que deja preparado el uso sin
+conexión (14). `previous-sets` se quita cuando ninguna versión instalada lo use. Con esto se cierra
+el bloque 13.

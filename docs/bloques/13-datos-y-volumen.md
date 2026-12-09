@@ -1,10 +1,10 @@
 ---
 id: "13"
 titulo: "Datos de entrenamiento y volumen"
-estado: en curso
-orden: 1
+estado: cerrado
+orden:
 inicio: 2026-12-02
-cierre:
+cierre: 2026-12-09
 tags: [bloque]
 ---
 # Bloque 13 — Datos de entrenamiento y volumen
@@ -766,8 +766,8 @@ siguiente.
      - [x] Cierre: DECISIONS (0082), esta página y NOW.md. **Modo por defecto: sigue Pro** (David,
        2026-12-08); se vuelve a mirar en el lanzamiento (15). Comprobado en el navegador a 375, 390,
        1024, 1280 y WebKit (sección Fuerza y widget).
-- [ ] **13f — Stats en la sesión activa (D10).** (D9, aplicar cambios a la rutina, se hizo en el
-  13c-bis.) Plan aprobado por David el 2026-12-09: las repeticiones de hoy, las de esa serie la vez
+- [x] **13f — Stats en la sesión activa (D10).** (cerrado el 2026-12-09; decisión 0085) (D9,
+  aplicar cambios a la rutina, se hizo en el 13c-bis.) Plan aprobado por David el 2026-12-09: las repeticiones de hoy, las de esa serie la vez
   anterior (o la última apuntada hoy); "para batirlo", redondeado hacia arriba a 2,5 kg (1 kg en
   mancuernas); `previous-sets` se queda para las versiones de la app en TestFlight; el panel empieza
   plegado y se recuerda si se abrió.
@@ -792,7 +792,9 @@ siguiente.
      - [x] App: el panel. `src/sesion/PanelDatos.jsx` (la chispa con react-native-svg; dos columnas),
        el contexto al empezar y al reemplazar o añadir (`src/sesion/contexto.js`) y lo abierto,
        recordado en expo-secure-store como el descanso y olvidado al cerrar sesión.
-     - [ ] Cierre del 13f y del bloque 13.
+     - [x] Cierre del 13f y del bloque 13: DECISIONS (0085), esta página, NOW.md y el roadmap.
+       Comprobado en el navegador a 375, 390, 1024, 1280 y WebKit (plegado, abierto y "Récord
+       hoy"). La app, con el export de iOS; en el simulador, pendiente.
 
 ## Hecho
 

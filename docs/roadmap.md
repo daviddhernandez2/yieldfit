@@ -15,21 +15,19 @@ el código citan los números).
 Revisado por David el 2026-12-04, con la [visión del producto](vision.md) (para quién es la app, sus
 tres funciones —recoger, mostrar y predecir— y los principios con los que se filtra cada bloque):
 
-1. **13 — Datos de entrenamiento y volumen** ([página](bloques/13-datos-y-volumen.md)): recoger
-   (13a–13c y el antiguo 4c) y mostrar (13d–13f). Hecho hasta el 13e; sigue el 13f.
-2. **19 — Lugar del entrenamiento** ([página](bloques/19-lugar-del-entrenamiento.md)). Puesto aquí
+1. **19 — Lugar del entrenamiento** ([página](bloques/19-lugar-del-entrenamiento.md)). Puesto aquí
    por David el 2026-12-07: filtra el volumen y la fuerza del 13. Antes del 14, por la misma razón
    que el 13: cambia el modelo de la sesión.
-3. **16 — Carpetas de rutinas y rutinas plantilla** ([página](bloques/16-carpetas-de-rutinas.md)).
+2. **16 — Carpetas de rutinas y rutinas plantilla** ([página](bloques/16-carpetas-de-rutinas.md)).
    Pequeño; desbloquea el 17.
-4. **14 — Uso sin conexión** ([página](bloques/14-uso-sin-conexion.md); solo la app). Después del
+3. **14 — Uso sin conexión** ([página](bloques/14-uso-sin-conexion.md); solo la app). Después del
    13 a propósito: la caché y la cola guardan el modelo de datos definitivo.
-5. **12b — App móvil en Android** ([página](bloques/12b-app-android.md)). Hereda el modo sin
+4. **12b — App móvil en Android** ([página](bloques/12b-app-android.md)). Hereda el modo sin
    conexión.
-6. **6b — Cardio** en la sesión activa ([página](bloques/6b-cardio-sesion-activa.md)).
-7. **17 — Web pública: contenido, calculadoras y captación** ([página](bloques/17-web-publica.md)).
+5. **6b — Cardio** en la sesión activa ([página](bloques/6b-cardio-sesion-activa.md)).
+6. **17 — Web pública: contenido, calculadoras y captación** ([página](bloques/17-web-publica.md)).
    Antes del lanzamiento: el posicionamiento tarda meses en dar fruto.
-8. **12d — Publicar en la App Store** ([página](bloques/12d-publicar-app-store.md)) y
+7. **12d — Publicar en la App Store** ([página](bloques/12d-publicar-app-store.md)) y
    **15 — Lanzamiento** ([página](bloques/15-lanzamiento.md)), juntos: la ficha y las capturas son
    las mismas. Mientras, la app sigue en TestFlight.
 
@@ -54,6 +52,8 @@ No se arregla sin pedirlo, pero se tiene en cuenta y se avisa si un bloque la to
   - el fondo de la portada usa `expo-gl`, que va sobre OpenGL ES, obsoleto en iOS: si Apple lo
     quita, la portada se queda en negro y habrá que pasar a Metal o Skia;
   - huecos del design system (el verde de la pestaña activa, cuatro iconos y tres tarjetas).
+- **`GET /api/sessions/previous-sets`** (13f, 0085): ni la web ni la app nueva lo usan; se queda
+  para la app de TestFlight. Quitarlo cuando ninguna versión instalada lo pida.
 - **Copias de funciones de formato de fechas:** en la web, `PanelDia`, `GraficaProgreso`,
   `UsuariosAdmin`, `ReportesAdmin` y los widgets Récord de un ejercicio, Frecuencia, Última sesión
   y Racha; en la app, los mismos widgets otra vez. Llevarlas a `compartido/formato.js`.

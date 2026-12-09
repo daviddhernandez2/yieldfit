@@ -59,6 +59,11 @@ export default function Historial() {
   // Abrir un día del calendario desde Próximos; n cambia en cada petición.
   const [pedido, setPedido] = useState(null);
   const abrirDia = (dia) => setPedido((actual) => ({ dia, n: (actual?.n ?? 0) + 1 }));
+  // Planificar en el widget Próximo entrenamiento del Inicio abre aquí el día de hoy (abrirDia y la
+  // hora en vez, para que cada toque cuente).
+  useEffect(() => {
+    if (params.abrirDia) abrirDia(params.abrirDia);
+  }, [params.abrirDia, params.vez]);
   // Empezar la rutina de un plan de hoy: el mismo flujo que en Entrenar. El plan queda hecho solo, al
   // guardar la sesión de esa rutina hoy.
   const empezar = (plan) => empezarConPregunta({ _id: plan.workoutId, nombre: plan.nombre });

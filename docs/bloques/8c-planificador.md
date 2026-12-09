@@ -89,5 +89,5 @@ de hoy), el mes con los tres estados y la leyenda, y Hechos. El día tocado se a
 - [x] Web: escritorio como el móvil, en dos columnas de tarjetas (propuesta C).
 - [x] App: lo mismo (como la web en el móvil: Próximos, el mes con sus estados y la hoja del día).
 - [x] Widget Próximo entrenamiento (sustituye a Empezar rutina) en la web y la API.
-- [ ] Widget Próximo entrenamiento en la app.
+- [x] Widget Próximo entrenamiento en la app.
 - [ ] Cierre: DECISIONS, esta página, NOW.md y navegador.

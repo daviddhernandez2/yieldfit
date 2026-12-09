@@ -1,17 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { claveDia } from '@compartido/calendario.js';
-import { diaCorto, proximos } from '@compartido/planificador.js';
+import { diaCorto } from '@compartido/planificador.js';
 import { contar } from '@compartido/sesionActiva.js';
 import Boton from '@/componentes/Boton.jsx';
 import Esqueleto, { ZonaCarga } from '@/componentes/Esqueleto.jsx';
 import { ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
 import Play from '@/historial/Play.jsx';
-import { api } from '@/api/sesion.js';
-import { proximosPlanificados } from '@/api/planificados.js';
+import { cargarProximos } from '@/api/planificados.js';
 import { tokens, fuente, fuenteMono } from '@/tema/index.js';
 
-// Cuántos se enseñan. Se piden uno más por si el de hoy ya está hecho (proximos lo quita).
+// Cuántos se enseñan.
 const CUANTOS = 4;
 
 // Lo próximo planificado (bloque 8c), encima del calendario, como Próximos en la web (móvil): una
@@ -25,28 +24,13 @@ export default function Proximos({ version = 0, onEmpezar, onAbrir }) {
 
   useEffect(() => {
     let montado = true;
-    // Las sesiones de hoy, para saber si el plan de hoy ya está hecho (límites del día en la zona
-    // del móvil, como el calendario).
-    const inicio = new Date();
-    inicio.setHours(0, 0, 0, 0);
-    const fin = new Date(inicio);
-    fin.setDate(fin.getDate() + 1);
-    const zona = Intl.DateTimeFormat().resolvedOptions().timeZone ?? 'UTC';
-    (async () => {
-      try {
-        const [planes, r] = await Promise.all([
-          proximosPlanificados(hoy, CUANTOS + 1),
-          api.pedir(`/sessions/days?desde=${encodeURIComponent(inicio.toISOString())}&hasta=${encodeURIComponent(fin.toISOString())}&zona=${encodeURIComponent(zona)}`),
-        ]);
-        if (!r.ok) throw new Error();
-        const { dias } = await r.json();
+    cargarProximos(CUANTOS)
+      .then(({ lista: siguientes }) => {
         if (!montado) return;
-        setLista(proximos(planes.planificados, Object.fromEntries(dias.map((d) => [d.dia, d.sesiones])), hoy, CUANTOS));
+        setLista(siguientes);
         setError('');
-      } catch {
-        if (montado) setError('No se han podido cargar los próximos entrenamientos.');
-      }
-    })();
+      })
+      .catch(() => montado && setError('No se han podido cargar los próximos entrenamientos.'));
     return () => {
       montado = false;
     };

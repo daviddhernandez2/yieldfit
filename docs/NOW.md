@@ -16,7 +16,7 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 Cerrado el 2026-12-08: [9e — Contorno del icono de la intro](bloques/9e-fondo-mas-claro.md) (0083).
 
 [8c — Calendario: historial y planificador](bloques/8c-planificador.md): diseño aprobado; la API, la
-web y la app hechas; widget Próximo entrenamiento hecho en la web, sigue en la app.
+web y la app hechas; widget Próximo entrenamiento hecho en la web y la app; sigue el cierre del bloque.
 
 ## Siguiente
 

@@ -14,6 +14,7 @@ import PantallaPestana from '@/componentes/CabeceraApp.jsx';
 import Esqueleto, { ZonaCarga } from '@/componentes/Esqueleto.jsx';
 import { useHuecoBarra } from '@/componentes/BarraPestanas.jsx';
 import { api } from '@/api/sesion.js';
+import { cambiarPlanificado, cargarProximos } from '@/api/planificados.js';
 import { useUsuario } from '@/datos/usuario.js';
 import SeccionVolumen from '@/inicio/volumen/SeccionVolumen.jsx';
 import SeccionFuerza from '@/inicio/fuerza/SeccionFuerza.jsx';
@@ -23,10 +24,10 @@ import { MEDIDAS } from '@/inicio/medidas.js';
 import CatalogoWidgets from '@/inicio/CatalogoWidgets.jsx';
 import CeldaEditable from '@/inicio/CeldaEditable.jsx';
 import WidgetCifra from '@/inicio/widgets/WidgetCifra.jsx';
-import WidgetEmpezarRutina from '@/inicio/widgets/WidgetEmpezarRutina.jsx';
 import WidgetFrecuencia from '@/inicio/widgets/WidgetFrecuencia.jsx';
 import WidgetGrupo from '@/inicio/widgets/WidgetGrupo.jsx';
 import WidgetNuevosRecords from '@/inicio/widgets/WidgetNuevosRecords.jsx';
+import WidgetProximoEntrenamiento from '@/inicio/widgets/WidgetProximoEntrenamiento.jsx';
 import WidgetPesoCorporal from '@/inicio/widgets/WidgetPesoCorporal.jsx';
 import WidgetRacha from '@/inicio/widgets/WidgetRacha.jsx';
 import WidgetRecordEjercicio from '@/inicio/widgets/WidgetRecordEjercicio.jsx';
@@ -48,7 +49,7 @@ import { desdeSemanas } from '@compartido/pesoCorporal.js';
 //
 // Los datos que comparten varios widgets se piden una sola vez y solo si algún widget los usa: el
 // progreso de todo el historial, la actividad (Racha y Frecuencia), los récords recientes, la
-// última sesión y el resumen de las rutinas de "Empezar rutina". Cada grupo y cada récord de
+// última sesión y el próximo entrenamiento del Calendario. Cada grupo y cada récord de
 // ejercicio pide los suyos. Al volver a esta pestaña se pide todo de nuevo (puede haber una sesión
 // nueva), sin quitar lo que ya se ve.
 
@@ -109,6 +110,14 @@ const cargarRecords = () => pedir('/sessions/records?limite=6').then((d) => d.re
 const cargarUltima = () => pedir('/sessions?limite=1').then((d) => d.sessions[0] ?? null);
 // Los registros de peso de las 12 últimas semanas (13e), contadas desde hoy en el móvil.
 const cargarPesos = () => pedir(`/peso-corporal?desde=${desdeSemanas(12)}`).then((d) => d.registros);
+// Próximo entrenamiento (8c): los 3 próximos del Calendario (el primero y los dos de "Después") y
+// los ejercicios de la rutina del primero. resumen es null si no hay nada o la rutina ya no existe.
+const cargarProximo = async () => {
+  const { hoy, lista } = await cargarProximos(3);
+  if (lista.length === 0) return { hoy, lista, resumen: null };
+  const { resumenes } = await pedir(`/workouts/resumen?ids=${lista[0].workoutId}`);
+  return { hoy, lista, resumen: resumenes[lista[0].workoutId] ?? null };
+};
 
 export default function Inicio() {
   const params = useLocalSearchParams();
@@ -132,7 +141,7 @@ export default function Inicio() {
   const [errorGuardar, setErrorGuardar] = useState('');
   const [filasDesplegadas, setFilasDesplegadas] = useState({});
   const [version, setVersion] = useState(0);
-  const [enCurso, setEnCurso] = useState(null); // la sesión activa, para "Continuar" en Empezar rutina
+  const [enCurso, setEnCurso] = useState(null); // la sesión activa, para "Continuar" en Próximo entrenamiento
   // Modo edición: el borrador, cómo estaba al entrar (para saber si hay cambios), dónde se inserta lo
   // que se añada (null: catálogo cerrado) y el arrastre en curso.
   const [editando, setEditando] = useState(false);
@@ -180,8 +189,7 @@ export default function Inicio() {
   const records = useDato(lista.some((w) => w.tipo === 'nuevosRecords'), version, cargarRecords);
   const ultima = useDato(lista.some((w) => w.tipo === 'ultimaSesion'), version, cargarUltima);
   const pesos = useDato(lista.some((w) => w.tipo === 'pesoCorporal'), version, cargarPesos);
-  const idsRutinas = [...new Set(lista.filter((w) => w.tipo === 'empezarRutina').map((w) => w.workoutId))].join(',');
-  const rutinas = useDato(Boolean(idsRutinas), `${version}-${idsRutinas}`, () => pedir(`/workouts/resumen?ids=${encodeURIComponent(idsRutinas)}`).then((d) => d.resumenes));
+  const proximo = useDato(lista.some((w) => w.tipo === 'empezarRutina'), version, cargarProximo);
 
   const cambiarFilas = useCallback((widgetId, filas) => {
     setFilasDesplegadas((actual) => {
@@ -384,16 +392,27 @@ export default function Inicio() {
       case 'recordEjercicio':
         return <WidgetRecordEjercicio atenuado={a} key={`${w._id}-${version}`} tamano={w.tamano} exerciseId={w.exerciseId} />;
       case 'empezarRutina': {
-        const resumen = rutinas.datos === undefined ? undefined : (rutinas.datos[w.workoutId] ?? null);
-        const minutos = enCurso?.workoutId === w.workoutId ? Math.floor((Date.now() - enCurso.startTime) / 60000) : null;
+        // Próximo entrenamiento (8c; el tipo conserva el nombre de cuando era "Empezar rutina").
+        const plan = proximo.datos?.lista[0];
+        const hoy = proximo.datos?.hoy;
+        const minutos = plan && enCurso?.workoutId === plan.workoutId ? Math.floor((Date.now() - enCurso.startTime) / 60000) : null;
         return (
-          <WidgetEmpezarRutina
+          <WidgetProximoEntrenamiento
             tamano={w.tamano}
-            resumen={resumen}
-            error={rutinas.error}
+            datos={proximo.datos}
+            error={proximo.error}
             enCurso={minutos}
-            onEmpezar={() => empezarConPregunta({ _id: w.workoutId, nombre: resumen?.nombre ?? 'esta rutina' })}
+            // Si no es de hoy, se adelanta a hoy, pero solo si la sesión empieza de verdad (antes
+            // corre tras la pregunta de si hay otra en curso).
+            onEmpezar={() =>
+              empezarConPregunta(
+                { _id: plan.workoutId, nombre: plan.nombre },
+                { antes: plan.fecha !== hoy ? () => cambiarPlanificado(plan._id, { fecha: hoy }) : undefined }
+              )
+            }
             onContinuar={() => router.push('/sesion')}
+            // La hora en el parámetro: dos toques seguidos cuentan como dos peticiones.
+            onPlanificar={() => router.navigate({ pathname: '/historial', params: { abrirDia: hoy, vez: String(Date.now()) } })}
             atenuado={a}
           />
         );

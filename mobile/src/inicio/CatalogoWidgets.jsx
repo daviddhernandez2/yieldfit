@@ -12,13 +12,12 @@ import { tokens, fuente, fuenteMono } from '@/tema/index.js';
 // móvil, una hoja desde abajo (surface-2, esquinas de arriba redondeadas).
 //   1. El catálogo: cada widget con su descripción y sus tamaños. Los de un solo dato que ya están
 //      (Racha, Progreso total…) salen al final como "Ya está".
-//   2. Si el widget apunta a algo, elegirlo: un ejercicio de fuerza (el buscador de siempre), una
-//      rutina o un grupo (los que aún no están, y "Crear grupo nuevo").
+//   2. Si el widget apunta a algo, elegirlo: un ejercicio de fuerza (el buscador de siempre) o un
+//      grupo (los que aún no están, y "Crear grupo nuevo").
 // Props: catalogo (del servidor), yaPuestos (Set de tipos), gruposPuestos (Set de ids), grupos (Map),
 // onElegir(def, referencia), onCrearGrupo(), onCerrar().
 const PASO = {
   exercise: 'Elige el ejercicio. Solo los de fuerza: el cardio no tiene 1RM.',
-  workout: 'Elige la rutina.',
   chart: 'Elige el grupo.',
 };
 
@@ -26,7 +25,6 @@ export default function CatalogoWidgets({ catalogo, yaPuestos, gruposPuestos, gr
   const opciones = useOpciones();
   const [def, setDef] = useState(null);
   const [ejercicios, setEjercicios] = useState(null);
-  const [rutinas, setRutinas] = useState(null);
   const [error, setError] = useState('');
 
   // Lo del segundo paso se pide solo cuando hace falta.
@@ -41,15 +39,14 @@ export default function CatalogoWidgets({ catalogo, yaPuestos, gruposPuestos, gr
         const datos = await r.json();
         if (montado) poner(filtro(datos[clave]));
       } catch {
-        if (montado) setError(clave === 'exercises' ? 'No se han podido cargar tus ejercicios.' : 'No se han podido cargar tus rutinas.');
+        if (montado) setError('No se han podido cargar tus ejercicios.');
       }
     };
     if (def.necesita === 'exercise' && !ejercicios) pedir('/exercises', 'exercises', setEjercicios, (lista) => lista.filter((ex) => ex.tracking === '1RM'));
-    if (def.necesita === 'workout' && !rutinas) pedir('/workouts', 'workouts', setRutinas);
     return () => {
       montado = false;
     };
-  }, [def, ejercicios, rutinas]);
+  }, [def, ejercicios]);
 
   const elegir = (d) => (d.necesita ? setDef(d) : onElegir(d, null));
   const disponibles = catalogo.filter((d) => d.disponible);
@@ -95,25 +92,6 @@ export default function CatalogoWidgets({ catalogo, yaPuestos, gruposPuestos, gr
       ) : (
         <Text style={estilos.mensaje}>Cargando…</Text>
       );
-  } else if (def.necesita === 'workout') {
-    if (!rutinas) cuerpo = <Text style={estilos.mensaje}>Cargando…</Text>;
-    else if (rutinas.length === 0) cuerpo = <Text style={estilos.mensaje}>Aún no tienes rutinas. Crea una en Entrenar.</Text>;
-    else {
-      cuerpo = (
-        <ScrollView contentContainerStyle={estilos.lista}>
-          {rutinas.map((r) => (
-            <Pressable key={r._id} onPress={() => onElegir(def, r._id)} accessibilityRole="button" style={({ pressed }) => [estilos.item, pressed && estilos.pulsado]}>
-              <View style={estilos.texto}>
-                <Text style={estilos.nombre}>{r.nombre}</Text>
-                <Text style={estilos.descripcion}>
-                  {r.ejercicios.length} {r.ejercicios.length === 1 ? 'ejercicio' : 'ejercicios'}
-                </Text>
-              </View>
-            </Pressable>
-          ))}
-        </ScrollView>
-      );
-    }
   } else {
     cuerpo = (
       <ScrollView contentContainerStyle={estilos.lista}>

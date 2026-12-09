@@ -9,6 +9,8 @@ import {
   deleteWorkout,
 } from '@/api/workouts.js';
 import Input from '@/components/Input/Input.jsx';
+import Select from '@/components/Select/Select.jsx';
+import useCarpetas from '@/hooks/useCarpetas.js';
 import SelectorIcono from '@/components/SelectorIcono/SelectorIcono.jsx';
 import { PICTOGRAMAS_ACTIVOS } from '@compartido/pictogramas.js';
 import Button from '@/components/Button/Button.jsx';
@@ -56,6 +58,12 @@ export default function WorkoutForm() {
   const conCalentamiento = preferenciasEfectivas(user?.preferencias).tipoSerie;
   // Clave del icono ("empuje") o null: sin icono (bloque 10).
   const [icono, setIcono] = useState(null);
+  // Carpeta (bloque 16): su id o '' ("Sin carpeta", lo que entiende el <select>).
+  const [carpetaId, setCarpetaId] = useState('');
+  const { carpetas } = useCarpetas();
+  // En una copia, el nombre de su plantilla para la nota bajo el campo; null si no es una copia o
+  // si la plantilla ya no está.
+  const [plantilla, setPlantilla] = useState(null);
 
   const [catalogo, setCatalogo] = useState([]);
 
@@ -69,8 +77,14 @@ export default function WorkoutForm() {
 
   // Aviso al salir con cambios sin guardar (11b.7). Foto del estado inicial: vacío al crear;
   // al editar, null hasta que llega la rutina del servidor (sin foto no hay nada que perder).
-  const [inicial, setInicial] = useState(isEditMode ? null : { nombre: '', icono: null, ejercicios: [] });
-  const aviso = useAvisoSalir(hayCambios(inicial, { nombre, icono, ejercicios }));
+  const [inicial, setInicial] = useState(isEditMode ? null : { nombre: '', icono: null, carpetaId: '', ejercicios: [] });
+  const aviso = useAvisoSalir(hayCambios(inicial, { nombre, icono, carpetaId, ejercicios }));
+
+  // El campo Carpeta solo sale con alguna carpeta (sin ninguna, el formulario es el de siempre) y
+  // solo entonces se envía: si las carpetas no han cargado, guardar no puede sacar la rutina de la
+  // suya. Una carpeta quitada en otro dispositivo cuenta como "Sin carpeta".
+  const conCarpetas = (carpetas?.length ?? 0) > 0;
+  const carpetaElegida = carpetas?.some((c) => c._id === carpetaId) ? carpetaId : '';
 
   useEffect(() => {
     const cargar = async () => {
@@ -85,8 +99,16 @@ export default function WorkoutForm() {
           const wo = woRes.data.workout;
           setNombre(wo.nombre);
           setIcono(wo.icono ?? null);
+          setCarpetaId(wo.carpetaId ?? '');
           setEjercicios(wo.ejercicios);
-          setInicial({ nombre: wo.nombre, icono: wo.icono ?? null, ejercicios: wo.ejercicios });
+          setInicial({ nombre: wo.nombre, icono: wo.icono ?? null, carpetaId: wo.carpetaId ?? '', ejercicios: wo.ejercicios });
+          // Una copia (Duplicar): se pide su plantilla solo para nombrarla en la nota. Si ya no
+          // está, no hay nota.
+          if (wo.plantillaId) {
+            getWorkout(wo.plantillaId)
+              .then((r) => setPlantilla(r.data.workout.nombre))
+              .catch(() => setPlantilla(null));
+          }
         }
       } catch {
         if (isEditMode) navigate('/workouts', { replace: true });
@@ -151,6 +173,8 @@ export default function WorkoutForm() {
     try {
       // icono: null quita el que hubiera (el servidor lo trata como "sin icono").
       const payload = { nombre: nombre.trim(), icono, ejercicios };
+      // null = "Sin carpeta": el servidor la quita.
+      if (conCarpetas) payload.carpetaId = carpetaElegida || null;
       if (isEditMode) {
         await updateWorkout(id, payload);
       } else {
@@ -212,6 +236,25 @@ export default function WorkoutForm() {
           required
           autoFocus={!isEditMode}
         />
+
+        {(conCarpetas || plantilla) && (
+          <div>
+            {conCarpetas && (
+              <Select
+                id="carpeta"
+                label="Carpeta"
+                value={carpetaElegida}
+                onChange={(e) => setCarpetaId(e.target.value)}
+                options={[...carpetas.map((c) => ({ value: c._id, label: c.nombre })), { value: '', label: 'Sin carpeta' }]}
+              />
+            )}
+            {plantilla && (
+              <p className={styles.notaCopia}>
+                Copia de «{plantilla}». Si cambias {plantilla}, esta rutina no cambia.
+              </p>
+            )}
+          </div>
+        )}
 
         {/* Oculto mientras los pictogramas estén apagados: todas las opciones serían la misma pesa. El
             icono que ya tenga la rutina se conserva al guardar. */}

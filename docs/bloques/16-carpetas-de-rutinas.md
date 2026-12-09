@@ -53,6 +53,12 @@ rutina sirve de base) y duplicar desde el cliente (el servidor copia todo y vali
 - [x] `compartido/`: `agruparPorCarpeta` (las secciones de la lista, "Sin carpeta" al final y solo
   con rutinas; sin carpetas, la lista de siempre), `nombrePlantilla` ("de Torso"),
   `textoCabeceraCarpeta` (VoiceOver) y `alternarPlegada` (lo que recuerda cada dispositivo).
-- [ ] Web.
+- [x] Web.
+  - Entrenar en secciones (cabeceras que pliegan; cada navegador recuerda las plegadas en
+    `localStorage`), "de Torso" en las copias y "Gestionar carpetas" al final.
+  - El diálogo de una rutina suma Duplicar (abre el formulario de la copia) y "Mover a…".
+  - "Mover a…" y "Gestionar carpetas" son hojas en el móvil y diálogos en escritorio (`Hoja`
+    con `centrada`). El campo del nombre es `CampoNombre`, común con el de los lugares.
+  - El formulario lleva el campo Carpeta (solo si tienes alguna) y la nota de la copia.
 - [ ] App.
 - [ ] Cierre: DECISIONS, esta página, NOW.md y el roadmap.

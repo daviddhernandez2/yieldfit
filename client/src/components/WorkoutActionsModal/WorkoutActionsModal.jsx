@@ -7,11 +7,16 @@ import styles from '@/components/WorkoutActionsModal/WorkoutActionsModal.module.
 // desde la lista y presenta dos acciones: Editar (va al formulario) e
 // Iniciar (arranca la sesión de entrenamiento). Cierra con Escape o
 // clic fuera del contenedor.
+// Debajo, dos acciones de texto (bloque 16, tarjeta Carpetas): Duplicar y "Mover a…". Si no llegan
+// onDuplicar u onMover, no salen. `ocupado` las desactiva mientras se duplica.
 export default function WorkoutActionsModal({
   open,
   workout,
   onEdit,
   onStart,
+  onDuplicar,
+  onMover,
+  ocupado = false,
   onClose,
 }) {
   // Cierre con tecla Escape para respetar el patrón del ConfirmDialog.
@@ -49,6 +54,21 @@ export default function WorkoutActionsModal({
             Iniciar
           </Button>
         </GrupoBotones>
+
+        {(onDuplicar || onMover) && (
+          <div className={styles.secundarias}>
+            {onDuplicar && (
+              <button type="button" className={styles.secundaria} onClick={onDuplicar} disabled={ocupado}>
+                {ocupado ? 'Duplicando…' : 'Duplicar'}
+              </button>
+            )}
+            {onMover && (
+              <button type="button" className={styles.secundaria} onClick={onMover} disabled={ocupado}>
+                Mover a…
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

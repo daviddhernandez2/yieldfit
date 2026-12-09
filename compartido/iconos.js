@@ -43,4 +43,6 @@ export const ICONOS = {
   nota: [["path",{"d":"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"}],["polyline",{"points":"14 3 14 8 19 8"}],["line",{"x1":9,"y1":13,"x2":15,"y2":13}],["line",{"x1":9,"y1":17,"x2":13,"y2":17}]],
   // El lugar del entrenamiento (bloque 19): un pin. Sin GPS: solo nombra dónde entrenaste.
   lugar: [["path",{"d":"M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"}],["circle",{"cx":12,"cy":11,"r":2}]],
+  // Las carpetas de rutinas (bloque 16): "Gestionar carpetas" en la lista de Entrenar.
+  carpeta: [["path",{"d":"M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"}]],
 };

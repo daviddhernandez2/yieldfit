@@ -1,0 +1,16 @@
+/* El campo para nombrar un lugar o una carpeta: el campo y su botón en una fila; el error, debajo. */
+.alta {
+  padding: var(--space-sm) 0;
+}
+
+.fila {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.error {
+  margin-top: var(--space-xs);
+  color: var(--color-error);
+  font-size: var(--font-size-sm);
+}

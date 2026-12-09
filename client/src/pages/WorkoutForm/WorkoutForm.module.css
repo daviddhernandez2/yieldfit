@@ -62,3 +62,11 @@
   border: 0;
   border-top: 1px solid var(--color-border);
 }
+
+/* La nota de una copia bajo el campo Carpeta (bloque 16): "Copia de «Torso». Si cambias Torso…". */
+.notaCopia {
+  margin-top: var(--space-sm);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+}

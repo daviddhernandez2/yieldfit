@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Line } from 'react-native-svg';
-import { desdeDeRango } from '@compartido/rangos.js';
+import { desdeDePeriodo } from '@compartido/periodos.js';
 import { rpeARir } from '@compartido/esfuerzo.js';
 import { formatKg } from '@compartido/formato.js';
 import { elegirPictograma } from '@compartido/trazosPictograma.js';
@@ -54,7 +54,7 @@ export default function SeccionFuerza({ esfuerzo, filtroLugar, version, pedir, a
   const [periodo, setPeriodo] = useState(PERIODO_FUERZA_POR_DEFECTO);
   // El inicio del periodo se calcula una vez por periodo: si cambiara en cada render, las
   // peticiones se repetirían sin parar.
-  const desde = useMemo(() => desdeDeRango(periodo), [periodo]);
+  const desde = useMemo(() => desdeDePeriodo(periodo), [periodo]);
   // El lugar del filtro (bloque 19): la lista y el detalle cuentan solo sus sesiones; "Tu récord" y
   // "Te falta" siguen siendo los de todos los lugares (el servidor no filtra los récords).
   const lugar = filtroLugar?.valor ?? null;

@@ -3,17 +3,12 @@
 // base 100 y los textos. Funciones puras: prueba en fuerza.test.js.
 
 import { formatKg } from './formato.js';
+import { PERIODOS } from './periodos.js';
 
-// Periodos de la sección (decisión de David, 2026-12-08). No son los de los grupos (1S … 10A): con una
-// semana no hay tendencia y entre 1M y 1A faltaba lo que dura un bloque de entrenamiento. La fecha
-// de inicio la calcula el cliente con su reloj (compartido/rangos.js → desdeDeRango).
-export const PERIODOS_FUERZA = [
-  { valor: '1M', etiqueta: '1M', titulo: '1 mes' },
-  { valor: '3M', etiqueta: '3M', titulo: '3 meses' },
-  { valor: '6M', etiqueta: '6M', titulo: '6 meses' },
-  { valor: '1A', etiqueta: '1A', titulo: '1 año' },
-  { valor: 'TOTAL', etiqueta: 'Total', titulo: 'todo el historial' },
-];
+// Periodos de la sección (decisión de David, 2026-12-08: 1M, 3M, 6M, 1A y Total). Desde el 20 son la
+// lista común de compartido/periodos.js, más Personalizado, que pinta cada pantalla. La fecha de
+// inicio la calcula el cliente con su reloj (desdeDePeriodo).
+export const PERIODOS_FUERZA = PERIODOS;
 export const PERIODO_FUERZA_POR_DEFECTO = '3M';
 
 // Repeticiones de la tarjeta "Récords por repeticiones": el mayor peso levantado con al menos

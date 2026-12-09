@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import Svg, { Path } from 'react-native-svg';
-import { desdeDeRango } from '@compartido/rangos.js';
+import { desdeDePeriodo } from '@compartido/periodos.js';
 import { filasNecesarias } from '@compartido/reticula.js';
 import BotonIcono from '@/componentes/BotonIcono.jsx';
 import GraficaProgreso from '@/componentes/GraficaProgreso.jsx';
@@ -37,7 +37,7 @@ export default function WidgetGrupo({ grupo, rango, rangos, onCambiarRango, onCa
     setProgreso(null);
     (async () => {
       try {
-        const desde = desdeDeRango(rango);
+        const desde = desdeDePeriodo(rango);
         const consulta = `grupo=${encodeURIComponent(grupo._id)}${desde ? `&desde=${encodeURIComponent(desde)}` : ''}`;
         const r = await api.pedir(`/progress?${consulta}`);
         const datos = await r.json().catch(() => null);

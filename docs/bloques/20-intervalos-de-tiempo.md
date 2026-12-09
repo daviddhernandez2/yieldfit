@@ -59,7 +59,7 @@ N días" (lo cubren los atajos y no deja mirar un tramo del pasado) y Volumen si
 
 - [x] Ideación: qué intervalos tiene cada sitio (arriba).
 - [x] Diseño en el artefacto (tarjeta Intervalos, aprobada el 2026-12-09): el selector con Personalizado y la hoja de fechas, en la web y en la app.
-- [ ] Servidor y `compartido/`.
+- [x] Servidor y `compartido/`: la lista en `compartido/periodos.js` (antes `rangos.js`), los rangos de los widgets con Personalizado y su corrección al leer, `hasta` en Fuerza, tramos de 1 a 52 semanas en Volumen y 53 semanas de actividad.
 - [ ] Web.
 - [ ] App.
 - [ ] Cierre: DECISIONS, esta página, NOW.md y el roadmap.

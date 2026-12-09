@@ -9,7 +9,7 @@ import Miniatura from '@/components/Miniatura/Miniatura.jsx';
 import useEscritorio from '@/hooks/useEscritorio.js';
 import GraficaFuerza from '@/pages/Dashboard/fuerza/GraficaFuerza.jsx';
 import FiltroLugar, { SoloEn } from '@/pages/Dashboard/FiltroLugar.jsx';
-import { desdeDeRango } from '@compartido/rangos.js';
+import { desdeDePeriodo } from '@compartido/periodos.js';
 import { rpeARir } from '@compartido/esfuerzo.js';
 import { formatKg } from '@compartido/formato.js';
 import { elegirPictograma } from '@compartido/trazosPictograma.js';
@@ -54,7 +54,7 @@ export default function SeccionFuerza({ esfuerzo, filtroLugar }) {
   const [periodo, setPeriodo] = useState(PERIODO_FUERZA_POR_DEFECTO);
   // El inicio del periodo se calcula una vez por periodo (con el reloj del dispositivo, como los
   // grupos): si cambiara en cada render, las peticiones se repetirían sin parar.
-  const desde = useMemo(() => desdeDeRango(periodo), [periodo]);
+  const desde = useMemo(() => desdeDePeriodo(periodo), [periodo]);
   const lugar = filtroLugar?.valor ?? null;
   const [lista, setLista] = useState({ datos: null, error: '' });
   // El ejercicio abierto (su id), o null. En escritorio, sin elegir, el primero de la lista.

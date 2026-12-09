@@ -21,7 +21,7 @@ ok('lunes para el eje', textoLunes('2026-09-15'), '15 sept');
 ok('VoiceOver', textoAccesibleMusculo('Pecho', 14), 'Pecho: 14 series efectivas. En la referencia');
 ok('VoiceOver por debajo, con lo que falta', textoAccesibleMusculo('Deltoides lateral', 8.5), 'Deltoides lateral: 8,5 series efectivas. Por debajo de la referencia (−1,5)');
 ok('VoiceOver con un rango', textoAccesibleMusculo('Glúteo', 21, 4), 'Glúteo: 21 series efectivas de media a la semana. Por encima de la referencia (+1)');
-ok('periodos: semana y rangos de hasta un año', PERIODOS_VOLUMEN.map((p) => [p.semanas, p.etiqueta]), [[1, 'Semana'], [4, '4S'], [13, '3M'], [26, '6M'], [52, '1A']]);
+ok('periodos: semana y rangos de hasta un año', PERIODOS_VOLUMEN.map((p) => [p.semanas, p.etiqueta]), [[1, 'Semana'], [4, '1M'], [13, '3M'], [26, '6M'], [52, '1A']]);
 ok('marcas de la escala', MARCAS_ESCALA.map((m) => [m.texto, m.posicion]), [['0', 0], ['10', 0.4], ['20', 0.8], ['25+', 1]]);
 ok('diferencia: sin series, falta, dentro, en los bordes y sobra', [0, 6, 8.5, 10, 20, 21.5].map(diferenciaReferencia), ['—', '−4', '−1,5', '', '', '+1,5']);
 ok('diferencia con decimales de una media', diferenciaReferencia(11.333 - 5), '−3,7');

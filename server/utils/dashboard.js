@@ -1,11 +1,7 @@
 import Chart from '../models/Chart.js';
 import Dashboard from '../models/Dashboard.js';
-import {
-  CAMPO_REFERENCIA,
-  MAX_WIDGETS,
-  VALORES_RANGO,
-  widgetDelCatalogo,
-} from '../data/catalogoWidgets.js';
+import { CAMPO_REFERENCIA, MAX_WIDGETS, rangosDe, widgetDelCatalogo } from '../data/catalogoWidgets.js';
+import { PERSONALIZADO, errorPersonalizado, normalizarPeriodo } from '../../compartido/periodos.js';
 
 // Lógica del Dashboard personalizable (bloque 9d, DECISIONS 0052).
 //   - validarWidgets y dashboardPorDefecto: puras (sin base de datos), con pruebas en
@@ -48,8 +44,16 @@ export const validarWidgets = (widgets) => {
       gruposVistos.add(String(w.chartId));
     }
     if (def.conRango && w.rango !== undefined) {
-      if (!VALORES_RANGO.includes(w.rango)) return { error: `Rango no válido: ${w.rango}` };
-      limpio.rango = w.rango;
+      // Bloque 20: cada widget admite su lista (Frecuencia, solo 3M, 6M y 1A) y, si lo dice el
+      // catálogo, PERSONALIZADO con sus dos días.
+      if (w.rango === PERSONALIZADO && def.personalizado) {
+        const error = errorPersonalizado(w);
+        if (error) return { error: `«${def.nombre}»: ${error}` };
+        Object.assign(limpio, { rango: w.rango, desde: w.desde, hasta: w.hasta });
+      } else {
+        if (!rangosDe(def).includes(w.rango)) return { error: `Rango no válido: ${w.rango}` };
+        limpio.rango = w.rango;
+      }
     }
     limpios.push(limpio);
   }
@@ -90,6 +94,7 @@ export const dashboardPorDefecto = (charts) => {
 //   - Un tipo sin referencia va una sola vez: las copias se quitan (desde el 8c, varios "Empezar
 //     rutina" de rutinas distintas son ahora el mismo Próximo entrenamiento).
 //   - Una referencia que el tipo ya no usa se quita (el workoutId de "Empezar rutina").
+//   - Un rango de antes del 20 (1S, 5A, 10A) pasa al de la lista común (normalizarRango).
 export const normalizarWidgets = (widgets) => {
   let cambiado = false;
   const resultado = [];
@@ -113,10 +118,30 @@ export const normalizarWidgets = (widgets) => {
       const { workoutId: _sinUso, ...resto } = ajustado;
       ajustado = resto;
     }
+    ajustado = normalizarRango(ajustado, def);
     if (ajustado !== w) cambiado = true;
     resultado.push(ajustado);
   }
   return { widgets: resultado, cambiado };
+};
+
+// El rango guardado de un widget, al día con el catálogo (bloque 20). Devuelve el mismo objeto si no
+// cambia nada:
+//   - 1S → 1M y 5A o 10A → Total (normalizarPeriodo), sin migración;
+//   - un rango que el widget no admite (o un PERSONALIZADO sin fechas válidas) se quita: vuelve a
+//     su rango por defecto;
+//   - las fechas sueltas, sin PERSONALIZADO, se quitan.
+export const normalizarRango = (w, def = widgetDelCatalogo(w.tipo)) => {
+  const { rango, desde, hasta, ...resto } = w;
+  let limpio;
+  if (!def?.conRango || rango === undefined) limpio = resto;
+  else if (rango === PERSONALIZADO) limpio = def.personalizado && !errorPersonalizado(w) ? { ...resto, rango, desde, hasta } : resto;
+  else {
+    const valor = normalizarPeriodo(rango);
+    limpio = rangosDe(def).includes(valor) ? { ...resto, rango: valor } : resto;
+  }
+  // Sin cambios, el mismo objeto: normalizarWidgets lo usa para saber si hay que guardar.
+  return limpio.rango === rango && limpio.desde === desde && limpio.hasta === hasta ? w : limpio;
 };
 
 // Clave de un widget para reconocerlo entre dos versiones del dashboard: su tipo y su
@@ -130,7 +155,9 @@ export const rehacerPorDefecto = (actuales, charts) => {
   return dashboardPorDefecto(charts).map((w) => {
     const previo = previos.get(claveWidget(w));
     if (!previo) return w;
-    return { ...w, _id: previo._id, ...(previo.rango ? { rango: previo.rango } : {}) };
+    // El rango que eligió, al día con el catálogo (normalizarRango), y sus fechas si las tiene.
+    const { rango, desde, hasta } = normalizarRango(previo);
+    return { ...w, _id: previo._id, ...(rango ? { rango } : {}), ...(desde ? { desde, hasta } : {}) };
   });
 };
 
@@ -142,7 +169,7 @@ export const cambiaEstructura = (antes, despues) => estructura(antes) !== estruc
 
 // ¿Son el mismo dashboard? Misma estructura y mismos rangos (las claves de cada objeto pueden
 // venir en otro orden, por eso no se comparan los objetos tal cual). Pura.
-const rangos = (widgets) => widgets.map((w) => w.rango ?? '').join(',');
+const rangos = (widgets) => widgets.map((w) => `${w.rango ?? ''}:${w.desde ?? ''}:${w.hasta ?? ''}`).join(',');
 export const mismoDashboard = (a, b) => !cambiaEstructura(a, b) && rangos(a) === rangos(b);
 
 // E11000: clave duplicada (otra petición acaba de crear el mismo documento).

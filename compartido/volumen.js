@@ -32,7 +32,8 @@ export const ESCALA_VOLUMEN = 25;
 // valida `semanas` con esta misma lista.
 export const PERIODOS_VOLUMEN = [
   { semanas: 1, etiqueta: 'Semana', titulo: 'Una semana' },
-  { semanas: 4, etiqueta: '4S', titulo: 'Las últimas 4 semanas' },
+  // 4 semanas completas: "1M", la etiqueta de la lista común (bloque 20, compartido/periodos.js).
+  { semanas: 4, etiqueta: '1M', titulo: 'El último mes (4 semanas completas)' },
   { semanas: 13, etiqueta: '3M', titulo: 'Los últimos 3 meses' },
   { semanas: 26, etiqueta: '6M', titulo: 'Los últimos 6 meses' },
   { semanas: 52, etiqueta: '1A', titulo: 'El último año' },

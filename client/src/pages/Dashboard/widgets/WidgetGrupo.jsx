@@ -7,7 +7,7 @@ import MenuOpciones from '@/components/MenuOpciones/MenuOpciones.jsx';
 import MarcoWidget from '@/pages/Dashboard/widgets/MarcoWidget.jsx';
 import Cargando from '@/pages/Dashboard/widgets/Cargando.jsx';
 import Variacion from '@/pages/Dashboard/widgets/Variacion.jsx';
-import { desdeDeRango } from '@compartido/rangos.js';
+import { desdeDePeriodo } from '@compartido/periodos.js';
 import { filasParaAlto } from '@compartido/reticula.js';
 import styles from '@/pages/Dashboard/widgets/Widget.module.css';
 
@@ -40,7 +40,7 @@ export default function WidgetGrupo({ grupo, rango, rangos, onCambiarRango, onCa
     let montado = true;
     setError('');
     setProgreso(null);
-    getProgress({ desde: desdeDeRango(rango), grupo: grupo._id })
+    getProgress({ desde: desdeDePeriodo(rango), grupo: grupo._id })
       .then((res) => montado && setProgreso(res.data.progreso))
       .catch((err) => montado && setError(err.response?.data?.message || 'No se ha podido cargar.'));
     return () => {

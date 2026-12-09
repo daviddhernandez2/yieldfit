@@ -32,7 +32,7 @@ const paramsFuerza = (desde, lugar) => ({ ...(desde && { desde }), ...(lugar && 
 
 // GET /api/estadisticas/fuerza?desde=… → { fuerza: [...] }: la lista de la sección Fuerza de Inicio
 // (bloque 13e), los más entrenados del periodo primero. desde (ISO) lo calcula el cliente con su
-// reloj (compartido/rangos.js); sin él, todo el historial.
+// reloj (compartido/periodos.js); sin él, todo el historial.
 export const getFuerza = (desde, lugar = null) => apiClient.get('/estadisticas/fuerza', { params: paramsFuerza(desde, lugar) });
 
 // GET /api/estadisticas/fuerza/:exerciseId?desde=… → { fuerza }: el detalle de un ejercicio (récords

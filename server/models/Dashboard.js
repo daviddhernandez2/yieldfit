@@ -24,9 +24,13 @@ const widgetSchema = new mongoose.Schema(
     // rutina) ni se guarda: normalizarWidgets la quita de los documentos de antes. Se queda en el
     // esquema para poder leerlos.
     workoutId: { type: mongoose.Schema.Types.ObjectId, ref: 'Workout' },
-    // Rango del progreso (widgets con conRango). Sin él, "Total". Antes vivía en cada
-    // dispositivo (localStorage); desde el 9d se ve igual en todos.
+    // Rango del progreso (widgets con conRango). Sin él, el rangoPorDefecto del catálogo. Antes
+    // vivía en cada dispositivo (localStorage); desde el 9d se ve igual en todos.
     rango: { type: String, enum: VALORES_RANGO },
+    // Las fechas de un rango PERSONALIZADO (bloque 20): días del usuario, 'AAAA-MM-DD', no
+    // instantes (el día lo pone su reloj, como el resto de los rangos). Solo con PERSONALIZADO.
+    desde: { type: String, match: /^\d{4}-\d{2}-\d{2}$/ },
+    hasta: { type: String, match: /^\d{4}-\d{2}-\d{2}$/ },
   },
   // _id propio: el cliente lo usa como clave estable al arrastrar.
   { _id: true }

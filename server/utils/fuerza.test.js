@@ -134,6 +134,18 @@ ok('detalle: sin sesiones en el periodo, null',
     calcularDetalleFuerza({ sesiones: historial, ejercicio: { _id: 'press', nombre: 'Press' }, cuenta: () => false }), null);
 }
 
+// Personalizado (bloque 20): un periodo con final. Del día 5 al 15 solo entra la sesión del día 10;
+// la intensidad la mide contra el mejor de antes (120) y no mira lo posterior.
+{
+  const tramo = calcularDetalleFuerza({ sesiones: historial, ejercicio: { _id: 'press', nombre: 'Press', record1RM: 125 }, desde: dia(5), hasta: dia(15) });
+  ok('hasta: solo los puntos del tramo', tramo.puntos.map((x) => x.valor), [116.67]);
+  ok('hasta: la intensidad, solo las series del tramo (3)', tramo.intensidad.series, 3);
+  ok('hasta: los récords por reps, de todo el historial', tramo.recordsPorReps.map((r) => r.peso), detalle.recordsPorReps.map((r) => r.peso));
+  ok('hasta: sin sesiones en el tramo, null',
+    calcularDetalleFuerza({ sesiones: historial, ejercicio: { _id: 'press', nombre: 'Press' }, desde: dia(1), hasta: dia(5) }), null);
+  ok('intensidad con hasta (día 15): las 3 series del día 10', distribucionIntensidad(historial, 'press', dia(10), sinPeso, () => true, dia(15)).series, 3);
+}
+
 // --- Panel de la sesión en curso (13f) ---
 {
   const h = [

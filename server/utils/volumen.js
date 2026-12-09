@@ -25,8 +25,10 @@ import { cuentaParaVolumen, sumarAporte } from '../../compartido/volumen.js';
 // largo, las del rango (26 o 52).
 export const SEMANAS_TENDENCIA = 12;
 
-// La última semana del periodo (0 = esta): con una semana, la elegida; con un rango, la pasada.
-export const ultimaSemanaDelPeriodo = (semana, semanas) => (semanas === 1 ? semana : 1);
+// La última semana del periodo (0 = esta): con una semana, la elegida; con un rango, la pasada o,
+// desde el bloque 20 (Personalizado), la que diga `semana`. Un rango nunca incluye la de hoy, que va
+// a medias: `semana` 0 con un rango es la pasada (lo que mandan los clientes de antes del 20).
+export const ultimaSemanaDelPeriodo = (semana, semanas) => (semanas === 1 ? semana : Math.max(semana, 1));
 
 // Cuántas semanas se leen: las del periodo y, si son menos, las 12 de la tendencia.
 const semanasDeLectura = (semanas) => Math.max(semanas, SEMANAS_TENDENCIA);

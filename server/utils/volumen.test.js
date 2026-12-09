@@ -81,6 +81,15 @@ const r52 = calcularVolumen({ sesiones: masSesiones, ejercicios, musculos: MUSCU
 ok('rango de un año: 52 semanas de tendencia', [r52.semanas.length, r52.semanas[0], r52.periodo.inicio], [52, '2025-12-08', '2025-12-08']);
 ok('ventana de un año', ventanaDeLectura(0, M, ahora, 52).desde.toISOString().slice(0, 10), '2025-12-07');
 
+// Personalizado (bloque 20): 2 semanas que acaban hace 3 (las del 9 y el 16 nov). Solo la sesión del
+// 10 nov cae dentro: pecho 3 series → media 1,5.
+const r2 = calcularVolumen({ sesiones: masSesiones, ejercicios, musculos: MUSCULOS, perfiles: PERFILES, zona: M, semanas: 2, semana: 3, ahora });
+ok('tramo del pasado: fechas', [r2.periodo.inicio, r2.periodo.fin, r2.periodo.semanas], ['2026-11-09', '2026-11-22', 2]);
+ok('tramo del pasado: media y sesiones', [r2.musculos.find((x) => x.musculo === 'pecho').series, r2.periodo.sesiones], [1.5, 1]);
+ok('tramo del pasado: la tendencia acaba en su última semana', r2.semanas.at(-1), '2026-11-16');
+ok('ventana del tramo: un día antes y uno después', [ventanaDeLectura(3, M, ahora, 2).desde.toISOString().slice(0, 10), ventanaDeLectura(3, M, ahora, 2).hasta.toISOString().slice(0, 10)], ['2026-08-30', '2026-11-24']);
+ok('un rango con semana 0 sigue siendo hasta la pasada (clientes de antes)', calcularVolumen({ sesiones: masSesiones, ejercicios, musculos: MUSCULOS, perfiles: PERFILES, zona: M, semanas: 4, semana: 0, ahora }).periodo.fin, '2026-12-06');
+
 // Tonelaje: press 80×8×2 + 82,5×6 = 1775; curl (por lado) 14×2×10×2 = 560; fondos (80 kg + 10) × 8 × 2 = 1440.
 const t = calcularTonelaje({ sesiones: sesiones.slice(0, 2), ejercicios, pesoEn: () => 80 });
 ok('tonelaje con la convención de carga, de más a menos', t, [

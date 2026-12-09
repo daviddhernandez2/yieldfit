@@ -89,6 +89,24 @@ export const diaConSemana = (dia) => {
 
 const unir = (lista) => (lista.length < 2 ? lista.join('') : `${lista.slice(0, -1).join(', ')} y ${lista.at(-1)}`);
 
+// Cuándo toca un plan, corto: "Hoy" o "Jue 10" (el dato del widget Próximo entrenamiento).
+export const textoCuando = (dia, hoy) => {
+  if (dia === hoy) return 'Hoy';
+  const { semana, numero } = diaCorto(dia);
+  return `${semana} ${numero}`;
+};
+
+// Lo que viene después del próximo: "Después: Pierna B · sáb 12 · Torso A · mar 15" (widget, M y G).
+// Sin nada, ''.
+export const textoDespues = (planes) => {
+  if (planes.length === 0) return '';
+  const partes = planes.map((p) => {
+    const { semana, numero } = diaCorto(p.fecha);
+    return `${p.nombre} · ${semana.toLowerCase()} ${numero}`;
+  });
+  return `Después: ${partes.join(' · ')}`;
+};
+
 // Las fechas que va a crear "repetir", para decirlas antes de crearlas:
 //   ['2026-12-10']                               → "El jueves 10 de diciembre."
 //   ['2026-12-10', '2026-12-17', '2026-12-24']   → "Los jueves 10, 17 y 24 de diciembre."

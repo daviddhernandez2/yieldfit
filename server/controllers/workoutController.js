@@ -1,7 +1,6 @@
 import mongoose from 'mongoose';
 import Workout from '../models/Workout.js';
 import Exercise from '../models/Exercise.js';
-import Dashboard from '../models/Dashboard.js';
 import Session from '../models/Session.js';
 import EntrenoPlanificado from '../models/EntrenoPlanificado.js';
 import { MAX_WIDGETS } from '../data/catalogoWidgets.js';
@@ -48,8 +47,8 @@ export const list = async (req, res, next) => {
 };
 
 // GET /api/workouts/resumen?ids=a,b
-// Lo que necesita el widget "Empezar rutina" del Dashboard (bloque 9d), de todas sus rutinas en
-// una petición: { resumenes: { <id>: { nombre, ejercicios: [{ nombre, numSeries }], ultimaSesion } } }.
+// Lo que necesita el widget Próximo entrenamiento (antes "Empezar rutina", bloque 9d) de la rutina
+// del siguiente plan, en una petición: { resumenes: { <id>: { nombre, ejercicios: [{ nombre, numSeries }], ultimaSesion } } }.
 //   - ejercicios: con su nombre (la lista normal de rutinas solo trae ids) y en su orden; los que
 //     ya no existen no salen;
 //   - ultimaSesion: la fecha de la sesión más reciente de esa rutina, o null.
@@ -220,20 +219,15 @@ export const update = async (req, res, next) => {
 // Borra una rutina del usuario. Las sesiones existentes basadas en ella no se ven
 // afectadas porque las sesiones guardan snapshots independientes de la rutina.
 export const remove = async (req, res, next) => {
-  // Transacción (bloque 9d): la rutina y su widget "Empezar rutina" del Dashboard, todo o nada.
-  // Un widget que apunta a una rutina borrada no se podría usar. Desde el 8c, también sus
-  // entrenamientos planificados: un plan sin rutina no se podría empezar.
+  // Transacción: la rutina y sus entrenamientos planificados (8c), todo o nada: un plan sin rutina
+  // no se podría empezar. (Hasta el 8c quitaba también su widget "Empezar rutina"; ahora ese widget
+  // es Próximo entrenamiento y no apunta a ninguna rutina.)
   const session = await mongoose.startSession();
   try {
     let result;
     await session.withTransaction(async () => {
       result = await Workout.deleteOne({ _id: req.params.id, userId: req.user._id }, { session });
       if (result.deletedCount === 0) return;
-      await Dashboard.updateOne(
-        { userId: req.user._id },
-        { $pull: { widgets: { workoutId: req.params.id } } },
-        { session }
-      );
       await EntrenoPlanificado.deleteMany({ userId: req.user._id, workoutId: req.params.id }, { session });
     });
 

@@ -54,9 +54,11 @@ export default function History() {
   // Récords del entreno que se acaba de terminar (bloque 4b): llegan de ActiveSession en el
   // estado de la navegación. Se copian aquí y se borran de ese estado (replace), para que no
   // vuelvan a salir al recargar la página ni al volver atrás desde el detalle de una sesión.
+  // Igual con abrirDia (8c): el botón Planificar del widget Próximo entrenamiento abre aquí el día
+  // de hoy. Se lee una vez al montar, como los récords.
   const [avisoRecords, setAvisoRecords] = useState(() => location.state?.records ?? []);
   useEffect(() => {
-    if (location.state?.records) navigate(location.pathname, { replace: true, state: null });
+    if (location.state?.records || location.state?.abrirDia) navigate(location.pathname, { replace: true, state: null });
   }, [location, navigate]);
 
   const [sessions, setSessions] = useState([]);
@@ -71,7 +73,7 @@ export default function History() {
   // Planificador (bloque 8c). version sube cada vez que se planifica, mueve o quita algo, para que
   // Próximos y el calendario vuelvan a pedir lo suyo. pedido abre un día del calendario desde Próximos.
   const [version, setVersion] = useState(0);
-  const [pedido, setPedido] = useState(null);
+  const [pedido, setPedido] = useState(() => (location.state?.abrirDia ? { dia: location.state.abrirDia, n: 1 } : null));
   const subirVersion = () => setVersion((v) => v + 1);
   const abrirDia = (dia) => setPedido((actual) => ({ dia, n: (actual?.n ?? 0) + 1 }));
   // Empezar la rutina de un plan de hoy: igual que desde Rutinas (con el aviso si ya hay una sesión

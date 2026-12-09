@@ -103,6 +103,11 @@ ok('tipo que ya no existe o no está disponible: se quita',
   conNoDisponible('empezarRutina', () => normalizarWidgets([{ tipo: 'clima', tamano: 'P' }, { tipo: 'empezarRutina', tamano: 'P', workoutId: 'w' }])),
   { widgets: [], cambiado: true });
 ok('nada que ajustar', normalizarWidgets([{ tipo: 'sesionesTotales', tamano: 'P' }]).cambiado, false);
+ok('8c: Empezar rutina pierde su rutina y va una sola vez',
+  normalizarWidgets([{ tipo: 'empezarRutina', tamano: 'M', workoutId: 'a' }, { tipo: 'racha', tamano: 'M' }, { tipo: 'empezarRutina', tamano: 'P', workoutId: 'b' }]),
+  { widgets: [{ tipo: 'empezarRutina', tamano: 'M' }, { tipo: 'racha', tamano: 'M' }], cambiado: true });
+ok('los grupos (con referencia) sí pueden repetirse',
+  normalizarWidgets([{ tipo: 'grupo', tamano: 'G', chartId: 'a' }, { tipo: 'grupo', tamano: 'G', chartId: 'b' }]).cambiado, false);
 
 // --- rehacerPorDefecto ---
 const antes = [

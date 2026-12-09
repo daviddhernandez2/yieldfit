@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react';
-import { proximosPlanificados } from '@/api/planificados.js';
-import { getTrainedDays } from '@/api/sessions.js';
+import { cargarProximos } from '@/api/planificados.js';
 import Button from '@/components/Button/Button.jsx';
 import Esqueleto, { ZonaCarga } from '@/components/Esqueleto/Esqueleto.jsx';
 import { claveDia } from '@compartido/calendario.js';
-import { diaCorto, proximos } from '@compartido/planificador.js';
+import { diaCorto } from '@compartido/planificador.js';
 import { contar } from '@compartido/sesionActiva.js';
 import styles from '@/pages/History/Proximos.module.css';
 
-// Cuántos se enseñan. Se piden uno más por si el de hoy ya está hecho (proximos lo quita).
+// Cuántos se enseñan.
 const CUANTOS = 4;
 
 const IconPlay = () => (
@@ -31,20 +30,10 @@ export default function Proximos({ version = 0, onEmpezar, onAbrir, enTarjeta = 
 
   useEffect(() => {
     let montado = true;
-    // Las sesiones de hoy, para saber si el plan de hoy ya está hecho. Los límites del día son los
-    // de la zona del navegador, como en el calendario.
-    const inicio = new Date();
-    inicio.setHours(0, 0, 0, 0);
-    const fin = new Date(inicio);
-    fin.setDate(fin.getDate() + 1);
-    Promise.all([
-      proximosPlanificados(hoy, CUANTOS + 1),
-      getTrainedDays({ desde: inicio.toISOString(), hasta: fin.toISOString() }),
-    ])
-      .then(([planes, dias]) => {
+    cargarProximos(CUANTOS)
+      .then(({ lista: siguientes }) => {
         if (!montado) return;
-        const sesionesPorDia = Object.fromEntries(dias.data.dias.map((d) => [d.dia, d.sesiones]));
-        setLista(proximos(planes.data.planificados, sesionesPorDia, hoy, CUANTOS));
+        setLista(siguientes);
         setError('');
       })
       .catch(() => montado && setError('No se han podido cargar los próximos entrenamientos.'));

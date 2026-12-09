@@ -673,3 +673,26 @@
   border-top: 1.5px solid var(--color-text);
 }
 
+
+/* --- Próximo entrenamiento (8c) --- Lo que viene después, en una línea gris: en M al lado del
+   botón; en G, debajo. */
+.accionConDespues {
+  align-items: center;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.despues {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  line-height: 20px;
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.despuesDebajo {
+  flex: none;
+  margin-top: var(--space-sm);
+}

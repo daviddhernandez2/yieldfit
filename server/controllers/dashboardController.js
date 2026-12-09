@@ -1,6 +1,5 @@
 import Chart from '../models/Chart.js';
 import Exercise from '../models/Exercise.js';
-import Workout from '../models/Workout.js';
 import { CAMPO_REFERENCIA, CATALOGO, MAX_WIDGETS, RANGOS, RANGO_POR_DEFECTO, TAMANOS } from '../data/catalogoWidgets.js';
 import { asegurarDashboard, cambiaEstructura, validarWidgets } from '../utils/dashboard.js';
 
@@ -43,7 +42,7 @@ const sonDelUsuario = async (Modelo, ids, userId) => {
 // PUT /api/dashboard   { widgets: [...] }
 // Guarda el dashboard entero de una vez (el botón "Hecho" del modo edición): orden, tamaños,
 // rangos, añadidos y quitados. Primero las reglas del catálogo (validarWidgets) y después que
-// cada grupo, ejercicio y rutina referenciados sean del usuario.
+// cada grupo y ejercicio referenciados sean del usuario.
 export const update = async (req, res, next) => {
   try {
     const { widgets, error } = validarWidgets(req.body?.widgets);
@@ -51,15 +50,14 @@ export const update = async (req, res, next) => {
 
     const userId = req.user._id;
     const de = (campo) => widgets.filter((w) => w[campo]).map((w) => w[campo]);
-    const [chartsOk, ejerciciosOk, rutinasOk] = await Promise.all([
+    const [chartsOk, ejerciciosOk] = await Promise.all([
       sonDelUsuario(Chart, de('chartId'), userId),
       sonDelUsuario(Exercise, de('exerciseId'), userId),
-      sonDelUsuario(Workout, de('workoutId'), userId),
     ]);
-    if (!chartsOk || !ejerciciosOk || !rutinasOk) {
+    if (!chartsOk || !ejerciciosOk) {
       return res.status(400).json({
         error: 'Validation Error',
-        message: 'Algún grupo, ejercicio o rutina no existe o no pertenece al usuario',
+        message: 'Algún grupo o ejercicio no existe o no pertenece al usuario',
       });
     }
 

@@ -8,7 +8,8 @@
 //   - nombre y descripcion: lo que se ve en el catálogo. Se pueden cambiar sin migrar nada.
 //   - tamanos: los permitidos, de la retícula estricta. P = 1×1, M = 2×1, G = 2×2.
 //   - tamanoPorDefecto: el que tiene al añadirlo.
-//   - necesita: la referencia que hay que elegir al añadirlo ('chart', 'exercise', 'workout').
+//   - necesita: la referencia que hay que elegir al añadirlo ('chart' o 'exercise'). Los que no
+//     la tienen van una sola vez en cada dashboard (normalizarWidgets quita las copias).
 //   - conRango: guarda el rango elegido (1S … Total).
 //   - disponible: false mientras el cliente aún no sabe pintarlo. Se pone a true en el paso del
 //     bloque que lo construye; el servidor no deja guardar uno no disponible.
@@ -104,12 +105,14 @@ export const CATALOGO = [
     disponible: true,
   },
   {
+    // Desde el 8c es Próximo entrenamiento: el siguiente del Calendario, sin elegir rutina (pedido
+    // por David). El tipo se queda: hay documentos que lo usan. Los de antes, con su workoutId, se
+    // convierten solos (normalizarWidgets quita la referencia y las copias).
     tipo: 'empezarRutina',
-    nombre: 'Empezar rutina',
-    descripcion: 'Acceso directo para empezar la rutina que elijas.',
+    nombre: 'Próximo entrenamiento',
+    descripcion: 'El siguiente entrenamiento del Calendario, para empezarlo de un toque.',
     tamanos: ['P', 'M', 'G'],
     tamanoPorDefecto: 'P',
-    necesita: 'workout',
     disponible: true,
   },
   {
@@ -130,4 +133,4 @@ export const VALORES_RANGO = RANGOS.map((r) => r.valor);
 export const widgetDelCatalogo = (tipo) => CATALOGO.find((w) => w.tipo === tipo);
 
 // Campo del widget que guarda cada referencia.
-export const CAMPO_REFERENCIA = { chart: 'chartId', exercise: 'exerciseId', workout: 'workoutId' };
+export const CAMPO_REFERENCIA = { chart: 'chartId', exercise: 'exerciseId' };

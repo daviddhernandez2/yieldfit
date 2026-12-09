@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { listExercises } from '@/api/exercises.js';
-import { listWorkouts } from '@/api/workouts.js';
 import BotonIcono from '@/components/BotonIcono/BotonIcono.jsx';
 import ExercisePicker from '@/components/ExercisePicker/ExercisePicker.jsx';
 import useOpcionesEjercicio from '@/hooks/useOpcionesEjercicio.js';
@@ -17,7 +16,6 @@ const IconFlecha = () => (
 // Qué se pide en el segundo paso, según lo que necesita el widget.
 const PASO = {
   exercise: 'Elige el ejercicio. Solo los de fuerza: el cardio no tiene 1RM.',
-  workout: 'Elige la rutina.',
   chart: 'Elige el grupo.',
 };
 
@@ -26,7 +24,7 @@ const PASO = {
 //   1. El catálogo: cada widget con su descripción y sus tamaños. Los de un solo dato que ya
 //      están (Racha, Progreso total…) salen al final como "Ya está".
 //   2. Si el widget apunta a algo, elegirlo: un ejercicio de fuerza (el buscador de siempre),
-//      una rutina o un grupo (los que aún no están, y "Crear grupo nuevo").
+//      o un grupo (los que aún no están, y "Crear grupo nuevo").
 // Va en un portal, encima de todo: la barra lateral y las tarjetas crean sus propias capas.
 // Props: catalogo (del servidor), yaPuestos (Set de tipos), gruposPuestos (Set de ids), grupos
 // (Map id → grupo), onElegir(def, referencia), onCerrar().
@@ -35,7 +33,6 @@ export default function CatalogoWidgets({ catalogo, yaPuestos, gruposPuestos, gr
   const { opciones } = useOpcionesEjercicio();
   const [def, setDef] = useState(null); // widget elegido que necesita una referencia
   const [ejercicios, setEjercicios] = useState(null);
-  const [rutinas, setRutinas] = useState(null);
   const [error, setError] = useState('');
   const titulo = useRef(null);
 
@@ -65,15 +62,10 @@ export default function CatalogoWidgets({ catalogo, yaPuestos, gruposPuestos, gr
         .then((res) => montado && setEjercicios(res.data.exercises.filter((ex) => ex.tracking === '1RM')))
         .catch(() => montado && setError('No se han podido cargar tus ejercicios.'));
     }
-    if (def.necesita === 'workout' && !rutinas) {
-      listWorkouts()
-        .then((res) => montado && setRutinas(res.data.workouts))
-        .catch(() => montado && setError('No se han podido cargar tus rutinas.'));
-    }
     return () => {
       montado = false;
     };
-  }, [def, ejercicios, rutinas]);
+  }, [def, ejercicios]);
 
   const elegir = (d) => {
     if (d.necesita) setDef(d);
@@ -127,27 +119,6 @@ export default function CatalogoWidgets({ catalogo, yaPuestos, gruposPuestos, gr
       ) : (
         <p className={styles.mensaje}>Cargando…</p>
       );
-  } else if (def.necesita === 'workout') {
-    if (!rutinas) cuerpo = <p className={styles.mensaje}>Cargando…</p>;
-    else if (rutinas.length === 0) cuerpo = <p className={styles.mensaje}>Aún no tienes rutinas. Crea una en Entrenar.</p>;
-    else {
-      cuerpo = (
-        <ul className={styles.lista}>
-          {rutinas.map((r) => (
-            <li key={r._id}>
-              <button type="button" className={styles.item} onClick={() => onElegir(def, r._id)}>
-                <span className={styles.texto}>
-                  <span className={styles.nombre}>{r.nombre}</span>
-                  <span className={styles.descripcion}>
-                    {r.ejercicios.length} {r.ejercicios.length === 1 ? 'ejercicio' : 'ejercicios'}
-                  </span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      );
-    }
   } else {
     cuerpo = (
       <ul className={styles.lista}>

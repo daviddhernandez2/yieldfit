@@ -8,6 +8,7 @@ import { getActividad } from '@/api/estadisticas.js';
 import { getProgress } from '@/api/progress.js';
 import { getRecordsRecientes, listSessions } from '@/api/sessions.js';
 import { getResumenRutinas } from '@/api/workouts.js';
+import { cambiarPlanificado, cargarProximos } from '@/api/planificados.js';
 import { listPesos } from '@/api/pesoCorporal.js';
 import Button from '@/components/Button/Button.jsx';
 import Chip from '@/components/Chip/Chip.jsx';
@@ -20,10 +21,10 @@ import { useAuth } from '@/hooks/useAuth.js';
 import { useAvisoSalir } from '@/hooks/useAvisoSalir.js';
 import { useStartSession } from '@/hooks/useStartSession.js';
 import WidgetCifra from '@/pages/Dashboard/widgets/WidgetCifra.jsx';
-import WidgetEmpezarRutina from '@/pages/Dashboard/widgets/WidgetEmpezarRutina.jsx';
 import WidgetFrecuencia from '@/pages/Dashboard/widgets/WidgetFrecuencia.jsx';
 import WidgetGrupo from '@/pages/Dashboard/widgets/WidgetGrupo.jsx';
 import WidgetNuevosRecords from '@/pages/Dashboard/widgets/WidgetNuevosRecords.jsx';
+import WidgetProximoEntrenamiento from '@/pages/Dashboard/widgets/WidgetProximoEntrenamiento.jsx';
 import WidgetPesoCorporal from '@/pages/Dashboard/widgets/WidgetPesoCorporal.jsx';
 import WidgetRacha from '@/pages/Dashboard/widgets/WidgetRacha.jsx';
 import WidgetRecordEjercicio from '@/pages/Dashboard/widgets/WidgetRecordEjercicio.jsx';
@@ -108,6 +109,14 @@ const cargarRecords = () => getRecordsRecientes(6).then((res) => res.data.record
 const cargarUltima = () => listSessions({ limite: 1 }).then((res) => res.data.sessions[0] ?? null);
 // Los registros de peso de las 12 últimas semanas (13e), contadas desde hoy en este dispositivo.
 const cargarPesos = () => listPesos(desdeSemanas(12)).then((res) => res.data.registros);
+// Próximo entrenamiento (8c): los 3 próximos del Calendario (el primero y los dos de "Después") y
+// los ejercicios de la rutina del primero. resumen es null si no hay nada o la rutina ya no existe.
+const cargarProximo = async () => {
+  const { hoy, lista } = await cargarProximos(3);
+  if (lista.length === 0) return { hoy, lista, resumen: null };
+  const res = await getResumenRutinas([lista[0].workoutId]);
+  return { hoy, lista, resumen: res.data.resumenes[lista[0].workoutId] ?? null };
+};
 
 // Posición de un widget en la retícula: fila y columna explícitas (compartido/reticula.js).
 const estiloCelda = ({ fila, columna, ancho, alto }) => ({
@@ -225,20 +234,7 @@ export default function Dashboard() {
   const ultima = useCarga(lista?.some((w) => w.tipo === 'ultimaSesion'), cargarUltima);
   const pesos = useCarga(lista?.some((w) => w.tipo === 'pesoCorporal'), cargarPesos);
 
-  // Resumen de las rutinas de los widgets "Empezar rutina", todas en una petición. Se vuelve a
-  // pedir solo si cambian las rutinas (la clave es la lista de ids, no el array de widgets).
-  const idsRutinas = [...new Set((lista ?? []).filter((w) => w.tipo === 'empezarRutina').map((w) => w.workoutId))].join(',');
-  const [rutinas, setRutinas] = useState({ datos: undefined, error: false });
-  useEffect(() => {
-    if (!idsRutinas) return;
-    let montado = true;
-    getResumenRutinas(idsRutinas.split(','))
-      .then((res) => montado && setRutinas({ datos: res.data.resumenes, error: false }))
-      .catch(() => montado && setRutinas({ datos: undefined, error: true }));
-    return () => {
-      montado = false;
-    };
-  }, [idsRutinas]);
+  const proximo = useCarga(lista?.some((w) => w.tipo === 'empezarRutina'), cargarProximo);
 
   // Cambiar el rango de un grupo: se ve al momento y se guarda en el servidor. Si falla, vuelve
   // al rango anterior y se avisa.
@@ -345,18 +341,27 @@ export default function Dashboard() {
       case 'recordEjercicio':
         return <WidgetRecordEjercicio tamano={widget.tamano} exerciseId={widget.exerciseId} />;
       case 'empezarRutina': {
-        // Minutos de la sesión en curso, si es de esta rutina (se recalcula al volver a pintar).
+        // Próximo entrenamiento (8c; el tipo conserva el nombre de cuando era "Empezar rutina").
+        const plan = proximo.datos?.lista[0];
+        const hoy = proximo.datos?.hoy;
+        // Minutos de la sesión en curso, si es de la rutina del plan (se recalcula al volver a pintar).
         const enCurso =
-          activa?.workoutId === widget.workoutId ? Math.floor((Date.now() - activa.startTime) / 60000) : null;
+          plan && activa?.workoutId === plan.workoutId ? Math.floor((Date.now() - activa.startTime) / 60000) : null;
         return (
-          <WidgetEmpezarRutina
+          <WidgetProximoEntrenamiento
             tamano={widget.tamano}
-            // undefined mientras carga; null si la rutina ya no viene (se borró en otra pestaña).
-            resumen={rutinas.datos === undefined ? undefined : (rutinas.datos[widget.workoutId] ?? null)}
-            error={rutinas.error}
+            datos={proximo.datos}
+            error={proximo.error}
             enCurso={enCurso}
-            onEmpezar={() => start(widget.workoutId)}
+            // Si no es de hoy, se adelanta a hoy, pero solo si la sesión empieza de verdad (antes
+            // corre tras la pregunta de "¿Descartar la sesión activa?", no si se cancela).
+            onEmpezar={() =>
+              start(plan.workoutId, {
+                antes: plan.fecha !== hoy ? () => cambiarPlanificado(plan._id, { fecha: hoy }) : undefined,
+              })
+            }
             onContinuar={() => navigate('/sessions/active')}
+            onPlanificar={() => navigate('/history', { state: { abrirDia: hoy } })}
           />
         );
       }

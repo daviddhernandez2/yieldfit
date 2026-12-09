@@ -1,7 +1,7 @@
 // Pruebas del planificador (bloque 8c). Sin dependencias: desde la raíz,
 //   node compartido/planificador.test.js
 
-import { diaConSemana, diaCorto, diasRepetidos, estadoDia, estadoPlan, fechaLarga, fraseDias, proximos, rangoPlanesDelAnio, sumarDias } from './planificador.js';
+import { diaConSemana, diaCorto, diasRepetidos, estadoDia, estadoPlan, fechaLarga, fraseDias, proximos, rangoPlanesDelAnio, sumarDias, textoCuando, textoDespues } from './planificador.js';
 
 let fallos = 0;
 const ok = (desc, real, esperado) => {
@@ -49,6 +49,10 @@ ok('cruza de mes, uno', fraseDias(diasRepetidos('2026-12-15', 4)), 'Los martes 1
 ok('cruza de mes, varios', fraseDias(diasRepetidos('2026-12-19', 4)), 'Los sábados 19 y 26 de diciembre y los 2 y 9 de enero.');
 ok('dos domingos', fraseDias(diasRepetidos('2026-12-06', 2)), 'Los domingos 6 y 13 de diciembre.');
 ok('el rango de un año', rangoPlanesDelAnio(2026), { desde: '2026-01-01', hasta: '2027-01-01' });
+ok('cuándo: hoy', textoCuando('2026-12-08', '2026-12-08'), 'Hoy');
+ok('cuándo: otro día', textoCuando('2026-12-10', '2026-12-08'), 'Jue 10');
+ok('después: nada', textoDespues([]), '');
+ok('después: dos', textoDespues([{ nombre: 'Pierna B', fecha: '2026-12-12' }, { nombre: 'Torso A', fecha: '2026-12-15' }]), 'Después: Pierna B · sáb 12 · Torso A · mar 15');
 
 console.log(fallos === 0 ? '\nTODO CORRECTO' : `\n${fallos} FALLOS`);
 if (fallos > 0) process.exitCode = 1;

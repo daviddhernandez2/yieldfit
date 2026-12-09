@@ -83,24 +83,38 @@ export const dashboardPorDefecto = (charts) => {
   return [...inicio, ...grupos.map((c) => ({ tipo: 'grupo', tamano: 'G', chartId: c._id })), ...final];
 };
 
-// Ajusta un dashboard guardado al catálogo actual: un tamaño que el tipo ya no admite pasa a su
-// tamaño por defecto (p. ej. los grupos en M o P de antes de que solo existiera G), y un tipo
-// que ya no existe o no está disponible se quita. Pura: devuelve { widgets, cambiado }.
+// Ajusta un dashboard guardado al catálogo actual. Pura: devuelve { widgets, cambiado }.
+//   - Un tamaño que el tipo ya no admite pasa a su tamaño por defecto (p. ej. los grupos en M o P
+//     de antes de que solo existiera G).
+//   - Un tipo que ya no existe o no está disponible se quita.
+//   - Un tipo sin referencia va una sola vez: las copias se quitan (desde el 8c, varios "Empezar
+//     rutina" de rutinas distintas son ahora el mismo Próximo entrenamiento).
+//   - Una referencia que el tipo ya no usa se quita (el workoutId de "Empezar rutina").
 export const normalizarWidgets = (widgets) => {
   let cambiado = false;
   const resultado = [];
+  const unicosVistos = new Set();
   for (const w of widgets) {
     const def = widgetDelCatalogo(w.tipo);
     if (!def || !def.disponible) {
       cambiado = true;
       continue;
     }
-    if (!def.tamanos.includes(w.tamano)) {
-      cambiado = true;
-      resultado.push({ ...w, tamano: def.tamanoPorDefecto });
-    } else {
-      resultado.push(w);
+    if (!def.necesita) {
+      if (unicosVistos.has(w.tipo)) {
+        cambiado = true;
+        continue;
+      }
+      unicosVistos.add(w.tipo);
     }
+    let ajustado = w;
+    if (!def.tamanos.includes(w.tamano)) ajustado = { ...ajustado, tamano: def.tamanoPorDefecto };
+    if (ajustado.workoutId !== undefined) {
+      const { workoutId: _sinUso, ...resto } = ajustado;
+      ajustado = resto;
+    }
+    if (ajustado !== w) cambiado = true;
+    resultado.push(ajustado);
   }
   return { widgets: resultado, cambiado };
 };

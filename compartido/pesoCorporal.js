@@ -175,8 +175,29 @@ export const mediaMovil = (registros, n = 7) =>
     return tramo.reduce((suma, r) => suma + r.kg, 0) / tramo.length;
   });
 
-// Qué meses de `mesesDeRegistros` se escriben bajo la gráfica: se omite uno si no quedan `minimo`
-// px hasta el siguiente (si no, "nov" y "dic" se pisan). El último siempre se escribe. `x(indice)`:
-// la posición en px del registro de ese índice.
-export const mesesQueCaben = (marcas, x, minimo = 32) =>
-  marcas.filter((m, k) => k === marcas.length - 1 || x(marcas[k + 1].indice) - x(m.indice) >= minimo);
+// Qué meses de `mesesDeRegistros` se escriben bajo la gráfica: el último siempre y, hacia atrás,
+// cada uno que quede a `minimo` px del último escrito (si no, "nov" y "dic" se pisan). Se compara
+// con el último ESCRITO, no con el siguiente: con un año en un widget M (bloque 20), los meses están
+// todos a menos de 32 px del siguiente y, si no, solo quedaría "dic". `x(indice)`: la posición en px
+// del registro de ese índice. Lo usa también Frecuencia semanal, con sus semanas.
+export const mesesQueCaben = (marcas, x, minimo = 32) => {
+  const escritos = [];
+  for (let k = marcas.length - 1; k >= 0; k--) {
+    if (escritos.length === 0 || x(escritos[0].indice) - x(marcas[k].indice) >= minimo) escritos.unshift(marcas[k]);
+  }
+  return escritos;
+};
+
+// --- El rango del widget (bloque 20) ---
+
+// Los registros entre dos días 'AAAA-MM-DD' (incluidos; sin uno de ellos, sin ese límite). El día
+// de cada registro, en UTC (textoDia), como siempre.
+export const registrosEntre = (registros, desde, hasta) =>
+  registros.filter((r) => {
+    const dia = textoDia(r.fecha);
+    return (!desde || dia >= desde) && (!hasta || dia <= hasta);
+  });
+
+// Lo que ha cambiado el peso entre el primer y el último registro de un tramo, redondeado a 0,1;
+// null con menos de dos (como tendenciaPeso, pero del tramo ya elegido).
+export const cambioPeso = (tramo) => (tramo.length < 2 ? null : Math.round((tramo.at(-1).kg - tramo[0].kg) * 10) / 10);

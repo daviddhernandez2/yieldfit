@@ -11,7 +11,7 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 ## Bloque en curso
 
 [20 — Intervalos de tiempo](bloques/20-intervalos-de-tiempo.md): plan, diseño, servidor y `compartido/`
-hechos; sigue la web. La revisión de la app del 13g en el iPhone es de David.
+hechos, y la web; sigue la app. La revisión de la app del 13g en el iPhone es de David.
 
 Cerrados el 2026-12-09: [13g — Volumen de un vistazo](bloques/13g-volumen-de-un-vistazo.md) (0088),
 [16 — Carpetas de rutinas y rutinas plantilla](bloques/16-carpetas-de-rutinas.md) (0087),

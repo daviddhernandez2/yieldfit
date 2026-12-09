@@ -3,6 +3,11 @@
 // semana, racha, meses) los calcula el servidor (GET /api/estadisticas/actividad); aquí solo lo
 // que necesita pintar cada widget. Puras: pruebas en actividad.test.js.
 
+// Frecuencia semanal (bloque 20): cuántas semanas enseña cada rango, contando la de hoy. El servidor
+// manda 53 (un año completo y la de hoy).
+export const SEMANAS_FRECUENCIA = { '3M': 13, '6M': 26, '1A': 53 };
+export const semanasDeFrecuencia = (rango) => SEMANAS_FRECUENCIA[rango] ?? SEMANAS_FRECUENCIA['3M'];
+
 // Media de sesiones por semana en las semanas recibidas, con un decimal: 37 en 12 → 3,1.
 export const mediaPorSemana = (semanas) => {
   if (semanas.length === 0) return 0;

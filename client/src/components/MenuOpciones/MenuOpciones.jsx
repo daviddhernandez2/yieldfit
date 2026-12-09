@@ -14,7 +14,10 @@ import styles from '@/components/MenuOpciones/MenuOpciones.module.css';
 //   - etiqueta: texto accesible del botón (p. ej. "Rango de Empuje: 1 año").
 //   - opciones: [{ valor, texto }]. valor: el actual. onElegir(valor).
 //   - alinear: "inicio" (por defecto) o "fin": hacia qué lado se abre la lista.
-export default function MenuOpciones({ texto, etiqueta, opciones, valor, onElegir, alinear = 'inicio' }) {
+//   - extra (opcional, bloque 20): una última opción tras una línea, que no es un valor sino una
+//     acción ("Personalizado…" abre la hoja de fechas): { texto, elegida, onElegir }. Se puede
+//     volver a tocar aunque esté elegida (para cambiar las fechas).
+export default function MenuOpciones({ texto, etiqueta, opciones, valor, onElegir, alinear = 'inicio', extra = null }) {
   const [abierto, setAbierto] = useState(false);
   const raiz = useRef(null);
   const boton = useRef(null);
@@ -74,16 +77,40 @@ export default function MenuOpciones({ texto, etiqueta, opciones, valor, onElegi
                 aria-current={o.valor === valor ? 'true' : undefined}
               >
                 <span>{o.texto}</span>
-                {o.valor === valor && (
-                  <svg className={styles.marca} viewBox="0 0 12 12" aria-hidden="true">
-                    <path d="M2.5 6.5 5 9l4.5-6" />
-                  </svg>
-                )}
+                {o.valor === valor && <Marca />}
               </button>
             </li>
           ))}
+          {extra && (
+            <>
+              <li className={styles.separador} role="presentation" />
+              <li>
+                <button
+                  type="button"
+                  className={styles.opcion}
+                  onClick={() => {
+                    setAbierto(false);
+                    extra.onElegir();
+                  }}
+                  aria-current={extra.elegida ? 'true' : undefined}
+                >
+                  <span>{extra.texto}</span>
+                  {extra.elegida && <Marca />}
+                </button>
+              </li>
+            </>
+          )}
         </ul>
       )}
     </div>
+  );
+}
+
+// La marca ✓ de la opción actual.
+function Marca() {
+  return (
+    <svg className={styles.marca} viewBox="0 0 12 12" aria-hidden="true">
+      <path d="M2.5 6.5 5 9l4.5-6" />
+    </svg>
   );
 }

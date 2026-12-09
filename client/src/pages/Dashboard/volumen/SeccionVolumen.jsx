@@ -1,13 +1,16 @@
 import { Fragment, useEffect, useState } from 'react';
 import { getVolumen } from '@/api/estadisticas.js';
 import Esqueleto, { ZonaCarga } from '@/components/Esqueleto/Esqueleto.jsx';
+import HojaPeriodo from '@/components/HojaPeriodo/HojaPeriodo.jsx';
 import Icono from '@/components/Icono/Icono.jsx';
 import useEscritorio from '@/hooks/useEscritorio.js';
 import useOpcionesEjercicio from '@/hooks/useOpcionesEjercicio.js';
 import FiltroLugar, { SoloEn } from '@/pages/Dashboard/FiltroLugar.jsx';
+import PastillaPersonalizado from '@/pages/Dashboard/PastillaPersonalizado.jsx';
 import PerfilGrupos from '@/pages/Dashboard/volumen/PerfilGrupos.jsx';
 import RadarGrupos from '@/pages/Dashboard/volumen/RadarGrupos.jsx';
 import { etiquetaDe } from '@compartido/opciones.js';
+import { diasDeSemanas, hoyLocal, semanasPersonalizadas } from '@compartido/periodos.js';
 import {
   BANDA_VOLUMEN,
   ESCALA_VOLUMEN,
@@ -40,7 +43,8 @@ import styles from '@/pages/Dashboard/volumen/SeccionVolumen.module.css';
 // lista. El cálculo lo hace el servidor; los textos, la banda, el estado y la geometría del radar,
 // compartido/volumen.js (los mismos que en la app).
 //   - Un PERIODO para las tres tarjetas, arriba: una semana (con flechas) o la media semanal de
-//     las 4, 13, 26 o 52 semanas completas anteriores. Una sola petición trae todo.
+//     las 4, 13, 26 o 52 semanas completas anteriores, o de las que se elijan en Personalizado
+//     (bloque 20: semanas enteras, sin la de hoy y como mucho 52). Una sola petición trae todo.
 //   - En el móvil, el detalle se abre debajo de la fila del músculo; en escritorio (≥ 1024 px),
 //     a la derecha de la lista, con el primero entrenado elegido al entrar.
 // Props: conPerfil (la preferencia "Perfil de resistencia") y filtroLugar (bloque 19: { lugares,
@@ -56,6 +60,10 @@ export default function SeccionVolumen({ conPerfil, filtroLugar }) {
   // El periodo: cuántas semanas (1 = una semana) y, con una, cuál (0 = esta).
   const [semanas, setSemanas] = useState(1);
   const [semana, setSemana] = useState(0);
+  // Personalizado (bloque 20): sus días (de lunes a domingo) o null, y si su hoja está abierta. Con
+  // él, `semanas` y `semana` son las que salen de esos días.
+  const [dias, setDias] = useState(null);
+  const [hojaPeriodo, setHojaPeriodo] = useState(false);
   const [estado, setEstado] = useState({ datos: null, error: '' });
   // El músculo abierto (su valor), o null. En escritorio siempre hay uno.
   const [elegido, setElegido] = useState(null);
@@ -65,13 +73,13 @@ export default function SeccionVolumen({ conPerfil, filtroLugar }) {
     let montado = true;
     // Los datos anteriores se quedan mientras llegan los nuevos (no parpadea al cambiar).
     setEstado((e) => ({ datos: e.datos, error: '' }));
-    getVolumen(semanas, semanas === 1 ? semana : 0, lugar)
+    getVolumen(semanas, semanas === 1 || dias ? semana : 0, lugar)
       .then((r) => montado && setEstado({ datos: r.data.volumen, error: '' }))
       .catch(() => montado && setEstado({ datos: null, error: 'No se ha podido cargar el volumen. Revisa la conexión.' }));
     return () => {
       montado = false;
     };
-  }, [semanas, semana, lugar]);
+  }, [semanas, semana, dias, lugar]);
 
   const datos = estado.datos;
   const musculoElegido =
@@ -166,14 +174,34 @@ export default function SeccionVolumen({ conPerfil, filtroLugar }) {
       <Periodo
         semanas={semanas}
         semana={semana}
+        personalizado={dias !== null}
         periodo={datos?.periodo}
         onSemanas={(n) => {
           setSemanas(n);
           setSemana(0);
+          setDias(null);
         }}
         onSemana={setSemana}
+        onPersonalizado={() => setHojaPeriodo(true)}
         soloEn={<SoloEn filtro={filtroLugar} />}
       />
+      {hojaPeriodo && (
+        <HojaPeriodo
+          semanas
+          // Abre con las semanas que se ven (con una semana suelta de hoy, la pasada: la de hoy no se elige).
+          inicial={dias ?? diasDeSemanas(semanas, semanas === 1 ? semana : 0, hoyLocal())}
+          onCerrar={() => setHojaPeriodo(false)}
+          onAplicar={(elegidos) => {
+            const elegidas = semanasPersonalizadas(elegidos, hoyLocal());
+            setHojaPeriodo(false);
+            if (elegidas.error) return; // la hoja no deja aplicar algo así; por si acaso
+            setSemanas(elegidas.semanas);
+            setSemana(elegidas.semana);
+            // Una sola semana es la vista de Semana, con sus flechas.
+            setDias(elegidas.semanas === 1 ? null : elegidos);
+          }}
+        />
+      )}
       <FiltroLugar filtro={filtroLugar} />
 
       {escritorio ? (
@@ -207,8 +235,8 @@ export default function SeccionVolumen({ conPerfil, filtroLugar }) {
 }
 
 // El periodo de la sección: los botones (Semana · 4S · 3M · 6M · 1A) y, debajo, las flechas de la
-// semana o la línea de la media con sus fechas.
-function Periodo({ semanas, semana, periodo, onSemanas, onSemana, soloEn }) {
+// semana o la línea de la media con sus fechas (y "Cambiar" en Personalizado, que reabre la hoja).
+function Periodo({ semanas, semana, personalizado, periodo, onSemanas, onSemana, onPersonalizado, soloEn }) {
   return (
     <div className={styles.periodo}>
       <div className={styles.rangos} role="group" aria-label="Periodo">
@@ -216,14 +244,15 @@ function Periodo({ semanas, semana, periodo, onSemanas, onSemana, soloEn }) {
           <button
             key={p.semanas}
             type="button"
-            className={`${styles.rango} ${semanas === p.semanas ? styles.rangoElegido : ''}`}
-            aria-pressed={semanas === p.semanas}
+            className={`${styles.rango} ${!personalizado && semanas === p.semanas ? styles.rangoElegido : ''}`}
+            aria-pressed={!personalizado && semanas === p.semanas}
             title={p.titulo}
             onClick={() => onSemanas(p.semanas)}
           >
             {p.etiqueta}
           </button>
         ))}
+        <PastillaPersonalizado elegida={personalizado} onTocar={onPersonalizado} />
       </div>
       {semanas === 1 ? (
         <div className={styles.semana}>
@@ -247,6 +276,11 @@ function Periodo({ semanas, semana, periodo, onSemanas, onSemana, soloEn }) {
         <p className={styles.textoPeriodo} aria-live="polite">
           <b>{textoMediaRango(semanas)}</b>
           {periodo?.semanas === semanas && ` · ${textoFechasRango(periodo.inicio, periodo.fin)}`}
+          {personalizado && (
+            <button type="button" className={styles.cambiar} onClick={onPersonalizado}>
+              Cambiar
+            </button>
+          )}
           {soloEn}
         </p>
       )}

@@ -82,11 +82,10 @@ export const limitesPersonalizado = ({ desde, hasta }) => {
 
 // En el día de hoy, el que pone una hoja de Personalizado al abrirse con un periodo de la lista: sus
 // mismas fechas, para ajustar desde ahí (tarjeta Intervalos). Con Total, desde la primera sesión
-// (`primerDia`, o hoy si no hay).
+// (`primerDia`); si no se sabe, null, y la hoja pone la primera sesión cuando la recibe.
 export const diasDePeriodo = (valor, ahora = new Date(), primerDia = null) => {
-  const hoy = hoyLocal(ahora);
   const desde = desdeDePeriodo(valor, ahora);
-  return { desde: desde ? hoyLocal(new Date(desde)) : (primerDia ?? hoy), hasta: hoy };
+  return { desde: desde ? hoyLocal(new Date(desde)) : primerDia, hasta: hoyLocal(ahora) };
 };
 
 // --- Volumen: semanas enteras ---
@@ -112,4 +111,107 @@ export const semanasPersonalizadas = ({ desde, hasta }, hoy) => {
   const semanas = semanasEntre(primera, ultima) + 1;
   if (semanas > MAX_SEMANAS_PERSONALIZADO) return { error: `Como mucho ${MAX_SEMANAS_PERSONALIZADO} semanas (un año)` };
   return { semanas, semana: semanasEntre(ultima, lunesHoy) };
+};
+
+// --- La hoja de Personalizado (tarjeta Intervalos), web y app ---
+
+export const MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
+const DIAS_SEMANA_CORTOS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+
+// "15 sept 2026" (sin año: "15 sept"). Los días son 'AAAA-MM-DD' y se leen como texto, sin zona.
+export const textoDiaCorto = (dia, conAnio = true) =>
+  `${Number(dia.slice(8, 10))} ${MESES_CORTOS[Number(dia.slice(5, 7)) - 1]}${conAnio ? ` ${dia.slice(0, 4)}` : ''}`;
+
+// "15 sept – 2 dic 2026" o, si cruza de año, "15 sept 2025 – 2 dic 2026". `hoy`: con él, el año se
+// quita cuando los dos días son de este año (el botón del menú de un widget, donde cabe menos).
+export const textoDias = (desde, hasta, hoy = null) => {
+  const mismoAnio = desde.slice(0, 4) === hasta.slice(0, 4);
+  if (hoy && mismoAnio && hasta.slice(0, 4) === hoy.slice(0, 4)) return `${textoDiaCorto(desde, false)} – ${textoDiaCorto(hasta, false)}`;
+  return mismoAnio ? `${textoDiaCorto(desde, false)} – ${textoDiaCorto(hasta)}` : `${textoDiaCorto(desde)} – ${textoDiaCorto(hasta)}`;
+};
+
+// Cuántos días van de `desde` a `hasta`, los dos incluidos.
+export const diasEntre = (desde, hasta) => Math.round((Date.parse(`${hasta}T00:00:00Z`) - Date.parse(`${desde}T00:00:00Z`)) / 86400000) + 1;
+
+// Tocar un día en el mes (David): va a la caja activa ('desde' o 'hasta'), que no cambia sola. Si
+// Desde queda después de Hasta (o al revés), la otra se mueve al mismo día.
+export const tocarDia = ({ desde, hasta }, activa, dia) => {
+  if (activa === 'desde') return { desde: dia, hasta: hasta && dia > hasta ? dia : hasta };
+  return { desde: desde && dia < desde ? dia : desde, hasta: dia };
+};
+
+// Lo que se marca en el mes: en Volumen (semanas), de su lunes al domingo de Hasta; si no, los días.
+export const extremosMarcados = ({ desde, hasta }, semanas = false) => ({
+  desde: desde && semanas ? lunesDeDia(desde) : desde,
+  hasta: hasta && semanas ? sumarDias(lunesDeDia(hasta), 6) : hasta,
+});
+
+// Los días que se pueden tocar: ni futuros ni anteriores a la primera sesión (`primerDia`, o null si
+// aún no hay: entonces, desde el 1 de enero del año pasado). En Volumen, semanas enteras sin la de hoy.
+export const limitesHoja = ({ hoy, primerDia = null, semanas = false }) => {
+  const primero = primerDia ?? `${Number(hoy.slice(0, 4)) - 1}-01-01`;
+  return semanas ? { min: lunesDeDia(primero), max: sumarDias(lunesDeDia(hoy), -1) } : { min: primero, max: hoy };
+};
+
+// La caja Desde o Hasta: "15 sept 2026"; en Volumen, "lun 1 jun 2026" y "dom 29 nov 2026".
+export const textoCaja = (dia, semanas = false) => {
+  if (!dia) return null;
+  if (!semanas) return textoDiaCorto(dia);
+  return `${DIAS_SEMANA_CORTOS[new Date(`${dia}T00:00:00Z`).getUTCDay()]} ${textoDiaCorto(dia)}`;
+};
+
+// El resumen bajo el mes (dos líneas como mucho): { negrita, resto, aviso, valido }. `aviso`: el
+// texto es un problema (se lee en blanco y Aplicar se desactiva).
+export const resumenHoja = (dias, semanas = false) => {
+  const { desde, hasta } = extremosMarcados(dias, semanas);
+  if (!desde || !hasta) return { negrita: '', resto: 'Elige Desde y Hasta arriba y toca el día en el mes.', aviso: false, valido: false };
+  if (!semanas) return { negrita: textoDias(desde, hasta), resto: ` · ${diasEntre(desde, hasta)} días`, aviso: false, valido: true };
+  const n = Math.round(diasEntre(desde, hasta) / 7);
+  if (n > MAX_SEMANAS_PERSONALIZADO) {
+    return { negrita: '', resto: `${n} semanas: como mucho ${MAX_SEMANAS_PERSONALIZADO} (un año). Acerca las fechas.`, aviso: true, valido: false };
+  }
+  return { negrita: `${n} ${n === 1 ? 'semana completa' : 'semanas completas'}`, resto: ' · las series serán la media semanal.', aviso: false, valido: true };
+};
+
+// El mes de la hoja en 42 celdas (6 filas siempre, aunque tenga 5 o 4: la hoja no cambia de alto).
+// Cada celda, el día 'AAAA-MM-DD' o null. `mes`: 0 = enero.
+export const celdasDelMes = (anio, mes) => {
+  const primero = `${anio}-${String(mes + 1).padStart(2, '0')}-01`;
+  const hueco = (new Date(`${primero}T00:00:00Z`).getUTCDay() + 6) % 7;
+  const total = new Date(Date.UTC(anio, mes + 1, 0)).getUTCDate();
+  const celdas = Array(hueco).fill(null);
+  for (let d = 0; d < total; d++) celdas.push(sumarDias(primero, d));
+  while (celdas.length < 42) celdas.push(null);
+  return celdas;
+};
+
+// Los días de lo que se está viendo en Volumen, para abrir la hoja con ellos: `semanas` semanas que
+// acaban `semana` semanas antes de la de hoy (como el servidor: con más de una, al menos la pasada).
+// La semana de hoy no se elige: una semana suelta de hoy abre con la pasada.
+export const diasDeSemanas = (semanas, semana, hoy) => {
+  const ultima = Math.max(semana, 1);
+  const lunesUltima = sumarDias(lunesDeDia(hoy), -7 * ultima);
+  return { desde: sumarDias(lunesUltima, -7 * (semanas - 1)), hasta: sumarDias(lunesUltima, 6) };
+};
+
+// Los instantes para la API de un rango guardado (widgets) o elegido: { desde, hasta } en ISO, o
+// undefined en lo que no limite (Total, o el final de un periodo de la lista: hasta ahora).
+export const limitesDeRango = (rango, dias = {}, ahora = new Date()) =>
+  rango === PERSONALIZADO && dias.desde && dias.hasta ? limitesPersonalizado(dias) : { desde: desdeDePeriodo(rango, ahora), hasta: undefined };
+
+// El texto de un rango en los menús de los widgets: el título ("3 meses"), o la etiqueta corta
+// ("3M", `corto`), o los días si es Personalizado ("15 sept – 2 dic").
+export const textoRango = (rango, dias = {}, { corto = false, hoy = hoyLocal() } = {}) => {
+  if (rango === PERSONALIZADO && dias.desde && dias.hasta) return textoDias(dias.desde, dias.hasta, hoy);
+  const p = PERIODOS.find((x) => x.valor === normalizarPeriodo(rango));
+  if (!p) return '';
+  return corto || p.valor === 'TOTAL' ? p.etiqueta : p.titulo;
+};
+
+// El primer día que necesita un rango ('AAAA-MM-DD'), o null si no tiene (Total): para pedir solo
+// esos datos (los registros del widget Peso corporal).
+export const primerDiaDeRango = (rango, dias = {}, ahora = new Date()) => {
+  if (rango === PERSONALIZADO) return dias.desde ?? null;
+  const desde = desdeDePeriodo(rango, ahora);
+  return desde ? hoyLocal(new Date(desde)) : null;
 };

@@ -1,6 +1,6 @@
 // Pruebas de compartido/actividad.js. Desde la raíz: node compartido/actividad.test.js
 import assert from 'node:assert/strict';
-import { mediaPorSemana, mesesDeSemanas, semanasQueCaben, textoRacha, textoSemana, textosRacha } from './actividad.js';
+import { semanasDeFrecuencia, mediaPorSemana, mesesDeSemanas, semanasQueCaben, textoRacha, textoSemana, textosRacha } from './actividad.js';
 
 const s = (...n) => n.map((sesiones) => ({ sesiones }));
 assert.equal(mediaPorSemana(s(3, 4, 3, 3, 2, 4, 3, 3, 4, 3, 2, 3)), 3.1);
@@ -36,4 +36,5 @@ assert.deepEqual(
   [{ indice: 0, mes: 'sept' }, { indice: 2, mes: 'oct' }, { indice: 4, mes: 'nov' }],
 );
 assert.deepEqual(mesesDeSemanas([]), []);
+assert.deepEqual(['3M', '6M', '1A', undefined].map(semanasDeFrecuencia), [13, 26, 53, 13], 'semanas de Frecuencia por rango');
 console.log('actividad: todo correcto');

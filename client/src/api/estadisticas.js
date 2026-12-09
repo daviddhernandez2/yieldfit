@@ -17,8 +17,9 @@ export const getRecordEjercicio = (exerciseId) => {
 
 // GET /api/estadisticas/volumen?zona=…&semanas=N&semana=M → { volumen }: la sección Volumen de
 // Inicio (bloque 13d) de un periodo. semanas: 1 (una semana; semana: 0 = esta, 1 = la pasada…) o
-// 4, 13, 26 y 52 (la media de las semanas completas anteriores; semana, 0). Trae también el
-// tonelaje del periodo. Las semanas, en la zona del dispositivo.
+// de 2 a 52 (la media de las semanas completas que acaban `semana` semanas antes de esta, al menos
+// la pasada: Personalizado, bloque 20). Trae también el tonelaje del periodo. Las semanas, en la
+// zona del dispositivo.
 //
 // lugar (bloque 19, opcional, en las tres de Volumen y Fuerza): el id de un lugar para contar solo
 // las sesiones hechas allí. Sin él, todas.
@@ -27,16 +28,21 @@ export const getVolumen = (semanas = 1, semana = 0, lugar = null) => {
   return apiClient.get('/estadisticas/volumen', { params: { zona, semanas, semana, ...(lugar && { lugar }) } });
 };
 
-// Los parámetros de Fuerza: desde y lugar, cada uno solo si hay.
-const paramsFuerza = (desde, lugar) => ({ ...(desde && { desde }), ...(lugar && { lugar }) });
+// Los parámetros de Fuerza: desde, hasta y lugar, cada uno solo si hay.
+const paramsFuerza = ({ desde, hasta } = {}, lugar) => ({ ...(desde && { desde }), ...(hasta && { hasta }), ...(lugar && { lugar }) });
 
-// GET /api/estadisticas/fuerza?desde=… → { fuerza: [...] }: la lista de la sección Fuerza de Inicio
-// (bloque 13e), los más entrenados del periodo primero. desde (ISO) lo calcula el cliente con su
-// reloj (compartido/periodos.js); sin él, todo el historial.
-export const getFuerza = (desde, lugar = null) => apiClient.get('/estadisticas/fuerza', { params: paramsFuerza(desde, lugar) });
+// GET /api/estadisticas/fuerza?desde=…&hasta=… → { fuerza: [...] }: la lista de la sección Fuerza de
+// Inicio (bloque 13e), los más entrenados del periodo primero. periodo: { desde, hasta } en ISO, que
+// calcula el cliente con su reloj (compartido/periodos.js: limitesDeRango); sin desde, todo el
+// historial, y sin hasta, hasta ahora (hasta, desde el bloque 20, para Personalizado).
+export const getFuerza = (periodo, lugar = null) => apiClient.get('/estadisticas/fuerza', { params: paramsFuerza(periodo, lugar) });
 
-// GET /api/estadisticas/fuerza/:exerciseId?desde=… → { fuerza }: el detalle de un ejercicio (récords
-// por repeticiones, intensidad, fuerza relativa y esfuerzo), o { fuerza: null } sin sesiones en el
-// periodo.
-export const getFuerzaEjercicio = (exerciseId, desde, lugar = null) =>
-  apiClient.get(`/estadisticas/fuerza/${exerciseId}`, { params: paramsFuerza(desde, lugar) });
+// GET /api/estadisticas/fuerza/:exerciseId?desde=…&hasta=… → { fuerza }: el detalle de un ejercicio
+// (récords por repeticiones, intensidad, fuerza relativa y esfuerzo), o { fuerza: null } sin
+// sesiones en el periodo.
+export const getFuerzaEjercicio = (exerciseId, periodo, lugar = null) =>
+  apiClient.get(`/estadisticas/fuerza/${exerciseId}`, { params: paramsFuerza(periodo, lugar) });
+
+// GET /api/estadisticas/primera → { primera: fecha | null }: la primera sesión del usuario, el límite
+// de la hoja de Personalizado (bloque 20).
+export const getPrimeraSesion = () => apiClient.get('/estadisticas/primera');

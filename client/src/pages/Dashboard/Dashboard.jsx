@@ -50,7 +50,7 @@ import {
   tiposYaPuestos,
 } from '@compartido/edicionDashboard.js';
 import { limpiarPreferenciasAntiguas } from '@/utils/grupos.js';
-import { desdeSemanas } from '@compartido/pesoCorporal.js';
+import { PERSONALIZADO, primerDiaDeRango } from '@compartido/periodos.js';
 import { colocarWidgets } from '@compartido/reticula.js';
 import styles from '@/pages/Dashboard/Dashboard.module.css';
 
@@ -81,20 +81,22 @@ const ESQUELETO = [
 
 // Datos que comparten varios widgets (bloque 9d): se piden una sola vez, y solo si algún widget
 // del dashboard los usa. Devuelve { datos, error }; datos es undefined mientras carga.
-const useCarga = (activo, cargar) => {
+// `clave` (opcional): si cambia, se vuelve a pedir, y se pasa a `cargar` (el primer día de los
+// registros de peso, bloque 20).
+const useCarga = (activo, cargar, clave = null) => {
   const [estado, setEstado] = useState({ datos: undefined, error: false });
   useEffect(() => {
     if (!activo) return;
     let montado = true;
-    cargar()
+    cargar(clave)
       .then((datos) => montado && setEstado({ datos, error: false }))
       .catch(() => montado && setEstado({ datos: undefined, error: true }));
     return () => {
       montado = false;
     };
-    // `cargar` es una función fija de este módulo: solo importa si hace falta o no.
+    // `cargar` es una función fija de este módulo: solo importa si hace falta y la clave.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activo]);
+  }, [activo, clave]);
   return estado;
 };
 
@@ -109,8 +111,9 @@ const cargarActividad = () => getActividad().then((res) => res.data.actividad);
 // 6: los que caben en el tamaño G (en M se ven 2).
 const cargarRecords = () => getRecordsRecientes(6).then((res) => res.data.records);
 const cargarUltima = () => listSessions({ limite: 1 }).then((res) => res.data.sessions[0] ?? null);
-// Los registros de peso de las 12 últimas semanas (13e), contadas desde hoy en este dispositivo.
-const cargarPesos = () => listPesos(desdeSemanas(12)).then((res) => res.data.registros);
+// Los registros de peso desde `desde` ('AAAA-MM-DD', el primer día que necesita algún widget de
+// Peso corporal; sin él, todos), bloque 20. Antes, siempre las 12 últimas semanas (13e).
+const cargarPesos = (desde) => listPesos(desde ?? undefined).then((res) => res.data.registros);
 // Próximo entrenamiento (8c): los 3 próximos del Calendario (el primero y los dos de "Después") y
 // los ejercicios de la rutina del primero. resumen es null si no hay nada o la rutina ya no existe.
 const cargarProximo = async () => {
@@ -244,15 +247,26 @@ export default function Dashboard() {
   const actividad = useCarga(lista?.some((w) => TIPOS_ACTIVIDAD.includes(w.tipo)), cargarActividad);
   const records = useCarga(lista?.some((w) => w.tipo === 'nuevosRecords'), cargarRecords);
   const ultima = useCarga(lista?.some((w) => w.tipo === 'ultimaSesion'), cargarUltima);
-  const pesos = useCarga(lista?.some((w) => w.tipo === 'pesoCorporal'), cargarPesos);
+  // El rango de cada widget, o el de por defecto del catálogo si aún no tiene (Peso corporal y
+  // Frecuencia semanal no tenían rango antes del bloque 20).
+  const rangoDe = (w) => w.rango ?? catalogo?.catalogo.find((d) => d.tipo === w.tipo)?.rangoPorDefecto ?? catalogo?.rangoPorDefecto;
+  // Los registros de peso, desde el primer día que necesite algún widget de Peso corporal (con uno
+  // en Total, todos). Mientras llega el catálogo, no se pide (no se sabe el rango por defecto).
+  const widgetsPeso = (catalogo && lista?.filter((w) => w.tipo === 'pesoCorporal')) || [];
+  const primerosPeso = widgetsPeso.map((w) => primerDiaDeRango(rangoDe(w), w));
+  const desdePesos = primerosPeso.includes(null) ? 'todo' : [...primerosPeso].sort()[0];
+  const pesos = useCarga(widgetsPeso.length > 0, (clave) => cargarPesos(clave === 'todo' ? null : clave), desdePesos ?? null);
 
   const proximo = useCarga(lista?.some((w) => w.tipo === 'empezarRutina'), cargarProximo);
 
   // Cambiar el rango de un grupo: se ve al momento y se guarda en el servidor. Si falla, vuelve
   // al rango anterior y se avisa.
-  const cambiarRango = async (widgetId, rango) => {
+  // Con Personalizado, también sus días (bloque 20); con otro rango, se quitan.
+  const cambiarRango = async (widgetId, rango, dias = null) => {
     const anteriores = widgets;
-    const nuevos = widgets.map((w) => (w._id === widgetId ? { ...w, rango } : w));
+    const conRango = ({ desde: _desde, hasta: _hasta, ...w }) =>
+      rango === PERSONALIZADO && dias ? { ...w, rango, desde: dias.desde, hasta: dias.hasta } : { ...w, rango };
+    const nuevos = widgets.map((w) => (w._id === widgetId ? conRango(w) : w));
     setWidgets(nuevos);
     setErrorGuardar('');
     try {
@@ -304,7 +318,7 @@ export default function Dashboard() {
   // Del catálogo: el widget nuevo, en su tamaño por defecto, donde se pidió (al final o en un hueco).
   const anadir = (def, referencia) => {
     const nuevo = nuevoWidget(def, referencia, catalogo.camposReferencia, crypto.randomUUID());
-    if (def.conRango) nuevo.rango = catalogo.rangoPorDefecto;
+    if (def.conRango) nuevo.rango = def.rangoPorDefecto ?? catalogo.rangoPorDefecto;
     setBorrador((b) => insertarWidget(b, nuevo, insertarEn));
     setInsertarEn(null);
   };
@@ -329,8 +343,9 @@ export default function Dashboard() {
         <WidgetGrupo
           grupo={grupos.get(widget.chartId)}
           rango={widget.rango}
+          dias={{ desde: widget.desde, hasta: widget.hasta }}
           rangos={rangos}
-          onCambiarRango={(rango) => cambiarRango(widget._id, rango)}
+          onCambiarRango={(rango, dias) => cambiarRango(widget._id, rango, dias)}
           onCambiarFilas={(filas) => cambiarFilas(widget._id, filas)}
         />
       );
@@ -343,13 +358,32 @@ export default function Dashboard() {
       case 'racha':
         return <WidgetRacha tamano={widget.tamano} actividad={actividad.datos} error={actividad.error} />;
       case 'frecuenciaSemanal':
-        return <WidgetFrecuencia tamano={widget.tamano} actividad={actividad.datos} error={actividad.error} />;
+        return (
+          <WidgetFrecuencia
+            tamano={widget.tamano}
+            actividad={actividad.datos}
+            error={actividad.error}
+            rango={rangoDe(widget)}
+            rangos={catalogo?.rangos.filter((r) => definicion('frecuenciaSemanal')?.rangos?.includes(r.valor)) ?? []}
+            onCambiarRango={(rango) => cambiarRango(widget._id, rango)}
+          />
+        );
       case 'ultimaSesion':
         return <WidgetUltimaSesion tamano={widget.tamano} sesion={ultima.datos} error={ultima.error} />;
       case 'nuevosRecords':
         return <WidgetNuevosRecords tamano={widget.tamano} records={records.datos} error={records.error} />;
       case 'pesoCorporal':
-        return <WidgetPesoCorporal tamano={widget.tamano} registros={pesos.datos} error={pesos.error} />;
+        return (
+          <WidgetPesoCorporal
+            tamano={widget.tamano}
+            registros={pesos.datos}
+            error={pesos.error}
+            rango={rangoDe(widget)}
+            dias={{ desde: widget.desde, hasta: widget.hasta }}
+            rangos={rangos ?? []}
+            onCambiarRango={(rango, dias) => cambiarRango(widget._id, rango, dias)}
+          />
+        );
       case 'recordEjercicio':
         return <WidgetRecordEjercicio tamano={widget.tamano} exerciseId={widget.exerciseId} />;
       case 'empezarRutina': {

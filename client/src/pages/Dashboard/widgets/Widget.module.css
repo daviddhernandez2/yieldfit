@@ -439,6 +439,49 @@
   box-shadow: var(--elevation-2);
 }
 
+/* Una tarjeta que se toca entera y tiene un menú en la cabecera (Peso corporal, bloque 20): el
+   botón es el contenido y su ::after cubre toda la tarjeta; el menú va por encima. */
+.contenidoBoton {
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.contenidoBoton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.contenidoBoton:focus-visible {
+  outline: none;
+}
+
+.widgetEstirado {
+  transition: var(--transition-control);
+}
+
+.widgetEstirado:has(.contenidoBoton:hover) {
+  box-shadow: var(--elevation-2);
+}
+
+.widgetEstirado:has(.contenidoBoton:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* El menú de la cabecera, por encima del botón estirado. */
+.menuCabecera {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+}
+
 .tituloSesion {
   display: flex;
   flex: none;

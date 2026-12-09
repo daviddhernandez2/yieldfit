@@ -11,6 +11,19 @@ import { pesoEnFecha } from '../../compartido/pesoCorporal.js';
 import { calcularListaFuerza, calcularDetalleFuerza } from '../utils/fuerza.js';
 import { leerFecha, leerLugarFiltro } from '../utils/parametros.js';
 
+// GET /api/estadisticas/primera → { primera: fecha | null }
+// El instante de la primera sesión del usuario (bloque 20): la hoja de Personalizado no deja elegir
+// días anteriores, porque no tendrían datos. Una sola sesión, por el índice { userId, fecha }: no
+// crece con el historial.
+export const primera = async (req, res, next) => {
+  try {
+    const sesion = await Session.findOne({ userId: req.user._id }, { _id: 0, fecha: 1 }).sort({ fecha: 1 }).lean();
+    res.json({ primera: sesion?.fecha ?? null });
+  } catch (error) {
+    next(error);
+  }
+};
+
 // GET /api/estadisticas/actividad?zona=Europe/Madrid
 // Datos de los widgets Frecuencia semanal y Racha del Dashboard (bloque 9d):
 // { actividad: { semanas: [{ inicio, sesiones, segundos }] (53), racha: { semanas, masDe, estado } } }.

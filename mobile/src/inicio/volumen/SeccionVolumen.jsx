@@ -36,18 +36,18 @@ import { MEDIDAS } from '@/inicio/medidas.js';
 import Tarjeta from '@/inicio/TarjetaSeccion.jsx';
 import PerfilGrupos from '@/inicio/volumen/PerfilGrupos.jsx';
 import RadarGrupos from '@/inicio/volumen/RadarGrupos.jsx';
+import Tonelaje from '@/inicio/volumen/Tonelaje.jsx';
 import { tokens, fuente, fuenteMono } from '@/tema/index.js';
 
 // La sección Volumen de Inicio en la app (bloque 13d, tarjeta Volumen del design system), como
 // client/src/pages/Dashboard/volumen/SeccionVolumen.jsx en la web. Orden fijo, no son widgets:
 // el periodo, el radar por grupo (13g), las series efectivas por músculo agrupadas con el total de
 // cada grupo (con el detalle del elegido debajo de su fila), el reparto por perfil de cada grupo y el
-// tonelaje por ejercicio. El cálculo lo hace el servidor; los textos, la banda, el estado y la
+// tonelaje por ejercicio (13h, Tonelaje.jsx). El cálculo lo hace el servidor; los textos, la banda, el estado y la
 // geometría del radar, compartido/volumen.js (los mismos que en la web).
 // Props: conPerfil (la preferencia "Perfil de resistencia"), version (cambia al volver a la
 // pestaña: se pide de nuevo) y pedir (el GET de Inicio, que lleva al login si la sesión caducó).
 
-const TONELAJE_VISIBLES = 5;
 const pct = (fraccion) => `${fraccion * 100}%`;
 const zona = () => Intl.DateTimeFormat().resolvedOptions().timeZone ?? 'UTC';
 
@@ -179,7 +179,7 @@ export default function SeccionVolumen({ conPerfil, filtroLugar, version, pedir 
       </Tarjeta>
 
       <PerfilGrupos perfiles={datos?.perfiles} zonas={zonas} rango={rango} semanas={datos?.periodo.semanas} conPerfil={conPerfil} />
-      <Tonelaje filas={datos?.tonelaje} rango={rango} error={estado.error} />
+      <Tonelaje filas={datos?.tonelaje} total={datos?.tonelajeTotal} periodo={datos?.periodo} error={estado.error} />
     </View>
   );
 }
@@ -403,46 +403,6 @@ function DetalleMusculo({ musculo, nombre, semanas, periodo, conPerfil }) {
   );
 }
 
-function Tonelaje({ filas, rango, error }) {
-  const [todos, setTodos] = useState(false);
-  const visibles = filas && (todos ? filas : filas.slice(0, TONELAJE_VISIBLES));
-  return (
-    <Tarjeta etiqueta="Tonelaje por ejercicio" dato={rango ? `Total · ${rango}` : 'La semana'}>
-      {error ? <Text style={estilos.error}>No se ha podido cargar el tonelaje.</Text> : null}
-      {!error && !filas ? (
-        <ZonaCarga etiqueta="Cargando el tonelaje">
-          <View style={estilos.huesos}>
-            {Array.from({ length: 4 }, (_, i) => (
-              <Esqueleto key={i} alto={32} />
-            ))}
-          </View>
-        </ZonaCarga>
-      ) : null}
-      {filas && filas.length === 0 ? <Text style={estilos.nota}>Sin series en este periodo.</Text> : null}
-      {visibles?.map((f, i) => (
-        <View key={f.exerciseId} style={[estilos.tonelaje, i === 0 && estilos.primeraFila]}>
-          <View style={estilos.tonelajeFila}>
-            <Text style={estilos.tonelajeNombre} numberOfLines={1}>
-              {f.nombre}
-            </Text>
-            <Text style={estilos.kg}>
-              {f.kg.toLocaleString('es-ES')} <Text style={estilos.unidad}>kg</Text>
-            </Text>
-          </View>
-          <View style={estilos.barraTonelaje}>
-            <View style={[estilos.rellenoTonelaje, { width: pct(f.kg / filas[0].kg) }]} />
-          </View>
-        </View>
-      ))}
-      {filas && filas.length > TONELAJE_VISIBLES ? (
-        <Pressable onPress={() => setTodos((t) => !t)} accessibilityRole="button" hitSlop={8} style={estilos.verMas}>
-          <Text style={estilos.textoVerMas}>{todos ? 'Ver menos' : `Ver los ${filas.length} ejercicios`}</Text>
-        </Pressable>
-      ) : null}
-    </Tarjeta>
-  );
-}
-
 // Columnas de una fila de músculo y de la escala: nombre · barra · series · diferencia (las de la web).
 const COLUMNAS = { nombre: 108, valor: 40, diferencia: 36, hueco: 10 };
 
@@ -528,15 +488,4 @@ const estilos = StyleSheet.create({
   ejercicioNombre: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.text },
   ejercicioDetalle: { ...fuente(), marginTop: 2, fontSize: tokens.letra.xs, color: tokens.color.textMuted },
   aporte: { ...fuenteMono, fontSize: tokens.letra.sm, color: tokens.color.textMuted },
-
-  // Tonelaje
-  tonelaje: { gap: tokens.espacio.xs, paddingVertical: 10, borderTopWidth: 1, borderTopColor: tokens.color.border },
-  tonelajeFila: { flexDirection: 'row', justifyContent: 'space-between', gap: MEDIDAS.separacion },
-  tonelajeNombre: { ...fuente(), flex: 1, minWidth: 0, fontSize: tokens.letra.sm, color: tokens.color.text },
-  kg: { ...fuenteMono, fontSize: tokens.letra.sm, color: tokens.color.text },
-  unidad: { ...fuente(), fontSize: tokens.letra.xs, color: tokens.color.textMuted },
-  barraTonelaje: { height: 4, overflow: 'hidden', backgroundColor: tokens.color.surface2, borderRadius: tokens.radio.pill },
-  rellenoTonelaje: { height: '100%', backgroundColor: tokens.color.accentMedium, borderRadius: tokens.radio.pill },
-  verMas: { marginTop: tokens.espacio.sm, minHeight: 32, justifyContent: 'center' },
-  textoVerMas: { ...fuente(), fontSize: 13, color: tokens.color.accent },
 });

@@ -629,21 +629,124 @@
 }
 
 .tonelaje {
-  margin-top: var(--widget-separacion);
   list-style: none;
 }
 
-.tonelaje li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-xs) var(--widget-separacion);
-  padding: 10px 0;
-  border-top: 1px solid var(--color-border);
-  font-size: var(--font-size-sm);
+/* El total del periodo (13h): la cifra y, debajo, su cambio frente al anterior. */
+.totalTonelaje {
+  margin-top: var(--space-md);
 }
 
-.tonelaje li:first-child {
-  border-top: 0;
+.cifraTonelaje {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-2xl);
+  line-height: 1.1;
+  letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cifraTonelaje small {
+  margin-left: var(--space-sm);
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm);
+  letter-spacing: 0;
+  color: var(--color-text-muted);
+}
+
+.frenteTonelaje {
+  margin: 6px 0 0;
+  font-size: 0.8125rem;
+  line-height: 20px;
+  color: var(--color-text-muted);
+}
+
+.frenteTonelaje .cambioTonelaje {
+  margin-right: 6px;
+}
+
+/* El cambio en su pastilla tonal (nunca sólida), como en Fuerza: verde si sube, rojo si baja. */
+.cambioTonelaje {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cambio_sube {
+  color: var(--chart-gain);
+  background-color: var(--color-accent-soft);
+}
+
+.cambio_baja {
+  color: var(--chart-loss);
+  background-color: var(--color-danger-fill);
+}
+
+.cambio_igual,
+.cambio_nuevo {
+  color: var(--color-text-muted);
+  background-color: var(--surface-2);
+}
+
+.cambio_nuevo {
+  font-family: var(--font-family);
+}
+
+/* Ejercicio · kg · cambio: los títulos y las filas comparten columnas. */
+.columnasTonelaje,
+.filaTonelaje {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 64px;
+  gap: 6px var(--widget-separacion);
+}
+
+.columnasTonelaje {
+  margin-top: var(--space-lg);
+  padding-bottom: 6px;
+  font-size: 0.6875rem;
+  color: var(--color-text-muted);
+}
+
+.columnasTonelaje span:not(:first-child) {
+  text-align: right;
+}
+
+.tonelaje li {
+  border-top: 1px solid var(--color-border);
+}
+
+/* Toda la fila es el botón que abre la hoja del ejercicio (48 px como mínimo). */
+.filaTonelaje {
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.filaTonelaje:hover .tonelajeNombre {
+  color: var(--color-accent);
+}
+
+.filaTonelaje:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+.celdaCambio {
+  text-align: right;
 }
 
 .tonelajeNombre {
@@ -688,6 +791,92 @@
   font-size: 0.8125rem;
   color: var(--color-accent);
   cursor: pointer;
+}
+
+/* La hoja de un ejercicio (13h): las barras del detalle del músculo, más altas. */
+.barrasTonelaje {
+  height: 120px;
+  margin-top: var(--space-xs);
+}
+
+.columnaCero i {
+  background: var(--color-border-strong);
+}
+
+.leyendaTonelaje {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  margin-top: var(--space-sm);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.leyendaTonelaje span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.muestraPeriodo,
+.muestraAntes {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.muestraPeriodo {
+  background: var(--chart-gain);
+}
+
+.muestraAntes {
+  background: var(--color-accent-medium);
+}
+
+.datosTonelaje {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.datosTonelaje div {
+  min-width: 0;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.datosTonelaje small,
+.datosTonelaje span {
+  display: block;
+  color: var(--color-text-muted);
+}
+
+.datosTonelaje small {
+  font-size: var(--font-size-xs);
+}
+
+.datosTonelaje b {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  font-weight: var(--font-weight-regular);
+  white-space: nowrap;
+}
+
+.datosTonelaje span {
+  margin-top: 1px;
+  font-size: 0.6875rem;
+}
+
+.pieTonelaje {
+  margin: var(--space-md) 0 0;
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+  color: var(--color-text-muted);
 }
 
 /* --- Reparto por perfil (13g): una barra por grupo --- */

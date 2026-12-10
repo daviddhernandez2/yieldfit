@@ -19,7 +19,7 @@
 // MEDIA SEMANAL (lo único comparable con la referencia de 10–20) y el tonelaje, el total.
 
 import { diaLocal, lunesDe, sumarDias } from './actividad.js';
-import { cuentaParaVolumen, sumarAporte } from '../../compartido/volumen.js';
+import { cuentaParaVolumen, sumarAporte, semanasGraficaTonelaje } from '../../compartido/volumen.js';
 
 // Semanas de la tendencia de cada músculo (las barras del detalle) como mínimo; con un rango más
 // largo, las del rango (26 o 52).
@@ -30,8 +30,12 @@ export const SEMANAS_TENDENCIA = 12;
 // a medias: `semana` 0 con un rango es la pasada (lo que mandan los clientes de antes del 20).
 export const ultimaSemanaDelPeriodo = (semana, semanas) => (semanas === 1 ? semana : Math.max(semana, 1));
 
-// Cuántas semanas se leen: las del periodo y, si son menos, las 12 de la tendencia.
-const semanasDeLectura = (semanas) => Math.max(semanas, SEMANAS_TENDENCIA);
+// Cuántas semanas tiene la tendencia de cada músculo: las del periodo y, si son menos, 12.
+const semanasDeTendencia = (semanas) => Math.max(semanas, SEMANAS_TENDENCIA);
+
+// Cuántas semanas se leen (bloque 13h): las del tonelaje, que son el periodo y el anterior del mismo
+// largo (2N, como mínimo 12 y como mucho 104). Siempre cubren la tendencia (N o 12).
+const semanasDeLectura = semanasGraficaTonelaje;
 
 const cuenta = cuentaParaVolumen;
 const deFuerza = (ej) => ej.trackingSnapshot !== 'tiempo_distancia';
@@ -39,8 +43,9 @@ const deFuerza = (ej) => ej.trackingSnapshot !== 'tiempo_distancia';
 // El lunes de la semana que se ve: `semana` semanas antes de la actual (0 = esta).
 export const lunesDeSemana = (semana, zona, ahora = new Date()) => sumarDias(lunesDe(diaLocal(ahora, zona)), -7 * semana);
 
-// Desde qué instante hay que leer sesiones para el periodo y su tendencia: un día antes del primer
-// lunes (la frontera de la zona horaria), hasta un día después del último domingo.
+// Desde qué instante hay que leer sesiones para el periodo, su tendencia y el periodo anterior (el
+// tonelaje): un día antes del primer lunes (la frontera de la zona horaria), hasta un día después del
+// último domingo.
 export const ventanaDeLectura = (semana, zona, ahora = new Date(), semanas = 1) => {
   const lunes = lunesDeSemana(ultimaSemanaDelPeriodo(semana, semanas), zona, ahora);
   const primero = sumarDias(lunes, -7 * (semanasDeLectura(semanas) - 1));
@@ -62,17 +67,22 @@ export const ventanaDeLectura = (semana, zona, ahora = new Date(), semanas = 1) 
 //       nombre, series, factor, aporte }], perfiles: { <perfil>: series, sinClasificar } }],
 //     sinDetallar: [{ grupoMuscular, series, ejercicios: [nombre] }],
 //     perfiles: { <perfil>: series, sinClasificar },
-//     tonelaje: [{ exerciseId, nombre, kg }] }
+//     tonelaje: [{ exerciseId, nombre, kg, anterior, semanas: [kg × L] }],
+//     tonelajeTotal: { kg, anterior, semanas: [lunes × L] } }
+// L = semanasGraficaTonelaje(N): el periodo y el anterior (calcularTonelaje).
 // Las series son fraccionadas (12,5) y, con un rango, la media semanal (11,33): también
 // ejercicios[].series, que con una semana son series de verdad. `dias`, los días distintos del
 // periodo; periodo.series, las series de verdad (de media con un rango). El tonelaje es el total.
 export const calcularVolumen = ({ sesiones, ejercicios, musculos, perfiles, zona, semana = 0, semanas: largo = 1, ahora = new Date(), pesoEn }) => {
   const lunes = lunesDeSemana(ultimaSemanaDelPeriodo(semana, largo), zona, ahora);
-  const total = semanasDeLectura(largo);
-  const semanas = Array.from({ length: total }, (_, i) => sumarDias(lunes, -7 * (total - 1 - i)));
-  const posicionSemana = new Map(semanas.map((l, i) => [l, i]));
+  const total = semanasDeTendencia(largo);
+  const leidas = semanasDeLectura(largo);
+  // Todas las semanas leídas, de la más antigua a la última del periodo; la tendencia son las
+  // `total` últimas y lo de antes solo cuenta para el tonelaje del periodo anterior.
+  const todas = Array.from({ length: leidas }, (_, i) => sumarDias(lunes, -7 * (leidas - 1 - i)));
+  const semanas = todas.slice(leidas - total);
+  const posicionLeida = new Map(todas.map((l, i) => [l, i]));
   const primeraDelPeriodo = total - largo;
-  const delPeriodo = [];
   const vacioPerfiles = () => Object.fromEntries([...perfiles, 'sinClasificar'].map((p) => [p, 0]));
 
   const porMusculo = new Map(
@@ -83,12 +93,15 @@ export const calcularVolumen = ({ sesiones, ejercicios, musculos, perfiles, zona
   let sesionesSemana = 0;
   let seriesSemana = 0;
 
+  const semanaLeida = new Map(); // sesión → su semana entre las leídas, para el tonelaje
   for (const sesion of sesiones) {
     const dia = diaLocal(new Date(sesion.fecha), zona);
-    const posicion = posicionSemana.get(lunesDe(dia));
-    if (posicion === undefined) continue; // fuera de las semanas leídas (el margen de la consulta)
+    const leida = posicionLeida.get(lunesDe(dia));
+    if (leida === undefined) continue; // fuera de las semanas leídas (el margen de la consulta)
+    semanaLeida.set(sesion, leida);
+    const posicion = leida - (leidas - total); // en la tendencia
+    if (posicion < 0) continue; // antes de la tendencia: solo el tonelaje del periodo anterior
     const esLaSemana = posicion >= primeraDelPeriodo; // dentro del periodo
-    if (esLaSemana) delPeriodo.push(sesion);
     let contoAlgo = false;
 
     for (const ej of sesion.ejercicios) {
@@ -146,21 +159,36 @@ export const calcularVolumen = ({ sesiones, ejercicios, musculos, perfiles, zona
     })),
     sinDetallar: [...sinDetallar.values()].map((g) => ({ ...g, series: media(g.series), ejercicios: [...g.ejercicios] })),
     perfiles: mediaPerfiles(perfilesSemana),
-    tonelaje: calcularTonelaje({ sesiones: delPeriodo, ejercicios, pesoEn }),
+    ...tonelajeDe(calcularTonelaje({ sesiones: [...semanaLeida.keys()], ejercicios, pesoEn, semanaDe: (s) => semanaLeida.get(s), semanas: leidas, periodo: largo }), todas),
   };
 };
 
-// Tonelaje por ejercicio de unas sesiones (la tarjeta "Tonelaje por ejercicio", las del periodo): peso × reps de las
+// Las dos claves del tonelaje en la respuesta: `tonelaje` sigue siendo la lista de filas (las apps de
+// antes del 13h la leen así) y lo nuevo va aparte, en `tonelajeTotal`, con los lunes de la gráfica.
+const tonelajeDe = ({ ejercicios, total }, lunes) => ({ tonelaje: ejercicios, tonelajeTotal: { ...total, semanas: lunes } });
+
+// Tonelaje por ejercicio de unas sesiones (la tarjeta "Tonelaje por ejercicio"): peso × reps de las
 // series de fuerza que no son calentamiento, con la convención de carga (D3):
 //   - cargaPorLado (mancuernas, un lado): el peso apuntado cuenta doble;
 //   - sumaPesoCorporal (dominadas, fondos): el peso apuntado es el lastre y se suma el peso
 //     corporal de ese día (pesoEn(fecha) → kg o null; sin registro, solo el lastre).
 // Sin el peso corporal en `sumaPesoCorporalSnapshot` de la sesión se usa el del ejercicio de hoy.
 //   ejercicios: Map id → { nombre, cargaPorLado, sumaPesoCorporal }
-// Devuelve [{ exerciseId, nombre, kg }] de más a menos (los de 0 kg no salen).
-export const calcularTonelaje = ({ sesiones, ejercicios, pesoEn = () => null }) => {
+//   semanaDe: (sesion) → su semana, de 0 a semanas − 1 (la última, la del final del periodo).
+//   semanas: cuántas hay (la gráfica de la hoja); periodo: las N últimas son el periodo y las N de
+//   antes, el anterior con el que se compara (bloque 13h).
+// Devuelve { ejercicios: [{ exerciseId, nombre, kg, anterior, semanas: [kg × semanas] }],
+//   total: { kg, anterior } }. Las filas, de más a menos y solo las que tienen kg en el periodo; el
+// total anterior cuenta también los ejercicios que solo se hicieron entonces. Sin semanaDe, todas
+// las sesiones son del periodo.
+export const calcularTonelaje = ({ sesiones, ejercicios, pesoEn = () => null, semanaDe = () => 0, semanas = 1, periodo = 1 }) => {
   const porEjercicio = new Map();
+  const total = { kg: 0, anterior: 0 };
+  const primeraDelPeriodo = semanas - periodo;
   for (const sesion of sesiones) {
+    const semana = semanaDe(sesion);
+    const enPeriodo = semana >= primeraDelPeriodo;
+    const enAnterior = !enPeriodo && semana >= primeraDelPeriodo - periodo;
     for (const ej of sesion.ejercicios) {
       const id = String(ej.exerciseId);
       const ejercicio = ejercicios.get(id);
@@ -171,15 +199,22 @@ export const calcularTonelaje = ({ sesiones, ejercicios, pesoEn = () => null }) 
       const corporal = sumaCorporal ? (pesoEn(sesion.fecha) ?? 0) : 0;
       const lados = ejercicio.cargaPorLado ? 2 : 1;
       const kg = sets.reduce((total, s) => total + ((Number(s.peso) || 0) * lados + corporal) * Number(s.reps), 0);
-      const fila = porEjercicio.get(id) ?? { exerciseId: id, nombre: ejercicio.nombre, kg: 0 };
-      fila.kg += kg;
+      const fila = porEjercicio.get(id) ?? { exerciseId: id, nombre: ejercicio.nombre, kg: 0, anterior: 0, semanas: Array(semanas).fill(0) };
+      fila.semanas[semana] += kg;
+      if (enPeriodo) fila.kg += kg;
+      if (enAnterior) fila.anterior += kg;
       porEjercicio.set(id, fila);
+      if (enPeriodo) total.kg += kg;
+      if (enAnterior) total.anterior += kg;
     }
   }
-  return [...porEjercicio.values()]
-    .filter((f) => f.kg > 0)
-    .map((f) => ({ ...f, kg: Math.round(f.kg) }))
-    .sort((a, b) => b.kg - a.kg || a.nombre.localeCompare(b.nombre, 'es'));
+  return {
+    ejercicios: [...porEjercicio.values()]
+      .filter((f) => Math.round(f.kg) > 0)
+      .map((f) => ({ ...f, kg: Math.round(f.kg), anterior: Math.round(f.anterior), semanas: f.semanas.map(Math.round) }))
+      .sort((a, b) => b.kg - a.kg || a.nombre.localeCompare(b.nombre, 'es')),
+    total: { kg: Math.round(total.kg), anterior: Math.round(total.anterior) },
+  };
 };
 
 // --- Volumen de esta semana para la sesión en curso (13f) ---

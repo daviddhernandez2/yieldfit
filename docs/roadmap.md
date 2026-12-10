@@ -15,14 +15,16 @@ el código citan los números).
 Revisado por David el 2026-12-04 (el 20, Intervalos, se hizo antes del 14 y está cerrado), con la [visión del producto](vision.md) (para quién es la app, sus
 tres funciones —recoger, mostrar y predecir— y los principios con los que se filtra cada bloque):
 
-1. **14 — Uso sin conexión** ([página](bloques/14-uso-sin-conexion.md); solo la app). Después del
+1. **13h — Tonelaje por ejercicio** ([página](bloques/13h-tonelaje-por-ejercicio.md)). Corto,
+   antes del 14 (David, 2026-12-09): la tarjeta de Volumen no decía si los kg suben ni qué mide.
+2. **14 — Uso sin conexión** ([página](bloques/14-uso-sin-conexion.md); solo la app). Después del
    13 a propósito: la caché y la cola guardan el modelo de datos definitivo.
-2. **12b — App móvil en Android** ([página](bloques/12b-app-android.md)). Hereda el modo sin
+3. **12b — App móvil en Android** ([página](bloques/12b-app-android.md)). Hereda el modo sin
    conexión.
-3. **6b — Cardio** en la sesión activa ([página](bloques/6b-cardio-sesion-activa.md)).
-4. **17 — Web pública: contenido, calculadoras y captación** ([página](bloques/17-web-publica.md)).
+4. **6b — Cardio** en la sesión activa ([página](bloques/6b-cardio-sesion-activa.md)).
+5. **17 — Web pública: contenido, calculadoras y captación** ([página](bloques/17-web-publica.md)).
    Antes del lanzamiento: el posicionamiento tarda meses en dar fruto.
-5. **12d — Publicar en la App Store** ([página](bloques/12d-publicar-app-store.md)) y
+6. **12d — Publicar en la App Store** ([página](bloques/12d-publicar-app-store.md)) y
    **15 — Lanzamiento** ([página](bloques/15-lanzamiento.md)), juntos: la ficha y las capturas son
    las mismas. Mientras, la app sigue en TestFlight.
 

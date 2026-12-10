@@ -259,3 +259,52 @@ export const repartoPorGrupo = (zonas, perfilesTodos) => {
     ...zonas.map((z) => ({ grupo: z.zona, filas: repartoPerfiles(sumar(z.filas.map((f) => f.perfiles))) })),
   ];
 };
+
+// --- Tonelaje por ejercicio (bloque 13h, tarjeta Tonelaje del design system) ---
+
+// Las semanas de la gráfica de un ejercicio, que son también las que lee el servidor: el periodo y
+// el anterior del mismo largo con el que se compara (2N), como mínimo 12 para que una semana o un mes
+// tengan contexto y como mucho 104 (Personalizado llega a 52 semanas).
+export const semanasGraficaTonelaje = (semanas) => Math.min(Math.max(2 * semanas, 12), 104);
+
+// El cambio frente al periodo anterior en % entero (+16, −4, 0), o null si entonces no hubo nada:
+// sin base no hay porcentaje y la pantalla dice "nuevo".
+export const cambioTonelaje = (kg, anterior) => (anterior > 0 ? Math.round(((kg - anterior) / anterior) * 100) : null);
+
+// Para el color (Fuerza usa los mismos nombres): verde si sube, rojo tonal si baja, gris si se queda
+// igual o es nuevo (David, 2026-12-09).
+export const sentidoTonelaje = (cambio) => (cambio === null ? 'nuevo' : cambio > 0 ? 'sube' : cambio < 0 ? 'baja' : 'igual');
+
+// "+16 %", "−4 %" (con el signo menos de verdad, como en el resto de Volumen), "0 %" o "nuevo".
+export const textoCambioTonelaje = (cambio) =>
+  cambio === null ? 'nuevo' : `${cambio > 0 ? '+' : cambio < 0 ? '−' : ''}${Math.abs(cambio)} %`;
+
+// "la semana anterior" o "las 4 semanas anteriores": con qué se compara.
+export const textoPeriodoAnterior = (semanas) => (semanas === 1 ? 'la semana anterior' : `las ${semanas} semanas anteriores`);
+
+// Kilos sin decimales con el punto de los miles: "86.650". toLocaleString('es-ES') no separa los de 4
+// cifras ("8130"), que es la norma, pero en una columna de cifras se leen mejor todos iguales.
+export const formatKgTonelaje = (kg) => Math.round(kg).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+// La línea bajo el total: "frente a las 4 semanas anteriores (74.700 kg)"; el cambio va delante, en su
+// pastilla. Sin nada entonces: "sin nada en las 4 semanas anteriores". Entre la cifra y "kg", un
+// espacio que no parte la línea.
+export const textoFrenteAnterior = (anterior, semanas) =>
+  anterior > 0 ? `frente a ${textoPeriodoAnterior(semanas)} (${formatKgTonelaje(anterior)}\u00a0kg)` : `sin nada en ${textoPeriodoAnterior(semanas)}`;
+
+// VoiceOver de una fila: "Sentadilla: 22.870 kg, +8 % frente a las 4 semanas anteriores".
+export const textoAccesibleTonelaje = ({ nombre, kg, anterior }, semanas) => {
+  const cambio = cambioTonelaje(kg, anterior);
+  const resto = cambio === null ? 'nuevo en este periodo' : `${textoCambioTonelaje(cambio)} frente a ${textoPeriodoAnterior(semanas)}`;
+  return `${nombre}: ${formatKgTonelaje(kg)} kg, ${resto}`;
+};
+
+// Los datos de la hoja de un ejercicio: su media semanal en el periodo y la mejor semana de la
+// gráfica (la más reciente si empatan), con su lunes. `lunes` son los de tonelajeTotal.semanas.
+export const resumenTonelajeEjercicio = ({ kg, semanas: porSemana }, semanas, lunes) => {
+  let mejor = 0;
+  porSemana.forEach((x, i) => {
+    if (x >= porSemana[mejor]) mejor = i;
+  });
+  return { media: kg / semanas, mejor: porSemana[mejor] ?? 0, lunesMejor: lunes[mejor] ?? null };
+};

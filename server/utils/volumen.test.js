@@ -61,6 +61,9 @@ ok('reparto por perfil del pecho', de('pecho').perfiles, { alargado: 3, medio: 0
 const hace3 = calcularVolumen({ sesiones, ejercicios, musculos: MUSCULOS, perfiles: PERFILES, zona: M, semana: 1, ahora });
 ok('la semana pasada', [hace3.periodo.inicio, hace3.musculos[0].series], ['2026-11-30', 1]);
 ok('tonelaje de la semana a la vista (sin peso corporal: solo el lastre)', v.tonelaje.map((f) => [f.exerciseId, f.kg]), [['press', 1775], ['curl', 560], ['fondos', 160]]);
+// Con una semana, el anterior es la semana pasada: el press del domingo 6 (640).
+ok('semana: el anterior es la semana pasada', [v.tonelaje[0].anterior, v.tonelajeTotal.anterior, v.tonelajeTotal.kg], [640, 640, 2495]);
+ok('semana: 12 semanas de gráfica, como la tendencia', [v.tonelajeTotal.semanas.length, v.tonelajeTotal.semanas.at(-1), v.tonelaje[0].semanas.slice(-2)], [12, '2026-12-07', [640, 1775]]);
 
 // Un rango de 4 semanas: las 4 COMPLETAS anteriores (del 9 nov al 6 dic), sin la de hoy.
 const masSesiones = [
@@ -76,10 +79,18 @@ ok('rango: media semanal y sesiones del rango', [de4('pecho').series, r4.periodo
 ok('rango: lo que aporta cada ejercicio, de media', de4('pecho').ejercicios, [{ exerciseId: 'press', nombre: 'Press banca', series: 1, factor: 1, aporte: 1 }]);
 ok('rango corto: 12 semanas de tendencia, hasta la pasada', [r4.semanas.length, r4.semanas.at(-1), de4('pecho').tendencia.slice(-5)], [12, '2026-11-30', [1, 3, 0, 0, 1]]);
 ok('rango: perfil de media', r4.perfiles.alargado, 2);
-ok('rango: tonelaje total', r4.tonelaje, [{ exerciseId: 'press', nombre: 'Press banca', kg: 2560 }]);
+// Tonelaje del rango (13h): 4 semanas del 9 nov al 6 dic y las 4 anteriores (del 12 oct al 8 nov).
+// Press: 640 (6 dic) + 1920 (10 nov) = 2560 en el periodo; 640 (2 nov) en el anterior.
+ok('rango: tonelaje del periodo y del anterior', r4.tonelaje.map(({ exerciseId, kg, anterior }) => ({ exerciseId, kg, anterior })), [{ exerciseId: 'press', kg: 2560, anterior: 640 }]);
+ok('rango: 12 semanas de gráfica hasta la pasada, con las del anterior', [r4.tonelaje[0].semanas.length, r4.tonelaje[0].semanas.slice(-5), r4.tonelajeTotal.semanas.at(-1)], [12, [640, 1920, 0, 0, 640], '2026-11-30']);
+ok('rango: total y anterior', [r4.tonelajeTotal.kg, r4.tonelajeTotal.anterior], [2560, 640]);
 const r52 = calcularVolumen({ sesiones: masSesiones, ejercicios, musculos: MUSCULOS, perfiles: PERFILES, zona: M, semanas: 52, ahora });
 ok('rango de un año: 52 semanas de tendencia', [r52.semanas.length, r52.semanas[0], r52.periodo.inicio], [52, '2025-12-08', '2025-12-08']);
-ok('ventana de un año', ventanaDeLectura(0, M, ahora, 52).desde.toISOString().slice(0, 10), '2025-12-07');
+// El año anterior va del 9 dic 2024 al 7 dic 2025; la sesión del 5 ene 2026 es del periodo, así que el
+// anterior se queda vacío. La gráfica tiene 104 semanas.
+ok('rango de un año: 104 semanas de gráfica, de dos años', [r52.tonelajeTotal.semanas.length, r52.tonelajeTotal.semanas[0], r52.tonelajeTotal.anterior], [104, '2024-12-09', 0]);
+ok('ventana de un año: lee dos (el anterior)', ventanaDeLectura(0, M, ahora, 52).desde.toISOString().slice(0, 10), '2024-12-08');
+ok('ventana de 4 semanas: 12, como antes', ventanaDeLectura(0, M, ahora, 4).desde.toISOString().slice(0, 10), '2026-09-13');
 
 // Personalizado (bloque 20): 2 semanas que acaban hace 3 (las del 9 y el 16 nov). Solo la sesión del
 // 10 nov cae dentro: pecho 3 series → media 1,5.
@@ -88,16 +99,28 @@ ok('tramo del pasado: fechas', [r2.periodo.inicio, r2.periodo.fin, r2.periodo.se
 ok('tramo del pasado: media y sesiones', [r2.musculos.find((x) => x.musculo === 'pecho').series, r2.periodo.sesiones], [1.5, 1]);
 ok('tramo del pasado: la tendencia acaba en su última semana', r2.semanas.at(-1), '2026-11-16');
 ok('ventana del tramo: un día antes y uno después', [ventanaDeLectura(3, M, ahora, 2).desde.toISOString().slice(0, 10), ventanaDeLectura(3, M, ahora, 2).hasta.toISOString().slice(0, 10)], ['2026-08-30', '2026-11-24']);
+ok('tramo del pasado: tonelaje frente a las 2 semanas de antes (la del 2 nov)', [r2.tonelajeTotal.kg, r2.tonelajeTotal.anterior, r2.tonelaje[0].anterior], [1920, 640, 640]);
 ok('un rango con semana 0 sigue siendo hasta la pasada (clientes de antes)', calcularVolumen({ sesiones: masSesiones, ejercicios, musculos: MUSCULOS, perfiles: PERFILES, zona: M, semanas: 4, semana: 0, ahora }).periodo.fin, '2026-12-06');
 
 // Tonelaje: press 80×8×2 + 82,5×6 = 1775; curl (por lado) 14×2×10×2 = 560; fondos (80 kg + 10) × 8 × 2 = 1440.
 const t = calcularTonelaje({ sesiones: sesiones.slice(0, 2), ejercicios, pesoEn: () => 80 });
-ok('tonelaje con la convención de carga, de más a menos', t, [
-  { exerciseId: 'press', nombre: 'Press banca', kg: 1775 },
-  { exerciseId: 'fondos', nombre: 'Fondos', kg: 1440 },
-  { exerciseId: 'curl', nombre: 'Curl mancuernas', kg: 560 },
-]);
-ok('sin peso corporal registrado, solo el lastre', calcularTonelaje({ sesiones: sesiones.slice(1, 2), ejercicios }).find((f) => f.exerciseId === 'fondos').kg, 160);
+ok('tonelaje con la convención de carga, de más a menos', t, {
+  ejercicios: [
+    { exerciseId: 'press', nombre: 'Press banca', kg: 1775, anterior: 0, semanas: [1775] },
+    { exerciseId: 'fondos', nombre: 'Fondos', kg: 1440, anterior: 0, semanas: [1440] },
+    { exerciseId: 'curl', nombre: 'Curl mancuernas', kg: 560, anterior: 0, semanas: [560] },
+  ],
+  total: { kg: 3775, anterior: 0 },
+});
+ok('sin peso corporal registrado, solo el lastre', calcularTonelaje({ sesiones: sesiones.slice(1, 2), ejercicios }).ejercicios.find((f) => f.exerciseId === 'fondos').kg, 160);
+// Un ejercicio que solo se hizo en el periodo anterior (curl por lado: 10 × 2 × 10 = 200): suma al
+// total anterior pero no tiene fila.
+{
+  const dos = [sesion('2026-11-30T17:00:00Z', [ej('curl', [serie(10, 10)])]), sesion('2026-12-07T17:00:00Z', [ej('press', [serie(100, 5)])])];
+  const semanaDe = (s) => (s === dos[0] ? 0 : 1);
+  ok('solo en el anterior: sin fila, en el total', calcularTonelaje({ sesiones: dos, ejercicios, semanaDe, semanas: 2, periodo: 1 }),
+    { ejercicios: [{ exerciseId: 'press', nombre: 'Press banca', kg: 500, anterior: 0, semanas: [0, 500] }], total: { kg: 500, anterior: 200 } });
+}
 
 // --- Esta semana, para la sesión en curso (13f) ---
 ok('desdeEstaSemana: un día antes del lunes', desdeEstaSemana(M, ahora).toISOString(), '2026-12-06T00:00:00.000Z');

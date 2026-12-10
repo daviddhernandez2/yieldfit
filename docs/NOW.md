@@ -10,7 +10,8 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 
 ## Bloque en curso
 
-Ninguno: el siguiente es el 14. Las revisiones en el iPhone del 13g y el 13h (compilación 7) son de
+[14 — Uso sin conexión](bloques/14-uso-sin-conexion.md): plan aprobado; diseño propuesto en el
+artefacto (tarjeta Sin conexión). Las revisiones en el iPhone del 13g y el 13h (compilación 7) son de
 David.
 
 Cerrado el 2026-12-10: [13h — Tonelaje por ejercicio](bloques/13h-tonelaje-por-ejercicio.md) (0090).
@@ -25,7 +26,7 @@ Cerrados el 2026-12-09: [20 — Intervalos de tiempo](bloques/20-intervalos-de-t
 
 ## Siguiente
 
-El 14 ([uso sin conexión](bloques/14-uso-sin-conexion.md)).
+El 12b ([app en Android](bloques/12b-app-android.md)).
 
 ## Pendiente en producción
 

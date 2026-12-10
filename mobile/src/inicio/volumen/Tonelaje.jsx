@@ -47,6 +47,9 @@ export default function Tonelaje({ filas, total, periodo, error }) {
   const visibles = filas && (todos ? filas : filas.slice(0, VISIBLES));
   const semanas = periodo?.semanas ?? 1;
   const fila = abierto ? filas?.find((f) => f.exerciseId === abierto) : null;
+  // Con un servidor de antes del 13h no hay total ni periodo anterior: sin él, cada fila diría
+  // "nuevo". Entonces la tarjeta queda como antes, sin la columna del cambio ni la hoja.
+  const conCambio = Boolean(total);
 
   return (
     <Tarjeta etiqueta="Tonelaje por ejercicio" dato={periodo ? textoFechasRango(periodo.inicio, periodo.fin) : undefined}>
@@ -79,14 +82,15 @@ export default function Tonelaje({ filas, total, periodo, error }) {
           <View style={[estilos.columnas, estilos.titulosColumnas]} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
             <Text style={[estilos.tituloColumna, estilos.nombre]}>Ejercicio</Text>
             <Text style={estilos.tituloColumna}>kg</Text>
-            <Text style={[estilos.tituloColumna, estilos.derecha, { width: 64 }]}>cambio</Text>
+            {conCambio ? <Text style={[estilos.tituloColumna, estilos.derecha, { width: 64 }]}>cambio</Text> : null}
           </View>
           {visibles.map((f) => (
             <Pressable
               key={f.exerciseId}
-              onPress={() => setAbierto(f.exerciseId)}
-              accessibilityRole="button"
-              accessibilityLabel={textoAccesibleTonelaje(f, semanas)}
+              onPress={conCambio ? () => setAbierto(f.exerciseId) : undefined}
+              disabled={!conCambio}
+              accessibilityRole={conCambio ? 'button' : undefined}
+              accessibilityLabel={conCambio ? textoAccesibleTonelaje(f, semanas) : `${f.nombre}: ${formatKgTonelaje(f.kg)} kg`}
               style={({ pressed }) => [estilos.fila, pressed && estilos.pulsada]}
             >
               <View style={estilos.columnas}>
@@ -96,9 +100,11 @@ export default function Tonelaje({ filas, total, periodo, error }) {
                 <Text style={estilos.kg}>
                   {formatKgTonelaje(f.kg)} <Text style={estilos.unidad}>kg</Text>
                 </Text>
-                <View style={estilos.columnaCambio}>
-                  <Cambio cambio={cambioTonelaje(f.kg, f.anterior)} />
-                </View>
+                {conCambio ? (
+                  <View style={estilos.columnaCambio}>
+                    <Cambio cambio={cambioTonelaje(f.kg, f.anterior)} />
+                  </View>
+                ) : null}
               </View>
               <View style={estilos.barra}>
                 <View style={[estilos.relleno, { width: pct(f.kg / filas[0].kg) }]} />

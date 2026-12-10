@@ -14,8 +14,9 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 de lecturas, bandeja de salida y récords provisionales); falta revisarlo en el iPhone y cerrarlo. Las revisiones en el iPhone del 13g y el 13h (compilación 7) son de
 David.
 
-[21 — Widgets de iPhone](bloques/21-widgets-iphone.md): plan aprobado; diseño en el artefacto
-(tarjeta Widgets de iPhone). Va a la vez que el 14, que solo espera la prueba de la compilación 8.
+[21 — Widgets de iPhone](bloques/21-widgets-iphone.md): diseño aprobado en el artefacto
+(tarjeta Widgets de iPhone); sigue la prueba de qué se puede pintar. Va a la vez que el 14,
+que solo espera la prueba de la compilación 8.
 
 Cerrado el 2026-12-10: [13h — Tonelaje por ejercicio](bloques/13h-tonelaje-por-ejercicio.md) (0090).
 

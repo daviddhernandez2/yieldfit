@@ -45,7 +45,7 @@ la pantalla bloqueada (otro bloque).
 
 ## Pasos
 
-- [ ] Diseño en el artefacto (tarjeta Widgets de iPhone): los seis en sus tamaños, con el logo.
+- [x] Diseño en el artefacto (tarjeta Widgets de iPhone): los seis en sus tamaños, con el logo.
 - [ ] Prueba: qué se puede pintar en la extensión (barras, líneas, imagen del logo, `widgetURL`).
 - [ ] Los datos de cada widget, puros y con pruebas, y su envío desde la app.
 - [ ] Los widgets, uno a uno, y su declaración en `app.config.js`.

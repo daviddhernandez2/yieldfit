@@ -223,8 +223,8 @@ export const crearGuardado = ({ api, almacen, bandeja, usuario, crearClienteId }
     },
     refrescar: () => avisar(),
 
-    // Al cerrar sesión o borrar la cuenta (Perfil): fuera lo del usuario que aún no se ha subido
-    // (Perfil avisa antes de cerrar sesión con algo por subir). Lo de otras cuentas se queda.
+    // Al borrar la cuenta (Perfil): fuera lo del usuario que aún no se ha subido. Al cerrar sesión,
+    // no: espera a que vuelva a entrar (decisión de David, 2026-12-10). Lo de otras cuentas se queda.
     olvidarBandeja: () =>
       enFila(async () => {
         const yo = usuario();

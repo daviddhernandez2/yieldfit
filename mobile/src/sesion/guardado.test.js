@@ -183,7 +183,7 @@ const ENVIO2 = { ...ENVIO, nombre: 'Tirón', fecha: new Date(SESION2.startTime).
   await m.guardado.olvidarBandeja();
   m.usuario = 'u1';
   await m.guardado.refrescar();
-  ok('olvidar la bandeja (cerrar sesión): solo lo de esa cuenta', [m.porSubir(), JSON.parse(m.bandeja).entradas.length], [['Empuje'], 1]);
+  ok('olvidar la bandeja (borrar la cuenta): solo lo de esa cuenta', [m.porSubir(), JSON.parse(m.bandeja).entradas.length], [['Empuje'], 1]);
 }
 
 // --- Récords provisionales al quedar en la bandeja ---

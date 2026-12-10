@@ -67,6 +67,7 @@ un solo tipo de dato que subir; la web sin conexión (asume red).
   Un 4xx al subir devuelve el entreno a "en curso" si está libre; si no, espera apartado. "Por
   subir" va en el Calendario y los récords provisionales salen en el aviso de siempre con su marca.
   La pendiente de antes del bloque (sin `clienteId`) pasa a la bandeja una vez, tras mirar si ya
-  llegó. Fuera del diseño: cerrar sesión con algo por subir lo pregunta, porque lo borra del móvil.
+  llegó. Cerrar sesión no borra la bandeja: espera a que vuelva a entrar esa cuenta (decisión de
+  David, 2026-12-10); solo se borra al eliminar la cuenta.
 - [x] App: editar un entreno guardado sin red abre el diálogo "Hace falta conexión".
 - [ ] Cierre: DECISIONS, esta página, NOW.md, el roadmap y la operación del índice en producción.

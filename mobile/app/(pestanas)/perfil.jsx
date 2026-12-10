@@ -38,8 +38,9 @@ import { ContornoCristal } from '@/componentes/Cristal.jsx';
 // el descanso y el widget.
 
 // Al salir (cerrar sesión o cuenta eliminada), nada del usuario se queda en el móvil.
+// Los entrenos sin subir (bloque 14) no: esperan en la bandeja hasta que vuelva a entrar esa cuenta
+// (decisión de David, 2026-12-10). Solo se borran al eliminar la cuenta.
 const limpiarMovil = async () => {
-  await guardado.olvidarBandeja(); // antes de ponerUsuario(null): borra lo de este usuario
   await guardado.olvidar();
   await descanso.terminar();
   await panelAbierto.olvidar();
@@ -78,27 +79,14 @@ export default function Perfil() {
   const [borrando, setBorrando] = useState(false);
   const [error, setError] = useState('');
 
-  // Cerrar sesión borra lo guardado en el móvil, también el entreno a medias y los que esperan en la
-  // bandeja: si los hay, se pregunta antes (como en la web).
+  // Cerrar sesión borra lo guardado en el móvil, también el entreno a medias: si lo hay, se pregunta
+  // antes (como en la web). Lo que espera en la bandeja se queda para cuando vuelva a entrar.
   const pedirSalir = async () => {
     const g = await guardado.leer();
     if (g?.sesion) {
       const ok = await preguntar({
         titulo: 'Entreno sin terminar',
         mensaje: 'Tienes un entreno sin terminar. Si cierras sesión se perderá. ¿Cerrar sesión igualmente?',
-        botones: [
-          { texto: 'Cancelar', variante: 'outline', valor: false },
-          { texto: 'Cerrar sesión', variante: 'danger', valor: true },
-        ],
-      });
-      if (!ok) return;
-    }
-    // Entrenos sin subir (bloque 14): cerrar sesión los borra del móvil, así que también se pregunta.
-    const n = guardado.estado().porSubir.length;
-    if (n > 0) {
-      const ok = await preguntar({
-        titulo: n === 1 ? 'Un entreno sin subir' : `${n} entrenos sin subir`,
-        mensaje: `${n === 1 ? 'Tienes un entreno que aún no se ha subido' : `Tienes ${n} entrenos que aún no se han subido`}. Si cierras sesión ahora, se borrarán del móvil. Espera a tener conexión para no perderlos. ¿Cerrar sesión igualmente?`,
         botones: [
           { texto: 'Cancelar', variante: 'outline', valor: false },
           { texto: 'Cerrar sesión', variante: 'danger', valor: true },
@@ -126,6 +114,7 @@ export default function Perfil() {
         setError(datos?.message ?? 'No se ha podido eliminar la cuenta. Inténtalo de nuevo.');
         return setBorrando(false);
       }
+      await guardado.olvidarBandeja(); // antes de limpiarMovil, que quita el usuario
       await api.olvidarSesion();
       await limpiarMovil();
       alLogin();

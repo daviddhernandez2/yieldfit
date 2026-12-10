@@ -10,8 +10,8 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 
 ## Bloque en curso
 
-[14 — Uso sin conexión](bloques/14-uso-sin-conexion.md): diseño, servidor (`clienteId`
-idempotente) y entrar sin red con la caché de lecturas hechos; sigue la bandeja de salida. Las revisiones en el iPhone del 13g y el 13h (compilación 7) son de
+[14 — Uso sin conexión](bloques/14-uso-sin-conexion.md): implementado (servidor, caché
+de lecturas, bandeja de salida y récords provisionales); falta revisarlo en el iPhone y cerrarlo. Las revisiones en el iPhone del 13g y el 13h (compilación 7) son de
 David.
 
 Cerrado el 2026-12-10: [13h — Tonelaje por ejercicio](bloques/13h-tonelaje-por-ejercicio.md) (0090).

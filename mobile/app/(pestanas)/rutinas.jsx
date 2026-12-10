@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, AppState, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { pictogramaDeRutina } from '@compartido/trazosPictograma.js';
-import { formatKg } from '@compartido/formato.js';
 import { agruparPorCarpeta, alternarPlegada, nombrePlantilla, textoCabeceraCarpeta } from '@compartido/carpetas.js';
 import Miniatura from '@/componentes/Miniatura.jsx';
 import Icono from '@/componentes/Icono.jsx';
@@ -19,7 +18,6 @@ import { precargarRutinas } from '@/sesion/precargar.js';
 import { plegadas as almacenPlegadas } from '@/carpetas/plegadas.js';
 import MoverACarpeta from '@/carpetas/MoverACarpeta.jsx';
 import GestionarCarpetas from '@/carpetas/GestionarCarpetas.jsx';
-import { guardado } from '@/sesion/index.js';
 import { empezarConPregunta } from '@/sesion/empezarConPregunta.js';
 import { preguntar } from '@/componentes/Dialogo.jsx';
 import { actualizarWidget } from '@/widget/index.js';
@@ -30,10 +28,8 @@ import { ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
 // Tocar una la empieza.
 //   - Si ya hay una sesión en curso, se continúa desde MiniSesion (encima de la barra, en todas las
 //     pestañas; paso 10), y empezar otra pregunta antes de descartarla.
-//   - Si quedó una sesión sin guardar por falta de cobertura, un aviso dice que se guardará sola y
-//     se reintenta al abrir, al volver a la app y cada 30 s mientras esta pantalla esté abierta.
-//   - Al guardar una sesión se va al Historial, con los récords (12c). Aquí solo sale el aviso
-//     cuando se guarda sola una pendiente.
+//   - Al terminar una sesión se va al Historial, con los récords (12c). Sin cobertura también: la
+//     sesión espera en la bandeja de salida ("Por subir", bloque 14) y aquí ya no bloquea empezar otra.
 // La racha del widget se pone al día al abrir y al volver a primer plano.
 //
 // Carpetas (bloque 16, tarjeta Carpetas), como en la web: con alguna, la lista va en secciones, una
@@ -42,7 +38,6 @@ import { ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
 // Al tocar una rutina, además de Editar e Iniciar: Duplicar y "Mover a…"; al final de la lista,
 // "Gestionar carpetas".
 
-const REINTENTO_MS = 30_000;
 // "Sin carpeta" también se puede plegar; se recuerda con este id, que nunca es el de una carpeta.
 const ID_SIN_CARPETA = 'sin-carpeta';
 // Abrir una hoja justo cuando se cierra el diálogo de la rutina: en iOS, una ventana modal que se
@@ -51,13 +46,10 @@ const esperarDialogo = () => new Promise((resolver) => setTimeout(resolver, toke
 
 
 export default function Rutinas() {
-  const params = useLocalSearchParams();
   const hueco = useHuecoBarra();
   const [rutinas, setRutinas] = useState(null);
   const [error, setError] = useState('');
-  const [enCurso, setEnCurso] = useState(null); // { sesion, pendiente? } o null
   const [empezando, setEmpezando] = useState(null);
-  const [aviso, setAviso] = useState(() => avisoDeParams(params));
   const [errorAccion, setErrorAccion] = useState('');
   const [version, setVersion] = useState(0);
   const { carpetas, crear, renombrar, ordenar, quitar } = useCarpetas(version);
@@ -67,12 +59,6 @@ export default function Rutinas() {
   useEffect(() => {
     almacenPlegadas.leer().then(setPlegadas);
   }, []);
-  // Al volver de guardar una sesión, esta pantalla ya existía: el aviso llega en los parámetros
-  // (con la hora, para que dos guardados seguidos cuenten como cambios distintos).
-  useEffect(() => {
-    if (params.pendiente) setAviso(avisoDeParams(params));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params.pendiente]);
 
   const cargar = useCallback(async () => {
     setError('');
@@ -89,29 +75,13 @@ export default function Rutinas() {
     }
   }, []);
 
-  // Sesión en curso o pendiente, y reintento de la pendiente.
-  const revisarSesion = useCallback(async () => {
-    const g = await guardado.leer();
-    if (g?.pendiente) {
-      const r = await guardado.reintentar();
-      if (r.estado === 'guardada') {
-        actualizarWidget(api);
-        setAviso({ tipo: 'guardada', records: [] });
-      } else if (r.estado === 'error') {
-        setAviso({ tipo: 'error', texto: r.mensaje });
-      }
-    }
-    setEnCurso(await guardado.leer());
-  }, []);
-
-  // Al entrar en la pestaña (también al volver de crear o editar una rutina): las rutinas y la sesión.
+  // Al entrar en la pestaña (también al volver de crear o editar una rutina): las rutinas.
   useFocusEffect(
     useCallback(() => {
       cargar();
-      revisarSesion();
       // Las carpetas también: se pueden haber cambiado en la web.
       setVersion((v) => v + 1);
-    }, [cargar, revisarSesion])
+    }, [cargar])
   );
 
   useEffect(() => {
@@ -119,17 +89,9 @@ export default function Rutinas() {
     const sub = AppState.addEventListener('change', (estado) => {
       if (estado !== 'active') return;
       actualizarWidget(api);
-      revisarSesion();
     });
     return () => sub.remove();
-  }, [revisarSesion]);
-
-  // Mientras haya una pendiente, se reintenta cada 30 s.
-  useEffect(() => {
-    if (!enCurso?.pendiente) return undefined;
-    const t = setInterval(revisarSesion, REINTENTO_MS);
-    return () => clearInterval(t);
-  }, [enCurso?.pendiente, revisarSesion]);
+  }, []);
 
   // Tocar una rutina, como en la web (WorkoutActionsModal): ¿editarla o iniciarla? Iniciar sigue el
   // mismo flujo que el widget "Empezar rutina" del Inicio (src/sesion/empezarConPregunta.js).
@@ -152,8 +114,7 @@ export default function Rutinas() {
       return setMoviendo(rutina);
     }
     if (accion !== 'iniciar') return undefined;
-    await empezarConPregunta(rutina, { marcarEmpezando: setEmpezando });
-    return revisarSesion();
+    return empezarConPregunta(rutina, { marcarEmpezando: setEmpezando });
   };
 
   // Duplicar: el servidor hace la copia entera y se abre su formulario para cambiarle el nombre.
@@ -243,16 +204,6 @@ export default function Rutinas() {
   const cabecera = (
     <View style={estilos.encabezado}>
       {errorAccion ? <Text style={estilos.error} accessibilityRole="alert">{errorAccion}</Text> : null}
-      {aviso ? <Aviso aviso={aviso} onCerrar={() => setAviso(null)} /> : null}
-      {enCurso?.pendiente ? (
-        <View style={estilos.pendiente} accessibilityRole="alert">
-          <Text style={estilos.pendienteTitulo}>Sesión sin guardar: {enCurso.sesion.nombre}</Text>
-          <Text style={estilos.pendienteTexto}>No había cobertura. Está a salvo en el móvil y se guardará sola en cuanto haya conexión.</Text>
-          <View style={estilos.fila}>
-            <Boton variante="outline" tam="sm" texto="Reintentar ahora" onPress={revisarSesion} />
-          </View>
-        </View>
-      ) : null}
     </View>
   );
 
@@ -324,37 +275,9 @@ export default function Rutinas() {
   );
 }
 
-// El aviso que llega de la sesión (params de la navegación): solo "pendiente", sin cobertura.
-const avisoDeParams = (params) => (params.pendiente ? { tipo: 'pendiente' } : null);
-
-function Aviso({ aviso, onCerrar }) {
-  if (aviso.tipo === 'pendiente') return null; // lo cuenta el recuadro de la sesión sin guardar
-  let titulo;
-  let texto = null;
-  if (aviso.tipo === 'guardada') {
-    const n = aviso.records.length;
-    titulo = n === 0 ? 'Sesión guardada' : n === 1 ? '¡Nuevo récord!' : `¡${n} récords nuevos!`;
-    texto = aviso.records.map((r) => `${r.nombre}: ${r.anterior != null ? `${formatKg(r.anterior)} → ` : ''}${formatKg(r.nuevo)} kg (1RM estimado)`).join('\n') || null;
-  } else {
-    titulo = 'No se pudo guardar la sesión';
-    texto = `${aviso.texto} La sesión sigue en curso: ábrela para revisarla.`;
-  }
-  const esError = aviso.tipo === 'error';
-  return (
-    <View style={[estilos.aviso, esError && estilos.avisoError]} accessibilityRole="alert">
-      <View style={estilos.flex}>
-        <Text style={[estilos.avisoTitulo, esError && estilos.avisoTituloError]}>{titulo}</Text>
-        {texto ? <Text style={estilos.avisoTexto}>{texto}</Text> : null}
-      </View>
-      <BotonIcono icono="cerrar" etiqueta="Cerrar el aviso" onPress={onCerrar} variante="sinFondo" />
-    </View>
-  );
-}
-
 const estilos = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: tokens.color.bg },
   flex: { flex: 1, minWidth: 0 },
-  fila: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.espacio.sm },
   encabezado: { gap: tokens.espacio.sm, marginBottom: tokens.espacio.xs },
   lista: { paddingHorizontal: MAQUETA.margen, gap: MAQUETA.tarjetas },
   tarjeta: {
@@ -379,14 +302,6 @@ const estilos = StyleSheet.create({
   textoPulsado: { opacity: 0.6 },
   gestionar: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: tokens.espacio.sm, minHeight: 44, marginTop: tokens.espacio.sm },
   gestionarTexto: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
-  pendiente: { gap: tokens.espacio.sm, padding: tokens.espacio.md, borderRadius: tokens.radio.md, borderWidth: 1, borderColor: tokens.color.border, backgroundColor: tokens.color.surface1 },
-  pendienteTitulo: { ...fuente(tokens.peso.medium), fontSize: tokens.letra.base, color: tokens.color.text },
-  pendienteTexto: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.textMuted },
-  aviso: { flexDirection: 'row', alignItems: 'flex-start', gap: tokens.espacio.sm, padding: tokens.espacio.md, paddingRight: tokens.espacio.xs, borderRadius: tokens.radio.md, borderWidth: 1, borderColor: tokens.color.accentMedium, backgroundColor: tokens.color.accentSoft },
-  avisoError: { borderColor: tokens.color.dangerBorder, backgroundColor: tokens.color.dangerFill },
-  avisoTitulo: { ...fuente(tokens.peso.bold), fontSize: tokens.letra.base, color: tokens.color.accent },
-  avisoTituloError: { color: tokens.color.error },
-  avisoTexto: { ...fuente(), fontSize: tokens.letra.sm, color: tokens.color.text, marginTop: 2 },
   errorCaja: { padding: tokens.espacio.md, gap: tokens.espacio.md, alignItems: 'flex-start' },
   error: { ...fuente(), fontSize: tokens.letra.base, color: tokens.color.error },
   vacio: { ...fuente(), fontSize: tokens.letra.base, color: tokens.color.textMuted, padding: tokens.espacio.md },

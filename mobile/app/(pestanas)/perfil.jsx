@@ -39,6 +39,7 @@ import { ContornoCristal } from '@/componentes/Cristal.jsx';
 
 // Al salir (cerrar sesión o cuenta eliminada), nada del usuario se queda en el móvil.
 const limpiarMovil = async () => {
+  await guardado.olvidarBandeja(); // antes de ponerUsuario(null): borra lo de este usuario
   await guardado.olvidar();
   await descanso.terminar();
   await panelAbierto.olvidar();
@@ -77,14 +78,27 @@ export default function Perfil() {
   const [borrando, setBorrando] = useState(false);
   const [error, setError] = useState('');
 
-  // Cerrar sesión borra lo guardado en el móvil, también el entreno a medias: si lo hay, se pregunta
-  // antes (como en la web).
+  // Cerrar sesión borra lo guardado en el móvil, también el entreno a medias y los que esperan en la
+  // bandeja: si los hay, se pregunta antes (como en la web).
   const pedirSalir = async () => {
     const g = await guardado.leer();
     if (g?.sesion) {
       const ok = await preguntar({
         titulo: 'Entreno sin terminar',
         mensaje: 'Tienes un entreno sin terminar. Si cierras sesión se perderá. ¿Cerrar sesión igualmente?',
+        botones: [
+          { texto: 'Cancelar', variante: 'outline', valor: false },
+          { texto: 'Cerrar sesión', variante: 'danger', valor: true },
+        ],
+      });
+      if (!ok) return;
+    }
+    // Entrenos sin subir (bloque 14): cerrar sesión los borra del móvil, así que también se pregunta.
+    const n = guardado.estado().porSubir.length;
+    if (n > 0) {
+      const ok = await preguntar({
+        titulo: n === 1 ? 'Un entreno sin subir' : `${n} entrenos sin subir`,
+        mensaje: `${n === 1 ? 'Tienes un entreno que aún no se ha subido' : `Tienes ${n} entrenos que aún no se han subido`}. Si cierras sesión ahora, se borrarán del móvil. Espera a tener conexión para no perderlos. ¿Cerrar sesión igualmente?`,
         botones: [
           { texto: 'Cancelar', variante: 'outline', valor: false },
           { texto: 'Cerrar sesión', variante: 'danger', valor: true },

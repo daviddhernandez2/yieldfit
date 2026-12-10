@@ -60,5 +60,13 @@ un solo tipo de dato que subir; la web sin conexión (asume red).
   El aviso va en `Cabecera`, así sale en todas las pestañas; su hora es la de lo más antiguo enseñado
   desde que se fue la red, de cualquier pestaña (no solo de esa, como decía el diseño: casi siempre
   coinciden y así no hay que llevar la cuenta por pestaña). Icono `sinConexion` en `compartido/`.
-- [ ] App: la bandeja de salida, los récords provisionales y el aviso.
+- [x] App: la bandeja de salida, los récords provisionales y el aviso. Terminar sin red pasa el
+  entreno a la bandeja (`bandeja-salida.json`) con su `clienteId` y deja libre la sesión en curso.
+  `src/sesion/subida.js` la sube desde las pestañas: al abrir, al volver a la app, al volver la red
+  y cada 30 s mientras quede algo. Terminar y subir van en fila, así que nunca coinciden dos envíos.
+  Un 4xx al subir devuelve el entreno a "en curso" si está libre; si no, espera apartado. "Por
+  subir" va en el Calendario y los récords provisionales salen en el aviso de siempre con su marca.
+  La pendiente de antes del bloque (sin `clienteId`) pasa a la bandeja una vez, tras mirar si ya
+  llegó. Fuera del diseño: cerrar sesión con algo por subir lo pregunta, porque lo borra del móvil.
+- [x] App: editar un entreno guardado sin red abre el diálogo "Hace falta conexión".
 - [ ] Cierre: DECISIONS, esta página, NOW.md, el roadmap y la operación del índice en producción.

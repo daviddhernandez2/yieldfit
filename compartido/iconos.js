@@ -47,4 +47,6 @@ export const ICONOS = {
   carpeta: [["path",{"d":"M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"}]],
   // Sin conexión (bloque 14, tarjeta Sin conexión): las ondas del wifi tachadas. Solo en la app.
   sinConexion: [["path",{"d":"M2 8.5a15 15 0 0 1 20 0"}],["path",{"d":"M5.5 12a10 10 0 0 1 13 0"}],["path",{"d":"M9 15.5a5 5 0 0 1 6 0"}],["path",{"d":"M12 19h.01"}],["path",{"d":"M3 3l18 18"}]],
+  // Subiendo los entrenos de la bandeja (bloque 14): una flecha hacia una línea.
+  subir: [["path",{"d":"M12 19V7"}],["path",{"d":"M7 12l5-5 5 5"}],["path",{"d":"M5 4h14"}]],
 };

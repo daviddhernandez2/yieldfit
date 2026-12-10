@@ -2,7 +2,7 @@
 //   node src/sesion/textos.test.js
 
 import { etiquetaDe } from '../../../compartido/opciones.js';
-import { lineaGrupoTipo, textoSiguiente } from './textos.js';
+import { lineaGrupoTipo, textoPorSubir, textoSiguiente } from './textos.js';
 
 let fallos = 0;
 const ok = (desc, real, esperado) => {
@@ -33,6 +33,15 @@ ok('grupo y tipo con tildes del servidor', lineaGrupoTipo({ grupoMuscular: 'pech
 ok('sin opciones (sin red): el valor guardado', lineaGrupoTipo({ grupoMuscular: 'pecho', tipo: 'Maquinas' }, null, etiquetaDe), 'pecho · Maquinas');
 ok('si el tipo dice lo mismo que el grupo, una vez', lineaGrupoTipo({ grupoMuscular: 'Cardio', tipo: 'Cardio' }, null, etiquetaDe), 'Cardio');
 ok('sesión antigua sin grupo: vacío', lineaGrupoTipo({}, opciones, etiquetaDe), '');
+
+// --- La línea de "Por subir" (bloque 14) ---
+{
+  const ahora = new Date(2026, 11, 10, 18, 0).getTime();
+  const envio = (fecha, series) => ({ fecha: fecha.toISOString(), ejercicios: [{ sets: Array.from({ length: series }, () => ({})) }] });
+  ok('de hoy', textoPorSubir(envio(new Date(2026, 11, 10, 10, 40), 18), ahora), 'Hoy, 10:40 · 18 series');
+  ok('de ayer, una serie', textoPorSubir(envio(new Date(2026, 11, 9, 9, 5), 1), ahora), 'Ayer, 09:05 · 1 serie');
+  ok('de antes: el día de la semana, el día y el mes', textoPorSubir(envio(new Date(2026, 11, 7, 19, 5), 16), ahora), 'lun 7 dic, 19:05 · 16 series');
+}
 
 console.log(fallos === 0 ? '\nTODO CORRECTO' : `\n${fallos} FALLOS`);
 if (fallos > 0) process.exitCode = 1;

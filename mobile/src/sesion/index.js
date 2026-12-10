@@ -1,5 +1,6 @@
 import { File, Paths } from 'expo-file-system';
 import { api } from '@/api/sesion.js';
+import { leerUsuario } from '@/datos/usuario.js';
 import { crearGuardado } from './guardado.js';
 
 // La sesión en curso montada con las piezas de verdad (bloque 12). La lógica, en guardado.js (con
@@ -18,8 +19,28 @@ const enFila = (tarea) => {
   return cola;
 };
 
+// La bandeja de salida (bloque 14): los entrenos terminados sin red, en otro archivo de la misma
+// carpeta y en la misma fila.
+const archivoBandeja = () => new File(Paths.document, 'bandeja-salida.json');
+
+// El clienteId de cada entreno (bloque 14): la hora y dos trozos al azar. No tiene que ser secreto,
+// solo no repetirse entre los entrenos de un usuario; el servidor exige 8 a 64 de [A-Za-z0-9_-].
+const azar = () => Math.random().toString(36).slice(2, 10);
+const crearClienteId = () => `${Date.now().toString(36)}-${azar()}-${azar()}`;
+
 export const guardado = crearGuardado({
   api,
+  usuario: () => leerUsuario()?._id ?? null,
+  crearClienteId,
+  bandeja: {
+    leer: () => enFila(async () => (archivoBandeja().exists ? archivoBandeja().text() : null)),
+    guardar: (texto) =>
+      enFila(async () => {
+        const f = archivoBandeja();
+        if (!f.exists) f.create();
+        await f.write(texto);
+      }),
+  },
   almacen: {
     leer: () => enFila(async () => (archivo().exists ? archivo().text() : null)),
     guardar: (texto) =>

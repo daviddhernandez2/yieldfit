@@ -62,14 +62,17 @@ import DescansoFlotante, { ALTO_DESCANSO_FLOTANTE } from '@/sesion/DescansoFlota
 //     la pierde, y al abrirla se vuelve aquí;
 //   - el descanso lo lleva el sistema (src/descanso): Live Activity en la pantalla bloqueada y aviso
 //     al terminar, aunque la app esté cerrada. Aquí solo se enseña (pastilla de la serie y píldora flotante);
-//   - guardar sin cobertura deja la sesión pendiente y se reintenta sola (src/sesion/guardado.js).
+//   - terminar sin cobertura la pasa a la bandeja de salida, que se sube sola (src/sesion/guardado.js
+//     y subida.js; bloque 14), y deja libre la sesión en curso.
 
 const MAX_NOTAS = 500; // el mismo límite que el modelo Session del servidor
 
 // Salir de la sesión sin apilar otra pantalla encima: si se llegó desde las pestañas, se vuelve a
 // ellas (dismissTo); si la app se abrió directamente en la sesión, se sustituye.
 //   - Guardada: al Historial con los récords, como la web (bloque 12c).
-//   - Pendiente (sin cobertura) o descartada: a Entrenar, que enseña la pendiente y la reintenta.
+//   - Sin cobertura (bloque 14): también al Historial, que la enseña en "Por subir", con los récords
+//     provisionales.
+//   - Descartada: a Entrenar.
 const salirA = (pathname, params) => {
   const destino = params ? { pathname, params } : pathname;
   if (router.canDismiss()) router.dismissTo(destino);
@@ -317,12 +320,12 @@ export default function Sesion() {
     if (r.estado === 'guardada') {
       actualizarWidget(api);
       // Cambios respecto a la rutina (13c-bis, D9), sin los ejercicios que ya no existen. Solo con la
-      // sesión ya guardada: sin cobertura (pendiente) tampoco se podría actualizar la rutina.
+      // sesión ya guardada: sin cobertura (en la bandeja) tampoco se podría actualizar la rutina.
       const sinBorrados = { ...sesion, ejercicios: sesion.ejercicios.filter((ej) => !idsBorrados.has(ej.exerciseId)) };
       await ofrecerActualizarRutina(sinBorrados);
       return salirA('/historial', { actualizado: String(Date.now()), records: JSON.stringify(recordsDeSesion(r.sesionGuardada)) });
     }
-    irARutinas({ pendiente: String(Date.now()) });
+    salirA('/historial', { actualizado: String(Date.now()), records: JSON.stringify(r.records), provisional: '1' });
   };
 
   // "¿Actualizar la rutina?" (diseño SesionActiva): la lista de cambios y dos opciones; cerrar es

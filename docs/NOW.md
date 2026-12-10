@@ -1,5 +1,5 @@
 ---
-actualizado: 2026-12-09
+actualizado: 2026-12-10
 ---
 # Ahora
 
@@ -10,8 +10,11 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 
 ## Bloque en curso
 
-[13h — Tonelaje por ejercicio](bloques/13h-tonelaje-por-ejercicio.md): plan, diseño, servidor,
-`compartido/`, la web y la app hechos; falta que David lo pruebe en el iPhone y el cierre. La revisión de la app del 13g en el iPhone es de David.
+[14 — Uso sin conexión](bloques/14-uso-sin-conexion.md): implementado (servidor, caché
+de lecturas, bandeja de salida y récords provisionales); falta revisarlo en el iPhone y cerrarlo. Las revisiones en el iPhone del 13g y el 13h (compilación 7) son de
+David.
+
+Cerrado el 2026-12-10: [13h — Tonelaje por ejercicio](bloques/13h-tonelaje-por-ejercicio.md) (0090).
 
 Cerrados el 2026-12-09: [20 — Intervalos de tiempo](bloques/20-intervalos-de-tiempo.md) (0089),
 [13g — Volumen de un vistazo](bloques/13g-volumen-de-un-vistazo.md) (0088),
@@ -23,7 +26,7 @@ Cerrados el 2026-12-09: [20 — Intervalos de tiempo](bloques/20-intervalos-de-t
 
 ## Siguiente
 
-El 14 ([uso sin conexión](bloques/14-uso-sin-conexion.md)).
+El 12b ([app en Android](bloques/12b-app-android.md)).
 
 ## Pendiente en producción
 
@@ -35,6 +38,7 @@ El 14 ([uso sin conexión](bloques/14-uso-sin-conexion.md)).
 - **19:** el despliegue de `main` y la próxima compilación de TestFlight; sin migración.
 - **16:** lo mismo: el despliegue de `main` y la próxima compilación de TestFlight; sin migración.
 - **13g:** lo mismo; sin migración.
+- **13h:** desplegado en `main` (2026-12-10); en la app, con la compilación 7. Sin migración.
 - **20:** lo mismo; sin migración. La app nueva pide `/api/estadisticas/primera` y los rangos
   nuevos: el servidor tiene que estar desplegado antes de subir la compilación.
 - **13:** nada más. Las migraciones del 13a-bis (2026-12-04) y la sesión del 13b (2026-12-07) están

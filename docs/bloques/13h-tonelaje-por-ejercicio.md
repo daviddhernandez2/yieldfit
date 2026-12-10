@@ -1,10 +1,10 @@
 ---
 id: "13h"
 titulo: "Tonelaje por ejercicio"
-estado: en curso
-orden: 1
+estado: cerrado
+orden:
 inicio: 2026-12-09
-cierre:
+cierre: 2026-12-10
 tags: [bloque]
 ---
 # Bloque 13h — Tonelaje por ejercicio
@@ -50,4 +50,5 @@ año anterior (con poco historial no hay dato).
 - [x] Web: la tarjeta y la hoja del ejercicio (`pages/Dashboard/volumen/Tonelaje.jsx`). Los kg llevan
   el punto de los miles también con 4 cifras (8.130): en una columna se leen mejor todos iguales.
 - [x] App: lo mismo (`mobile/src/inicio/volumen/Tonelaje.jsx`, con la `Hoja` común).
-- [ ] Cierre: DECISIONS, esta página, NOW.md y el roadmap.
+- [x] Cierre: DECISIONS (0090), esta página, NOW.md y el roadmap. La prueba en el iPhone queda para
+  David con la compilación 7.

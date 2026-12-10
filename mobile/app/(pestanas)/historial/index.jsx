@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { formatDuracion } from '@compartido/formato.js';
@@ -15,6 +15,8 @@ import MarcaPR from '@/componentes/MarcaPR.jsx';
 import { useHuecoBarra } from '@/componentes/BarraPestanas.jsx';
 import Calendario from '@/historial/Calendario.jsx';
 import Proximos from '@/historial/Proximos.jsx';
+import PorSubir from '@/historial/PorSubir.jsx';
+import { useUltimaSubida } from '@/sesion/subida.js';
 import { empezarConPregunta } from '@/sesion/empezarConPregunta.js';
 import { api } from '@/api/sesion.js';
 import { URL_WEB } from '@/datos/enlaces.js';
@@ -30,6 +32,9 @@ import { ContornoCristal, estiloCristal } from '@/componentes/Cristal.jsx';
 //   - Las sesiones, de la más reciente a la más antigua, de 20 en 20: "Cargar más" pide las
 //     siguientes (paginación por cursor, DECISIONS 0027).
 //   - Tocar una abre su detalle (/historial/<id>), dentro de esta misma pestaña.
+//   - Encima de "Hechos", lo que espera en la bandeja de salida ("Por subir", bloque 14). Al
+//     terminar sin red se llega aquí con los récords provisionales; al subirse, la lista se pide otra
+//     vez y los récords del servidor sustituyen a esos.
 //   - Importar de Strong se queda en la web (decisión de David): el botón de la cabecera la abre.
 // Los cálculos (fecha, peso total, récords) son los de la web, en compartido/.
 
@@ -53,6 +58,11 @@ export default function Historial() {
   const [cargandoMas, setCargandoMas] = useState(false);
   const [errorMas, setErrorMas] = useState('');
   const [records, setRecords] = useState([]);
+  const [provisional, setProvisional] = useState(false); // los récords son de un entreno sin subir
+  const ultimaSubida = useUltimaSubida();
+  // El valor de ahora para el efecto de la subida, sin que cambiarlo lo vuelva a lanzar.
+  const provisionalAhora = useRef(false);
+  provisionalAhora.current = provisional;
   // El calendario y Próximos se vuelven a pedir cuando cambia el historial (se guarda o se borra una
   // sesión) o lo planificado (se planifica, mueve o quita).
   const [version, setVersion] = useState(0);
@@ -94,8 +104,19 @@ export default function Historial() {
     } catch {
       setRecords([]);
     }
+    setProvisional(params.provisional === '1');
     cargar();
-  }, [params.actualizado, params.records, cargar]);
+  }, [params.actualizado, params.records, params.provisional, cargar]);
+
+  // Se ha subido algo de la bandeja: a la lista, y sus récords (los del servidor) en el aviso. Si no
+  // trae ninguno y el aviso era provisional, se va: el servidor no los ha confirmado.
+  useEffect(() => {
+    if (ultimaSubida.n === 0) return;
+    if (ultimaSubida.records.length > 0) setRecords(ultimaSubida.records);
+    else if (provisionalAhora.current) setRecords([]);
+    setProvisional(false);
+    cargar();
+  }, [ultimaSubida, cargar]);
 
   // Tras editar una sesión (13-4c), al volver a la lista: la fecha, el volumen o los récords pueden
   // haber cambiado.
@@ -123,11 +144,12 @@ export default function Historial() {
 
   const cabecera = (
     <View style={estilos.encabezado}>
-      {records.length > 0 ? <AvisoRecords records={records} onCerrar={() => setRecords([])} /> : null}
+      {records.length > 0 ? <AvisoRecords records={records} provisional={provisional} onCerrar={() => setRecords([])} /> : null}
       {/* Se ven también sin sesiones: se puede planificar antes de haber entrenado. El mes va
           primero y Próximos debajo (decisión de David, 2026-12-09; en la web, al revés). */}
       <Calendario version={version} onCambio={() => setVersion((v) => v + 1)} onEmpezar={empezar} pedido={pedido} />
       <Proximos version={version} onEmpezar={empezar} onAbrir={abrirDia} />
+      <PorSubir />
       {sesiones?.length ? <Text style={estilos.seccion} accessibilityRole="header">Hechos</Text> : null}
     </View>
   );

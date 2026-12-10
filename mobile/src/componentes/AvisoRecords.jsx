@@ -11,8 +11,9 @@ import { tokens, fuente, fuenteMono, curvaEstandar } from '@/tema/index.js';
 // movimiento si el sistema lo pide. Se queda hasta que se cierra.
 //
 // Props: records [{ exerciseId, nombre, anterior, nuevo }] (al menos uno; anterior puede faltar si
-// es la primera marca) y onCerrar().
-export default function AvisoRecords({ records, onCerrar }) {
+// es la primera marca) y onCerrar(). provisional (bloque 14): los de un entreno que aún no se ha
+// subido, calculados en el móvil: la marca "provisional" (borde discontinuo) y una nota.
+export default function AvisoRecords({ records, onCerrar, provisional = false }) {
   const entrada = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then((reducir) => {
@@ -28,6 +29,7 @@ export default function AvisoRecords({ records, onCerrar }) {
       <View style={estilos.cabecera}>
         <MarcaPR />
         <Text style={estilos.titulo} accessibilityRole="header">{titulo}</Text>
+        {provisional ? <Text style={estilos.provisional}>provisional</Text> : null}
         <BotonIcono icono="cerrar" etiqueta="Cerrar el aviso" onPress={onCerrar} variante="sinFondo" />
       </View>
       <View style={estilos.lista}>
@@ -43,6 +45,7 @@ export default function AvisoRecords({ records, onCerrar }) {
           </View>
         ))}
       </View>
+      {provisional ? <Text style={estilos.nota}>Calculado en el móvil. Se confirma al subir el entreno.</Text> : null}
     </Animated.View>
   );
 }
@@ -68,4 +71,9 @@ const estilos = StyleSheet.create({
   cifras: { ...fuenteMono, fontSize: tokens.letra.sm, color: tokens.color.textMuted },
   etiqueta: { ...fuente() },
   nuevo: { color: tokens.color.accent },
+  provisional: {
+    ...fuente(), flexShrink: 0, overflow: 'hidden', paddingHorizontal: tokens.espacio.sm, borderRadius: tokens.radio.pill,
+    borderWidth: 1, borderStyle: 'dashed', borderColor: tokens.color.borderStrong, fontSize: tokens.letra.xs, color: tokens.color.textMuted,
+  },
+  nota: { ...fuente(), fontSize: tokens.letra.xs, color: tokens.color.textMuted, paddingRight: tokens.espacio.md },
 });

@@ -6,8 +6,10 @@ import { api } from '@/api/sesion.js';
 // y elegir (al reemplazar o añadir). Sin respuesta buena, null: la sesión sigue sin panel.
 const zona = () => Intl.DateTimeFormat().resolvedOptions().timeZone ?? 'UTC';
 
+// Los ids, ordenados (bloque 14): la respuesta no depende del orden, y así la misma rutina pide
+// siempre la misma ruta y la caché de lecturas sirve la que se pidió de antemano (precargar.js).
 export const pedirContexto = async (ids) => {
-  const r = await api.pedir(`/sessions/contexto?exerciseIds=${[...new Set(ids)].join(',')}&zona=${encodeURIComponent(zona())}`);
+  const r = await api.pedir(`/sessions/contexto?exerciseIds=${[...new Set(ids)].sort().join(',')}&zona=${encodeURIComponent(zona())}`);
   return r.ok ? r.json() : null;
 };
 

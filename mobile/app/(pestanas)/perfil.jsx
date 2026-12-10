@@ -38,6 +38,8 @@ import { ContornoCristal } from '@/componentes/Cristal.jsx';
 // el descanso y el widget.
 
 // Al salir (cerrar sesión o cuenta eliminada), nada del usuario se queda en el móvil.
+// Los entrenos sin subir (bloque 14) no: esperan en la bandeja hasta que vuelva a entrar esa cuenta
+// (decisión de David, 2026-12-10). Solo se borran al eliminar la cuenta.
 const limpiarMovil = async () => {
   await guardado.olvidar();
   await descanso.terminar();
@@ -78,7 +80,7 @@ export default function Perfil() {
   const [error, setError] = useState('');
 
   // Cerrar sesión borra lo guardado en el móvil, también el entreno a medias: si lo hay, se pregunta
-  // antes (como en la web).
+  // antes (como en la web). Lo que espera en la bandeja se queda para cuando vuelva a entrar.
   const pedirSalir = async () => {
     const g = await guardado.leer();
     if (g?.sesion) {
@@ -112,6 +114,7 @@ export default function Perfil() {
         setError(datos?.message ?? 'No se ha podido eliminar la cuenta. Inténtalo de nuevo.');
         return setBorrando(false);
       }
+      await guardado.olvidarBandeja(); // antes de limpiarMovil, que quita el usuario
       await api.olvidarSesion();
       await limpiarMovil();
       alLogin();

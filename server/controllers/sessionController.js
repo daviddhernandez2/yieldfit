@@ -548,13 +548,27 @@ export const getOne = async (req, res, next) => {
   }
 };
 
+// La sesión que ya se guardó con este clienteId (bloque 14), o null.
+const yaGuardadaConClienteId = (userId, clienteId) =>
+  typeof clienteId === 'string' ? Session.findOne({ userId, clienteId: { $eq: clienteId.trim(), $type: 'string' } }) : null;
+
+// ¿El error es el del índice cliente_unico? (dos envíos con el mismo clienteId a la vez).
+const esDuplicadoDeCliente = (error) => error?.code === 11000 && Boolean(error.keyPattern?.clienteId);
+
 // POST /api/sessions
 // Crea una nueva sesión. Valida ownership de workoutId (si viene) y de todos los
 // exerciseId. Rellena los snapshots (nombre, tracking) leyendo el estado actual
 // de cada Exercise. El modelo exige al menos 1 ejercicio.
+// Con clienteId (la app, bloque 14) es idempotente: si ya hay una sesión del usuario con ese id,
+// responde 200 con ella en vez de 201 con una nueva.
 export const create = async (req, res, next) => {
   try {
-    const { workoutId, nombre, fecha, duracionSegundos, notas, lugarId, ejercicios = [] } = req.body;
+    const { workoutId, nombre, fecha, duracionSegundos, notas, lugarId, clienteId, ejercicios = [] } = req.body;
+
+    // Idempotente con clienteId (bloque 14): si ya está, 200 con la que existe, sin tocar nada. Es lo
+    // que pasa cuando la app reintenta un envío que sí llegó pero cuya respuesta se perdió.
+    const existente = await yaGuardadaConClienteId(req.user._id, clienteId);
+    if (existente) return res.status(200).json({ session: existente });
 
     const workoutOk = await verificarOwnershipDeWorkout(workoutId, req.user._id);
     if (!workoutOk) {
@@ -585,6 +599,7 @@ export const create = async (req, res, next) => {
       duracionSegundos,
       notas: limpiarNotas(notas),
       lugarId: lugar.lugarId,
+      clienteId,
       ejercicios: construidos.ejercicios,
     });
     // Se valida antes de usar session.fecha en la consulta de abajo: una fecha no válida
@@ -658,6 +673,12 @@ export const create = async (req, res, next) => {
         message: 'Datos no válidos',
         details: messages,
       });
+    }
+    // Dos envíos con el mismo clienteId a la vez: el segundo choca con el índice y la transacción
+    // se deshace entera (ni sesión ni marcas). Se responde como si hubiera llegado después.
+    if (esDuplicadoDeCliente(error)) {
+      const existente = await yaGuardadaConClienteId(req.user._id, req.body.clienteId).catch(() => null);
+      if (existente) return res.status(200).json({ session: existente });
     }
     next(error);
   }

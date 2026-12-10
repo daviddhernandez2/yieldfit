@@ -3140,3 +3140,37 @@ mirar un tramo del pasado.
 **Consecuencias:** la app nueva necesita el servidor del 20 desplegado (rangos nuevos y
 `/estadisticas/primera`). El peso corporal se carga desde el primer día que pida algún widget
 (`todo` con Total) y solo hay un widget de cada tipo por Dashboard.
+
+## 0090 — Tonelaje por ejercicio: el total y el cambio frente al periodo anterior
+
+Fecha: 2026-12-10 · Estado: vigente · Bloque: 13h
+
+**Contexto:** la tarjeta "Tonelaje por ejercicio" de Volumen solo ordenaba kg: no decía si eran
+muchos o pocos ni si subían, y su dato ("La semana", "Total · …") no explicaba qué se mide.
+
+**Decisión:**
+- **El total del periodo** ("86.650 kg movidos") y su cambio frente al **periodo anterior del mismo
+  largo**, con los kg de entonces. La cabecera dice las fechas.
+- **Cada fila con su cambio en %**: "nuevo" si no se hizo en el anterior. Los que solo se hicieron en
+  el anterior suman al total anterior, pero no tienen fila.
+- **Color (David):** verde si sube y rojo tonal si baja, como el cambio de Fuerza; "nuevo" y "0 %", en
+  gris.
+- **Al tocar un ejercicio**, una hoja (diálogo en escritorio) con sus kg por semana del periodo y del
+  anterior (2N semanas, entre 12 y 104: se ve de dónde sale el %), la media y la mejor semana.
+- **Servidor:** lee el doble de semanas, como mucho 104 (dos años con 1A): sigue siendo un tope fijo
+  y solo los campos que cuentan. La misma respuesta de `/api/estadisticas/volumen` trae todo:
+  `tonelaje` sigue siendo la lista de filas (con `anterior` y `semanas`) para no romper las apps de
+  antes, y lo nuevo va en `tonelajeTotal`. La app nueva, con un servidor de antes, oculta el cambio.
+- **Textos y % en `compartido/volumen.js`**, con pruebas; los kg, con el punto de los miles también
+  con 4 cifras.
+
+**Alternativas descartadas:**
+- *Pedir cada ejercicio al tocarlo:* espera y código de más, cuando las sesiones ya se leen.
+- *Guardar el tonelaje calculado:* los ejercicios son editables (carga por lado, peso corporal); se
+  calcula al leer, como el resto del 13.
+- *Comparar con el mismo periodo del año anterior:* con poco historial no hay dato.
+- *Cambio neutro (blanco o gris):* el 13g decidió "nunca rojo" para las series por debajo de 10, pero
+  aquí el dato sube o baja como un activo.
+
+**Consecuencias:** con 1A, Volumen lee dos años de sesiones en vez de uno. Una semana de descarga se
+ve en rojo, a propósito: la gráfica de la hoja enseña por qué.

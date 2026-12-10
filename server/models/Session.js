@@ -203,6 +203,15 @@ const sessionSchema = new mongoose.Schema(
     importacion: {
       type: importacionSchema,
     },
+    // Id que pone la app al terminar el entreno (bloque 14): la clave de idempotencia de la bandeja
+    // de salida. Si el envío llegó pero la respuesta se perdió (sin cobertura), el reintento lleva el
+    // mismo id y el servidor devuelve la sesión que ya existe en vez de crear otra. Opcional: la web
+    // y las sesiones de antes no lo tienen. No se edita (update no lo lee).
+    clienteId: {
+      type: String,
+      trim: true,
+      match: [/^[A-Za-z0-9_-]{8,64}$/, 'clienteId no válido'],
+    },
     // Dónde se hizo (bloque 19), opcional: sin campo si no se eligió (las anteriores al bloque y las
     // importadas tampoco lo tienen). Solo el id, sin copia del nombre: renombrar el lugar lo cambia
     // en todo el historial, y quitarlo deja la sesión sin lugar (lugarController → remove).
@@ -295,6 +304,17 @@ sessionSchema.index(
 sessionSchema.index(
   { userId: 1, lugarId: 1 },
   { name: 'sesiones_por_lugar', partialFilterExpression: { lugarId: { $type: 'objectId' } } }
+);
+
+// Sin duplicados al reintentar desde la app (bloque 14): un clienteId solo puede estar una vez por
+// usuario. Es la garantía de verdad cuando dos reintentos llegan a la vez (create mira antes si ya
+// está, pero entre mirar y guardar puede colarse el otro). Parcial: las sesiones sin clienteId no
+// ocupan sitio. La consulta lleva { $eq, $type: 'string' }, como la de importacion_lote, para que
+// MongoDB sepa que cumple el filtro del índice. La API lo crea al arrancar (autoIndex), sin paso a
+// mano: el campo es nuevo y no puede haber duplicados.
+sessionSchema.index(
+  { userId: 1, clienteId: 1 },
+  { name: 'cliente_unico', unique: true, partialFilterExpression: { clienteId: { $type: 'string' } } }
 );
 
 const Session = mongoose.model('Session', sessionSchema);

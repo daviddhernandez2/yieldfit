@@ -72,6 +72,7 @@ cada bloque, en [roadmap.md](roadmap.md); el estado, en el frontmatter de cada p
 | 18 — Preparadores y asesorados | [bloques/18-preparadores-y-asesorados.md](bloques/18-preparadores-y-asesorados.md) |
 | 19 — Lugar del entrenamiento | [bloques/19-lugar-del-entrenamiento.md](bloques/19-lugar-del-entrenamiento.md) |
 | 20 — Intervalos de tiempo | [bloques/20-intervalos-de-tiempo.md](bloques/20-intervalos-de-tiempo.md) |
+| 21 — Widgets de iPhone | [bloques/21-widgets-iphone.md](bloques/21-widgets-iphone.md) |
 
 ## Cómo mantener esta documentación
 

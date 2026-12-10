@@ -8,11 +8,14 @@ actualizado: 2026-12-10
 Dónde estamos. Esta página enlaza y no copia: el estado de cada bloque está en el frontmatter de su
 página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 
-## Bloque en curso
+## Bloques en curso
 
 [14 — Uso sin conexión](bloques/14-uso-sin-conexion.md): implementado (servidor, caché
 de lecturas, bandeja de salida y récords provisionales); falta revisarlo en el iPhone y cerrarlo. Las revisiones en el iPhone del 13g y el 13h (compilación 7) son de
 David.
+
+[21 — Widgets de iPhone](bloques/21-widgets-iphone.md): plan aprobado; diseño en el artefacto
+(tarjeta Widgets de iPhone). Va a la vez que el 14, que solo espera la prueba de la compilación 8.
 
 Cerrado el 2026-12-10: [13h — Tonelaje por ejercicio](bloques/13h-tonelaje-por-ejercicio.md) (0090).
 
@@ -26,7 +29,7 @@ Cerrados el 2026-12-09: [20 — Intervalos de tiempo](bloques/20-intervalos-de-t
 
 ## Siguiente
 
-El 12b ([app en Android](bloques/12b-app-android.md)).
+El 12b ([app en Android](bloques/12b-app-android.md)), después del 21.
 
 ## Pendiente en producción
 

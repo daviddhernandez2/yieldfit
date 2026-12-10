@@ -9,6 +9,7 @@ import FiltroLugar, { SoloEn } from '@/pages/Dashboard/FiltroLugar.jsx';
 import PastillaPersonalizado from '@/pages/Dashboard/PastillaPersonalizado.jsx';
 import PerfilGrupos from '@/pages/Dashboard/volumen/PerfilGrupos.jsx';
 import RadarGrupos from '@/pages/Dashboard/volumen/RadarGrupos.jsx';
+import Tonelaje from '@/pages/Dashboard/volumen/Tonelaje.jsx';
 import { etiquetaDe } from '@compartido/opciones.js';
 import { diasDeSemanas, hoyLocal, semanasPersonalizadas } from '@compartido/periodos.js';
 import {
@@ -51,7 +52,6 @@ import styles from '@/pages/Dashboard/volumen/SeccionVolumen.module.css';
 // valor, onElegir } con la preferencia del lugar encendida, o null). El lugar manda en toda la
 // sección, como el periodo.
 
-const TONELAJE_VISIBLES = 5;
 const pct = (fraccion) => `${fraccion * 100}%`;
 
 export default function SeccionVolumen({ conPerfil, filtroLugar }) {
@@ -167,7 +167,7 @@ export default function SeccionVolumen({ conPerfil, filtroLugar }) {
 
   const radar = <RadarGrupos zonas={zonas} semanas={datos?.periodo.semanas ?? semanas} />;
   const perfil = <PerfilGrupos perfiles={datos?.perfiles} zonas={zonas} rango={rango} semanas={datos?.periodo.semanas} conPerfil={conPerfil} />;
-  const tonelaje = <Tonelaje filas={datos?.tonelaje} rango={rango} error={estado.error} />;
+  const tonelaje = <Tonelaje filas={datos?.tonelaje} total={datos?.tonelajeTotal} periodo={datos?.periodo} error={estado.error} />;
 
   return (
     <div className={styles.seccion}>
@@ -412,47 +412,5 @@ function DetalleMusculo({ musculo, nombre, semanas, periodo, conPerfil }) {
       )}
       {perfiles && <p className={styles.perfilMusculo}>Perfil: {perfiles}</p>}
     </div>
-  );
-}
-
-function Tonelaje({ filas, rango, error }) {
-  const [todos, setTodos] = useState(false);
-  const visibles = filas && (todos ? filas : filas.slice(0, TONELAJE_VISIBLES));
-  return (
-    <section className={`${styles.tarjeta} glassCard`} aria-labelledby="volumen-tonelaje">
-      <div className={styles.cabecera}>
-        <h2 id="volumen-tonelaje" className={styles.etiqueta}>Tonelaje por ejercicio</h2>
-        <span className={styles.dato}>{rango ? `Total · ${rango}` : 'La semana'}</span>
-      </div>
-      {error && <p className={styles.error}>No se ha podido cargar el tonelaje.</p>}
-      {!error && !filas && (
-        <ZonaCarga etiqueta="Cargando el tonelaje">
-          {Array.from({ length: 4 }, (_, i) => (
-            <Esqueleto key={i} alto="32px" />
-          ))}
-        </ZonaCarga>
-      )}
-      {filas && filas.length === 0 && <p className={styles.vacio}>Sin series en este periodo.</p>}
-      {visibles && visibles.length > 0 && (
-        <ul className={styles.tonelaje}>
-          {visibles.map((f) => (
-            <li key={f.exerciseId}>
-              <span className={styles.tonelajeNombre}>{f.nombre}</span>
-              <span className={styles.kg}>
-                {f.kg.toLocaleString('es-ES')} <small>kg</small>
-              </span>
-              <span className={styles.barraTonelaje} aria-hidden="true">
-                <i style={{ width: `${(f.kg / filas[0].kg) * 100}%` }} />
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {filas && filas.length > TONELAJE_VISIBLES && (
-        <button type="button" className={styles.verMas} onClick={() => setTodos((t) => !t)}>
-          {todos ? 'Ver menos' : `Ver los ${filas.length} ejercicios`}
-        </button>
-      )}
-    </section>
   );
 }

@@ -287,9 +287,10 @@ export const textoPeriodoAnterior = (semanas) => (semanas === 1 ? 'la semana ant
 export const formatKgTonelaje = (kg) => Math.round(kg).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
 // La línea bajo el total: "frente a las 4 semanas anteriores (74.700 kg)"; el cambio va delante, en su
-// pastilla. Sin nada entonces: "sin nada en las 4 semanas anteriores".
+// pastilla. Sin nada entonces: "sin nada en las 4 semanas anteriores". Entre la cifra y "kg", un
+// espacio que no parte la línea.
 export const textoFrenteAnterior = (anterior, semanas) =>
-  anterior > 0 ? `frente a ${textoPeriodoAnterior(semanas)} (${formatKgTonelaje(anterior)} kg)` : `sin nada en ${textoPeriodoAnterior(semanas)}`;
+  anterior > 0 ? `frente a ${textoPeriodoAnterior(semanas)} (${formatKgTonelaje(anterior)}\u00a0kg)` : `sin nada en ${textoPeriodoAnterior(semanas)}`;
 
 // VoiceOver de una fila: "Sentadilla: 22.870 kg, +8 % frente a las 4 semanas anteriores".
 export const textoAccesibleTonelaje = ({ nombre, kg, anterior }, semanas) => {

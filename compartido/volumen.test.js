@@ -89,7 +89,7 @@ ok('sentido del cambio', [16, -4, 0, null].map(sentidoTonelaje), ['sube', 'baja'
 ok('texto del cambio, con el signo menos de verdad', [16, -4, 0, null].map(textoCambioTonelaje), ['+16 %', '−4 %', '0 %', 'nuevo']);
 ok('con qué se compara', [textoPeriodoAnterior(1), textoPeriodoAnterior(4)], ['la semana anterior', 'las 4 semanas anteriores']);
 ok('kg con el punto de los miles, también con 4 cifras', [86650, 8130, 750, 1234567, 99.6].map(formatKgTonelaje), ['86.650', '8.130', '750', '1.234.567', '100']);
-ok('la línea bajo el total', [textoFrenteAnterior(74700, 4), textoFrenteAnterior(0, 1)], ['frente a las 4 semanas anteriores (74.700 kg)', 'sin nada en la semana anterior']);
+ok('la línea bajo el total', [textoFrenteAnterior(74700, 4), textoFrenteAnterior(0, 1)], ['frente a las 4 semanas anteriores (74.700\u00a0kg)', 'sin nada en la semana anterior']);
 ok('VoiceOver de una fila', [textoAccesibleTonelaje({ nombre: 'Sentadilla', kg: 22870, anterior: 21176 }, 4), textoAccesibleTonelaje({ nombre: 'Prensa', kg: 10550, anterior: 0 }, 13)],
   ['Sentadilla: 22.870 kg, +8 % frente a las 4 semanas anteriores', 'Prensa: 10.550 kg, nuevo en este periodo']);
 ok('hoja: media del periodo y mejor semana (la más reciente si empatan)',

@@ -10,8 +10,8 @@ página y los pasos, en la propia página ([0069](../DECISIONS.md)).
 
 ## Bloque en curso
 
-[13h — Tonelaje por ejercicio](bloques/13h-tonelaje-por-ejercicio.md): plan, diseño, servidor y
-`compartido/` hechos; siguiente, la web. La revisión de la app del 13g en el iPhone es de David.
+[13h — Tonelaje por ejercicio](bloques/13h-tonelaje-por-ejercicio.md): plan, diseño, servidor,
+`compartido/` y la web hechos; siguiente, la app. La revisión de la app del 13g en el iPhone es de David.
 
 Cerrados el 2026-12-09: [20 — Intervalos de tiempo](bloques/20-intervalos-de-tiempo.md) (0089),
 [13g — Volumen de un vistazo](bloques/13g-volumen-de-un-vistazo.md) (0088),

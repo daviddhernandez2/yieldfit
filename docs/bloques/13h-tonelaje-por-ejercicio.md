@@ -47,6 +47,7 @@ año anterior (con poco historial no hay dato).
 - [x] Servidor y `compartido/`: el periodo anterior, las semanas de cada ejercicio, los textos y el %.
   `tonelaje` sigue siendo la lista de filas (con `anterior` y `semanas`) para que las apps de antes
   no se rompan; el total, el anterior y los lunes de la gráfica van en `tonelajeTotal`.
-- [ ] Web: la tarjeta y la hoja del ejercicio.
+- [x] Web: la tarjeta y la hoja del ejercicio (`pages/Dashboard/volumen/Tonelaje.jsx`). Los kg llevan
+  el punto de los miles también con 4 cifras (8.130): en una columna se leen mejor todos iguales.
 - [ ] App: lo mismo.
 - [ ] Cierre: DECISIONS, esta página, NOW.md y el roadmap.

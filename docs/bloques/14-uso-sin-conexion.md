@@ -45,9 +45,11 @@ un solo tipo de dato que subir; la web sin conexión (asume red).
 
 ## Pasos
 
-- [ ] Diseño en el artefacto (tarjeta Sin conexión): el aviso, los entrenos por subir, los récords
-  provisionales y el diálogo de editar.
-- [ ] Servidor: `clienteId`, su índice y el `POST` idempotente.
+- [x] Diseño en el artefacto (tarjeta Sin conexión): el aviso, los entrenos por subir, los récords
+  provisionales y el diálogo de editar. Aprobado el 2026-12-10.
+- [x] Servidor: `clienteId`, su índice y el `POST` idempotente. Si llega un `clienteId` ya
+  guardado, se responde 200 con la sesión que ya existe; si llegan dos a la vez, el índice único
+  deja pasar uno y el otro recibe la misma. Sin `clienteId` (la web) todo sigue igual.
 - [ ] App: entrar sin red y la caché de lecturas.
 - [ ] App: la bandeja de salida, los récords provisionales y el aviso.
 - [ ] Cierre: DECISIONS, esta página, NOW.md, el roadmap y la operación del índice en producción.

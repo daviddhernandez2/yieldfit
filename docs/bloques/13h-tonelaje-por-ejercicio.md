@@ -49,5 +49,5 @@ año anterior (con poco historial no hay dato).
   no se rompan; el total, el anterior y los lunes de la gráfica van en `tonelajeTotal`.
 - [x] Web: la tarjeta y la hoja del ejercicio (`pages/Dashboard/volumen/Tonelaje.jsx`). Los kg llevan
   el punto de los miles también con 4 cifras (8.130): en una columna se leen mejor todos iguales.
-- [ ] App: lo mismo.
+- [x] App: lo mismo (`mobile/src/inicio/volumen/Tonelaje.jsx`, con la `Hoja` común).
 - [ ] Cierre: DECISIONS, esta página, NOW.md y el roadmap.

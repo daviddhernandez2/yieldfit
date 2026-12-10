@@ -15,6 +15,7 @@ import { useHuecoBarra } from '@/componentes/BarraPestanas.jsx';
 import { api } from '@/api/sesion.js';
 import { enviar } from '@/api/enviar.js';
 import { useCarpetas } from '@/carpetas/carpetas.js';
+import { precargarRutinas } from '@/sesion/precargar.js';
 import { plegadas as almacenPlegadas } from '@/carpetas/plegadas.js';
 import MoverACarpeta from '@/carpetas/MoverACarpeta.jsx';
 import GestionarCarpetas from '@/carpetas/GestionarCarpetas.jsx';
@@ -79,7 +80,10 @@ export default function Rutinas() {
       const r = await api.pedir('/workouts');
       if (r.status === 401) return router.replace('/login');
       if (!r.ok) throw new Error();
-      setRutinas((await r.json()).workouts);
+      const { workouts } = await r.json();
+      setRutinas(workouts);
+      // Con red, lo que cada rutina pide al empezar, para poder entrenar sin red (bloque 14).
+      if (!r.desdeCache) precargarRutinas(workouts);
     } catch {
       setError('No se pudieron cargar las rutinas.');
     }

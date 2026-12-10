@@ -50,6 +50,15 @@ un solo tipo de dato que subir; la web sin conexión (asume red).
 - [x] Servidor: `clienteId`, su índice y el `POST` idempotente. Si llega un `clienteId` ya
   guardado, se responde 200 con la sesión que ya existe; si llegan dos a la vez, el índice único
   deja pasar uno y el otro recibe la misma. Sin `clienteId` (la web) todo sigue igual.
-- [ ] App: entrar sin red y la caché de lecturas.
+- [x] App: entrar sin red y la caché de lecturas. `mobile/src/api/cacheLecturas.js` guarda la última
+  respuesta buena de cada GET (un archivo por lectura en los documentos de la app, con un índice y
+  un tope de 200, que borra las más antiguas); el cliente la devuelve solo si la petición no llega
+  al servidor. Es de un usuario: se borra al cerrar sesión, al borrar la cuenta o al entrar con otra.
+  Al abrir sin red, o con el servidor sin responder bien (429, 5xx), se entra con el último usuario
+  guardado; con un 401, al inicio de sesión como siempre. La pestaña Entrenar pide de antemano lo
+  de cada rutina (como mucho cada 30 min) y el contexto ordena sus ids para que la ruta sea la misma.
+  El aviso va en `Cabecera`, así sale en todas las pestañas; su hora es la de lo más antiguo enseñado
+  desde que se fue la red, de cualquier pestaña (no solo de esa, como decía el diseño: casi siempre
+  coinciden y así no hay que llevar la cuenta por pestaña). Icono `sinConexion` en `compartido/`.
 - [ ] App: la bandeja de salida, los récords provisionales y el aviso.
 - [ ] Cierre: DECISIONS, esta página, NOW.md, el roadmap y la operación del índice en producción.

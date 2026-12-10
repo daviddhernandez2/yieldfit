@@ -2,6 +2,7 @@
 // Desde mobile/:  node src/api/clienteApi.test.js
 
 import { crearClienteApi } from './clienteApi.js';
+import { crearCacheLecturas } from './cacheLecturas.js';
 
 let fallos = 0;
 const ok = (desc, real, esperado) => {
@@ -22,8 +23,10 @@ const servidorFalso = (respuestas) => {
   const fetch = async (url, opciones) => {
     const ruta = url.replace('http://api', '');
     peticiones.push({ ruta, headers: opciones.headers, cuerpo: opciones.body ? JSON.parse(opciones.body) : null });
-    const [status, datos] = respuestas[ruta].shift();
-    return { status, json: async () => datos };
+    const siguiente = respuestas[ruta].shift();
+    if (siguiente === 'sin red') throw new TypeError('Network request failed'); // lo que lanza fetch sin red
+    const [status, datos] = siguiente;
+    return { status, json: async () => datos, text: async () => JSON.stringify(datos) };
   };
   return { fetch, peticiones };
 };
@@ -162,6 +165,120 @@ const usuario = { _id: 'u1', nombreCompleto: 'Prueba' };
   const api = crearClienteApi({ fetch: s.fetch, almacen, urlBase: 'http://api' });
   const r = await api.cambiarContrasena('mal', 'nueva1234');
   ok('contraseña actual mal: el mensaje del servidor y el token de siempre', [r, almacen.datos.get(CLAVE)], [{ ok: false, mensaje: 'La contraseña actual no es correcta' }, 'R1']);
+}
+
+// --- Sin conexión (bloque 14): la caché de lecturas y entrar sin red ---
+// La caché de verdad sobre archivos falsos en memoria.
+const archivosFalsos = () => {
+  const datos = new Map();
+  return { datos, leer: async (n) => datos.get(n) ?? null, guardar: async (n, t) => void datos.set(n, t), borrar: async (n) => void datos.delete(n), borrarTodo: async () => datos.clear() };
+};
+const esperarEscrituras = () => new Promise((r) => setTimeout(r, 0));
+const otro = { _id: 'u2', nombreCompleto: 'Otra' };
+{
+  const almacen = almacenFalso();
+  const archivos = archivosFalsos();
+  const cache = crearCacheLecturas({ almacen: archivos });
+  let hora = 1000;
+  const s = servidorFalso({
+    '/auth/login': [[200, { token: 'A1', refreshToken: 'R1', user: usuario }]],
+    '/workouts': [[200, { workouts: ['w1'] }], 'sin red', [200, { workouts: ['w1', 'w2'] }]],
+    '/exercises': ['sin red'],
+    '/sessions': [[200, { session: {} }]],
+  });
+  const api = crearClienteApi({ fetch: s.fetch, almacen, urlBase: 'http://api', cache, ahora: () => hora });
+  await api.iniciarSesion('a@b.c', 'x');
+  const r1 = await api.pedir('/workouts');
+  ok('con red: la respuesta llega igual (ok, status y json)', [r1.ok, r1.status, await r1.json()], [true, 200, { workouts: ['w1'] }]);
+  await esperarEscrituras();
+  hora = 5000;
+  const r2 = await api.pedir('/workouts');
+  ok('sin red: la última buena, con su hora', [r2.ok, await r2.json(), r2.desdeCache], [true, { workouts: ['w1'] }, 1000]);
+  ok('…y el aviso: sin conexión, datos de esa hora', api.estadoConexion(), { sinConexion: true, hora: 1000 });
+  let error = null;
+  await api.pedir('/exercises').catch((e) => (error = e.message));
+  ok('sin red y sin copia: el error de siempre', error, 'Network request failed');
+  ok('…y el aviso sigue, con la misma hora', api.estadoConexion(), { sinConexion: true, hora: 1000 });
+  let avisos = 0;
+  const quitar = api.suscribirConexion(() => avisos++);
+  await api.pedir('/workouts');
+  ok('vuelve la red: el aviso se va y avisa una vez', [api.estadoConexion(), avisos], [{ sinConexion: false, hora: null }, 1]);
+  quitar();
+  await esperarEscrituras();
+  ok('…y la copia es la nueva', await (await cache.leer('u1 GET /workouts')).cuerpo, JSON.stringify({ workouts: ['w1', 'w2'] }));
+  await api.pedir('/sessions', { method: 'POST', body: '{}' });
+  await esperarEscrituras();
+  ok('lo que no es GET no se guarda', await cache.leer('u1 GET /sessions'), null);
+}
+{
+  // Entrar sin red: con el último usuario guardado.
+  const almacen = almacenFalso();
+  almacen.datos.set(CLAVE, 'R1');
+  const archivos = archivosFalsos();
+  const cache = crearCacheLecturas({ almacen: archivos });
+  await cache.guardar('usuario', JSON.stringify(usuario), 1);
+  await cache.guardar('u1 GET /workouts', JSON.stringify({ workouts: ['w1'] }), 2);
+  const s = servidorFalso({ '/auth/refresh': ['sin red'], '/workouts': ['sin red'] });
+  const api = crearClienteApi({ fetch: s.fetch, almacen, urlBase: 'http://api', cache });
+  ok('abrir sin red: entra con el usuario guardado', await api.restaurarSesion(), usuario);
+  ok('…sin borrar el token', almacen.datos.get(CLAVE), 'R1');
+  ok('…y ve sus lecturas guardadas', await (await api.pedir('/workouts')).json(), { workouts: ['w1'] });
+}
+{
+  const almacen = almacenFalso();
+  almacen.datos.set(CLAVE, 'R1');
+  const cache = crearCacheLecturas({ almacen: archivosFalsos() });
+  await cache.guardar('usuario', JSON.stringify(usuario), 1);
+  const s = servidorFalso({ '/auth/refresh': [[503, null]] });
+  const api = crearClienteApi({ fetch: s.fetch, almacen, urlBase: 'http://api', cache });
+  ok('abrir con el servidor caído (503): entra con el usuario guardado', await api.restaurarSesion(), usuario);
+}
+{
+  const almacen = almacenFalso();
+  almacen.datos.set(CLAVE, 'R1');
+  const cache = crearCacheLecturas({ almacen: archivosFalsos() });
+  await cache.guardar('usuario', JSON.stringify(usuario), 1);
+  const s = servidorFalso({ '/auth/refresh': [[401, {}]] });
+  const api = crearClienteApi({ fetch: s.fetch, almacen, urlBase: 'http://api', cache });
+  ok('sesión caducada (401) con usuario guardado: null, hay que entrar', await api.restaurarSesion(), null);
+  ok('…pero su caché se queda (la bandeja y las lecturas son suyas)', (await cache.leer('usuario'))?.cuerpo, JSON.stringify(usuario));
+}
+{
+  const almacen = almacenFalso();
+  almacen.datos.set(CLAVE, 'R1');
+  const s = servidorFalso({ '/auth/refresh': ['sin red'] });
+  const api = crearClienteApi({ fetch: s.fetch, almacen, urlBase: 'http://api', cache: crearCacheLecturas({ almacen: archivosFalsos() }) });
+  let error = null;
+  await api.restaurarSesion().catch((e) => (error = e.message));
+  ok('abrir sin red y sin usuario guardado: lanza el error (como antes)', error, 'Network request failed');
+}
+{
+  // Otra cuenta en el mismo móvil: lo de la anterior se borra.
+  const cache = crearCacheLecturas({ almacen: archivosFalsos() });
+  await cache.guardar('usuario', JSON.stringify(usuario), 1);
+  await cache.guardar('u1 GET /workouts', '{}', 2);
+  const s = servidorFalso({ '/auth/login': [[200, { token: 'A1', refreshToken: 'R1', user: otro }]] });
+  const api = crearClienteApi({ fetch: s.fetch, almacen: almacenFalso(), urlBase: 'http://api', cache });
+  await api.iniciarSesion('otra@b.c', 'x');
+  ok('entrar con otra cuenta: borra la caché de la anterior', [await cache.leer('u1 GET /workouts'), JSON.parse((await cache.leer('usuario')).cuerpo)._id], [null, 'u2']);
+}
+{
+  const cache = crearCacheLecturas({ almacen: archivosFalsos() });
+  await cache.guardar('usuario', JSON.stringify(usuario), 1);
+  await cache.guardar('u1 GET /workouts', '{}', 2);
+  const almacen = almacenFalso();
+  almacen.datos.set(CLAVE, 'R1');
+  const s = servidorFalso({ '/auth/logout': [[204, null]] });
+  const api = crearClienteApi({ fetch: s.fetch, almacen, urlBase: 'http://api', cache });
+  await api.cerrarSesion();
+  ok('cerrar sesión: borra la caché entera', [await cache.leer('usuario'), await cache.leer('u1 GET /workouts')], [null, null]);
+}
+{
+  // Si la caché falla (disco lleno), la petición sigue.
+  const roto = { leer: async () => { throw new Error('roto'); }, guardar: async () => { throw new Error('roto'); }, borrarTodo: async () => { throw new Error('roto'); } };
+  const s = servidorFalso({ '/auth/login': [[200, { token: 'A1', refreshToken: 'R1', user: usuario }]], '/workouts': [[200, { workouts: [] }]] });
+  const api = crearClienteApi({ fetch: s.fetch, almacen: almacenFalso(), urlBase: 'http://api', cache: roto });
+  ok('con la caché rota: entra y la lectura llega', [(await api.iniciarSesion('a@b.c', 'x')).ok, await (await api.pedir('/workouts')).json()], [true, { workouts: [] }]);
 }
 
 console.log(fallos === 0 ? '\nTODO CORRECTO' : `\n${fallos} FALLOS`);

@@ -108,6 +108,20 @@ export default function DetalleSesion() {
     }
   };
 
+  // Editar sin red, no (bloque 14, decisión de David): se ve, pero el cambio no va a la bandeja, para
+  // que no choque con uno hecho en la web. Sin red lo dice el cliente: la última petición (la de esta
+  // misma sesión, servida de la copia) no llegó al servidor.
+  const editar = () => {
+    if (api.estadoConexion().sinConexion) {
+      return preguntar({
+        titulo: 'Hace falta conexión',
+        mensaje: 'Para editar un entreno ya guardado hace falta conexión: así no choca con un cambio hecho en la web. Puedes verlo, y entrenar, sin ella.',
+        botones: [{ texto: 'Entendido', variante: 'outline', valor: true }],
+      });
+    }
+    return router.push({ pathname: '/editar-sesion', params: { id } });
+  };
+
   return (
     <SafeAreaView style={estilos.pantalla} edges={['top', 'left', 'right']}>
       {/* Volver delante y, a su lado, el nombre y la fecha (como la web). */}
@@ -131,7 +145,7 @@ export default function DetalleSesion() {
           ) : null}
         </View>
         {/* Editar (13-4c), a la derecha, como en la web. */}
-        {sesion ? <BotonIcono icono="editar" etiqueta="Editar sesión" onPress={() => router.push({ pathname: '/editar-sesion', params: { id } })} /> : null}
+        {sesion ? <BotonIcono icono="editar" etiqueta="Editar sesión" onPress={editar} /> : null}
       </View>
 
       {error && !sesion ? (
